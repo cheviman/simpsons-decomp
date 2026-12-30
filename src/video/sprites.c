@@ -11,24 +11,16 @@
  */
 #include "game.h"
 
-/* At each IRQ, unless the sprites are frozen: sets the step's sprite priority, then with the sprite RAM
-   in view animates every object, moves them and their sprites and orders their sprites by depth. */
+/* At each frame, unless the sprites are frozen: sets the step's sprite priority, then animates every
+   object, moves them and their sprites and orders their sprites by depth. */
 void update_sprites(void)
 {
-	uint8_t control = 0;
-
 	if (ram.objects_frozen != 0u)
 		return;
 	set_step_sprite_priority();
-	control = ram.board_control | 2u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	animate_objects();
 	move_objects();
 	sort_objects_by_depth();
-	control = ram.board_control & ~3u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 }
 
 /* Runs the animation of each object that is on and clears the sprites of those that are off. */
@@ -49,7 +41,7 @@ void animate_objects(void)
 	} while (object != OBJECT_NUMBER(32));
 }
 
-/* Clears the object's sprites in the sprite RAM, and those of the objects that lent it more. */
+/* Clears the object's sprites, and those of the objects that lent it more. */
 void clear_object_sprites(struct object *object)
 {
 	struct sprite_entry *sprite = NULL;
@@ -233,7 +225,7 @@ void move_objects(void)
 }
 
 /* Orders the objects by their y, a row of the table at 3000 a line, and numbers their sprites in that
-   order for the sprite chip. */
+   order for the screen. */
 void sort_objects_by_depth(void)
 {
 	uint8_t sprite_order = 0;
@@ -261,9 +253,9 @@ void sort_objects_by_depth(void)
 			else
 				object_row = 0u;
 			object_row &= ~1u;
-			next_linked = io_read16(0x3000u + object_row);
+			next_linked = word_at(0x3000u + object_row);
 			if (next_linked == 0u)
-				io_write16(0x3000u + object_row, ADDRESS(object));
+				put_word(0x3000u + object_row, ADDRESS(object));
 			else
 			{
 				do
@@ -326,8 +318,8 @@ void set_step_sprite_priority(void)
 	ram.step_sprite_priority = step_sprite_priorities[(int8_t)ram.game_step];
 }
 
-/* Steps the object's animation and writes its frame's sprites (and its shadow's) in the sprite RAM at Y,
-   borrowing another object's sprites when it needs more than 8. */
+/* Steps the object's animation and writes its frame's sprites (and its shadow's) at Y, borrowing another
+   object's sprites when it needs more than 8. */
 struct object *draw_object(struct object *object, struct sprite_entry *sprites)
 {
 	uint32_t object_borrowed = 0;
@@ -350,7 +342,7 @@ struct object *draw_object(struct object *object, struct sprite_entry *sprites)
 		set_offset = ((index_high << 8) | (kind & 0x7Fu)) << 1;
 		high_set_record = animation_sets_high_ADDRESS + set_offset;
 		ram.window_bank = ANIMATION_SET(high_set_record)->bank;
-		set_lines(ram.window_bank);
+		select_data_bank(ram.window_bank);
 		index = ANIMATION_SET(high_set_record)->index;
 	}
 	else
@@ -358,7 +350,7 @@ struct object *draw_object(struct object *object, struct sprite_entry *sprites)
 		high_set_offset = (uint32_t)((index_high << 8) | kind) << 1;
 		set_record = animation_sets_ADDRESS + high_set_offset;
 		ram.window_bank = ANIMATION_SET(set_record)->bank;
-		set_lines(ram.window_bank);
+		select_data_bank(ram.window_bank);
 		index = ANIMATION_SET(set_record)->index;
 	}
 	if (object->frame_time == 0u)
@@ -499,7 +491,7 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 				ram.zoom_offset = offset_size_x;
 				ram.zoomed_object = ADDRESS(object);
 				ram.window_bank = 0x1Du;
-				set_lines(ram.window_bank);
+				select_data_bank(ram.window_bank);
 				step_table = zoom_steps_address[0];
 				step_offset_x = zoom_x << 1;
 				listed_offset = ram.zoom_offset;
@@ -520,7 +512,7 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 			}
 			sprite->x = new_x;
 			ram.window_bank = saved_bank;
-			set_lines(ram.window_bank);
+			select_data_bank(ram.window_bank);
 			zoom_y = object->zoom_y;
 			if (zoom_y < 0x10u)
 				zoom_y = 0x10u;
@@ -542,7 +534,7 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 				ram.zoom_offset = offset_size_y;
 				ram.zoomed_object = ADDRESS(object);
 				ram.window_bank = 0x1Du;
-				set_lines(ram.window_bank);
+				select_data_bank(ram.window_bank);
 				step_table = zoom_steps_address[0];
 				step_offset_y = zoom_y << 1;
 				listed_offset_2 = ram.zoom_offset;
@@ -564,7 +556,7 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 			zoomed_sprite_y = new_y + object->z;
 			sprite->y = zoomed_sprite_y;
 			ram.window_bank = saved_bank;
-			set_lines(ram.window_bank);
+			select_data_bank(ram.window_bank);
 		}
 		else
 		{

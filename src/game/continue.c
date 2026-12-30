@@ -76,7 +76,7 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 	if (ram.marge_play_status == 2u || ram.homer_play_status == 2u || ram.bart_play_status == 2u || ram.lisa_play_status == 2u)
 	{
 		ram.window_bank = 0x20u;
-		set_lines(ram.window_bank);
+		select_data_bank(ram.window_bank);
 		continue_end();
 		resume_stage_music();
 		ram.mode_phase = 1u;
@@ -85,7 +85,7 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 		return countdown_address;
 	}
 	ram.window_bank = 0x20u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	continue_draw();
 	player = player_records[(int8_t)(ram.continue_player << 1) / 2];
 	ram.continue_frames++;

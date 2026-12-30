@@ -1,23 +1,25 @@
 /**
  *    Name:        game.h
- *    Description: the game as the ports run it: the board with the assets in place of the ROM, the program on
- *                 it, its frames drawn and its sound made
- *    Version:     0.1.0
+ *    Description: the game as the ports run it: its assets, its reset, its frames, its picture, its sound, its state
+ *    Version:     0.2.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
- *    The ports (ports/sdl2, the game's headless) load the assets, reset the game and run it (simpsons/program.h's
- *    program_run); when the program waits for its next frame the board's VBLANK comes (the frame is drawn, the
- *    board's events), and then the port's game_frame_done, where it applies the controls, closes the frame's
- *    sound (game_end_frame), shows the frame and takes its hashes. The program's data is the assets' (game/assets.h):
- *    the game opens no ROM, and a read of the program's code as data stops it.
+ *    A port (ports/sdl2, the game's headless) loads the assets, resets the game, sets game_frame_done and runs it
+ *    (game_run, which does not come back). Each time the game waits for its next frame the runtime draws the screen and
+ *    takes the sprites, and calls game_frame_done: there the port closes the frame's sound (game_end_frame), sets the
+ *    controls (game_controls, game/cabinet.h), shows the picture and takes the hashes; then the game goes on with the
+ *    frame. The program's data is the assets' (game/assets.h): the game opens no ROM, and a read of the program's code
+ *    as data stops it.
  */
 #ifndef GAME_GAME_H
 #define GAME_GAME_H
 
-#include "simpsons/video.h"
+#include "game/cabinet.h"
+#include "game/screen.h"
+#include "game/state.h"
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -30,22 +32,33 @@ extern "C" {
 /* The sound's stereo samples a second */
 #define GAME_AUDIO_RATE 48000u
 
-/* Loads the assets in 'folder' into the board's memories and the sound engine's bank: NULL, or what failed */
+/* Loads the assets in 'folder', the game's data and the sound engine's: NULL, or what failed */
 const char *game_load(const char *folder);
 
-/* The board after its reset (the factory EEPROM from the assets), its sound silent, the program at its reset; the test
-   switch on if 'service'. With 'draw', every frame is drawn (game_frame). NULL, or what failed */
+/* The game at its start: its memory and its screen empty, the factory's settings (game_settings may be changed after
+   it), its sound silent, its controls let go but for the test switch, which is on if 'service'. With 'draw', every
+   frame is drawn (game_picture). NULL, or what failed */
 const char *game_reset(bool service, bool draw);
 
-/* What the port does when a frame is done (the VBLANK's events are over): its controls, game_end_frame, its
-   output */
+/* Runs the game from there; it never comes back: game_frame_done ends the run */
+void game_run(void);
+
+/* What the port does when a frame is done: its controls, game_end_frame, its output. The frame's number is
+   game_frame_number()'s, from 1 on */
 extern void (*game_frame_done)(void);
 
 /* Closes the frame's sound (the engine catches up with the frame's end): its samples (game_audio) and hashes */
 void game_end_frame(void);
 
-/* The frame drawn when the last VBLANK ended */
-const simpsons_frame *game_frame(void);
+/* The last frame drawn */
+const struct picture *game_picture(void);
+
+/* What the game holds now (game/state.h), and its hash, which the reference's is compared with */
+void game_state_now(struct game_state *state);
+uint64_t game_state_hash_now(void);
+
+/* Writes a byte of the game's memory, by its place (the controls' scripts' poke) */
+void game_poke(uint16_t place, uint8_t value);
 
 /* The last frame's sound, stereo (left, right interleaved): 'count' stereo samples, at game_audio_rate() a second */
 const int16_t *game_audio(size_t *count);

@@ -63,8 +63,7 @@ void bonus_1_draw(void)
 	ram.map_scene = 0x83u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	draw_layer_columns(0x26u, &ignored16, &ignored16_2);
 	draw_layer_columns(0x126u, &ignored16, &ignored16_2);
 	ram.layer_a_scroll_y = 0xFF30u;
@@ -83,30 +82,27 @@ void bonus_1_intro_phase(void)
 	skipped = check_skip(0xD0u);
 	if (skipped == 0u)
 	{
-		io_write8(colour_bases_back_sprites_fixed, 0x13u);
-		io_write8(colour_bases_layers_a_b, 0x2Cu);
+		show_screen();
 		intro_wait = ram.scene_timer;
 		ram.scene_timer = intro_wait - 1u;
 		if (intro_wait != 1u)
 		{
 			ram.window_bank = 0x10u;
-			set_lines(ram.window_bank);
+			select_data_bank(ram.window_bank);
 			bonus_1_intro();
 			update_players();
 			return;
 		}
 	}
 	clear_objects(&ignored16, &ignored16_2);
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	clear_layer_b();
 	set_scroll_x(0xFFF0u);
 	set_scroll_y(0u);
 	ram.map_area = 1u;
 	set_area_tile_banks();
 	draw_layer_columns(0x26u, &ignored16, &ignored16_2);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	ram.scene_state = 0u;
 	queue_sound_always(0u);
 	ram.step_phase++;
@@ -116,7 +112,7 @@ void bonus_1_intro_phase(void)
 void bonus_1_run(void)
 {
 	ram.window_bank = 0x10u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	bonus_1_contest();
 	update_players();
 }

@@ -13,24 +13,24 @@
 
 /* The game mode's frame: the random number, the gauges shown, the players counted, the game's phase by
    mode_phase, the points of the beaten enemies; in_attract cleared */
-void game_mode_frame(uint16_t controls_port)
+void game_mode_frame(uint16_t controls_source)
 {
 	uint32_t left_caller = 0;
 
 	next_random();
 	ram.gauges_shown = 1u;
 	ram.window_bank = 0x20u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	gauges_count_delays();
 	count_players_in_game();
 	left_caller = 0u;
 	switch (ram.mode_phase & 0x7Fu)
 	{
 	case 0:
-		game_start_phase(controls_port);
+		game_start_phase(controls_source);
 		break;
 	case 1:
-		left_caller = game_run_step(controls_port);
+		left_caller = game_run_step(controls_source);
 		break;
 	case 2:
 		game_continue_phase();
@@ -39,7 +39,7 @@ void game_mode_frame(uint16_t controls_port)
 		game_over_phase();
 		break;
 	case 4:
-		name_entry_phase(controls_port);
+		name_entry_phase(controls_source);
 		break;
 	}
 	if (left_caller != 0u)
@@ -49,7 +49,7 @@ void game_mode_frame(uint16_t controls_port)
 }
 
 /* The game's first phase, by game_step: the screen cleared, then the palettes */
-void game_start_phase(uint16_t controls_port)
+void game_start_phase(uint16_t controls_source)
 {
 	ram.gauges_shown = 0u;
 	switch (ram.game_step & 0x7Fu)
@@ -58,7 +58,7 @@ void game_start_phase(uint16_t controls_port)
 		game_start_clear();
 		return;
 	case 1:
-		game_start_palettes(controls_port);
+		game_start_palettes(controls_source);
 		return;
 	}
 }
@@ -66,12 +66,9 @@ void game_start_phase(uint16_t controls_port)
 /* Clears the sprites, the scores and the sound and queues the tile layers' clear as a game starts */
 void game_start_clear(void)
 {
-	uint8_t old_scroll_control = 0;
-
 	if (ram.layer_clear_pending != 0u)
 		return;
-	old_scroll_control = io_read8(tile_chip_scroll_control);
-	io_write8(tile_chip_scroll_control, 0u);
+	scroll_layer_a_by_lines(0u);
 	queue_job(0u);
 	clear_sprites();
 	reset_for_game();
@@ -98,51 +95,51 @@ void game_start_palettes(uint16_t palette_job)
 
 /* Runs the game's step, by game_step: the portraits, the stories, the stages, the bonus stages and the
    ending */
-uint32_t game_run_step(uint16_t controls_port)
+uint32_t game_run_step(uint16_t controls_source)
 {
 	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:
-		step_portraits(controls_port);
+		step_portraits(controls_source);
 		return 0u;
 	case 1:
-		step_story_1(controls_port);
+		step_story_1(controls_source);
 		return 0u;
 	case 2:
-		return step_stage_1(controls_port, 0u);
+		return step_stage_1(controls_source, 0u);
 	case 3:
 		step_bonus_1();
 		return 0u;
 	case 4:
-		return step_stage_2(controls_port, 0u);
+		return step_stage_2(controls_source, 0u);
 	case 5:
 		step_story_2();
 		return 0u;
 	case 6:
-		return step_stage_3_forest(controls_port);
+		return step_stage_3_forest(controls_source);
 	case 7:
-		return step_stage_3_cemetery(controls_port, 0u);
+		return step_stage_3_cemetery(controls_source, 0u);
 	case 8:
-		return step_stage_4(controls_port, 0u);
+		return step_stage_4(controls_source, 0u);
 	case 9:
-		return step_stage_5(controls_port, 0u);
+		return step_stage_5(controls_source, 0u);
 	case 0xA:
 		step_story_3();
 		return 0u;
 	case 0xB:
-		return step_stage_6(controls_port, 0u);
+		return step_stage_6(controls_source, 0u);
 	case 0xC:
-		step_bonus_2(controls_port);
+		step_bonus_2(controls_source);
 		return 0u;
 	case 0xD:
-		return step_stage_7(controls_port, 0u);
+		return step_stage_7(controls_source, 0u);
 	case 0xE:
 		step_story_4();
 		return 0u;
 	case 0xF:
-		return step_stage_8(controls_port, 0u);
+		return step_stage_8(controls_source, 0u);
 	case 0x10:
-		step_ending(controls_port);
+		step_ending(controls_source);
 		return 0u;
 	}
 	unreachable();

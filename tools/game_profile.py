@@ -4,7 +4,7 @@ Description: what the shared decompiler core (tools/core) needs to know of The S
              ROM set, and its settings
 Version:     0.1.0
 Created:     05-11-2026
-Modified:    29-12-2026
+Modified:    30-12-2026
 Author:      Sebastian Toyos
 
 The core (arcade-decomp: the decompiler, the CPU frontends, the analysis, the checks) is the same for every
@@ -114,8 +114,11 @@ WINDOW_ELEMENTS = {0x079AE9: {0x6000: "animation_set_index"}}
 STRUCT_ARRAYS = {"object": (0x4A40, 33)}
 # The K052109's RAM its chip does not look at (after the columns' scroll, 1800-183F), where the game keeps variables as
 # it does in the work RAM: the stage's and its players' (1840-185A, cleared with the camera's lines), the enemies'
-# (1870-189E) and the scripted scenes' (18E0-18FC). The runtime keeps them after the work RAM (simpsons/machine.h)
-SPARE_RAM = ((0x1840, 0x1900),)
+# (1870-189E) and the scripted scenes' (18E0-18FC); and the name entry's, past its layer B's lines (3840-386F)
+SPARE_RAM = ((0x1840, 0x1900), (0x3840, 0x3870))
+# struct work_ram has them all by their places, from the first to the work RAM's end (runtime/include/game/memory.h)
+RAM_STRUCTURE = ((0x1840, 0x6000),)
+RAM_PLACE = "memory_at(MEMORY_RAM_START, MEMORY_RAM_SIZE)"
 # Reading the rest of the K052109's RAM does nothing else, as reading its registers (1C00 on) and the board's ports may
 PLAIN_BOARD_RAM = ((0x0000, 0x1C00),)
 # A value shifted twice by a constant the same way is shifted once by both (decompiler/expressions.py)
@@ -259,3 +262,171 @@ SOUND_LOOP_COUNTERS = True
 # a value a function keeps as it is and hands to a routine is what that routine calls it (fm_effect_01_move_pitch:
 # "ld (ix+$02),l; ld (ix+$03),h; call $0DE8", the pitch)
 SOUND_NAMES_PAST_STORES = True
+
+# ---- the last step over the 053248's C (decompiler/board_calls.py): the game calls no board ----
+#
+# What the program does to the chips becomes what the game wants of its screen, its sound and its cabinet
+# (runtime/include/game/support.h declares the calls), and what only the board needed goes: the watchdog, the views of
+# its memories (1FC2), the interrupts' masks and marks, the registers the program reads for nothing. What is left on
+# purpose is said by each rule. $name is any expression, $S_name; any statement
+BOARD_FUNCTIONS = (
+    # the RAM's and the ROMs' tests, by what the chips answer
+    "test_ram_words", "test_ram_bytes", "add_rom_bytes", "test_sum_tile_rom", "test_sum_sprite_rom",
+    # the EEPROM's signals, a bit at a time through 1FC2 and 1F81
+    "eeprom_write", "eeprom_read", "eeprom_send_unlock", "eeprom_send_write", "eeprom_send_address",
+    "eeprom_send_data", "eeprom_deselect", "eeprom_wait_ready", "eeprom_send_lock", "eeprom_send_read",
+    "eeprom_receive_data", "eeprom_delay", "unused_eeprom_send_ones")
+_COLOURS = "io_write8(colour_bases_back_sprites_fixed, {}); io_write8(colour_bases_layers_a_b, {});"
+_SPRITE_CONTROL = ("$c = ram.sprite_chip_control {}; ram.sprite_chip_control = $c; "
+                   "io_write8(sprite_chip_control_register, $c);")
+_LAYER = ("$x = $layer_x; $chip_x = $x - 0x5Au; $swapped = (($chip_x >> 8) & 1u) | 0x1000u; "
+          "io_write16(tile_chip_layer_{0}_x, ((uint8_t)$chip_x << 8) | (uint8_t)$swapped); "
+          "io_write8(tile_chip_layer_{0}_y, (uint8_t)$layer_y - 0x10u);")
+_TEST_SWITCH = "$t = io_read8(test_eeprom_port); if (($t & 1u) == 0u) $S_held;"
+# a line's scroll as the chip has it: the low 8 bits first, then the ninth
+_WAVE = "set_line_scroll($at, ((uint8_t)($wave + 0x196u) << 8) | (((uint16_t)($wave + 0x196u) >> 8) & 1u)); $at += 2u;"
+BOARD_CALLS = {
+    "apart": BOARD_FUNCTIONS,
+    # the variables only the functions apart read (board/board.h has them at their places)
+    "gone": {"board_control": 0x480F, "sprite_chip_control": 0x4855},
+    # what the functions apart reach the board with (board/board.h)
+    "bus": ("uint32_t io_read8(uint32_t place);", "void io_write8(uint32_t place, uint32_t value);",
+            "uint32_t mem_read8(uint32_t place);", "uint32_t mem_read16(uint32_t place);",
+            "void mem_write8(uint32_t place, uint32_t value);", "void mem_write16(uint32_t place, uint32_t value);",
+            "void disable_irq(void);", "void enable_irq(void);", "void disable_firq(void);", "void enable_firq(void);",
+            "void take_interrupts(void);"),
+    "left": r"\b(?:io_\w+|mem_\w+|put_sprite_word|read_inputs|\w*_register\w*|\w*_port|\w*tile_chip\w*|"
+            r"\w*sprite_chip\w*|\w*board_\w*|\w*irq\w*|\w*firq\w*|\w*watchdog\w*|frame_wait(?=\()|take_interrupts|"
+            r"set_lines|SIMPSONS_\w+|colour_bases\w*|(?:background|fixed_layer|layer_[ab])_priority|VIDEO_\w+|"
+            r"\w*k05\w*)\b",
+    "statements": [
+        # the colours the layers and the sprites take: a palette of nothing while a screen is drawn, then the game's
+        (_COLOURS.format("0x3Fu", "0x36u"), "blank_screen();", "nothing shown"),
+        (_COLOURS.format("0x13u", "0x2Cu"), "show_screen();", "the game's colours"),
+        (_COLOURS.format("$back", "$layers"), "set_screen_colours($back, $layers);", "the white flash's"),
+        # the sprites' chip: bits 0-1 of its control turn them round; the rest takes the sprites at each frame
+        (_SPRITE_CONTROL.format("| 3u"), "flip_sprites(1u);", "turned round"),
+        (_SPRITE_CONTROL.format("& ~3u"), "flip_sprites(0u);", "not turned round"),
+        (_SPRITE_CONTROL.format("| 0x10u"), "", "the sprites are taken at each frame"),
+        (_SPRITE_CONTROL.format("& 0xEFu"), "", "the same"),
+        ("ram.sprite_chip_control = 0x34u; io_write8(sprite_chip_control_register, 0x34u);", "flip_sprites(0u);",
+         "the reset"),
+        ("io_write8(sprite_chip_control_register, 0x24u); ram.sprite_chip_control = 0x24u;", "",
+         "the reset has not turned them round since"),
+        # the views of the board's memories and its FIRQ (1FC2), and the copy the program keeps of it
+        ("$c = ram.board_control;", "", "a copy kept to put it back"),
+        ("$c = ram.board_control | $bits;", "", "a view"),
+        ("$c = ram.board_control & $bits;", "", "a view"),
+        ("ram.board_control = $c;", "", "the copy"),
+        ("io_write8(board_control_register, $c);", "", "the port"),
+        # the interrupts: the frame's routine runs whole, between two of the main loop's steps
+        ("enable_irq();", "", ""), ("disable_irq();", "", ""), ("enable_firq();", "", ""),
+        ("disable_firq();", "", ""), ("take_interrupts();", "", ""),
+        ("io_write8(tile_chip_irq_control, $bits);", "", ""),
+        ("do { } while (ram.sprites_pending != 0u);", "", "the sprites are taken before the frame's routine runs"),
+        # sound: the command written, and the read of 1FC4 that has the Z80 take it
+        ("io_write16(sound_command_port, $command); $r = io_read8(sound_irq_port);", "send_sound_command($command);",
+         ""),
+        ("io_write16(tile_chip_layer_a_x, $ax); io_write16(tile_chip_layer_b_x, $bx); "
+         "io_write8(tile_chip_layer_a_y, $ay); io_write8(tile_chip_layer_b_y, $by);",
+         "scroll_layer_a($ax, $ay); scroll_layer_b($bx, $by);", "the reset: 0"),
+        ("io_write8(tile_chip_banks_0_1, $first); io_write8(tile_chip_banks_2_3, $last);",
+         "set_tile_pages($first, $last);", ""),
+        ("io_write8(fixed_layer_priority, $text); io_write8(layer_a_priority, $a); io_write8(layer_b_priority, $b);",
+         "set_layer_depths($text, $a, $b);", ""),
+        (_TEST_SWITCH, "if (test_switch_held()) $S_held;", ""),
+        ("$p = io_read8(coin_switch_port); $to = ~$p;", "$to = ~coin_switches();", ""),
+        # registers that change nothing the game shows
+        ("io_write8(background_priority, 0x3Fu);", "", "the background is behind everything"),
+        ("io_write8(0x1FB6u, 0x17u);", "", "no one knows what 1FB6-1FB8, 1FBB and 1FBC do (MAME)"),
+        ("io_write8(0x1FB7u, 0x27u);", "", ""), ("io_write8(0x1FB8u, 0x37u);", "", ""),
+        ("io_write8(0x1FBBu, 0u);", "", ""), ("io_write8(0x1FBCu, 5u);", "", ""),
+        ("io_write8(sprite_chip_rom_bottom, 0x24u);", "", "the sprites' ROM read back: the ROM check's"),
+        ("mem_write8(0x7C00u, 0x13u);", "", "no memory is there: the program's window"),
+    ],
+    "expressions": [
+        ("set_lines($bank)", "select_data_bank($bank)", ""),
+        # layer A scrolls whole, or each of its lines by itself (3: every line)
+        ("io_write8(tile_chip_scroll_control, 0u)", "scroll_layer_a_by_lines(0u)", ""),
+        ("io_write8(tile_chip_scroll_control, 3u)", "scroll_layer_a_by_lines(1u)", ""),
+        ("io_write8(tile_chip_flip, $on)", "flip_layers($on)", ""),
+        ("io_write16(sprite_chip_scroll_x, $x)", "place_sprites_x($x)", ""),
+        ("io_write16(sprite_chip_scroll_y, $y)", "place_sprites_y($y)", ""),
+        ("io_write8(board_output_register, $bits)", "set_cabinet_outputs($bits)", ""),
+        ("io_read8(sound_echo_port)", "sound_echo()", ""),
+        ("io_read16(sound_command_port)", "sound_answer()", ""),
+        ("io_write16(0xC00u, $colour)", "set_palette_colour(0xC00u, $colour)", "the background's"),
+        ("io_write8(0x26DDu, $tile)", "put_tile(0x26DDu, $tile)", ""),
+        ("io_write16(0x24E2u, $tiles)", "put_two_tiles(0x24E2u, $tiles)", ""),
+        ("io_write8($at - 0x2000u, $colour)", "put_tile_colour($at, $colour)", "test_put_tile"),
+        ("fill_bytes(0x22CCu, 0x10u, 0x600u)", "fill_tiles(0x22CCu, 0x10u, 0x600u)", "the coinage pages' lines blank"),
+        ("fill_bytes(0u, 0u, 0x1000u)", "clear_palette(0u, 0x1000u)", "the reset"),
+        # the original's mistakes, a place of the memory where an object's field was meant (symbols.txt)
+        ("io_read8(0x2Fu)", "byte_at(0x2Fu)", ""), ("io_write8(0x2Fu, $v)", "put_byte(0x2Fu, $v)", ""),
+        ("io_read8(0x31u)", "byte_at(0x31u)", ""), ("io_write8(0x3Cu, $v)", "put_byte(0x3Cu, $v)", ""),
+        ("io_read16(0xA0u)", "word_at(0xA0u)", ""), ("io_read8(0xC0u)", "byte_at(0xC0u)", ""),
+        # the objects by depth, a word for every two lines
+        ("io_read16(0x3000u + $row)", "word_at(0x3000u + $row)", ""),
+        ("io_write16(0x3000u + $row, $v)", "put_word(0x3000u + $row, $v)", ""),
+        ("mem_read8($at)", "byte_at($at)", ""), ("mem_write8($at, $v)", "put_byte($at, $v)", ""),
+        ("put_sprite_word($at, $v)", "put_word($at, $v)", ""),
+    ],
+    "signatures": {
+        # the switches themselves, where the original has the place to read them at: a port, or the demo's own
+        "read_controls": ("void read_controls(uint16_t controls, uint16_t port)",
+                          "void read_controls(uint16_t controls, uint8_t player)"),
+        "update_controls": ("void update_controls(struct player_input *controls, uint16_t port)",
+                            "void update_controls(struct player_input *controls, uint8_t switches)"),
+    },
+    "functions": {
+        "boot": [
+            ("do { $d = ram.sprites_pending; leftover_y = 0xFFFu; frame_wait(SIMPSONS_BOOT_WAIT); leftover_y = 0xFFFu; "
+             "take_interrupts(); } while ($d != 0u);", "while (ram.sprites_pending != 0u) next_frame();",
+             "the wait for the sprites to be taken"),
+            ("do { $t = io_read8(test_eeprom_port); frame_wait(SIMPSONS_SWITCH_WAIT); take_interrupts(); } "
+             "while (($t & 1u) == 0u);", "while (test_switch_held()) next_frame();", "the wait for the switch"),
+            ("frame_wait(SIMPSONS_FRAME_WAIT); take_interrupts(); if ((int16_t)$job < 0) continue;",
+             "if ((int16_t)$job < 0) { next_frame(); continue; }", "no job: the game has nothing to do"),
+            ("for (;;) { }", "for (;;) next_frame();", "the EEPROM is bad: it stays there"),
+            ("enable_irq(); take_interrupts(); io_write8(tile_chip_irq_control, 0xFFu);", "start_frames();",
+             "each frame runs the game's routine from here on"),
+        ],
+        "run_frame": [
+            (_LAYER.format("a"), "scroll_layer_a(($layer_x - 0x5Au) & 0x1FFu, ($layer_y - 0x10u) & 0xFFu);", ""),
+            (_LAYER.format("b"), "scroll_layer_b(($layer_x - 0x5Au) & 0x1FFu, ($layer_y - 0x10u) & 0xFFu);", ""),
+            ("$m = ram.game_mode; firq_point(); take_interrupts(); if ($m != 0u) $S_play;",
+             "if (ram.game_mode != 0u) $S_play;", "the FIRQ's routine, which came in between, leaves it alone"),
+            ("$p = player_1_input_port; read_controls($to, $p);", "read_controls($to, 0u);", ""),
+            ("$p = player_2_input_port; $c = $to; read_controls($c, $p);", "$c = $to; read_controls($c, 1u);", ""),
+            ("$p = player_3_input_port; $c = $to; read_controls($c, $p);", "$c = $to; read_controls($c, 2u);", ""),
+            # (the place it read the fourth player's at stays in U, which the modes' routines hand on: a palette request
+            # that wants a job of the caller's looks for one there)
+            ("$p = player_4_input_port; $c = $to; read_controls($c, $p);",
+             "$p = 0x1F93u; $c = $to; read_controls($c, 3u);", ""),
+        ],
+        "read_controls": [("update_controls($to, port);", "update_controls($to, player_switches(player));", "")],
+        "update_controls": [("$now = ~read_inputs(port);", "$now = ~switches;", "")],
+        "demo_play": [("update_controls($to, ADDRESS(&$switches));", "update_controls($to, $switches);",
+                       "the demo's switches", 4)],
+        "test_menu_update": [("$p = io_read8(player_1_input_port); $b = $p & 0xCu;", "$b = player_switches(0u) & 0xCu;",
+                              "")],
+        "test_io_check_run": [("$p = player_1_input_port;", "$p = 0u;", "the first player"),
+                              ("$b = read_inputs($p);", "$b = player_switches($p);", "")],
+        "test_menu_open": [("copy_bytes($to, $from, 0x20u);", "copy_palette($to, $from, 0x20u);", "")],
+        "test_put_tile": [("io_write8(tiles, $tile);", "put_tile(tiles, $tile);", "")],
+        "palette_job_clear": [("fill_bytes($at, 0u, $n);", "clear_palette($at, $n);", "")],
+        "bonus_results_draw_box": [("copy_bytes($to, $from, 8u);", "copy_tiles($to, $from, 8u);", "")],
+        # the lines of layer A, each with its scroll: 0-255, a plain x
+        "dream_wave_straighten": [("fill_words(tile_chip_layer_a_x, 0x9601u, 0x100u);",
+                                   "uint16_t line = 0; line = 0u; do { set_line_scroll(line, 0x196u); line++; } "
+                                   "while (line != 0x100u);", "")],
+        "dream_wave_draw_lines": [("$at = tile_chip_layer_a_x;", "$at = 0u;", ""),
+                                  (_WAVE, "set_line_scroll($at, ($wave + 0x196u) & 0x1FFu); $at++;", "")],
+        "dream_wave_draw": [("$at = tile_chip_layer_a_x;", "$at = 0u;", ""),
+                            (_WAVE, "set_line_scroll($at, ($wave + 0x196u) & 0x1FFu); $at++;", "")],
+        "high_scores_wave_out": [
+            ("$at = WORD_VARIABLE(tile_chip_layer_a_x);", "uint16_t row = 0; row = 0u;", ""),
+            ("$at->value = ($scroll & ~0xFFu) | $low; $at = AFTER($at, 1);",
+             "set_line_scroll(row, (($scroll & 1u) << 8) | ($scroll >> 8)); row++;", "")],
+    },
+}

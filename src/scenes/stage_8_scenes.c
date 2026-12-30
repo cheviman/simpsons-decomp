@@ -12,14 +12,14 @@
 #include "game.h"
 
 /* Stage 8's opening: stops the sound, loads its colours and clears the screen. */
-void stage_8_start_set_up(uint16_t controls_port)
+void stage_8_start_set_up(uint16_t controls_source)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 
 	vector_queue_job(0u);
 	vector_queue_sound_always(0u);
 	ram.palette_request_kind = 1u;
-	vector_palette_request(controls_port, 0xE91u);
+	vector_palette_request(controls_source, 0xE91u);
 	vector_set_scroll_x(0xFFF0u);
 	ram.layer_b_scroll_x = 0u;
 	vector_set_scroll_y(0u);
@@ -42,15 +42,13 @@ void stage_8_start_show(void)
 
 	if (ram.layer_clear_pending != 0u)
 		return;
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	ram.map_scene = 0x8Du;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
 	vector_draw_layer_strips(0x26u, &ignored16, &ignored16_2);
 	vector_draw_layer_strips(0x126u, &default_object, &ignored16_2);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	scene_put_placement(default_object, 0x2Eu);
 	scene_put_placement(default_object, 0x2Fu);
 	object = scene_put_placement(default_object, 0x30u);
@@ -339,8 +337,7 @@ void stage_8_end_show(void)
 
 	if (ram.layer_clear_pending != 0u)
 		return;
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	ram.map_scene = 0x8Du;
 	ram.map_area = 2u;
 	vector_set_layer_modes();
@@ -348,8 +345,7 @@ void stage_8_end_show(void)
 	vector_draw_layer_strips(0x126u, &default_object, &ignored16_2);
 	object = scene_put_placement(default_object, 0x23u);
 	object->attributes = 0x10u;
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	vector_queue_sound(0x9600u);
 	ram.scene_wait = 0x30u;
 	ram.scene_state++;
@@ -375,8 +371,7 @@ void stage_8_end_switch_view(void)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	ram.layer_b_scroll_x = 0x120u;
 	ram.layer_b_last_scroll_x = 0x120u;
 	ram.layer_b_offset_x = 0u;
@@ -393,14 +388,12 @@ void stage_8_end_show_kind_13(void)
 	uint16_t default_object = 0, ignored16 = 0, ignored16_2 = 0;
 	uint16_t view_wait = 0;
 
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	view_wait = ram.scene_wait;
 	ram.scene_wait = view_wait - 1u;
 	if (view_wait != 1u)
 		return;
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	ram.layer_b_scroll_x = 0xFFF0u;
 	ram.layer_b_last_scroll_x = 0xFFF0u;
 	ram.layer_b_offset_x = 0u;
@@ -415,7 +408,7 @@ void stage_8_end_show_kind_13(void)
 
 /* The scene after stage 8's last boss: back where the fight ended, Maggie, Mr. Burns and the family: one
    player who played picked at random to get Maggie, the others walking in. */
-void stage_8_end_reunion(uint16_t controls_port)
+void stage_8_end_reunion(uint16_t controls_source)
 {
 	uint8_t bit = 0, blink_flags = 0, count = 0, present = 0, shifts = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, scroll_x = 0, scroll_y = 0, stop_offset = 0;
@@ -424,8 +417,7 @@ void stage_8_end_reunion(uint16_t controls_port)
 	uint16_t reunion_wait = 0, walker_spot_x = 0, walker_x = 0, walker_spot_y = 0, walker_y = 0, old_walker_x = 0, next_walker_x = 0, old_stop_offset = 0, taker_spot_x = 0, taker_x = 0, taker_spot_y = 0, taker_y = 0, stander_spot_x = 0, stander_x = 0, stander_spot_y = 0, stander_y = 0, old_stander_x = 0, next_stander_x = 0, extra_spot_x = 0, extra_x = 0, extra_spot_y = 0, extra_y = 0, old_extra_x = 0, next_extra_x = 0, old_extra_offset = 0, slow_spot_x = 0, slow_extra_x = 0, slow_spot_y = 0, slow_extra_y = 0, old_slow_offset = 0, slow_stop_offset = 0, maggie_spot_x = 0, maggie_x = 0, maggie_spot_y = 0, maggie_y = 0, spot_x = 0, spot_y = 0;
 	uint32_t kind_halfword = 0, kind_halfword_2 = 0, kind_halfword_3 = 0, kind_halfword_4 = 0;
 
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	reunion_wait = ram.scene_wait;
 	ram.scene_wait = reunion_wait - 1u;
 	if (reunion_wait != 1u)
@@ -447,18 +439,16 @@ void stage_8_end_reunion(uint16_t controls_port)
 	ram.layer_a_scroll_y = scroll_y;
 	ram.layer_b_scroll_y = scroll_y;
 	ram.palette_request_kind = 1u;
-	controls_port = vector_palette_request(controls_port, 0x880u);
+	controls_source = vector_palette_request(controls_source, 0x880u);
 	ram.palette_request_kind = 1u;
-	vector_palette_request(controls_port, 0xF8Eu);
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	vector_palette_request(controls_source, 0xF8Eu);
+	blank_screen();
 	ram.map_scene = 0x8Du;
 	ram.map_area = 1u;
 	vector_set_layer_modes();
 	vector_draw_layer_strips(0x2Cu, &ignored16, &ignored16_2);
 	vector_clear_layer_b();
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	shifts = ram.maggie_rescuer >> 4;
 	if (shifts != 0u)
 	{
@@ -677,8 +667,7 @@ void stage_8_end_run_family(uint16_t palette_job)
 	ram.map_scene = 0x8Du;
 	ram.map_area = 3u;
 	vector_set_layer_modes();
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	vector_draw_layer_strips(0x26u, &ignored16, &ignored16_2);
 	vector_draw_layer_strips(0x126u, &ignored16, &ignored16_2);
 	vector_clear_objects(&object_place, &sprite_place);
@@ -910,8 +899,7 @@ void stage_8_end_finish(void)
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint16_t finish_wait = 0;
 
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	finish_wait = ram.scene_wait;
 	ram.scene_wait = finish_wait - 1u;
 	if (finish_wait == 1u)

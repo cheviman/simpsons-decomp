@@ -22,7 +22,7 @@
 extern uint16_t leftover_y;
 
 /* attract/demo.c: the attract's demo: the recorded inputs played through the game */
-void attract_demo(uint16_t controls_port);
+void attract_demo(uint16_t controls_source);
 void demo_start(void);
 void demo_play(uint16_t palette_job);
 
@@ -38,21 +38,21 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place);
 struct sprite_entry *print_sprite_letter(struct sprite_entry *sprite, uint16_t letter_and_colour);
 void unused_print_sprite_code(uint16_t sprite_codes, struct sprite_entry *sprite);
 struct sprite_entry *put_sprite(struct sprite_entry *sprite, uint16_t colour);
-void attract_high_scores(uint16_t controls_port);
+void attract_high_scores(uint16_t controls_source);
 void high_scores_start(uint16_t palette_job);
 void high_scores_draw_background(void);
 void high_scores_show(uint16_t palette_job);
 void high_scores_close(uint16_t palette_job);
 
 /* attract/intro.c: the attract's opening and the family's profiles */
-void attract_opening(uint16_t controls_port);
+void attract_opening(uint16_t controls_source);
 void attract_opening_start(uint16_t palette_job);
 void attract_opening_zoom(void);
 void attract_opening_end(void);
 void attract_opening_end_start(void);
 void attract_opening_end_scroll(void);
 void attract_opening_end_wait(void);
-void attract_bart(uint16_t controls_port);
+void attract_bart(uint16_t controls_source);
 void attract_bart_scene_start(void);
 void attract_bart_scene_move(void);
 void attract_bart_scene_wait(void);
@@ -66,7 +66,7 @@ void attract_homer_scene_end(void);
 void attract_homer_profile_start(void);
 void attract_homer_profile_type(void);
 void attract_homer_profile_end(void);
-void attract_lisa(uint16_t controls_port);
+void attract_lisa(uint16_t controls_source);
 void attract_lisa_scene_start(void);
 void attract_lisa_scene_walk(void);
 void attract_lisa_scene_play(void);
@@ -74,7 +74,7 @@ void attract_lisa_profile_start(void);
 void attract_lisa_profile_type(void);
 void attract_lisa_profile_end(uint16_t palette_job);
 void attract_lisa_scene_animate(void);
-void attract_marge(uint16_t controls_port);
+void attract_marge(uint16_t controls_source);
 void attract_marge_scene_start(void);
 void attract_marge_scene_wait(void);
 void attract_marge_scene_pose(void);
@@ -90,7 +90,7 @@ void attract_leap_rise(void);
 void attract_leap_fall(void);
 void attract_leap_land(void);
 void attract_leap_end(void);
-void attract_last_screen(uint16_t controls_port);
+void attract_last_screen(uint16_t controls_source);
 void attract_last_screen_start(uint16_t palette_job);
 void attract_last_screen_wait(uint16_t palette_job);
 struct object *attract_profile_place(struct object *object, uint16_t picture);
@@ -108,13 +108,13 @@ uint16_t attract_draw_layer_b(void);
 void attract_reset_layers(void);
 
 /* attract/sequence.c: the attract mode: its scenes until a credit starts the game */
-void attract(uint16_t controls_port);
-void attract_opening_scene(uint16_t controls_port);
+void attract(uint16_t controls_source);
+void attract_opening_scene(uint16_t controls_source);
 void attract_clear_screen(void);
 void attract_wait_clear(void);
-void attract_opening_run(uint16_t controls_port);
+void attract_opening_run(uint16_t controls_source);
 void attract_next_scene(void);
-void attract_title(uint16_t controls_port);
+void attract_title(uint16_t controls_source);
 void attract_title_clear(void);
 void attract_title_wait(uint16_t palette_job);
 void attract_title_draw(uint16_t palette_job);
@@ -129,7 +129,7 @@ void coin_title_draw(void);
 void coin_title_blink(void);
 
 /* attract/warning.c: the attract's export warning (skipped in this set) */
-void attract_warning(uint16_t controls_port);
+void attract_warning(uint16_t controls_source);
 void warning_skip(uint16_t palette_job);
 void warning_start(uint16_t palette_job);
 void warning_first_page(void);
@@ -1715,11 +1715,11 @@ void check_players_out(void);
 struct player_counters *continue_screen(struct player_counters *countdown_address);
 
 /* game/game.c: the game mode's frame and its first phase */
-void game_mode_frame(uint16_t controls_port);
-void game_start_phase(uint16_t controls_port);
+void game_mode_frame(uint16_t controls_source);
+void game_start_phase(uint16_t controls_source);
 void game_start_clear(void);
 void game_start_palettes(uint16_t palette_job);
-uint32_t game_run_step(uint16_t controls_port);
+uint32_t game_run_step(uint16_t controls_source);
 uint16_t end_game(void);
 
 /* game/game_over.c: GAME OVER and the high score check */
@@ -1739,7 +1739,7 @@ void name_entry_rank_players(void);
 struct name_entry_slot *name_entry_edit_initials(struct name_entry_slot *entry, uint16_t name_entry_player);
 struct sprite_entry *name_entry_print_tall_letter(struct sprite_entry *sprite, uint16_t letter_and_colour);
 void name_entry_draw_picture(uint16_t column_and_picture);
-void name_entry_phase(uint16_t controls_port);
+void name_entry_phase(uint16_t controls_source);
 void name_entry_start(uint16_t palette_job);
 void name_entry_run(void);
 void name_entry_end(void);
@@ -1753,10 +1753,10 @@ void insert_high_score(uint8_t place);
 uint32_t check_skip(uint8_t wait);
 
 /* game/start.c: the game's start: the four portraits the players join on */
-void step_portraits(uint16_t controls_port);
+void step_portraits(uint16_t controls_source);
 void portraits_start(uint16_t palette_job);
-void portraits_run(uint16_t controls_port);
-void portraits_wait(uint16_t controls_port);
+void portraits_run(uint16_t controls_source);
+void portraits_wait(uint16_t controls_source);
 void portraits_end(void);
 
 /* objects/bank_entries.c: each object bank's jump table: the handlers the object lists' dispatchers and the enemies' actions reach */
@@ -3029,23 +3029,23 @@ void player_team_together(struct object *player);
 void player_set_animation(uint16_t carry_offsets, struct object *player, uint8_t base_animation);
 
 /* scenes/ending.c: the ending */
-void ending(uint16_t controls_port);
+void ending(uint16_t controls_source);
 void ending_set_up(uint16_t palette_job);
 void ending_show_family(void);
 void ending_roll_credits(void);
 void ending_toss(void);
 void ending_catch(void);
-void ending_fade_start(uint16_t controls_port);
+void ending_fade_start(uint16_t controls_source);
 void ending_fade(uint16_t palette_job);
 uint32_t ending_scroll_up(void);
-uint16_t ending_staff_roll(uint16_t controls_port);
+uint16_t ending_staff_roll(uint16_t controls_source);
 void ending_family_animations(void);
 uint32_t ending_tossed_rise(void);
 void ending_family_float(void);
 struct object *ending_put_placement(uint8_t record_number);
-void step_ending(uint16_t controls_port);
+void step_ending(uint16_t controls_source);
 void ending_setup(void);
-void ending_run(uint16_t controls_port);
+void ending_run(uint16_t controls_source);
 void ending_end(void);
 
 /* scenes/game_start_portraits.c: the game start's four portraits */
@@ -3077,17 +3077,17 @@ void stage_7_scene_move_chain(void);
 void stage_7_scene_chain_done(void);
 struct object *stage_7_scene_put_link(uint16_t new_object, uint8_t record_number);
 uint16_t stage_7_scene_new_object(void);
-uint16_t stage_7_end_set_up(uint16_t controls_port);
-uint16_t stage_7_end_show(uint16_t controls_port);
+uint16_t stage_7_end_set_up(uint16_t controls_source);
+uint16_t stage_7_end_show(uint16_t controls_source);
 void stage_7_end_board(uint16_t default_object);
 void stage_7_end_take_off(void);
-uint16_t stage_7_end_slow_down(uint16_t controls_port);
-uint16_t stage_7_end_finish(uint16_t controls_port);
+uint16_t stage_7_end_slow_down(uint16_t controls_source);
+uint16_t stage_7_end_finish(uint16_t controls_source);
 uint16_t stage_7_end_zoom_riders(void);
 uint16_t stage_7_end_move_riders(void);
 
 /* scenes/stage_8_scenes.c: stage 8's opening and the scene after its last boss */
-void stage_8_start_set_up(uint16_t controls_port);
+void stage_8_start_set_up(uint16_t controls_source);
 void stage_8_start_show(void);
 void stage_8_start_descend(void);
 void stage_8_start_stop(void);
@@ -3107,7 +3107,7 @@ void stage_8_end_show(void);
 void stage_8_end_hold(void);
 void stage_8_end_switch_view(void);
 void stage_8_end_show_kind_13(void);
-void stage_8_end_reunion(uint16_t controls_port);
+void stage_8_end_reunion(uint16_t controls_source);
 void stage_8_end_run_family(uint16_t palette_job);
 void stage_8_end_actor_rest(void);
 void stage_8_end_walker(struct object *object);
@@ -3130,22 +3130,22 @@ void unused_stage_8_end_blink(void);
 
 /* scenes/stage_ends.c: the bank's jump table, then the scripted scenes at the ends of stages 1, 2, 5 and 6 and after bonus 2 */
 void stage_1_end(void);
-void stage_2_end(uint16_t controls_port);
-void stage_5_end(uint16_t controls_port);
-void post_bonus_2_scene(uint16_t controls_port);
+void stage_2_end(uint16_t controls_source);
+void stage_5_end(uint16_t controls_source);
+void post_bonus_2_scene(uint16_t controls_source);
 void stage_7_scene(void);
-uint16_t stage_7_end(uint16_t controls_port);
-void stage_8_end(uint16_t controls_port);
+uint16_t stage_7_end(uint16_t controls_source);
+void stage_8_end(uint16_t controls_source);
 void dream_wave_draw(void);
-void stage_8_start(uint16_t controls_port);
-void stage_6_end(uint16_t controls_port);
-void stage_6_wake(uint16_t controls_port);
+void stage_8_start(uint16_t controls_source);
+void stage_6_end(uint16_t controls_source);
+void stage_6_wake(uint16_t controls_source);
 void stage_1_end_start(void);
 void stage_1_end_put_police_car(void);
 void stage_1_end_move_police_car(void);
 void stage_1_end_wait(void);
 void stage_1_end_car_sound(void);
-void scene_clear(uint16_t controls_port);
+void scene_clear(uint16_t controls_source);
 void stage_2_end_set_up(void);
 void stage_end_jump_away(void);
 void stage_end_put_jumpers(uint16_t default_object);
@@ -3158,30 +3158,30 @@ void stage_2_end_show_area_3(void);
 void stage_2_end_put_players(uint16_t default_object);
 void stage_2_end_players_look_around(uint16_t palette_job);
 void scene_end(void);
-void stage_5_end_set_up(uint16_t controls_port);
-void stage_5_end_show_players(uint16_t controls_port);
-void stage_end_show_players(uint16_t controls_port);
+void stage_5_end_set_up(uint16_t controls_source);
+void stage_5_end_show_players(uint16_t controls_source);
+void stage_end_show_players(uint16_t controls_source);
 void stage_5_end_fade(uint16_t palette_job);
 void stage_5_end_finish(void);
 void stage_6_end_start(void);
-void stage_6_end_effect(uint16_t controls_port);
+void stage_6_end_effect(uint16_t controls_source);
 void stage_6_end_finish(void);
-void stage_6_wake_set_up(uint16_t controls_port);
-void stage_6_wake_show_players(uint16_t controls_port);
+void stage_6_wake_set_up(uint16_t controls_source);
+void stage_6_wake_show_players(uint16_t controls_source);
 void stage_6_wake_start(void);
 void stage_6_wake_wave(void);
-void post_bonus_2_scene_set_up(uint16_t controls_port);
+void post_bonus_2_scene_set_up(uint16_t controls_source);
 void post_bonus_2_scene_show(uint16_t scene_steps);
 void post_bonus_2_scene_wait(void);
 void post_bonus_2_scene_pan(void);
 void post_bonus_2_scene_finish(void);
 
 /* scenes/story_1.c: story 1: the opening */
-void story_1(uint16_t controls_port);
+void story_1(uint16_t controls_source);
 void story_1_set_up_street(uint16_t palette_job);
 void story_1_street(uint16_t palette_job);
 void story_1_redraw(void);
-void story_1_rise(uint16_t controls_port);
+void story_1_rise(uint16_t controls_source);
 void story_1_rise_start(void);
 void story_1_rise_slow_down(uint16_t palette_job);
 void story_1_rise_coast(void);
@@ -3323,13 +3323,13 @@ void bonus_1_run(void);
 void bonus_1_end_phase(void);
 
 /* stages/bonus_2.c: bonus stage 2 */
-void step_bonus_2(uint16_t controls_port);
+void step_bonus_2(uint16_t controls_source);
 void bonus_2_setup(void);
 void bonus_2_draw(void);
 void bonus_2_intro_phase(void);
 void bonus_2_run(void);
 void bonus_2_wait(void);
-void bonus_2_end_phase(uint16_t controls_port);
+void bonus_2_end_phase(uint16_t controls_source);
 
 /* stages/rank.c: the game's rank (direct page 61) and the HURRY UP's timer */
 void rank_update(void);
@@ -3343,9 +3343,9 @@ void hurry_up_timer(void);
 void set_spawn_level(void);
 
 /* stages/scroll.c: the camera, the stages' scrolling and the screen shake */
-uint16_t stage_scroll(uint16_t controls_port);
+uint16_t stage_scroll(uint16_t controls_source);
 uint16_t stage_follow_camera(void);
-uint16_t cemetery_scroll_update(uint16_t controls_port);
+uint16_t cemetery_scroll_update(uint16_t controls_source);
 void cemetery_scroll_start(void);
 void cemetery_scroll_speed_up(void);
 void cemetery_scroll_cruise(void);
@@ -3360,10 +3360,10 @@ void stage_7_next_part(void);
 void stage_7_scroll_end(void);
 void stage_scroll_none(void);
 void story_1_scroll(void);
-uint16_t screen_shake(uint16_t controls_port);
+uint16_t screen_shake(uint16_t controls_source);
 void screen_shake_none(void);
-uint16_t screen_shake_by_kind(uint16_t controls_port);
-uint16_t screen_shake_advance(uint16_t controls_port);
+uint16_t screen_shake_by_kind(uint16_t controls_source);
+uint16_t screen_shake_advance(uint16_t controls_source);
 uint16_t camera_update(void);
 uint16_t camera_check_x(uint16_t entry, uint16_t entry_data);
 void camera_stop_at_x(uint16_t check);
@@ -3411,9 +3411,9 @@ void resume_stage_music(void);
 void play_scene_music(uint16_t music_by_scene);
 
 /* stages/stage_1.c: stage 1, downtown Springfield */
-uint32_t step_stage_1(uint16_t controls_port, uint32_t left_caller);
+uint32_t step_stage_1(uint16_t controls_source, uint32_t left_caller);
 void stage_1_setup(void);
-void stage_1_title(uint16_t controls_port);
+void stage_1_title(uint16_t controls_source);
 uint32_t stage_1_begin(uint16_t palette_job, uint32_t left_caller);
 void stage_1_opening(void);
 uint32_t stage_1_play(uint32_t left_caller);
@@ -3422,20 +3422,20 @@ uint32_t stage_1_exit(uint32_t left_caller);
 uint32_t stage_1_end_phase(uint32_t left_caller);
 
 /* stages/stage_2.c: stage 2, Krustyland */
-uint32_t step_stage_2(uint16_t controls_port, uint32_t left_caller);
+uint32_t step_stage_2(uint16_t controls_source, uint32_t left_caller);
 void stage_2_setup(void);
-void stage_2_title(uint16_t controls_port);
+void stage_2_title(uint16_t controls_source);
 uint32_t stage_2_begin(uint16_t palette_job, uint32_t left_caller);
 void stage_2_opening(void);
 uint32_t stage_2_play(uint32_t left_caller);
 void stage_2_after_boss(void);
 void stage_2_closing_scene(void);
-void stage_2_end_phase(uint16_t controls_port);
+void stage_2_end_phase(uint16_t controls_source);
 
 /* stages/stage_3.c: stage 3: the forest, then the Springfield Discount Cemetery */
-uint32_t step_stage_3_forest(uint16_t controls_port);
+uint32_t step_stage_3_forest(uint16_t controls_source);
 void stage_3_forest_setup(void);
-void stage_3_forest_title(uint16_t controls_port);
+void stage_3_forest_title(uint16_t controls_source);
 uint32_t stage_3_forest_begin(uint16_t palette_job, uint32_t left_caller);
 void stage_3_forest_opening(void);
 uint32_t stage_3_forest_play(uint32_t left_caller);
@@ -3444,7 +3444,7 @@ void stage_3_forest_over(void);
 uint32_t stage_3_forest_exit(uint32_t left_caller);
 uint32_t stage_3_forest_end_phase(void);
 uint32_t stage_3_forest_end_phase_tail(uint16_t subphase_and_countdown);
-uint32_t step_stage_3_cemetery(uint16_t controls_port, uint32_t left_caller);
+uint32_t step_stage_3_cemetery(uint16_t controls_source, uint32_t left_caller);
 void stage_3_cemetery_setup(void);
 uint32_t stage_3_cemetery_begin(uint16_t palette_job, uint32_t left_caller);
 void stage_3_cemetery_opening(void);
@@ -3454,9 +3454,9 @@ uint32_t stage_3_cemetery_exit(uint32_t left_caller);
 uint32_t stage_3_cemetery_end_phase(uint32_t left_caller);
 
 /* stages/stage_4.c: stage 4, Moe's Tavern */
-uint32_t step_stage_4(uint16_t controls_port, uint32_t left_caller);
+uint32_t step_stage_4(uint16_t controls_source, uint32_t left_caller);
 void stage_4_setup(void);
-void stage_4_title(uint16_t controls_port);
+void stage_4_title(uint16_t controls_source);
 uint32_t stage_4_begin(uint16_t palette_job, uint32_t left_caller);
 void stage_4_opening(void);
 uint32_t stage_4_play(uint32_t left_caller);
@@ -3465,33 +3465,33 @@ uint32_t stage_4_exit(uint32_t left_caller);
 uint32_t stage_4_end_phase(uint32_t left_caller);
 
 /* stages/stage_5.c: stage 5, Springfield Butte */
-uint32_t step_stage_5(uint16_t controls_port, uint32_t left_caller);
+uint32_t step_stage_5(uint16_t controls_source, uint32_t left_caller);
 void stage_5_setup(void);
-void stage_5_title(uint16_t controls_port);
+void stage_5_title(uint16_t controls_source);
 uint32_t stage_5_begin(uint16_t palette_job, uint32_t left_caller);
 void stage_5_opening(void);
 uint32_t stage_5_play(uint32_t left_caller);
 void stage_5_over(void);
 uint32_t stage_5_exit(uint32_t left_caller);
 void stage_5_closing_scene(void);
-void stage_5_end_phase(uint16_t controls_port);
+void stage_5_end_phase(uint16_t controls_source);
 
 /* stages/stage_6.c: stage 6, Dreamland */
-uint32_t step_stage_6(uint16_t controls_port, uint32_t left_caller);
+uint32_t step_stage_6(uint16_t controls_source, uint32_t left_caller);
 void stage_6_setup(void);
-void stage_6_title(uint16_t controls_port);
+void stage_6_title(uint16_t controls_source);
 uint32_t stage_6_begin(uint16_t palette_job, uint32_t left_caller);
 void stage_6_opening(void);
 uint32_t stage_6_play(uint32_t left_caller);
 void stage_6_over(void);
 uint32_t stage_6_exit(uint32_t left_caller);
-void stage_6_closing_scene(uint16_t controls_port);
-void stage_6_end_phase(uint16_t controls_port);
+void stage_6_closing_scene(uint16_t controls_source);
+void stage_6_end_phase(uint16_t controls_source);
 
 /* stages/stage_7.c: stage 7, Channel 6 */
-uint32_t step_stage_7(uint16_t controls_port, uint32_t left_caller);
+uint32_t step_stage_7(uint16_t controls_source, uint32_t left_caller);
 void stage_7_setup(void);
-void stage_7_title(uint16_t controls_port);
+void stage_7_title(uint16_t controls_source);
 uint32_t stage_7_begin(uint16_t palette_job, uint32_t left_caller);
 uint32_t stage_7_begin_scene(uint16_t palette_job, uint32_t left_caller);
 void stage_7_opening(void);
@@ -3499,13 +3499,13 @@ uint32_t stage_7_play(uint32_t left_caller);
 void stage_7_over(void);
 uint32_t stage_7_exit(uint32_t left_caller);
 uint32_t stage_7_closing_scene(uint32_t left_caller);
-uint32_t stage_7_end_phase(uint16_t controls_port, uint32_t left_caller);
+uint32_t stage_7_end_phase(uint16_t controls_source, uint32_t left_caller);
 
 /* stages/stage_8.c: stage 8, the Springfield Nuclear Power Plant */
-uint32_t step_stage_8(uint16_t controls_port, uint32_t left_caller);
+uint32_t step_stage_8(uint16_t controls_source, uint32_t left_caller);
 void stage_8_setup(void);
-void stage_8_title(uint16_t controls_port);
-void stage_8_entrance(uint16_t controls_port);
+void stage_8_title(uint16_t controls_source);
+void stage_8_entrance(uint16_t controls_source);
 uint32_t stage_8_begin(uint16_t palette_job, uint32_t left_caller);
 void stage_8_opening(void);
 uint32_t stage_8_play(uint32_t left_caller);
@@ -3517,7 +3517,7 @@ void stage_8_over(void);
 uint32_t stage_8_exit(uint32_t left_caller);
 uint32_t stage_8_closing_scene(uint32_t left_caller);
 uint32_t stage_8_objects_wait(uint32_t left_caller);
-uint32_t stage_8_end_phase(uint16_t controls_port, uint32_t left_caller);
+uint32_t stage_8_end_phase(uint16_t controls_source, uint32_t left_caller);
 
 /* stages/stage_events.c: the stage events: holding the scroll, the waves of enemies */
 void cleared_wave_start(struct object *object);
@@ -3530,19 +3530,19 @@ void enemy_waves_next(struct object *object);
 void enemy_waves_end(struct object *object);
 
 /* stages/story_steps.c: the story steps */
-void step_story_1(uint16_t controls_port);
+void step_story_1(uint16_t controls_source);
 void story_1_start(void);
 void story_1_wait_layers(void);
-void story_1_run(uint16_t controls_port);
+void story_1_run(uint16_t controls_source);
 void step_story_2(void);
 void step_story_3(void);
 void step_story_4(void);
 
 /* stages/title_cards.c: the stages' title cards */
-void stage_title_card(uint16_t controls_port);
+void stage_title_card(uint16_t controls_source);
 void stage_start_colour_cycles(uint16_t palette_job);
 void title_card_none(uint16_t palette_job);
-void stage_1_title_card(uint16_t controls_port);
+void stage_1_title_card(uint16_t controls_source);
 void stage_1_title_sound(void);
 void stage_8_title_sound(void);
 void stage_7_title_sound(void);
@@ -3554,30 +3554,30 @@ void stage_3_title_picture_sound(void);
 void stage_4_title_picture_sound(void);
 void stage_2_title_picture_sound(void);
 void title_card_count_frames(void);
-void stage_2_title_card(uint16_t controls_port);
+void stage_2_title_card(uint16_t controls_source);
 void stage_2_title_show(uint16_t palette_job);
-void stage_3_title_card(uint16_t controls_port);
+void stage_3_title_card(uint16_t controls_source);
 void stage_3_title_ready_screen(void);
 void stage_3_title_show(uint16_t palette_job);
-void stage_4_title_card(uint16_t controls_port);
+void stage_4_title_card(uint16_t controls_source);
 void stage_4_title_show(uint16_t palette_job);
-void stage_5_title_card(uint16_t controls_port);
+void stage_5_title_card(uint16_t controls_source);
 void stage_5_title_ready_screen(void);
 void stage_5_title_show(uint16_t palette_job);
-void stage_6_title_card(uint16_t controls_port);
+void stage_6_title_card(uint16_t controls_source);
 void stage_6_title_show(uint16_t palette_job);
-void stage_7_title_card(uint16_t controls_port);
+void stage_7_title_card(uint16_t controls_source);
 void stage_7_title_show(uint16_t palette_job);
 void stage_7_title_second_picture(void);
-void stage_8_title_card(uint16_t controls_port);
+void stage_8_title_card(uint16_t controls_source);
 void stage_8_title_show(uint16_t palette_job);
-void title_card_end(uint16_t controls_port);
+void title_card_end(uint16_t controls_source);
 struct object *title_card_put_picture(uint8_t record_number);
 void title_card_set_up_screen(void);
 void title_card_load_palettes(uint16_t palette_job);
 void start_player_colour_cycles(uint16_t palette_job);
 
-/* system/boot.c: the reset: the board set up, the RAM and ROM checks, the main loop that runs the jobs */
+/* system/boot.c: the start: the screen set up, the RAM and ROM checks, the main loop that runs the jobs */
 void boot(void);
 void ignore_interrupt(void);
 void apply_settings(void);
@@ -3586,12 +3586,8 @@ uint32_t check_work_ram(void);
 void ram_rom_check(void);
 void set_check_colours(void);
 void print_rom_sum(uint16_t place, uint8_t bad);
-uint16_t test_ram_words(uint16_t count, uint16_t start);
-uint16_t test_ram_bytes(uint16_t count, uint16_t start);
 void add_bank_bytes(void);
 void add_fixed_bytes(uint16_t start, uint16_t count);
-void add_rom_bytes(uint16_t start, uint16_t count);
-void BOARD_ORIGINAL(add_rom_bytes)(uint16_t start, uint16_t count);
 uint16_t print_check_result(uint16_t place, uint8_t bad);
 void ask_sound_cpu_check(uint16_t *p_wait_left, uint16_t *p_answer);
 uint16_t read_sound_rom_sum(void);
@@ -3605,37 +3601,24 @@ void eeprom_reset_settings(void);
 uint16_t eeprom_verify(void);
 void eeprom_load_settings(void);
 uint16_t eeprom_read_byte(uint8_t cell);
-uint16_t eeprom_write(uint16_t cell);
-uint16_t eeprom_read(uint8_t cell);
-void eeprom_send_unlock(void);
-void eeprom_send_write(void);
-void eeprom_send_address(void);
-void eeprom_send_data(void);
-void eeprom_deselect(void);
-void eeprom_wait_ready(void);
-uint16_t eeprom_send_lock(void);
-void eeprom_send_read(void);
-void eeprom_receive_data(void);
-void unused_eeprom_send_ones(void);
-void eeprom_delay(void);
 void eeprom_write_defaults(uint16_t *p_signals, uint16_t *p_cell);
 void eeprom_write_sum(uint16_t *p_signals, uint16_t *p_cell);
 void eeprom_sum(void);
 
-/* system/inputs.c: the coin slots, the credits and the players' controls, read at each IRQ */
+/* system/inputs.c: the coin slots, the credits and the players' controls, read at each frame */
 uint32_t coin_inserted(uint8_t coin_bit);
 void add_coin(struct coin_slot *slot);
-void read_controls(uint16_t controls, uint16_t port);
-void update_controls(struct player_input *controls, uint16_t port);
+void read_controls(uint16_t controls, uint8_t player);
+void update_controls(struct player_input *controls, uint8_t switches);
 
-/* system/interrupts.c: the IRQ's handler (the K052109's, at VBLANK: the inputs, the coin counters, the jobs) and the FIRQ's (the sprite DMA's) */
-void irq_handler(void);
+/* system/interrupts.c: the game's own code of each frame (the inputs, the coin counters, the scrolls, the jobs) and what follows the screen's taking the sprites */
+void run_frame(void);
 void test_mode(uint8_t scroll_fraction_left);
 void test_mode_start(void);
 void test_mode_run(uint8_t scroll_fraction_left);
-void firq_handler(void);
+void sprites_taken(void);
 
-/* system/jobs.c: the queues: the main loop's jobs and the sound commands for the Z80, and the jobs themselves */
+/* system/jobs.c: the queues: the main loop's jobs and the sound commands, and the jobs themselves */
 void queue_job(uint16_t job);
 uint32_t queue_sound(uint16_t command);
 void queue_sound_unless_attract(uint16_t command);
@@ -3832,8 +3815,6 @@ uint16_t test_rom_check_sum_sprites(void);
 uint16_t test_rom_check_6g(uint16_t menu_line);
 uint16_t test_rom_check_7g(uint16_t menu_line);
 void test_rom_check_done(void);
-void test_sum_tile_rom(uint16_t *p_sum, uint16_t *p_output_and_rom_byte);
-uint16_t test_sum_sprite_rom(uint16_t sum);
 uint16_t test_check_rom_sum(uint16_t sum);
 uint16_t test_print_rom_ok(uint16_t sum, uint16_t place);
 uint16_t test_print_rom_bad(uint16_t sum, uint16_t place);
@@ -3880,7 +3861,7 @@ uint16_t find_layer_a_block(void);
 uint16_t find_layer_b_block(void);
 void set_area_tile_banks(void);
 
-/* video/clear.c: clearing the K052109's three tile layers and the sprite RAM */
+/* video/clear.c: clearing the three tile layers and the sprites */
 void clear_tile_layers(void);
 void clear_layer_a(void);
 void clear_layer_b(void);

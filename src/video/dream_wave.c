@@ -14,7 +14,14 @@
 /* The dream's wave: sets every line's x scroll back to straight. */
 void dream_wave_straighten(void)
 {
-	fill_words(tile_chip_layer_a_x, 0x9601u, 0x100u);
+	uint16_t line = 0;
+
+	line = 0u;
+	do
+	{
+		set_line_scroll(line, 0x196u);
+		line++;
+	} while (line != 0x100u);
 }
 
 /* The dream's wave: straight lines, line scroll on, the wave's size 0 (no scenario reaches it). */
@@ -25,7 +32,7 @@ void dream_wave_start(void)
 	ram.bonus_title_frames = 0u;
 	ram.dream_wave_size = 0u;
 	ram.dream_wave_phase = 0u;
-	io_write8(tile_chip_scroll_control, 3u);
+	scroll_layer_a_by_lines(1u);
 	ram.dream_wave_step++;
 }
 
@@ -75,7 +82,7 @@ void dream_wave_start_full(void)
 {
 	ram.dream_wave_phase = 0u;
 	ram.dream_wave_size = 0xC0u;
-	io_write8(tile_chip_scroll_control, 3u);
+	scroll_layer_a_by_lines(1u);
 	ram.dream_wave_hold_frames = 0x40u;
 	ram.dream_wave_step++;
 }
@@ -98,7 +105,6 @@ void dream_wave_hold(void)
 void dream_wave_shrink(void)
 {
 	uint8_t size = 0, size_2 = 0;
-	uint8_t previous_line_scroll_mode = 0;
 
 	size = ram.dream_wave_size;
 	dream_wave_draw_lines(size);
@@ -109,8 +115,7 @@ void dream_wave_shrink(void)
 		dream_wave_done();
 		return;
 	}
-	previous_line_scroll_mode = io_read8(tile_chip_scroll_control);
-	io_write8(tile_chip_scroll_control, 0u);
+	scroll_layer_a_by_lines(0u);
 	ram.dream_wave_step++;
 	dream_wave_done();
 }
@@ -124,18 +129,18 @@ void dream_wave_done(void)
    the given size; the wave moves 2 a frame. */
 void dream_wave_draw_lines(uint8_t size)
 {
-	uint16_t line_scroll = 0, line_wave_offset = 0;
+	uint16_t line = 0, line_wave_offset = 0;
 	uint8_t lines_left_before = 0;
 
 	ram.dream_wave_line_size = size;
 	ram.dream_wave_line = 0u;
-	line_scroll = tile_chip_layer_a_x;
+	line = 0u;
 	do
 	{
 		line_wave_offset = ((uint8_t)((uint32_t)(ram.dream_wave_line + ram.dream_wave_phase) << 1) << 8) | ram.dream_wave_line_size;
 		line_wave_offset = wave_sine(line_wave_offset);
-		set_line_scroll(line_scroll, ((uint8_t)(line_wave_offset + 0x196u) << 8) | (((uint16_t)(line_wave_offset + 0x196u) >> 8) & 1u));
-		line_scroll += 2u;
+		set_line_scroll(line, (line_wave_offset + 0x196u) & 0x1FFu);
+		line++;
 		lines_left_before = ram.dream_wave_line;
 		ram.dream_wave_line = lines_left_before - 1u;
 	} while (lines_left_before != 1u);

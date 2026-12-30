@@ -11,7 +11,7 @@
  */
 #include "game.h"
 
-/* In the IRQ: marks a column of each tile layer to draw when its scroll x crossed 8 pixels since last
+/* At each frame: marks a column of each tile layer to draw when its scroll x crossed 8 pixels since last
    frame, a row when its scroll y did (and the floor map's, from the floor layer), then draws the marked
    ones, one column and one row a frame unless draw_all_layer_edges is set. */
 void draw_scrolled_layer_edges(void)
@@ -193,7 +193,7 @@ void draw_layer_columns(uint16_t layer_and_columns, uint16_t *p_layer_map, uint1
 	} while (columns_to_go != 0u);
 	MAP_OFFSET(LAYER_MAP(layer_map)->offset_x)->value = 0u;
 	ram.window_bank = saved_window_bank;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	*p_layer_map = layer_map;
 }
 
@@ -227,8 +227,8 @@ void draw_layer_columns_with_floor_map(uint16_t layer_and_columns)
 	MAP_OFFSET(LAYER_MAP(layer_map)->offset_x)->value = 0u;
 }
 
-/* Draws a picture of tiles (tile_pictures) into the tile RAM in its colour, or, with bit 7 of the
-   number, blank tiles over its place. */
+/* Draws a picture of tiles (tile_pictures) into the tiles in its colour, or, with bit 7 of the number,
+   blank tiles over its place. */
 void draw_tile_picture(uint8_t picture_number)
 {
 	uint8_t colour = 0, tile = 0;
@@ -244,7 +244,7 @@ void draw_tile_picture(uint8_t picture_number)
 	}
 	tile_picture_entry = TILE_PICTURE_ENTRY(places + (picture_number & 0x7Fu) * 0x2u);
 	ram.window_bank = TILE_PICTURE_PLACE(tile_picture_entry)->bank;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	place_at = tile_picture_entry + 1u;
 	place = TILE_PICTURE_PLACE(place_at - 0x1u)->tiles;
 	width_at = TILE_PICTURE_PLACE(place_at - 0x1u)->picture;
@@ -276,9 +276,8 @@ void draw_tile_picture(uint8_t picture_number)
 	} while (rows_left_before != 1u);
 }
 
-/* For a tile layer's column at its scroll x: its place in the tile RAM, the floor map's column, the
-   map's cell at that x and the scroll y (the area's bank switched in and kept), and the tile's column in
-   the block. */
+/* For a tile layer's column at its scroll x: its tiles' place, the floor map's column, the map's cell at
+   that x and the scroll y (the area's bank switched in and kept), and the tile's column in the block. */
 void find_layer_column(uint8_t layer, uint16_t *p_map_cell, uint16_t *p_tile_place, uint16_t *p_strip_and_block_column)
 {
 	uint8_t scene_number = 0, scroll_y_low = 0, strip_column = 0;
@@ -310,7 +309,7 @@ void find_layer_column(uint8_t layer, uint16_t *p_map_cell, uint16_t *p_tile_pla
 	scene_area = SCENE_AREA_LIST(area_lists + (int8_t)(scene_number << 1)) + (int8_t)(ram.map_area << 2);
 	ram.map_bank = SCENE_AREA(scene_area)->bank;
 	ram.window_bank = SCENE_AREA(scene_area)->bank;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	map_strips = SCENE_AREA(scene_area)->address;
 	map_scroll_x = SCROLL_AXIS(LAYER_MAP(layer_map)->scroll_x)->position;
 	map_edge_x = map_scroll_x + MAP_OFFSET(LAYER_MAP(layer_map)->offset_x)->value;
@@ -330,9 +329,9 @@ void find_layer_column(uint8_t layer, uint16_t *p_map_cell, uint16_t *p_tile_pla
 	*p_map_cell = map_cell;
 }
 
-/* For a tile layer's row at its scroll y: its place in the tile RAM, the floor map's row, the map's cell
-   at that y and the scroll x (the area's bank switched in and kept), the step to the next strip, and the
-   tile's row in the block. */
+/* For a tile layer's row at its scroll y: its tiles' place, the floor map's row, the map's cell at that
+   y and the scroll x (the area's bank switched in and kept), the step to the next strip, and the tile's
+   row in the block. */
 void find_layer_row(uint8_t layer, uint16_t *p_map_cell, uint16_t *p_tile_place, uint16_t *p_strip_and_block_row)
 {
 	uint8_t scene_number = 0, strip_index = 0, tile_offset_high = 0, tile_offset_low = 0;
@@ -362,7 +361,7 @@ void find_layer_row(uint8_t layer, uint16_t *p_map_cell, uint16_t *p_tile_place,
 	scene_area = SCENE_AREA_LIST(area_lists + (int8_t)(scene_number << 1)) + (int8_t)(ram.map_area << 2);
 	ram.map_bank = SCENE_AREA(scene_area)->bank;
 	ram.window_bank = SCENE_AREA(scene_area)->bank;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	map_strips = SCENE_AREA(scene_area)->address;
 	map_scroll_x = SCROLL_AXIS(LAYER_MAP(layer_map)->scroll_x)->position;
 	strip_index = (map_scroll_x >> 8) << 1;
@@ -386,7 +385,7 @@ void find_layer_row(uint8_t layer, uint16_t *p_map_cell, uint16_t *p_tile_place,
 	*p_strip_and_block_row = (row_edge_y & ~0xFFu) | (((uint8_t)row_edge_y >> 1) & 0xCu);
 }
 
-/* Draws a column of a map block's 4 x 4 tiles down the tile RAM, with the block's colour. */
+/* Draws a column of a map block's 4 x 4 tiles down the tiles, with the block's colour. */
 uint16_t draw_block_column(uint16_t block, uint16_t tile_place, uint8_t block_column)
 {
 	uint8_t colour = 0, tile = 0;
@@ -409,7 +408,7 @@ uint16_t draw_block_column(uint16_t block, uint16_t tile_place, uint8_t block_co
 	return tile_place;
 }
 
-/* Draws a row of a map block's 4 x 4 tiles across the tile RAM, with the block's colour. */
+/* Draws a row of a map block's 4 x 4 tiles across the tiles, with the block's colour. */
 uint16_t draw_block_row(uint16_t block, uint16_t tile_place, uint8_t block_row)
 {
 	uint8_t colour = 0, tile = 0;
@@ -479,8 +478,8 @@ uint16_t copy_block_floor_row(uint16_t block, struct floor_map_cell *floor_place
 	return ADDRESS(floor_place);
 }
 
-/* Draws a column of 8 map blocks (256 pixels) of tiles down the tile RAM from the map's cells, wrapping
-   at the tile RAM's bottom. */
+/* Draws a column of 8 map blocks (256 pixels) of tiles down the tiles from the map's cells, wrapping at
+   the layer's bottom. */
 uint16_t draw_map_column(uint16_t tile_place, uint8_t block_column)
 {
 	uint8_t block_column_2 = 0, next_scroll_low = 0, wrapped = 0;
@@ -494,7 +493,7 @@ uint16_t draw_map_column(uint16_t tile_place, uint8_t block_column)
 	do
 	{
 		ram.window_bank = ram.map_bank;
-		set_lines(ram.window_bank);
+		select_data_bank(ram.window_bank);
 		map_word = LAYER_MAP_CELL(map_cell);
 		ram.column_map_cell = map_cell;
 		block_number = (((map_word >> 8) & 3u) << 8) | (uint8_t)map_word;
@@ -517,24 +516,21 @@ uint16_t draw_map_column(uint16_t tile_place, uint8_t block_column)
 }
 
 /* Fills a column of the floor map from 8 map blocks' floor patterns (256 pixels), wrapping at its 32nd
-   row, with the board's sprite RAM view switched in meanwhile. */
+   row. */
 void fill_floor_map_column(uint8_t block_column)
 {
-	uint8_t block_column_2 = 0, control = 0, next_scroll_low = 0, wrapped = 0;
+	uint8_t block_column_2 = 0, next_scroll_low = 0, wrapped = 0;
 	uint16_t block = 0, floor_place = 0, map_cell = 0;
 	uint8_t blocks_left_before = 0;
 	uint16_t map_word = 0, drawn_scroll = 0, next_scroll = 0;
 
 	map_cell = leftover_y;
-	control = ram.board_control | 2u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	ram.block_tile_column = block_column;
 	ram.map_column_blocks_left = 8u;
 	do
 	{
 		ram.window_bank = ram.map_bank;
-		set_lines(ram.window_bank);
+		select_data_bank(ram.window_bank);
 		map_word = LAYER_MAP_CELL(map_cell);
 		ram.column_map_cell = map_cell;
 		block = find_map_block(map_word);
@@ -554,12 +550,9 @@ void fill_floor_map_column(uint8_t block_column)
 		blocks_left_before = ram.map_column_blocks_left;
 		ram.map_column_blocks_left = blocks_left_before - 1u;
 	} while (blocks_left_before != 1u);
-	control = ram.board_control & ~3u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 }
 
-/* Draws a row of 12 map blocks of tiles across the tile RAM from the map's cells, wrapping at its right
+/* Draws a row of 12 map blocks of tiles across the tiles from the map's cells, wrapping at its right
    edge and going on into the next strip of the map. */
 void draw_map_row(uint16_t map_cell, uint16_t tile_place, uint8_t block_row)
 {
@@ -573,7 +566,7 @@ void draw_map_row(uint16_t map_cell, uint16_t tile_place, uint8_t block_row)
 	do
 	{
 		ram.window_bank = ram.map_bank;
-		set_lines(ram.window_bank);
+		select_data_bank(ram.window_bank);
 		map_word = LAYER_MAP_CELL(map_cell);
 		map_cell += 2u;
 		block_number = (((map_word >> 8) & 3u) << 8) | (uint8_t)map_word;
@@ -603,20 +596,17 @@ void draw_map_row(uint16_t map_cell, uint16_t tile_place, uint8_t block_row)
    on into the next strip of the map. */
 void fill_floor_map_row(uint16_t map_cell, uint8_t block_row)
 {
-	uint8_t control = 0, wrapped = 0;
+	uint8_t wrapped = 0;
 	uint16_t block = 0, floor_place = 0;
 	uint8_t blocks_left_before = 0;
 	uint16_t map_word = 0, drawn_scroll = 0, next_scroll = 0, strip_jump = 0, new_draw_scroll = 0;
 
-	control = ram.board_control | 2u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	ram.block_tile_row = block_row;
 	ram.map_row_blocks_left = 0xBu;
 	do
 	{
 		ram.window_bank = ram.map_bank;
-		set_lines(ram.window_bank);
+		select_data_bank(ram.window_bank);
 		map_word = LAYER_MAP_CELL(map_cell);
 		map_cell += 2u;
 		block = find_map_block(map_word);
@@ -640,9 +630,6 @@ void fill_floor_map_row(uint16_t map_cell, uint8_t block_row)
 		blocks_left_before = ram.map_row_blocks_left;
 		ram.map_row_blocks_left = blocks_left_before - 1u;
 	} while (blocks_left_before != 1u);
-	control = ram.board_control & ~3u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 }
 
 /* The address of a map block by its number, in the block array of the layer the map is being drawn for
@@ -677,7 +664,7 @@ uint16_t find_layer_a_block(void)
 	}
 	scene_area = SCENE_AREA_LIST(scene_lists + (int8_t)(scene_number << 1)) + (int8_t)(ram.map_area << 2);
 	ram.window_bank = SCENE_AREA(scene_area)->bank;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	address = SCENE_AREA(scene_area)->address;
 	block_number = ram.map_block;
 	doubled_number = (uint32_t)block_number << 1;
@@ -705,7 +692,7 @@ uint16_t find_layer_b_block(void)
 	}
 	scene_area = SCENE_AREA_LIST(scene_lists + (int8_t)(scene_number << 1)) + (int8_t)(ram.map_area << 2);
 	ram.window_bank = SCENE_AREA(scene_area)->bank;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	address = SCENE_AREA(scene_area)->address;
 	block_number = ram.map_block;
 	doubled_number = (uint32_t)block_number << 1;
@@ -716,7 +703,7 @@ uint16_t find_layer_b_block(void)
 	return block;
 }
 
-/* Sets the K052109's tile ROM banks for the map's scene and area (layer_modes). */
+/* Sets the pages the layers' tiles are of for the map's scene and area (layer_modes). */
 void set_area_tile_banks(void)
 {
 	uint8_t scene_number = 0;
@@ -731,6 +718,5 @@ void set_area_tile_banks(void)
 		scene_number &= 0x7Fu;
 	}
 	area_mode = LAYER_MODE_LIST(mode_lists + (int8_t)(scene_number << 1)) + (int8_t)(ram.map_area << 1);
-	io_write8(tile_chip_banks_0_1, LAYER_MODE(area_mode)->tile_banks_01);
-	io_write8(tile_chip_banks_2_3, LAYER_MODE(area_mode)->tile_banks_23);
+	set_tile_pages(LAYER_MODE(area_mode)->tile_banks_01, LAYER_MODE(area_mode)->tile_banks_23);
 }

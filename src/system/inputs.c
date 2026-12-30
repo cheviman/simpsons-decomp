@@ -1,6 +1,6 @@
 /**
  *    Name:        system/inputs.c
- *    Description: the coin slots, the credits and the players' controls, read at each IRQ
+ *    Description: the coin slots, the credits and the players' controls, read at each frame
  *    Version:     0.1.0
  *    Created:     06-11-2026
  *    Modified:    30-12-2026
@@ -56,20 +56,20 @@ void add_coin(struct coin_slot *slot)
 	}
 }
 
-/* Reads a player's controls from the port at U into its block at X, unless the attract runs. */
-void read_controls(uint16_t controls, uint16_t port)
+/* Reads the controls of a player (0 to 3) into their block at X, unless the attract runs. */
+void read_controls(uint16_t controls, uint8_t player)
 {
 	if (ram.in_attract != 0u)
 		return;
-	update_controls(PLAYER_INPUT(controls), port);
+	update_controls(PLAYER_INPUT(controls), player_switches(player));
 }
 
-/* Updates a player's controls block at X from the port at U: this frame's, last frame's, the ones newly
+/* Updates a player's controls block at X from their switches: this frame's, last frame's, the ones newly
    pressed and the ones held. */
-void update_controls(struct player_input *controls, uint16_t port)
+void update_controls(struct player_input *controls, uint8_t switches)
 {
 	controls->last = controls->now;
-	controls->now = ~read_inputs(port);
+	controls->now = ~switches;
 	controls->held = controls->last & controls->now;
 	controls->pressed = ~controls->last & controls->now;
 }

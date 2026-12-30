@@ -102,15 +102,12 @@ void floor_blocker_part_wait(void)
 /* Writes 4 columns of 3 floor cells from the table in Y into the floor map at the object's column. */
 uint16_t floor_blocker_write_cells(struct object *object)
 {
-	uint8_t control = 0, floor_column = 0;
+	uint8_t floor_column = 0;
 	uint16_t cells = 0;
 	struct floor_cell *place = NULL;
 	uint8_t columns_left = 0;
 
 	cells = leftover_y;
-	control = ram.board_control | 2u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	floor_column = object->floor_blocker.floor_start + (int8_t)(object->floor_blocker.part << 2);
 	object->floor_blocker.floor_column = floor_column;
 	floor_column -= 3u;
@@ -128,9 +125,6 @@ uint16_t floor_blocker_write_cells(struct object *object)
 		columns_left = ram.floor_columns_left;
 		ram.floor_columns_left = columns_left - 1u;
 	} while (columns_left != 1u);
-	control = ram.board_control & ~3u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	return ADDRESS(place);
 }
 
@@ -206,15 +200,12 @@ void platform_scenery_part_wait(void)
 /* Writes 4 columns of 3 floor cells from the table in Y into the floor map at the object's column. */
 uint16_t platform_scenery_write_cells(struct object *object)
 {
-	uint8_t control = 0, floor_column = 0;
+	uint8_t floor_column = 0;
 	uint16_t cells = 0;
 	struct floor_cell *place = NULL;
 	uint8_t columns_left = 0;
 
 	cells = leftover_y;
-	control = ram.board_control | 2u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	floor_column = object->platform_scenery.floor_start + (int8_t)(object->platform_scenery.part << 2);
 	object->platform_scenery.floor_column = floor_column;
 	floor_column -= 3u;
@@ -232,9 +223,6 @@ uint16_t platform_scenery_write_cells(struct object *object)
 		columns_left = ram.floor_columns_left;
 		ram.floor_columns_left = columns_left - 1u;
 	} while (columns_left != 1u);
-	control = ram.board_control & ~3u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	return ADDRESS(place);
 }
 

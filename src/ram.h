@@ -1,6 +1,6 @@
 /**
  *    Name:        ram.h
- *    Description: the game's variables, tables, board registers and structures
+ *    Description: the game's variables, tables and structures
  *    Version:     0.1.0
  *    Created:     06-11-2026
  *    Modified:    30-12-2026
@@ -912,63 +912,7 @@ extern const void *rom_07FFFD_data;
 extern const void *reset_vector_data;
 #define reset_vector ((const uint16_t *)reset_vector_data)
 
-/* the board's registers (read and written through the bus) */
-#define VIDEO_002F 0x002Fu
-#define VIDEO_0031 0x0031u
-#define VIDEO_003C 0x003Cu
-#define VIDEO_00A0 0x00A0u
-#define VIDEO_00C0 0x00C0u
-#define VIDEO_0C00 0x0C00u
-#define tile_chip_layer_a_y 0x180Cu
-#define tile_chip_layer_a_x 0x1A00u
-#define tile_chip_scroll_control 0x1C80u
-#define tile_chip_irq_control 0x1D00u
-#define tile_chip_banks_0_1 0x1D80u
-#define VIDEO_1E00 0x1E00u
-#define tile_chip_flip 0x1E80u
-#define tile_chip_banks_2_3 0x1F00u
-#define coin_switch_port 0x1F80u
-#define test_eeprom_port 0x1F81u
-#define player_1_input_port 0x1F90u
-#define player_2_input_port 0x1F91u
-#define player_3_input_port 0x1F92u
-#define player_4_input_port 0x1F93u
-#define sprite_chip_scroll_x 0x1FA0u
-#define sprite_chip_scroll_y 0x1FA2u
-#define sprite_chip_rom_bottom 0x1FA4u
-#define sprite_chip_control_register 0x1FA5u
-#define sprite_chip_rom_high 0x1FA6u
-#define sprite_chip_rom_middle 0x1FA7u
-#define background_priority 0x1FB0u
-#define fixed_layer_priority 0x1FB2u
-#define layer_a_priority 0x1FB3u
-#define layer_b_priority 0x1FB4u
-#define IO_1FB6 0x1FB6u
-#define IO_1FB7 0x1FB7u
-#define IO_1FB8 0x1FB8u
-#define colour_bases_back_sprites_fixed 0x1FB9u
-#define colour_bases_layers_a_b 0x1FBAu
-#define IO_1FBB 0x1FBBu
-#define IO_1FBC 0x1FBCu
-#define board_output_register 0x1FC0u
-#define board_control_register 0x1FC2u
-#define sound_irq_port 0x1FC4u
-#define sound_command_port 0x1FC6u
-#define sound_echo_port 0x1FC7u
-#define sprite_chip_rom_first_byte 0x1FC8u
-#define sprite_chip_rom_second_byte 0x1FC9u
-#define watchdog_port 0x1FCAu
-#define VIDEO_24E2 0x24E2u
-#define VIDEO_26DD 0x26DDu
-#define tile_chip_layer_b_y 0x380Cu
-#define name_entry_state 0x3840u
-#define name_entry_records 0x3842u
-#define name_entry_time 0x385Eu
-#define name_entry_ranking 0x3860u
-#define VIDEO_3862 0x3862u
-#define VIDEO_3864 0x3864u
-#define VIDEO_3866 0x3866u
-#define tile_chip_layer_b_x 0x3A00u
+/* a place of the game's memory that is no variable of its own */
 #define palette_jobs 0x3C00u
 
 /* data of the program symbols.txt and the assets label (their CPU addresses) */
@@ -15694,8 +15638,8 @@ struct palette_job
 		{
 			uint8_t flash_layers;
 			uint8_t frames_left;
-			uint8_t k053251_9;
-			uint8_t k053251_10;
+			uint8_t background_sprites_text;
+			uint8_t layers_a_b;
 		} flash;
 		struct
 		{
@@ -15743,8 +15687,8 @@ struct palette_job
 		struct
 		{
 			uint8_t pad_00[0x3];
-			uint8_t k053251_10;
-			uint8_t k053251_9;
+			uint8_t layers_a_b;
+			uint8_t background_sprites_text;
 			uint8_t frames_left;
 			uint8_t flash_layers;
 		} flash;
@@ -17581,16 +17525,226 @@ extern const void *goon_setup_data;
 #define goon_setup ((const struct object_setup *)(goon_setup_data))
 #define OBJECT_ADDRESS(n) (0x4A40u + (n) * 0x60u)    /* the 33 of them, from 0 */
 
-/* the work RAM (4000-5FFF) and, after it, the spare RAM the game keeps variables in too (1840-18FF), as
-   the board has it: the game's variables and its objects. A host that is little
-   endian keeps it the other way round (simpsons/machine.h). Where the game gives some bytes several uses, each use
-   is a member of a union, under the routines it is of */
+/* the game's variables and its objects, in the order of their places (1840-5FFF); a pad is what no
+   variable of its own is at. A little-endian computer has them the other way round (game/memory.h).
+   Where the game gives some bytes several uses, each use is a member of a union, under the routines
+   it is of */
 #pragma pack(push, 1)
 struct work_ram
 {
 #if GAME_BIG_ENDIAN
+	union
+	{
+		uint16_t bonus_2_state_and_timer;    /* 1840 */
+		struct
+		{
+			uint8_t bonus_2_state;    /* 1840 */
+			uint8_t bonus_2_timer;    /* 1841 */
+		};
+		/* player_request_scroll */
+		uint16_t lower_scroll_line_y;    /* 1840 */
+	};
+	union
+	{
+		uint16_t bonus_results_state_and_timer;    /* 1842 */
+		struct
+		{
+			uint8_t bonus_results_state;    /* 1842 */
+			uint8_t bonus_results_timer;    /* 1843 */
+		};
+		/* player_request_scroll */
+		uint16_t upper_scroll_line_y;    /* 1842 */
+	};
+	union
+	{
+		struct
+		{
+			uint8_t results_last_result;    /* 1844 */
+			uint8_t results_boxes_placed;    /* 1845 */
+		};
+		/* player_request_scroll */
+		uint16_t upper_others_line_y;    /* 1844 */
+	};
+	union
+	{
+		uint8_t results_place;    /* 1846 */
+		/* player_request_scroll */
+		uint16_t lower_others_line_y;    /* 1846 */
+	};
+	uint16_t running_player_values;    /* 1848 */
+	uint8_t object_group_count;    /* 184A */
+	uint8_t players_stop_request;    /* 184B */
+	uint8_t players_idle_count;    /* 184C */
+	uint8_t heavy_object_workers;    /* 184D */
+	uint8_t players_all_idle;    /* 184E */
+	uint8_t pad_1[0x1];
+	uint8_t unused_stage_flag;    /* 1850 */
+	uint8_t pad_2[0x1];
+	union
+	{
+		uint16_t stage_kept_object;    /* 1852 */
+		/* stage_8_boss */
+		uint16_t stage_8_boss_bomb_random;    /* 1852 */
+	};
+	union
+	{
+		uint16_t stage_kept_object_2;    /* 1854 */
+		/* stage_8_events */
+		uint8_t stage_8_events_wait;    /* 1854 */
+	};
+	uint16_t unread_kept_word;    /* 1856 */
+	uint16_t player_drop_x;    /* 1858 */
+	uint8_t player_balloons_off;    /* 185A */
+	uint8_t pad_3[0x5];
+	uint8_t object_run_variables;    /* 1860 */
+	uint8_t pad_4[0xF];
+	uint16_t least_attacked_player;    /* 1870 */
+	uint16_t nearest_player_found;    /* 1872 */
+	uint8_t stage_player_count;    /* 1874 */
+	uint8_t pad_5[0x1];
+	uint8_t enemies_present;    /* 1876 */
+	uint8_t attackers_per_player_limit;    /* 1877 */
+	uint8_t walk_delay_turn;    /* 1878 */
+	uint8_t list_1_objects_in_play;    /* 1879 */
+	uint8_t child_objects_in_play;    /* 187A */
+	uint8_t knockdown_turn;    /* 187B */
+	uint8_t girl_with_food_drop_count;    /* 187C */
+	uint8_t girl_with_food_leave_count;    /* 187D */
+	uint8_t ninjas_dismissed;    /* 187E */
+	uint8_t rising_scenery_cue;    /* 187F */
+	uint8_t enemies_present_last_frame;    /* 1880 */
+	uint8_t unread_teacup_byte;    /* 1881 */
+	uint8_t pad_6[0x1];
+	uint8_t enemies_entered;    /* 1883 */
+	uint8_t police_car_stop_signal;    /* 1884 */
+	uint8_t enemies_allowed;    /* 1885 */
+	uint16_t enemy_walk_speed;    /* 1886 */
+	uint16_t dreamland_chain_x_offset;    /* 1888 */
+	uint8_t pad_7[0x1];
+	uint8_t floor_raise_height;    /* 188B */
+	uint8_t dreamland_boss_phase_vitality;    /* 188C */
+	uint8_t pad_8[0xF];
+	uint8_t hold_both_scrolls;    /* 189C */
+	uint8_t pad_9[0x1];
+	uint8_t enemy_random_number;    /* 189E */
+	uint8_t pad_10[0x41];
+	uint8_t scene_state;    /* 18E0 */
+	union
+	{
+		struct
+		{
+			uint8_t scene_substate;    /* 18E1 */
+			uint16_t scene_wait;    /* 18E2 */
+			uint16_t scene_palette_effect;    /* 18E4 */
+			uint16_t scene_second_palette_effect;    /* 18E6 */
+			uint8_t bonus_1_presses[4];    /* 18E8 */
+			uint8_t dream_wave_step;    /* 18EC */
+		};
+		struct
+		{
+			uint8_t pad_11[0x1];
+			uint8_t scene_countdown;    /* 18E2 */
+			uint8_t scene_short_wait;    /* 18E3 */
+			uint8_t pad_12[0x1];
+			uint16_t scene_layer_a_speed;    /* 18E5 */
+			uint16_t scene_second_wait;    /* 18E7 */
+		};
+		/* bonus_1 */
+		struct
+		{
+			uint8_t pad_13[0x3];
+			uint8_t bonus_1_flight_waits;    /* 18E4 */
+			uint8_t pad_14[0x7];
+			uint8_t bonus_1_balloons_gone;    /* 18EC */
+		};
+		/* dream_wave */
+		struct
+		{
+			uint8_t pad_15[0x9];
+			uint8_t dream_wave_line;    /* 18EA */
+			uint8_t dream_wave_phase;    /* 18EB */
+		};
+		/* ending */
+		struct
+		{
+			uint8_t pad_16[0x3];
+			uint8_t staff_roll_wait;    /* 18E4 */
+			uint8_t pad_17[0x1];
+			uint8_t staff_roll_line;    /* 18E6 */
+			uint16_t ending_family_frames;    /* 18E7 */
+			uint8_t ending_family_step;    /* 18E9 */
+			uint8_t ending_scroll_wait;    /* 18EA */
+		};
+		/* stage_1_end */
+		struct
+		{
+			uint16_t police_car_part_1;    /* 18E1 */
+			uint16_t police_car_part_2;    /* 18E3 */
+			uint16_t police_car_part_3;    /* 18E5 */
+		};
+		/* stage_7_scene, stage_8_start */
+		struct
+		{
+			uint8_t pad_18[0xA];
+			uint16_t scene_layer_b_speed;    /* 18EB */
+		};
+		/* story_1 */
+		struct
+		{
+			uint8_t pad_19[0x6];
+			uint16_t story_1_palette_effect;    /* 18E7 */
+		};
+	};
+	union
+	{
+		uint8_t dream_wave_size;    /* 18ED */
+		/* bonus_1 */
+		uint8_t bonus_1_press_sound_frames;    /* 18ED */
+		/* stage_7_scene */
+		uint8_t chain_links_moved;    /* 18ED */
+	};
+	union
+	{
+		struct
+		{
+			uint8_t dream_wave_line_size;    /* 18EE */
+			uint16_t bonus_title_frames;    /* 18EF */
+			uint8_t bonus_title_step;    /* 18F1 */
+			uint16_t chain_end_link;    /* 18F2 */
+		};
+		struct
+		{
+			uint8_t pad_20[0x2];
+			uint16_t chain_lead_link;    /* 18F0 */
+			uint8_t pad_21[0x1];
+			uint8_t dream_wave_hold_frames;    /* 18F3 */
+		};
+		/* bonus_1 */
+		uint8_t bonus_1_intro_player;    /* 18EE */
+		/* dream_wave */
+		struct
+		{
+			uint8_t pad_22[0x3];
+			uint16_t dream_wave_unread_word;    /* 18F1 */
+		};
+		/* stage_7_scene */
+		uint16_t chain_spacing;    /* 18EE */
+	};
+	uint16_t reunion_spot_x;    /* 18F4 */
+	uint16_t reunion_spot_y;    /* 18F6 */
+	uint16_t reunion_camera_x;    /* 18F8 */
+	uint16_t reunion_camera_y;    /* 18FA */
+	uint8_t maggie_rescuer;    /* 18FC */
+	uint8_t pad_23[0x1F43];
+	uint8_t name_entry_state;    /* 3840 */
+	uint8_t pad_24[0x1];
+	uint8_t name_entry_records[16];    /* 3842 */
+	uint8_t name_entry_initials[12];    /* 3852 */
+	uint16_t name_entry_time;    /* 385E */
+	uint8_t name_entry_ranking[8];    /* 3860 */
+	uint8_t pad_25[0x798];
 	uint8_t floor_map;    /* 4000 */
-	uint8_t pad_1[0x7FF];
+	uint8_t pad_26[0x7FF];
 	uint8_t game_mode;    /* 4800 */
 	uint8_t mode_step;    /* 4801 */
 	uint8_t mode_phase;    /* 4802 */
@@ -17605,16 +17759,16 @@ struct work_ram
 		uint16_t scene_timer;    /* 480A */
 		struct
 		{
-			uint8_t pad_2[0x1];
+			uint8_t pad_27[0x1];
 			uint16_t step_timer;    /* 480B */
 		};
 	};
 	uint8_t unused_mode_byte;    /* 480D */
 	uint8_t window_bank;    /* 480E */
-	uint8_t board_control;    /* 480F */
-	uint8_t board_output;    /* 4810 */
+	uint8_t pad_28[0x1];
+	uint8_t cabinet_outputs;    /* 4810 */
 	uint8_t in_attract;    /* 4811 */
-	uint8_t irq_busy;    /* 4812 */
+	uint8_t frame_busy;    /* 4812 */
 	uint8_t attract_sound;    /* 4813 */
 	uint8_t difficulty_setting;    /* 4814 */
 	uint16_t frame_count;    /* 4815 */
@@ -17626,30 +17780,29 @@ struct work_ram
 	uint8_t slot_1_credits_per_coins;    /* 481D */
 	uint8_t slot_1_credit_given;    /* 481E */
 	uint16_t slot_2_credits;    /* 481F */
-	uint8_t pad_3[0x1];
+	uint8_t pad_29[0x1];
 	uint8_t slot_2_counter_pulses;    /* 4822 */
 	uint8_t slot_2_counter_time;    /* 4823 */
 	uint8_t slot_2_coins_per_credit;    /* 4824 */
 	uint8_t slot_2_credits_per_coins;    /* 4825 */
-	uint8_t pad_4[0x1];
+	uint8_t pad_30[0x1];
 	uint16_t slot_3_credits;    /* 4827 */
-	uint8_t pad_5[0x6];
+	uint8_t pad_31[0x6];
 	uint16_t slot_4_credits;    /* 482F */
-	uint8_t pad_6[0x6];
+	uint8_t pad_32[0x6];
 	uint16_t credits;    /* 4837 */
 	uint8_t four_coin_slots;    /* 4839 */
 	uint8_t first_credit_extra_coins;    /* 483A */
 	uint8_t separate_coin_slots;    /* 483B */
-	uint8_t pad_7[0x1];
+	uint8_t pad_33[0x1];
 	uint8_t coin_inputs;    /* 483D */
 	uint8_t coin_inputs_last;    /* 483E */
 	uint8_t coin_inputs_before;    /* 483F */
 	uint8_t player_controls[16];    /* 4840 */
 	uint8_t players_playing;    /* 4850 */
 	uint8_t coins_inserted;    /* 4851 */
-	uint8_t pad_8[0x3];
-	uint8_t sprite_chip_control;    /* 4855 */
-	uint8_t dma_pending;    /* 4856 */
+	uint8_t pad_34[0x4];
+	uint8_t sprites_pending;    /* 4856 */
 	uint8_t player_count;    /* 4857 */
 	union
 	{
@@ -17659,7 +17812,7 @@ struct work_ram
 	};
 	uint8_t lives_per_credit;    /* 485A */
 	uint8_t players_joined;    /* 485B */
-	uint8_t pad_9[0x1];
+	uint8_t pad_35[0x1];
 	uint8_t layer_clear_pending;    /* 485D */
 	uint8_t demo_number;    /* 485E */
 	uint8_t flip_screen;    /* 485F */
@@ -17669,10 +17822,10 @@ struct work_ram
 	uint16_t rank_frames;    /* 4863 */
 	uint16_t camera_wait_frames;    /* 4865 */
 	uint8_t scene;    /* 4867 */
-	uint8_t pad_10[0x2];
+	uint8_t pad_36[0x2];
 	uint8_t gauges_shown;    /* 486A */
 	uint8_t difficulty;    /* 486B */
-	uint8_t pad_11[0x4];
+	uint8_t pad_37[0x4];
 	uint8_t stage_variables;    /* 4870 */
 	uint8_t text_colour;    /* 4871 */
 	uint8_t scene_running;    /* 4872 */
@@ -17698,7 +17851,7 @@ struct work_ram
 	uint8_t sprite_scroll_x_pad;    /* 4888 */
 	uint16_t sprite_scroll_y;    /* 4889 */
 	uint8_t sprite_scroll_y_pad;    /* 488B */
-	uint8_t pad_12[0x1];
+	uint8_t pad_38[0x1];
 	uint8_t in_cemetery;    /* 488D */
 	uint8_t cemetery_layer_offset_step;    /* 488E */
 	uint8_t hurry_up_out;    /* 488F */
@@ -17729,11 +17882,11 @@ struct work_ram
 	uint16_t camera_x;    /* 48AC */
 	uint8_t camera_x_fraction;    /* 48AE */
 	uint16_t last_stage_scroll_x;    /* 48AF */
-	uint8_t pad_13[0x1];
+	uint8_t pad_39[0x1];
 	uint16_t camera_y;    /* 48B2 */
 	uint8_t camera_y_fraction;    /* 48B4 */
 	uint16_t last_stage_scroll_y;    /* 48B5 */
-	uint8_t pad_14[0x1];
+	uint8_t pad_40[0x1];
 	uint16_t cemetery_scroll;    /* 48B8 */
 	uint8_t cemetery_scroll_fraction;    /* 48BA */
 	uint8_t last_cemetery_scroll_high;    /* 48BB */
@@ -17755,7 +17908,7 @@ struct work_ram
 	uint8_t layer_b_scroll_y_fraction;    /* 48D7 */
 	uint16_t layer_b_last_scroll_y;    /* 48D8 */
 	uint16_t layer_b_offset_y;    /* 48DA */
-	uint8_t pad_15[0x2];
+	uint8_t pad_41[0x2];
 	int16_t camera_x_speed;    /* 48DE */
 	int16_t camera_y_speed;    /* 48E0 */
 	uint16_t cemetery_scroll_speed;    /* 48E2 */
@@ -17799,12 +17952,12 @@ struct work_ram
 		struct
 		{
 			uint8_t placed_part_number;    /* 48E8 */
-			uint8_t pad_16[0x1];
+			uint8_t pad_42[0x1];
 			int16_t part_dx;    /* 48EA */
 		};
 		struct
 		{
-			uint8_t pad_17[0x3];
+			uint8_t pad_43[0x3];
 			uint8_t part_dx_low;    /* 48EB */
 		};
 		/* cap_fall_and_land, dreamland_boss_fall */
@@ -17853,14 +18006,14 @@ struct work_ram
 		/* floor */
 		struct
 		{
-			uint8_t pad_18[0x1];
+			uint8_t pad_44[0x1];
 			int8_t floor_offset_x_pixels;    /* 48E9 */
 			uint8_t floor_offset_x_fraction;    /* 48EA */
 		};
 		/* floor, floor_cell_at */
 		struct
 		{
-			uint8_t pad_19[0x1];
+			uint8_t pad_45[0x1];
 			int16_t floor_offset_x;    /* 48E9 */
 		};
 		/* floor_cell_at */
@@ -17921,7 +18074,7 @@ struct work_ram
 		/* request */
 		struct
 		{
-			uint8_t pad_20[0x2];
+			uint8_t pad_46[0x2];
 			uint8_t palette_request_saved_bank;    /* 48EA */
 		};
 		/* request, request_palette_fade, request_white_flash */
@@ -17934,24 +18087,24 @@ struct work_ram
 		/* request_palette_fade */
 		struct
 		{
-			uint8_t pad_21[0x2];
+			uint8_t pad_47[0x2];
 			uint16_t palette_fade_ranges;    /* 48EA */
 		};
 		struct
 		{
-			uint8_t pad_22[0x2];
+			uint8_t pad_48[0x2];
 			uint8_t palette_fade_ranges_high;    /* 48EA */
 			uint8_t palette_fade_ranges_low;    /* 48EB */
 		};
 		/* request_white_flash */
 		struct
 		{
-			uint8_t pad_23[0x2];
+			uint8_t pad_49[0x2];
 			uint16_t white_flash_priorities;    /* 48EA */
 		};
 		struct
 		{
-			uint8_t pad_24[0x2];
+			uint8_t pad_50[0x2];
 			uint8_t white_flash_priorities_high;    /* 48EA */
 			uint8_t white_flash_priorities_low;    /* 48EB */
 		};
@@ -17960,7 +18113,7 @@ struct work_ram
 		/* unused_print_sprite_code */
 		struct
 		{
-			uint8_t pad_25[0x2];
+			uint8_t pad_51[0x2];
 			uint8_t sprite_code_index;    /* 48EA */
 		};
 		/* unused_take_floor_height_and_priority, unused_take_floor_priority */
@@ -17975,7 +18128,7 @@ struct work_ram
 		/* write_object_sprites */
 		struct
 		{
-			uint8_t pad_26[0x1];
+			uint8_t pad_52[0x1];
 			uint16_t zoomed_object;    /* 48E9 */
 			uint8_t zoom_offset;    /* 48EB */
 		};
@@ -17985,7 +18138,7 @@ struct work_ram
 		/* boss_shade_by_vitality */
 		struct
 		{
-			uint8_t pad_27[0x2];
+			uint8_t pad_53[0x2];
 			uint8_t shade_vitality_over;    /* 48EE */
 		};
 		/* chain_link_offset */
@@ -18008,14 +18161,14 @@ struct work_ram
 		/* floor */
 		struct
 		{
-			uint8_t pad_28[0x1];
+			uint8_t pad_54[0x1];
 			int8_t floor_offset_y_pixels;    /* 48ED */
 			uint8_t floor_offset_y_fraction;    /* 48EE */
 		};
 		/* floor, floor_cell_at */
 		struct
 		{
-			uint8_t pad_29[0x1];
+			uint8_t pad_55[0x1];
 			int16_t floor_offset_y;    /* 48ED */
 		};
 		/* floor_cell_at */
@@ -18063,7 +18216,7 @@ struct work_ram
 		/* bear_boulder */
 		struct
 		{
-			uint8_t pad_30[0x3];
+			uint8_t pad_56[0x3];
 			int16_t boulder_bounce_speed;    /* 48F3 */
 		};
 		/* bear_put_parts, bear_start */
@@ -18075,19 +18228,19 @@ struct work_ram
 		/* bonus_1_blow */
 		struct
 		{
-			uint8_t pad_31[0x3];
+			uint8_t pad_57[0x3];
 			uint8_t blowing_player;    /* 48F3 */
 		};
 		/* bonus_1_blow, bonus_1_stretch */
 		struct
 		{
-			uint8_t pad_32[0x2];
+			uint8_t pad_58[0x2];
 			uint8_t balloon_growing;    /* 48F2 */
 		};
 		/* bonus_1_blow_all */
 		struct
 		{
-			uint8_t pad_33[0x1];
+			uint8_t pad_59[0x1];
 			uint8_t blowing_player_number;    /* 48F1 */
 		};
 		/* bonus_1_contest, bonus_2_show_portraits, bonus_show_player_portraits */
@@ -18095,7 +18248,7 @@ struct work_ram
 		/* bonus_1_intro_set_up */
 		struct
 		{
-			uint8_t pad_34[0x1];
+			uint8_t pad_60[0x1];
 			uint8_t intro_player_number;    /* 48F1 */
 			uint8_t intro_player_shown;    /* 48F2 */
 		};
@@ -18114,20 +18267,20 @@ struct work_ram
 		/* bonus_2 */
 		struct
 		{
-			uint8_t pad_35[0x1];
+			uint8_t pad_61[0x1];
 			uint8_t bonus_2_player_bits;    /* 48F1 */
 		};
 		/* bonus_2, bonus_2_player */
 		struct
 		{
 			uint8_t bonus_2_player_number;    /* 48F0 */
-			uint8_t pad_36[0x1];
+			uint8_t pad_62[0x1];
 			int8_t bonus_2_meter_offset;    /* 48F2 */
 		};
 		/* bonus_2_player */
 		struct
 		{
-			uint8_t pad_37[0x1];
+			uint8_t pad_63[0x1];
 			uint8_t bonus_2_player_bit;    /* 48F1 */
 		};
 		/* bonus_first_player_in_game */
@@ -18135,7 +18288,7 @@ struct work_ram
 		/* bonus_results_animate */
 		struct
 		{
-			uint8_t pad_38[0x1];
+			uint8_t pad_64[0x1];
 			uint8_t results_typed_boxes_left;    /* 48F1 */
 		};
 		/* bonus_results_animate, bonus_results_type_text */
@@ -18143,7 +18296,7 @@ struct work_ram
 		/* bonus_results_count_points */
 		struct
 		{
-			uint8_t pad_39[0x1];
+			uint8_t pad_65[0x1];
 			uint8_t results_counts_done;    /* 48F1 */
 		};
 		/* bonus_results_count_points, bonus_results_start */
@@ -18165,13 +18318,13 @@ struct work_ram
 		/* bonus_show_player_portraits */
 		struct
 		{
-			uint8_t pad_40[0x1];
+			uint8_t pad_66[0x1];
 			uint8_t bonus_portrait_player;    /* 48F1 */
 		};
 		/* boxes_overlap */
 		struct
 		{
-			uint8_t pad_41[0x4];
+			uint8_t pad_67[0x4];
 			int16_t box_x_offset;    /* 48F4 */
 			uint16_t box_distance;    /* 48F6 */
 		};
@@ -18190,7 +18343,7 @@ struct work_ram
 		/* burns_robot_lob_throw */
 		struct
 		{
-			uint8_t pad_42[0x2];
+			uint8_t pad_68[0x2];
 			int16_t lob_speed;    /* 48F2 */
 		};
 		/* burns_robot_run */
@@ -18202,7 +18355,7 @@ struct work_ram
 		/* camera, layer_scroll_move */
 		struct
 		{
-			uint8_t pad_43[0x2];
+			uint8_t pad_69[0x2];
 			int16_t layer_move_x;    /* 48F2 */
 			int16_t layer_move_y;    /* 48F4 */
 		};
@@ -18231,7 +18384,7 @@ struct work_ram
 		/* check_hits_with_enemies, collide_players_with_enemies */
 		struct
 		{
-			uint8_t pad_44[0x1];
+			uint8_t pad_70[0x1];
 			uint8_t hit_check_enemies_left;    /* 48F1 */
 		};
 		/* check_skip */
@@ -18241,7 +18394,7 @@ struct work_ram
 		/* collide_players_with_child_objects */
 		struct
 		{
-			uint8_t pad_45[0x3];
+			uint8_t pad_71[0x3];
 			uint8_t hit_check_children_left;    /* 48F3 */
 		};
 		/* collide_players_with_child_objects, collide_players_with_enemies, collide_players_with_list_1_objects, collide_players_with_players */
@@ -18249,7 +18402,7 @@ struct work_ram
 		/* collide_players_with_list_1_objects, unused_collide_with_list_1_objects */
 		struct
 		{
-			uint8_t pad_46[0x2];
+			uint8_t pad_72[0x2];
 			uint8_t hit_check_list_1_left;    /* 48F2 */
 		};
 		/* demo */
@@ -18272,25 +18425,25 @@ struct work_ram
 		{
 			uint8_t block_tile_row;    /* 48F0 */
 			uint8_t map_row_blocks_left;    /* 48F1 */
-			uint8_t pad_47[0x2];
+			uint8_t pad_73[0x2];
 			uint16_t map_next_scroll;    /* 48F4 */
 		};
 		/* draw_object */
 		struct
 		{
-			uint8_t pad_48[0x1];
+			uint8_t pad_74[0x1];
 			uint8_t frame_marked;    /* 48F1 */
-			uint8_t pad_49[0x4];
+			uint8_t pad_75[0x4];
 			uint8_t drawn_animation_flags;    /* 48F6 */
 		};
 		/* draw_object, write_object_sprites */
 		struct
 		{
-			uint8_t pad_50[0x2];
+			uint8_t pad_76[0x2];
 			uint8_t frame_sprites_left;    /* 48F2 */
 			uint8_t sprite_slot;    /* 48F3 */
 			uint8_t frame_attributes;    /* 48F4 */
-			uint8_t pad_51[0x2];
+			uint8_t pad_77[0x2];
 			uint8_t draw_shadow_sprite;    /* 48F7 */
 		};
 		/* draw_tile_picture */
@@ -18307,13 +18460,13 @@ struct work_ram
 		/* dreamland_boss_chain_head_follow_path */
 		struct
 		{
-			uint8_t pad_52[0x1];
+			uint8_t pad_78[0x1];
 			uint8_t path_distance;    /* 48F1 */
 		};
 		/* dreamland_boss_chain_setup */
 		struct
 		{
-			uint8_t pad_53[0x2];
+			uint8_t pad_79[0x2];
 			uint16_t chain_head_link;    /* 48F2 */
 			uint8_t chain_pieces_left;    /* 48F4 */
 		};
@@ -18343,7 +18496,7 @@ struct work_ram
 		/* fat_goon_reach, fat_goon_walk_in_steps, goon_follow_floor, goon_reach_floor_level, goon_walk_up_reach_floor */
 		struct
 		{
-			uint8_t pad_54[0x1];
+			uint8_t pad_80[0x1];
 			uint8_t cell_seen;    /* 48F1 */
 		};
 		/* find_layer_column, find_layer_row */
@@ -18351,7 +18504,7 @@ struct work_ram
 		/* floor_blocker_write_cells, moes_street_scenery_dropper_write_floor, obstacle_raise_floor, obstacle_restore_floor, platform_scenery, scenery_block_floor */
 		struct
 		{
-			uint8_t pad_55[0x4];
+			uint8_t pad_81[0x4];
 			uint8_t floor_columns_left;    /* 48F4 */
 		};
 		/* football_player_run, football_player_start_charge */
@@ -18374,7 +18527,7 @@ struct work_ram
 		/* game_start_portraits */
 		struct
 		{
-			uint8_t pad_56[0x1];
+			uint8_t pad_82[0x1];
 			uint8_t portrait_players_left;    /* 48F1 */
 		};
 		/* game_start_portraits, game_start_run_portraits */
@@ -18405,7 +18558,7 @@ struct work_ram
 		};
 		struct
 		{
-			uint8_t pad_57[0x1];
+			uint8_t pad_83[0x1];
 			uint16_t area_next_stage_x_low;    /* 48F1 */
 		};
 		/* krusty_balloon_keep_in_arena_y */
@@ -18416,15 +18569,15 @@ struct work_ram
 		};
 		struct
 		{
-			uint8_t pad_58[0x1];
+			uint8_t pad_84[0x1];
 			uint16_t area_next_screen_y_low;    /* 48F1 */
 		};
 		/* layer_scroll_move */
 		struct
 		{
-			uint8_t pad_59[0x2];
+			uint8_t pad_85[0x2];
 			int8_t layer_move_x_high;    /* 48F2 */
-			uint8_t pad_60[0x1];
+			uint8_t pad_86[0x1];
 			int8_t layer_move_y_high;    /* 48F4 */
 		};
 		/* move_objects */
@@ -18432,13 +18585,13 @@ struct work_ram
 		{
 			int16_t camera_move_x;    /* 48F0 */
 			int16_t camera_move_y;    /* 48F2 */
-			uint8_t pad_61[0x2];
+			uint8_t pad_87[0x2];
 			uint8_t move_slots_left;    /* 48F6 */
 		};
 		/* name_entry_edit_initials */
 		struct
 		{
-			uint8_t pad_62[0x1];
+			uint8_t pad_88[0x1];
 			uint8_t initials_left;    /* 48F1 */
 		};
 		/* name_entry_save, player_join */
@@ -18453,7 +18606,7 @@ struct work_ram
 		/* name_entry_set_up */
 		struct
 		{
-			uint8_t pad_63[0x1];
+			uint8_t pad_89[0x1];
 			uint8_t entry_digit_state;    /* 48F1 */
 			uint16_t maggie_x_offset;    /* 48F2 */
 			uint8_t players_ranked;    /* 48F4 */
@@ -18463,7 +18616,7 @@ struct work_ram
 		/* obstacle_raise_floor */
 		struct
 		{
-			uint8_t pad_64[0x5];
+			uint8_t pad_90[0x5];
 			uint8_t floor_raise_steps;    /* 48F5 */
 		};
 		/* obstacle_rebound_fall */
@@ -18491,13 +18644,13 @@ struct work_ram
 		/* player_attack_end, player_team, player_team_move, player_walk */
 		struct
 		{
-			uint8_t pad_65[0x2];
+			uint8_t pad_91[0x2];
 			uint8_t team_animation_base;    /* 48F2 */
 		};
 		/* player_check_motion, player_floor_against_height */
 		struct
 		{
-			uint8_t pad_66[0x2];
+			uint8_t pad_92[0x2];
 			uint8_t player_floor_priority;    /* 48F2 */
 		};
 		/* player_check_screen_edges */
@@ -18505,25 +18658,25 @@ struct work_ram
 		/* player_find_entry_floor */
 		struct
 		{
-			uint8_t pad_67[0x2];
+			uint8_t pad_93[0x2];
 			uint8_t entry_places_left;    /* 48F2 */
 		};
 		/* player_find_entry_floor, player_run */
 		struct
 		{
-			uint8_t pad_68[0x3];
+			uint8_t pad_94[0x3];
 			int8_t entry_floor_height;    /* 48F3 */
 		};
 		/* player_next_height_against_floor */
 		struct
 		{
-			uint8_t pad_69[0x2];
+			uint8_t pad_95[0x2];
 			int8_t z_speed_sign;    /* 48F2 */
 		};
 		/* player_run */
 		struct
 		{
-			uint8_t pad_70[0x1];
+			uint8_t pad_96[0x1];
 			uint8_t entry_tries_left;    /* 48F1 */
 		};
 		/* player_team_move */
@@ -18531,7 +18684,7 @@ struct work_ram
 		/* player_walk */
 		struct
 		{
-			uint8_t pad_71[0x3];
+			uint8_t pad_97[0x3];
 			uint8_t walk_facing;    /* 48F3 */
 		};
 		/* players_update_second_sprites */
@@ -18549,13 +18702,13 @@ struct work_ram
 		/* ram_rom_check */
 		struct
 		{
-			uint8_t pad_72[0x2];
+			uint8_t pad_98[0x2];
 			uint8_t check_wait_loops;    /* 48F2 */
 		};
 		/* robot_put_in_pieces */
 		struct
 		{
-			uint8_t pad_73[0x4];
+			uint8_t pad_99[0x4];
 			uint8_t robot_pieces_left;    /* 48F4 */
 		};
 		/* shaking_scenery_drop_food */
@@ -18583,7 +18736,7 @@ struct work_ram
 		};
 		struct
 		{
-			uint8_t pad_74[0x1];
+			uint8_t pad_100[0x1];
 			uint8_t area_next_y_pixels;    /* 48F1 */
 		};
 		/* stage_7_boss_order_throws */
@@ -18621,13 +18774,13 @@ struct work_ram
 		/* stage_8_start_show */
 		struct
 		{
-			uint8_t pad_75[0x2];
+			uint8_t pad_101[0x2];
 			uint8_t rider_kind;    /* 48F2 */
 		};
 		/* stage_end_put_jumpers */
 		struct
 		{
-			uint8_t pad_76[0x2];
+			uint8_t pad_102[0x2];
 			uint8_t jumper_order;    /* 48F2 */
 		};
 		/* start_object_from_setup */
@@ -18660,7 +18813,7 @@ struct work_ram
 		/* test_io_check_draw_bit */
 		struct
 		{
-			uint8_t pad_77[0x1];
+			uint8_t pad_103[0x1];
 			uint8_t test_io_unread_byte;    /* 48F1 */
 		};
 		/* test_io_check_run */
@@ -18672,20 +18825,20 @@ struct work_ram
 		/* test_rom_check_sum_sprites, test_sum_sprite_rom */
 		struct
 		{
-			uint8_t pad_78[0x4];
+			uint8_t pad_104[0x4];
 			uint16_t sprite_rom_address;    /* 48F4 */
 			uint8_t sprite_rom_address_bottom;    /* 48F6 */
 		};
 		/* test_sum_sprite_rom */
 		struct
 		{
-			uint8_t pad_79[0x4];
+			uint8_t pad_105[0x4];
 			uint8_t sprite_rom_address_high;    /* 48F4 */
 			uint16_t sprite_rom_address_low;    /* 48F5 */
 		};
 		struct
 		{
-			uint8_t pad_80[0x5];
+			uint8_t pad_106[0x5];
 			uint8_t sprite_rom_address_middle;    /* 48F5 */
 		};
 		/* unused_show_debug_values */
@@ -18701,7 +18854,7 @@ struct work_ram
 		struct
 		{
 			uint8_t zoom_offset_negative;    /* 48F0 */
-			uint8_t pad_81[0x4];
+			uint8_t pad_107[0x4];
 			uint8_t sprite_flipped;    /* 48F5 */
 		};
 	};
@@ -18765,7 +18918,7 @@ struct work_ram
 		/* set_object_priority, write_object_sprites, write_shadow_sprite */
 		struct
 		{
-			uint8_t pad_82[0x1];
+			uint8_t pad_108[0x1];
 			uint8_t object_sprite_priority;    /* 48FB */
 		};
 		/* stage_7_scene_put_chain */
@@ -18811,540 +18964,122 @@ struct work_ram
 	uint16_t job_queue[30];    /* 4944 */
 	uint8_t high_scores[80];    /* 4980 */
 	uint8_t player_variables;    /* 49D0 */
-	uint8_t pad_83[0x2];
+	uint8_t pad_109[0x2];
 	uint8_t marge_entry_status;    /* 49D3 */
 	uint16_t marge_score;    /* 49D4 */
 	uint8_t marge_grab_hints;    /* 49D6 */
 	uint8_t marge_state;    /* 49D7 */
 	uint16_t homer_lives;    /* 49D8 */
-	uint8_t pad_84[0x1];
+	uint8_t pad_110[0x1];
 	uint8_t homer_entry_status;    /* 49DB */
 	uint16_t homer_score;    /* 49DC */
 	uint8_t homer_grab_hints;    /* 49DE */
 	uint8_t homer_state;    /* 49DF */
 	uint16_t bart_lives;    /* 49E0 */
-	uint8_t pad_85[0x1];
+	uint8_t pad_111[0x1];
 	uint8_t bart_entry_status;    /* 49E3 */
 	uint16_t bart_score;    /* 49E4 */
 	uint8_t bart_grab_hints;    /* 49E6 */
 	uint8_t bart_state;    /* 49E7 */
 	uint16_t lisa_lives;    /* 49E8 */
-	uint8_t pad_86[0x1];
-	uint8_t lisa_entry_status;    /* 49EB */
-	uint16_t lisa_score;    /* 49EC */
-	uint8_t lisa_grab_hints;    /* 49EE */
-	uint8_t lisa_state;    /* 49EF */
-	uint8_t marge_play_status;    /* 49F0 */
-	uint8_t homer_play_status;    /* 49F1 */
-	uint8_t bart_play_status;    /* 49F2 */
-	uint8_t lisa_play_status;    /* 49F3 */
-	uint8_t pad_87[0xE];
-	uint8_t marge_gauge_step;    /* 4A02 */
-	uint8_t marge_gauge_delay;    /* 4A03 */
-	uint16_t unused_marge_word_2;    /* 4A04 */
-	uint8_t unused_marge_byte;    /* 4A06 */
-	uint8_t pad_88[0x2];
-	uint8_t homer_gauge_step;    /* 4A09 */
-	uint8_t homer_gauge_delay;    /* 4A0A */
-	uint16_t unused_homer_word_2;    /* 4A0B */
-	uint8_t unused_homer_byte;    /* 4A0D */
-	uint8_t pad_89[0x2];
-	uint8_t bart_gauge_step;    /* 4A10 */
-	uint8_t bart_gauge_delay;    /* 4A11 */
-	uint16_t unused_bart_word_2;    /* 4A12 */
-	uint8_t unused_bart_byte;    /* 4A14 */
-	uint8_t pad_90[0x2];
-	uint8_t lisa_gauge_step;    /* 4A17 */
-	uint8_t lisa_gauge_delay;    /* 4A18 */
-	uint16_t unused_lisa_word_2;    /* 4A19 */
-	uint8_t unused_lisa_byte;    /* 4A1B */
-	uint8_t continue_seconds;    /* 4A1C */
-	uint8_t continue_player;    /* 4A1D */
-	uint8_t pad_91[0x3];
-	uint8_t continue_seconds_heard;    /* 4A21 */
-	uint8_t continue_frames;    /* 4A22 */
-	uint8_t pad_92[0x1D];
-	struct object objects[33];    /* 4A40 */
-	uint8_t pad_93[0x160];
-	uint16_t demo_frames;    /* 5800 */
-	uint8_t pad_94[0x11];
-	uint8_t marge_demo_controls;    /* 5813 */
-	uint8_t pad_95[0xF];
-	uint8_t homer_demo_controls;    /* 5823 */
-	uint8_t pad_96[0xF];
-	uint8_t bart_demo_controls;    /* 5833 */
-	uint8_t pad_97[0xF];
-	uint8_t lisa_demo_controls;    /* 5843 */
-	uint8_t pad_98[0xBC];
-	uint8_t test_mode_variables;    /* 5900 */
-	uint8_t pad_99[0x7];
-	uint8_t test_page;    /* 5908 */
-	uint8_t test_page_step;    /* 5909 */
-	uint8_t test_menu_length;    /* 590A */
-	uint16_t test_menu_cursor_variable;    /* 590B */
-	uint16_t test_menu_lines;    /* 590D */
-	uint8_t pad_100[0x3];
-	uint8_t test_check_cursor;    /* 5912 */
-	uint8_t test_cursor;    /* 5913 */
-	uint8_t test_cursor_repeat;    /* 5914 */
-	uint8_t test_music_number;    /* 5915 */
-	uint8_t test_sound_number;    /* 5916 */
-	uint8_t test_sound_timer;    /* 5917 */
-	uint8_t pad_101[0x2];
-	uint8_t test_print_down;    /* 591A */
-	uint8_t test_premium_start;    /* 591B */
-	uint8_t test_premium_coins;    /* 591C */
-	uint8_t pad_102[0xD4];
-	uint8_t coin_setting;    /* 59F1 */
-	uint8_t pad_103[0x2];
-	uint8_t difficulty_option;    /* 59F4 */
-	uint8_t lives_option;    /* 59F5 */
-	uint8_t attract_sound_option;    /* 59F6 */
-	uint8_t screen_flip_option;    /* 59F7 */
-	uint8_t coin_slots_setting;    /* 59F8 */
-	uint8_t sound_output_option;    /* 59F9 */
-	uint8_t first_credit_coins_option;    /* 59FA */
-	uint8_t pad_104[0x5];
-	uint8_t eeprom_address;    /* 5A00 */
-	uint8_t eeprom_data;    /* 5A01 */
-	uint8_t eeprom_read_data;    /* 5A02 */
-	uint8_t pad_105[0xD];
-	uint8_t rom_check_step;    /* 5A10 */
-	uint8_t rom_check_chip;    /* 5A11 */
-	uint16_t rom_check_tile_sums[4];    /* 5A12 */
-	uint8_t rom_check_line;    /* 5A1A */
-	uint8_t rom_check_no_sound_cpu;    /* 5A1B */
-	uint8_t pad_106[0x2E4];
-	uint16_t ram_test_start;    /* 5D00 */
-	uint8_t check_failed;    /* 5D02 */
-	uint8_t check_11f;    /* 5D03 */
-	uint8_t check_1j;    /* 5D04 */
-	uint8_t check_16g;    /* 5D05 */
-	uint8_t check_16f;    /* 5D06 */
-	uint8_t check_9g;    /* 5D07 */
-	uint8_t check_8g;    /* 5D08 */
-	uint8_t check_12c;    /* 5D09 */
-	uint8_t pad_107[0x2F6];
-	union
-	{
-		uint16_t bonus_2_state_and_timer;    /* 1840 */
-		struct
-		{
-			uint8_t bonus_2_state;    /* 1840 */
-			uint8_t bonus_2_timer;    /* 1841 */
-		};
-		/* player_request_scroll */
-		uint16_t lower_scroll_line_y;    /* 1840 */
-	};
-	union
-	{
-		uint16_t bonus_results_state_and_timer;    /* 1842 */
-		struct
-		{
-			uint8_t bonus_results_state;    /* 1842 */
-			uint8_t bonus_results_timer;    /* 1843 */
-		};
-		/* player_request_scroll */
-		uint16_t upper_scroll_line_y;    /* 1842 */
-	};
-	union
-	{
-		struct
-		{
-			uint8_t results_last_result;    /* 1844 */
-			uint8_t results_boxes_placed;    /* 1845 */
-		};
-		/* player_request_scroll */
-		uint16_t upper_others_line_y;    /* 1844 */
-	};
-	union
-	{
-		uint8_t results_place;    /* 1846 */
-		/* player_request_scroll */
-		uint16_t lower_others_line_y;    /* 1846 */
-	};
-	uint16_t running_player_values;    /* 1848 */
-	uint8_t object_group_count;    /* 184A */
-	uint8_t players_stop_request;    /* 184B */
-	uint8_t players_idle_count;    /* 184C */
-	uint8_t heavy_object_workers;    /* 184D */
-	uint8_t players_all_idle;    /* 184E */
-	uint8_t pad_108[0x1];
-	uint8_t unused_stage_flag;    /* 1850 */
-	uint8_t pad_109[0x1];
-	union
-	{
-		uint16_t stage_kept_object;    /* 1852 */
-		/* stage_8_boss */
-		uint16_t stage_8_boss_bomb_random;    /* 1852 */
-	};
-	union
-	{
-		uint16_t stage_kept_object_2;    /* 1854 */
-		/* stage_8_events */
-		uint8_t stage_8_events_wait;    /* 1854 */
-	};
-	uint16_t unread_kept_word;    /* 1856 */
-	uint16_t player_drop_x;    /* 1858 */
-	uint8_t player_balloons_off;    /* 185A */
-	uint8_t pad_110[0x5];
-	uint8_t object_run_variables;    /* 1860 */
-	uint8_t pad_111[0xF];
-	uint16_t least_attacked_player;    /* 1870 */
-	uint16_t nearest_player_found;    /* 1872 */
-	uint8_t stage_player_count;    /* 1874 */
 	uint8_t pad_112[0x1];
-	uint8_t enemies_present;    /* 1876 */
-	uint8_t attackers_per_player_limit;    /* 1877 */
-	uint8_t walk_delay_turn;    /* 1878 */
-	uint8_t list_1_objects_in_play;    /* 1879 */
-	uint8_t child_objects_in_play;    /* 187A */
-	uint8_t knockdown_turn;    /* 187B */
-	uint8_t girl_with_food_drop_count;    /* 187C */
-	uint8_t girl_with_food_leave_count;    /* 187D */
-	uint8_t ninjas_dismissed;    /* 187E */
-	uint8_t rising_scenery_cue;    /* 187F */
-	uint8_t enemies_present_last_frame;    /* 1880 */
-	uint8_t unread_teacup_byte;    /* 1881 */
-	uint8_t pad_113[0x1];
-	uint8_t enemies_entered;    /* 1883 */
-	uint8_t police_car_stop_signal;    /* 1884 */
-	uint8_t enemies_allowed;    /* 1885 */
-	uint16_t enemy_walk_speed;    /* 1886 */
-	uint16_t dreamland_chain_x_offset;    /* 1888 */
-	uint8_t pad_114[0x1];
-	uint8_t floor_raise_height;    /* 188B */
-	uint8_t dreamland_boss_phase_vitality;    /* 188C */
-	uint8_t pad_115[0xF];
-	uint8_t hold_both_scrolls;    /* 189C */
-	uint8_t pad_116[0x1];
-	uint8_t enemy_random_number;    /* 189E */
-	uint8_t pad_117[0x41];
-	uint8_t scene_state;    /* 18E0 */
-	union
-	{
-		struct
-		{
-			uint8_t scene_substate;    /* 18E1 */
-			uint16_t scene_wait;    /* 18E2 */
-			uint16_t scene_palette_effect;    /* 18E4 */
-			uint16_t scene_second_palette_effect;    /* 18E6 */
-			uint8_t bonus_1_presses[4];    /* 18E8 */
-			uint8_t dream_wave_step;    /* 18EC */
-		};
-		struct
-		{
-			uint8_t pad_118[0x1];
-			uint8_t scene_countdown;    /* 18E2 */
-			uint8_t scene_short_wait;    /* 18E3 */
-			uint8_t pad_119[0x1];
-			uint16_t scene_layer_a_speed;    /* 18E5 */
-			uint16_t scene_second_wait;    /* 18E7 */
-		};
-		/* bonus_1 */
-		struct
-		{
-			uint8_t pad_120[0x3];
-			uint8_t bonus_1_flight_waits;    /* 18E4 */
-			uint8_t pad_121[0x7];
-			uint8_t bonus_1_balloons_gone;    /* 18EC */
-		};
-		/* dream_wave */
-		struct
-		{
-			uint8_t pad_122[0x9];
-			uint8_t dream_wave_line;    /* 18EA */
-			uint8_t dream_wave_phase;    /* 18EB */
-		};
-		/* ending */
-		struct
-		{
-			uint8_t pad_123[0x3];
-			uint8_t staff_roll_wait;    /* 18E4 */
-			uint8_t pad_124[0x1];
-			uint8_t staff_roll_line;    /* 18E6 */
-			uint16_t ending_family_frames;    /* 18E7 */
-			uint8_t ending_family_step;    /* 18E9 */
-			uint8_t ending_scroll_wait;    /* 18EA */
-		};
-		/* stage_1_end */
-		struct
-		{
-			uint16_t police_car_part_1;    /* 18E1 */
-			uint16_t police_car_part_2;    /* 18E3 */
-			uint16_t police_car_part_3;    /* 18E5 */
-		};
-		/* stage_7_scene, stage_8_start */
-		struct
-		{
-			uint8_t pad_125[0xA];
-			uint16_t scene_layer_b_speed;    /* 18EB */
-		};
-		/* story_1 */
-		struct
-		{
-			uint8_t pad_126[0x6];
-			uint16_t story_1_palette_effect;    /* 18E7 */
-		};
-	};
-	union
-	{
-		uint8_t dream_wave_size;    /* 18ED */
-		/* bonus_1 */
-		uint8_t bonus_1_press_sound_frames;    /* 18ED */
-		/* stage_7_scene */
-		uint8_t chain_links_moved;    /* 18ED */
-	};
-	union
-	{
-		struct
-		{
-			uint8_t dream_wave_line_size;    /* 18EE */
-			uint16_t bonus_title_frames;    /* 18EF */
-			uint8_t bonus_title_step;    /* 18F1 */
-			uint16_t chain_end_link;    /* 18F2 */
-		};
-		struct
-		{
-			uint8_t pad_127[0x2];
-			uint16_t chain_lead_link;    /* 18F0 */
-			uint8_t pad_128[0x1];
-			uint8_t dream_wave_hold_frames;    /* 18F3 */
-		};
-		/* bonus_1 */
-		uint8_t bonus_1_intro_player;    /* 18EE */
-		/* dream_wave */
-		struct
-		{
-			uint8_t pad_129[0x3];
-			uint16_t dream_wave_unread_word;    /* 18F1 */
-		};
-		/* stage_7_scene */
-		uint16_t chain_spacing;    /* 18EE */
-	};
-	uint16_t reunion_spot_x;    /* 18F4 */
-	uint16_t reunion_spot_y;    /* 18F6 */
-	uint16_t reunion_camera_x;    /* 18F8 */
-	uint16_t reunion_camera_y;    /* 18FA */
-	uint8_t maggie_rescuer;    /* 18FC */
-	uint8_t pad_130[0x3];
+	uint8_t lisa_entry_status;    /* 49EB */
+	uint16_t lisa_score;    /* 49EC */
+	uint8_t lisa_grab_hints;    /* 49EE */
+	uint8_t lisa_state;    /* 49EF */
+	uint8_t marge_play_status;    /* 49F0 */
+	uint8_t homer_play_status;    /* 49F1 */
+	uint8_t bart_play_status;    /* 49F2 */
+	uint8_t lisa_play_status;    /* 49F3 */
+	uint8_t pad_113[0xE];
+	uint8_t marge_gauge_step;    /* 4A02 */
+	uint8_t marge_gauge_delay;    /* 4A03 */
+	uint16_t unused_marge_word_2;    /* 4A04 */
+	uint8_t unused_marge_byte;    /* 4A06 */
+	uint8_t pad_114[0x2];
+	uint8_t homer_gauge_step;    /* 4A09 */
+	uint8_t homer_gauge_delay;    /* 4A0A */
+	uint16_t unused_homer_word_2;    /* 4A0B */
+	uint8_t unused_homer_byte;    /* 4A0D */
+	uint8_t pad_115[0x2];
+	uint8_t bart_gauge_step;    /* 4A10 */
+	uint8_t bart_gauge_delay;    /* 4A11 */
+	uint16_t unused_bart_word_2;    /* 4A12 */
+	uint8_t unused_bart_byte;    /* 4A14 */
+	uint8_t pad_116[0x2];
+	uint8_t lisa_gauge_step;    /* 4A17 */
+	uint8_t lisa_gauge_delay;    /* 4A18 */
+	uint16_t unused_lisa_word_2;    /* 4A19 */
+	uint8_t unused_lisa_byte;    /* 4A1B */
+	uint8_t continue_seconds;    /* 4A1C */
+	uint8_t continue_player;    /* 4A1D */
+	uint8_t pad_117[0x3];
+	uint8_t continue_seconds_heard;    /* 4A21 */
+	uint8_t continue_frames;    /* 4A22 */
+	uint8_t pad_118[0x1D];
+	struct object objects[33];    /* 4A40 */
+	uint8_t pad_119[0x160];
+	uint16_t demo_frames;    /* 5800 */
+	uint8_t pad_120[0x11];
+	uint8_t marge_demo_controls;    /* 5813 */
+	uint8_t pad_121[0xF];
+	uint8_t homer_demo_controls;    /* 5823 */
+	uint8_t pad_122[0xF];
+	uint8_t bart_demo_controls;    /* 5833 */
+	uint8_t pad_123[0xF];
+	uint8_t lisa_demo_controls;    /* 5843 */
+	uint8_t pad_124[0xBC];
+	uint8_t test_mode_variables;    /* 5900 */
+	uint8_t pad_125[0x7];
+	uint8_t test_page;    /* 5908 */
+	uint8_t test_page_step;    /* 5909 */
+	uint8_t test_menu_length;    /* 590A */
+	uint16_t test_menu_cursor_variable;    /* 590B */
+	uint16_t test_menu_lines;    /* 590D */
+	uint8_t pad_126[0x3];
+	uint8_t test_check_cursor;    /* 5912 */
+	uint8_t test_cursor;    /* 5913 */
+	uint8_t test_cursor_repeat;    /* 5914 */
+	uint8_t test_music_number;    /* 5915 */
+	uint8_t test_sound_number;    /* 5916 */
+	uint8_t test_sound_timer;    /* 5917 */
+	uint8_t pad_127[0x2];
+	uint8_t test_print_down;    /* 591A */
+	uint8_t test_premium_start;    /* 591B */
+	uint8_t test_premium_coins;    /* 591C */
+	uint8_t pad_128[0xD4];
+	uint8_t coin_setting;    /* 59F1 */
+	uint8_t pad_129[0x2];
+	uint8_t difficulty_option;    /* 59F4 */
+	uint8_t lives_option;    /* 59F5 */
+	uint8_t attract_sound_option;    /* 59F6 */
+	uint8_t screen_flip_option;    /* 59F7 */
+	uint8_t coin_slots_setting;    /* 59F8 */
+	uint8_t sound_output_option;    /* 59F9 */
+	uint8_t first_credit_coins_option;    /* 59FA */
+	uint8_t pad_130[0x5];
+	uint8_t eeprom_address;    /* 5A00 */
+	uint8_t eeprom_data;    /* 5A01 */
+	uint8_t eeprom_read_data;    /* 5A02 */
+	uint8_t pad_131[0xD];
+	uint8_t rom_check_step;    /* 5A10 */
+	uint8_t rom_check_chip;    /* 5A11 */
+	uint16_t rom_check_tile_sums[4];    /* 5A12 */
+	uint8_t rom_check_line;    /* 5A1A */
+	uint8_t rom_check_no_sound_cpu;    /* 5A1B */
+	uint8_t pad_132[0x2E4];
+	uint16_t ram_test_start;    /* 5D00 */
+	uint8_t check_failed;    /* 5D02 */
+	uint8_t check_11f;    /* 5D03 */
+	uint8_t check_1j;    /* 5D04 */
+	uint8_t check_16g;    /* 5D05 */
+	uint8_t check_16f;    /* 5D06 */
+	uint8_t check_9g;    /* 5D07 */
+	uint8_t check_8g;    /* 5D08 */
+	uint8_t check_12c;    /* 5D09 */
+	uint8_t pad_133[0x2F6];
 #else
-	uint8_t pad_1[0x3];
-	uint8_t maggie_rescuer;    /* 18FC */
-	uint16_t reunion_camera_y;    /* 18FA */
-	uint16_t reunion_camera_x;    /* 18F8 */
-	uint16_t reunion_spot_y;    /* 18F6 */
-	uint16_t reunion_spot_x;    /* 18F4 */
-	union
-	{
-		struct
-		{
-			uint16_t chain_end_link;    /* 18F2 */
-			uint16_t chain_lead_link;    /* 18F0 */
-			uint8_t pad_2[0x1];
-			uint8_t dream_wave_line_size;    /* 18EE */
-		};
-		struct
-		{
-			uint8_t dream_wave_hold_frames;    /* 18F3 */
-			uint8_t pad_3[0x1];
-			uint8_t bonus_title_step;    /* 18F1 */
-			uint16_t bonus_title_frames;    /* 18EF */
-		};
-		/* bonus_1 */
-		struct
-		{
-			uint8_t pad_4[0x5];
-			uint8_t bonus_1_intro_player;    /* 18EE */
-		};
-		/* dream_wave */
-		struct
-		{
-			uint8_t pad_5[0x1];
-			uint16_t dream_wave_unread_word;    /* 18F1 */
-		};
-		/* stage_7_scene */
-		struct
-		{
-			uint8_t pad_6[0x4];
-			uint16_t chain_spacing;    /* 18EE */
-		};
-	};
-	union
-	{
-		uint8_t dream_wave_size;    /* 18ED */
-		/* bonus_1 */
-		uint8_t bonus_1_press_sound_frames;    /* 18ED */
-		/* stage_7_scene */
-		uint8_t chain_links_moved;    /* 18ED */
-	};
-	union
-	{
-		struct
-		{
-			uint8_t dream_wave_step;    /* 18EC */
-			uint8_t bonus_1_presses[4];    /* 18E8 */
-			uint16_t scene_second_palette_effect;    /* 18E6 */
-			uint16_t scene_palette_effect;    /* 18E4 */
-			uint16_t scene_wait;    /* 18E2 */
-			uint8_t scene_substate;    /* 18E1 */
-		};
-		struct
-		{
-			uint8_t pad_7[0x4];
-			uint16_t scene_second_wait;    /* 18E7 */
-			uint16_t scene_layer_a_speed;    /* 18E5 */
-			uint8_t pad_8[0x1];
-			uint8_t scene_short_wait;    /* 18E3 */
-			uint8_t scene_countdown;    /* 18E2 */
-		};
-		/* bonus_1 */
-		struct
-		{
-			uint8_t bonus_1_balloons_gone;    /* 18EC */
-			uint8_t pad_9[0x7];
-			uint8_t bonus_1_flight_waits;    /* 18E4 */
-		};
-		/* dream_wave */
-		struct
-		{
-			uint8_t pad_10[0x1];
-			uint8_t dream_wave_phase;    /* 18EB */
-			uint8_t dream_wave_line;    /* 18EA */
-		};
-		/* ending */
-		struct
-		{
-			uint8_t pad_11[0x2];
-			uint8_t ending_scroll_wait;    /* 18EA */
-			uint8_t ending_family_step;    /* 18E9 */
-			uint16_t ending_family_frames;    /* 18E7 */
-			uint8_t staff_roll_line;    /* 18E6 */
-			uint8_t pad_12[0x1];
-			uint8_t staff_roll_wait;    /* 18E4 */
-		};
-		/* stage_1_end */
-		struct
-		{
-			uint8_t pad_13[0x6];
-			uint16_t police_car_part_3;    /* 18E5 */
-			uint16_t police_car_part_2;    /* 18E3 */
-			uint16_t police_car_part_1;    /* 18E1 */
-		};
-		/* stage_7_scene, stage_8_start */
-		uint16_t scene_layer_b_speed;    /* 18EB */
-		/* story_1 */
-		struct
-		{
-			uint8_t pad_14[0x4];
-			uint16_t story_1_palette_effect;    /* 18E7 */
-		};
-	};
-	uint8_t scene_state;    /* 18E0 */
-	uint8_t pad_15[0x41];
-	uint8_t enemy_random_number;    /* 189E */
-	uint8_t pad_16[0x1];
-	uint8_t hold_both_scrolls;    /* 189C */
-	uint8_t pad_17[0xF];
-	uint8_t dreamland_boss_phase_vitality;    /* 188C */
-	uint8_t floor_raise_height;    /* 188B */
-	uint8_t pad_18[0x1];
-	uint16_t dreamland_chain_x_offset;    /* 1888 */
-	uint16_t enemy_walk_speed;    /* 1886 */
-	uint8_t enemies_allowed;    /* 1885 */
-	uint8_t police_car_stop_signal;    /* 1884 */
-	uint8_t enemies_entered;    /* 1883 */
-	uint8_t pad_19[0x1];
-	uint8_t unread_teacup_byte;    /* 1881 */
-	uint8_t enemies_present_last_frame;    /* 1880 */
-	uint8_t rising_scenery_cue;    /* 187F */
-	uint8_t ninjas_dismissed;    /* 187E */
-	uint8_t girl_with_food_leave_count;    /* 187D */
-	uint8_t girl_with_food_drop_count;    /* 187C */
-	uint8_t knockdown_turn;    /* 187B */
-	uint8_t child_objects_in_play;    /* 187A */
-	uint8_t list_1_objects_in_play;    /* 1879 */
-	uint8_t walk_delay_turn;    /* 1878 */
-	uint8_t attackers_per_player_limit;    /* 1877 */
-	uint8_t enemies_present;    /* 1876 */
-	uint8_t pad_20[0x1];
-	uint8_t stage_player_count;    /* 1874 */
-	uint16_t nearest_player_found;    /* 1872 */
-	uint16_t least_attacked_player;    /* 1870 */
-	uint8_t pad_21[0xF];
-	uint8_t object_run_variables;    /* 1860 */
-	uint8_t pad_22[0x5];
-	uint8_t player_balloons_off;    /* 185A */
-	uint16_t player_drop_x;    /* 1858 */
-	uint16_t unread_kept_word;    /* 1856 */
-	union
-	{
-		uint16_t stage_kept_object_2;    /* 1854 */
-		/* stage_8_events */
-		struct
-		{
-			uint8_t pad_23[0x1];
-			uint8_t stage_8_events_wait;    /* 1854 */
-		};
-	};
-	union
-	{
-		uint16_t stage_kept_object;    /* 1852 */
-		/* stage_8_boss */
-		uint16_t stage_8_boss_bomb_random;    /* 1852 */
-	};
-	uint8_t pad_24[0x1];
-	uint8_t unused_stage_flag;    /* 1850 */
-	uint8_t pad_25[0x1];
-	uint8_t players_all_idle;    /* 184E */
-	uint8_t heavy_object_workers;    /* 184D */
-	uint8_t players_idle_count;    /* 184C */
-	uint8_t players_stop_request;    /* 184B */
-	uint8_t object_group_count;    /* 184A */
-	uint16_t running_player_values;    /* 1848 */
-	union
-	{
-		struct
-		{
-			uint8_t pad_26[0x1];
-			uint8_t results_place;    /* 1846 */
-		};
-		/* player_request_scroll */
-		uint16_t lower_others_line_y;    /* 1846 */
-	};
-	union
-	{
-		struct
-		{
-			uint8_t results_boxes_placed;    /* 1845 */
-			uint8_t results_last_result;    /* 1844 */
-		};
-		/* player_request_scroll */
-		uint16_t upper_others_line_y;    /* 1844 */
-	};
-	union
-	{
-		uint16_t bonus_results_state_and_timer;    /* 1842 */
-		struct
-		{
-			uint8_t bonus_results_timer;    /* 1843 */
-			uint8_t bonus_results_state;    /* 1842 */
-		};
-		/* player_request_scroll */
-		uint16_t upper_scroll_line_y;    /* 1842 */
-	};
-	union
-	{
-		uint16_t bonus_2_state_and_timer;    /* 1840 */
-		struct
-		{
-			uint8_t bonus_2_timer;    /* 1841 */
-			uint8_t bonus_2_state;    /* 1840 */
-		};
-		/* player_request_scroll */
-		uint16_t lower_scroll_line_y;    /* 1840 */
-	};
-	uint8_t pad_27[0x2F6];
+	uint8_t pad_1[0x2F6];
 	uint8_t check_12c;    /* 5D09 */
 	uint8_t check_8g;    /* 5D08 */
 	uint8_t check_9g;    /* 5D07 */
@@ -19354,17 +19089,17 @@ struct work_ram
 	uint8_t check_11f;    /* 5D03 */
 	uint8_t check_failed;    /* 5D02 */
 	uint16_t ram_test_start;    /* 5D00 */
-	uint8_t pad_28[0x2E4];
+	uint8_t pad_2[0x2E4];
 	uint8_t rom_check_no_sound_cpu;    /* 5A1B */
 	uint8_t rom_check_line;    /* 5A1A */
 	uint16_t rom_check_tile_sums[4];    /* 5A12 */
 	uint8_t rom_check_chip;    /* 5A11 */
 	uint8_t rom_check_step;    /* 5A10 */
-	uint8_t pad_29[0xD];
+	uint8_t pad_3[0xD];
 	uint8_t eeprom_read_data;    /* 5A02 */
 	uint8_t eeprom_data;    /* 5A01 */
 	uint8_t eeprom_address;    /* 5A00 */
-	uint8_t pad_30[0x5];
+	uint8_t pad_4[0x5];
 	uint8_t first_credit_coins_option;    /* 59FA */
 	uint8_t sound_output_option;    /* 59F9 */
 	uint8_t coin_slots_setting;    /* 59F8 */
@@ -19372,65 +19107,65 @@ struct work_ram
 	uint8_t attract_sound_option;    /* 59F6 */
 	uint8_t lives_option;    /* 59F5 */
 	uint8_t difficulty_option;    /* 59F4 */
-	uint8_t pad_31[0x2];
+	uint8_t pad_5[0x2];
 	uint8_t coin_setting;    /* 59F1 */
-	uint8_t pad_32[0xD4];
+	uint8_t pad_6[0xD4];
 	uint8_t test_premium_coins;    /* 591C */
 	uint8_t test_premium_start;    /* 591B */
 	uint8_t test_print_down;    /* 591A */
-	uint8_t pad_33[0x2];
+	uint8_t pad_7[0x2];
 	uint8_t test_sound_timer;    /* 5917 */
 	uint8_t test_sound_number;    /* 5916 */
 	uint8_t test_music_number;    /* 5915 */
 	uint8_t test_cursor_repeat;    /* 5914 */
 	uint8_t test_cursor;    /* 5913 */
 	uint8_t test_check_cursor;    /* 5912 */
-	uint8_t pad_34[0x3];
+	uint8_t pad_8[0x3];
 	uint16_t test_menu_lines;    /* 590D */
 	uint16_t test_menu_cursor_variable;    /* 590B */
 	uint8_t test_menu_length;    /* 590A */
 	uint8_t test_page_step;    /* 5909 */
 	uint8_t test_page;    /* 5908 */
-	uint8_t pad_35[0x7];
+	uint8_t pad_9[0x7];
 	uint8_t test_mode_variables;    /* 5900 */
-	uint8_t pad_36[0xBC];
+	uint8_t pad_10[0xBC];
 	uint8_t lisa_demo_controls;    /* 5843 */
-	uint8_t pad_37[0xF];
+	uint8_t pad_11[0xF];
 	uint8_t bart_demo_controls;    /* 5833 */
-	uint8_t pad_38[0xF];
+	uint8_t pad_12[0xF];
 	uint8_t homer_demo_controls;    /* 5823 */
-	uint8_t pad_39[0xF];
+	uint8_t pad_13[0xF];
 	uint8_t marge_demo_controls;    /* 5813 */
-	uint8_t pad_40[0x11];
+	uint8_t pad_14[0x11];
 	uint16_t demo_frames;    /* 5800 */
-	uint8_t pad_41[0x160];
+	uint8_t pad_15[0x160];
 	struct object objects[33];    /* 4A40 */
-	uint8_t pad_42[0x1D];
+	uint8_t pad_16[0x1D];
 	uint8_t continue_frames;    /* 4A22 */
 	uint8_t continue_seconds_heard;    /* 4A21 */
-	uint8_t pad_43[0x3];
+	uint8_t pad_17[0x3];
 	uint8_t continue_player;    /* 4A1D */
 	uint8_t continue_seconds;    /* 4A1C */
 	uint8_t unused_lisa_byte;    /* 4A1B */
 	uint16_t unused_lisa_word_2;    /* 4A19 */
 	uint8_t lisa_gauge_delay;    /* 4A18 */
 	uint8_t lisa_gauge_step;    /* 4A17 */
-	uint8_t pad_44[0x2];
+	uint8_t pad_18[0x2];
 	uint8_t unused_bart_byte;    /* 4A14 */
 	uint16_t unused_bart_word_2;    /* 4A12 */
 	uint8_t bart_gauge_delay;    /* 4A11 */
 	uint8_t bart_gauge_step;    /* 4A10 */
-	uint8_t pad_45[0x2];
+	uint8_t pad_19[0x2];
 	uint8_t unused_homer_byte;    /* 4A0D */
 	uint16_t unused_homer_word_2;    /* 4A0B */
 	uint8_t homer_gauge_delay;    /* 4A0A */
 	uint8_t homer_gauge_step;    /* 4A09 */
-	uint8_t pad_46[0x2];
+	uint8_t pad_20[0x2];
 	uint8_t unused_marge_byte;    /* 4A06 */
 	uint16_t unused_marge_word_2;    /* 4A04 */
 	uint8_t marge_gauge_delay;    /* 4A03 */
 	uint8_t marge_gauge_step;    /* 4A02 */
-	uint8_t pad_47[0xE];
+	uint8_t pad_21[0xE];
 	uint8_t lisa_play_status;    /* 49F3 */
 	uint8_t bart_play_status;    /* 49F2 */
 	uint8_t homer_play_status;    /* 49F1 */
@@ -19439,25 +19174,25 @@ struct work_ram
 	uint8_t lisa_grab_hints;    /* 49EE */
 	uint16_t lisa_score;    /* 49EC */
 	uint8_t lisa_entry_status;    /* 49EB */
-	uint8_t pad_48[0x1];
+	uint8_t pad_22[0x1];
 	uint16_t lisa_lives;    /* 49E8 */
 	uint8_t bart_state;    /* 49E7 */
 	uint8_t bart_grab_hints;    /* 49E6 */
 	uint16_t bart_score;    /* 49E4 */
 	uint8_t bart_entry_status;    /* 49E3 */
-	uint8_t pad_49[0x1];
+	uint8_t pad_23[0x1];
 	uint16_t bart_lives;    /* 49E0 */
 	uint8_t homer_state;    /* 49DF */
 	uint8_t homer_grab_hints;    /* 49DE */
 	uint16_t homer_score;    /* 49DC */
 	uint8_t homer_entry_status;    /* 49DB */
-	uint8_t pad_50[0x1];
+	uint8_t pad_24[0x1];
 	uint16_t homer_lives;    /* 49D8 */
 	uint8_t marge_state;    /* 49D7 */
 	uint8_t marge_grab_hints;    /* 49D6 */
 	uint16_t marge_score;    /* 49D4 */
 	uint8_t marge_entry_status;    /* 49D3 */
-	uint8_t pad_51[0x2];
+	uint8_t pad_25[0x2];
 	uint8_t player_variables;    /* 49D0 */
 	uint8_t high_scores[80];    /* 4980 */
 	uint16_t job_queue[30];    /* 4944 */
@@ -19471,7 +19206,7 @@ struct work_ram
 		/* camera */
 		struct
 		{
-			uint8_t pad_52[0x1];
+			uint8_t pad_26[0x1];
 			uint8_t camera_entry_advance;    /* 48FE */
 		};
 		/* find_layer_a_block, find_layer_b_block, find_map_block */
@@ -19515,7 +19250,7 @@ struct work_ram
 		/* set_object_priority, set_step_sprite_priority */
 		struct
 		{
-			uint8_t pad_53[0x1];
+			uint8_t pad_27[0x1];
 			uint8_t step_sprite_priority;    /* 48FA */
 		};
 		/* set_object_priority, write_object_sprites, write_shadow_sprite */
@@ -19568,7 +19303,7 @@ struct work_ram
 		/* test_sum_tile_rom */
 		struct
 		{
-			uint8_t pad_54[0x1];
+			uint8_t pad_28[0x1];
 			uint8_t tile_rom_page;    /* 48F8 */
 		};
 	};
@@ -19577,7 +19312,7 @@ struct work_ram
 		/* attract_type_profile_text */
 		struct
 		{
-			uint8_t pad_55[0x3];
+			uint8_t pad_29[0x3];
 			uint16_t profile_count_address;    /* 48F3 */
 			uint16_t profile_letter_place;    /* 48F1 */
 			uint8_t profile_letter_colour;    /* 48F0 */
@@ -19585,140 +19320,140 @@ struct work_ram
 		/* award_enemy_points */
 		struct
 		{
-			uint8_t pad_56[0x6];
+			uint8_t pad_30[0x6];
 			uint8_t enemy_points;    /* 48F1 */
 			uint8_t points_objects_left;    /* 48F0 */
 		};
 		/* bear_boulder */
 		struct
 		{
-			uint8_t pad_57[0x3];
+			uint8_t pad_31[0x3];
 			int16_t boulder_bounce_speed;    /* 48F3 */
 		};
 		/* bear_put_parts, bear_start */
 		struct
 		{
-			uint8_t pad_58[0x6];
+			uint8_t pad_32[0x6];
 			uint8_t cage_part_number;    /* 48F1 */
 			uint8_t cage_parts_left;    /* 48F0 */
 		};
 		/* bonus_1_blow */
 		struct
 		{
-			uint8_t pad_59[0x4];
+			uint8_t pad_33[0x4];
 			uint8_t blowing_player;    /* 48F3 */
 		};
 		/* bonus_1_blow, bonus_1_stretch */
 		struct
 		{
-			uint8_t pad_60[0x5];
+			uint8_t pad_34[0x5];
 			uint8_t balloon_growing;    /* 48F2 */
 		};
 		/* bonus_1_blow_all */
 		struct
 		{
-			uint8_t pad_61[0x6];
+			uint8_t pad_35[0x6];
 			uint8_t blowing_player_number;    /* 48F1 */
 		};
 		/* bonus_1_contest, bonus_2_show_portraits, bonus_show_player_portraits */
 		struct
 		{
-			uint8_t pad_62[0x7];
+			uint8_t pad_36[0x7];
 			uint8_t portrait_animation;    /* 48F0 */
 		};
 		/* bonus_1_intro_set_up */
 		struct
 		{
-			uint8_t pad_63[0x5];
+			uint8_t pad_37[0x5];
 			uint8_t intro_player_shown;    /* 48F2 */
 			uint8_t intro_player_number;    /* 48F1 */
 		};
 		/* bonus_1_put_players */
 		struct
 		{
-			uint8_t pad_64[0x6];
+			uint8_t pad_38[0x6];
 			uint8_t balloon_part;    /* 48F1 */
 			uint8_t balloon_player_number;    /* 48F0 */
 		};
 		/* bonus_1_results */
 		struct
 		{
-			uint8_t pad_65[0x7];
+			uint8_t pad_39[0x7];
 			uint8_t results_places;    /* 48F0 */
 		};
 		/* bonus_1_set_absent_rates */
 		struct
 		{
-			uint8_t pad_66[0x7];
+			uint8_t pad_40[0x7];
 			uint8_t absent_player_seen;    /* 48F0 */
 		};
 		/* bonus_1_top_up_balloons */
 		struct
 		{
-			uint8_t pad_67[0x7];
+			uint8_t pad_41[0x7];
 			uint8_t balloons_growing;    /* 48F0 */
 		};
 		/* bonus_2 */
 		struct
 		{
-			uint8_t pad_68[0x6];
+			uint8_t pad_42[0x6];
 			uint8_t bonus_2_player_bits;    /* 48F1 */
 		};
 		/* bonus_2, bonus_2_player */
 		struct
 		{
-			uint8_t pad_69[0x5];
+			uint8_t pad_43[0x5];
 			int8_t bonus_2_meter_offset;    /* 48F2 */
-			uint8_t pad_70[0x1];
+			uint8_t pad_44[0x1];
 			uint8_t bonus_2_player_number;    /* 48F0 */
 		};
 		/* bonus_2_player */
 		struct
 		{
-			uint8_t pad_71[0x6];
+			uint8_t pad_45[0x6];
 			uint8_t bonus_2_player_bit;    /* 48F1 */
 		};
 		/* bonus_first_player_in_game */
 		struct
 		{
-			uint8_t pad_72[0x7];
+			uint8_t pad_46[0x7];
 			uint8_t first_player_slots_left;    /* 48F0 */
 		};
 		/* bonus_results_animate */
 		struct
 		{
-			uint8_t pad_73[0x6];
+			uint8_t pad_47[0x6];
 			uint8_t results_typed_boxes_left;    /* 48F1 */
 		};
 		/* bonus_results_animate, bonus_results_type_text */
 		struct
 		{
-			uint8_t pad_74[0x7];
+			uint8_t pad_48[0x7];
 			uint8_t results_number;    /* 48F0 */
 		};
 		/* bonus_results_count_points */
 		struct
 		{
-			uint8_t pad_75[0x6];
+			uint8_t pad_49[0x6];
 			uint8_t results_counts_done;    /* 48F1 */
 		};
 		/* bonus_results_count_points, bonus_results_start */
 		struct
 		{
-			uint8_t pad_76[0x7];
+			uint8_t pad_50[0x7];
 			uint8_t results_boxes_left;    /* 48F0 */
 		};
 		/* bonus_results_place_next */
 		struct
 		{
-			uint8_t pad_77[0x6];
+			uint8_t pad_51[0x6];
 			uint8_t placed_result;    /* 48F1 */
 			uint8_t placed_count;    /* 48F0 */
 		};
 		/* bonus_results_read_places */
 		struct
 		{
-			uint8_t pad_78[0x4];
+			uint8_t pad_52[0x4];
 			uint8_t results_lisa_place;    /* 48F3 */
 			uint8_t results_bart_place;    /* 48F2 */
 			uint8_t results_homer_place;    /* 48F1 */
@@ -19727,7 +19462,7 @@ struct work_ram
 		/* bonus_show_player_portraits */
 		struct
 		{
-			uint8_t pad_79[0x6];
+			uint8_t pad_53[0x6];
 			uint8_t bonus_portrait_player;    /* 48F1 */
 		};
 		/* boxes_overlap */
@@ -19739,63 +19474,63 @@ struct work_ram
 		/* burns_breakout_break_wall */
 		struct
 		{
-			uint8_t pad_80[0x6];
+			uint8_t pad_54[0x6];
 			uint8_t wall_tiles_left;    /* 48F1 */
 			uint8_t wall_rows_left;    /* 48F0 */
 		};
 		/* burns_held_part_run */
 		struct
 		{
-			uint8_t pad_81[0x6];
+			uint8_t pad_55[0x6];
 			int16_t held_part_dx;    /* 48F0 */
 		};
 		/* burns_robot_decide, burns_robot_start_attack */
 		struct
 		{
-			uint8_t pad_82[0x7];
+			uint8_t pad_56[0x7];
 			uint8_t chosen_attack;    /* 48F0 */
 		};
 		/* burns_robot_fire_shot */
 		struct
 		{
-			uint8_t pad_83[0x6];
+			uint8_t pad_57[0x6];
 			int16_t shot_speed;    /* 48F0 */
 		};
 		/* burns_robot_lob_throw */
 		struct
 		{
-			uint8_t pad_84[0x4];
+			uint8_t pad_58[0x4];
 			int16_t lob_speed;    /* 48F2 */
 		};
 		/* burns_robot_run */
 		struct
 		{
-			uint8_t pad_85[0x6];
+			uint8_t pad_59[0x6];
 			int16_t wall_probe_dx;    /* 48F0 */
 		};
 		/* burns_robot_walk_to_maggie */
 		struct
 		{
-			uint8_t pad_86[0x6];
+			uint8_t pad_60[0x6];
 			int16_t stagger_speed;    /* 48F0 */
 		};
 		/* camera */
 		struct
 		{
-			uint8_t pad_87[0x6];
+			uint8_t pad_61[0x6];
 			int16_t camera_scaled_move;    /* 48F0 */
 		};
 		/* camera, layer_scroll_move */
 		struct
 		{
-			uint8_t pad_88[0x2];
+			uint8_t pad_62[0x2];
 			int16_t layer_move_y;    /* 48F4 */
 			int16_t layer_move_x;    /* 48F2 */
 		};
 		/* carried_obstacle_check_floor, robot_scrap_keep_on_floor, throwable_follow_floor */
 		struct
 		{
-			uint8_t pad_89[0x5];
+			uint8_t pad_63[0x5];
 			uint8_t thrown_cell_priority;    /* 48F2 */
 			uint8_t thrown_cell_ahead;    /* 48F1 */
 			uint8_t thrown_cell_here;    /* 48F0 */
@@ -19803,20 +19538,20 @@ struct work_ram
 		/* cemetery_scroll_slow_down */
 		struct
 		{
-			uint8_t pad_90[0x6];
+			uint8_t pad_64[0x6];
 			uint8_t cemetery_floor_cells_left;    /* 48F1 */
 			uint8_t cemetery_floor_rows_left;    /* 48F0 */
 		};
 		/* charging_scenery_start, moes_street_scenery_dropper_start, platform_scenery */
 		struct
 		{
-			uint8_t pad_91[0x7];
+			uint8_t pad_65[0x7];
 			uint8_t scenery_floor_column;    /* 48F0 */
 		};
 		/* check_floor */
 		struct
 		{
-			uint8_t pad_92[0x5];
+			uint8_t pad_66[0x5];
 			uint8_t floor_cell_probe;    /* 48F2 */
 			uint8_t floor_cell_ahead;    /* 48F1 */
 			uint8_t floor_cell_here;    /* 48F0 */
@@ -19824,56 +19559,56 @@ struct work_ram
 		/* check_hits_with_enemies, collide_players_with_enemies */
 		struct
 		{
-			uint8_t pad_93[0x6];
+			uint8_t pad_67[0x6];
 			uint8_t hit_check_enemies_left;    /* 48F1 */
 		};
 		/* check_skip */
 		struct
 		{
-			uint8_t pad_94[0x7];
+			uint8_t pad_68[0x7];
 			uint8_t skip_player;    /* 48F0 */
 		};
 		/* cloud_devil_steer, flying_saxophone_steer */
 		struct
 		{
-			uint8_t pad_95[0x7];
+			uint8_t pad_69[0x7];
 			int8_t steer_dy_high;    /* 48F0 */
 		};
 		/* collide_players_with_child_objects */
 		struct
 		{
-			uint8_t pad_96[0x4];
+			uint8_t pad_70[0x4];
 			uint8_t hit_check_children_left;    /* 48F3 */
 		};
 		/* collide_players_with_child_objects, collide_players_with_enemies, collide_players_with_list_1_objects, collide_players_with_players */
 		struct
 		{
-			uint8_t pad_97[0x7];
+			uint8_t pad_71[0x7];
 			uint8_t hit_check_players_left;    /* 48F0 */
 		};
 		/* collide_players_with_list_1_objects, unused_collide_with_list_1_objects */
 		struct
 		{
-			uint8_t pad_98[0x5];
+			uint8_t pad_72[0x5];
 			uint8_t hit_check_list_1_left;    /* 48F2 */
 		};
 		/* demo */
 		struct
 		{
-			uint8_t pad_99[0x6];
+			uint8_t pad_73[0x6];
 			uint8_t demo_player_bits;    /* 48F1 */
 			uint8_t demo_player;    /* 48F0 */
 		};
 		/* descent_balloon_release, fat_goon_jump_in_jump, fat_goon_reach, fat_goon_walk_in_steps, fireman_goon, goon_balloon_set_up, goon_follow_floor, goon_hat_floor_priority, goon_reach_floor_level, goon_walk_in_set_up, goon_walk_up_reach_floor, hat_goon_jump_in_fly, stage_8_boss_move, stage_boss_follow_floor, umbrella_goon_float_down_set_up, zombie_setup */
 		struct
 		{
-			uint8_t pad_100[0x7];
+			uint8_t pad_74[0x7];
 			uint8_t priority_bits;    /* 48F0 */
 		};
 		/* draw_map_column, fill_floor_map_column */
 		struct
 		{
-			uint8_t pad_101[0x4];
+			uint8_t pad_75[0x4];
 			uint16_t column_map_cell;    /* 48F2 */
 			uint8_t block_tile_column;    /* 48F1 */
 			uint8_t map_column_blocks_left;    /* 48F0 */
@@ -19881,25 +19616,25 @@ struct work_ram
 		/* draw_map_row, fill_floor_map_row */
 		struct
 		{
-			uint8_t pad_102[0x2];
+			uint8_t pad_76[0x2];
 			uint16_t map_next_scroll;    /* 48F4 */
-			uint8_t pad_103[0x2];
+			uint8_t pad_77[0x2];
 			uint8_t map_row_blocks_left;    /* 48F1 */
 			uint8_t block_tile_row;    /* 48F0 */
 		};
 		/* draw_object */
 		struct
 		{
-			uint8_t pad_104[0x1];
+			uint8_t pad_78[0x1];
 			uint8_t drawn_animation_flags;    /* 48F6 */
-			uint8_t pad_105[0x4];
+			uint8_t pad_79[0x4];
 			uint8_t frame_marked;    /* 48F1 */
 		};
 		/* draw_object, write_object_sprites */
 		struct
 		{
 			uint8_t draw_shadow_sprite;    /* 48F7 */
-			uint8_t pad_106[0x2];
+			uint8_t pad_80[0x2];
 			uint8_t frame_attributes;    /* 48F4 */
 			uint8_t sprite_slot;    /* 48F3 */
 			uint8_t frame_sprites_left;    /* 48F2 */
@@ -19907,7 +19642,7 @@ struct work_ram
 		/* draw_tile_picture */
 		struct
 		{
-			uint8_t pad_107[0x3];
+			uint8_t pad_81[0x3];
 			uint8_t picture_blank;    /* 48F4 */
 			uint8_t picture_colour;    /* 48F3 */
 			uint8_t picture_rows_left;    /* 48F2 */
@@ -19917,105 +19652,105 @@ struct work_ram
 		/* dreamland_boss_chain_head_choose_lash */
 		struct
 		{
-			uint8_t pad_108[0x7];
+			uint8_t pad_82[0x7];
 			uint8_t lash_number;    /* 48F0 */
 		};
 		/* dreamland_boss_chain_head_follow_path */
 		struct
 		{
-			uint8_t pad_109[0x6];
+			uint8_t pad_83[0x6];
 			uint8_t path_distance;    /* 48F1 */
 		};
 		/* dreamland_boss_chain_setup */
 		struct
 		{
-			uint8_t pad_110[0x3];
+			uint8_t pad_84[0x3];
 			uint8_t chain_pieces_left;    /* 48F4 */
 			uint16_t chain_head_link;    /* 48F2 */
 		};
 		/* dreamland_boss_chain_shift_offset */
 		struct
 		{
-			uint8_t pad_111[0x6];
+			uint8_t pad_85[0x6];
 			uint16_t chain_offset_biased;    /* 48F0 */
 		};
 		/* eeprom */
 		struct
 		{
-			uint8_t pad_112[0x5];
+			uint8_t pad_86[0x5];
 			uint8_t eeprom_sum_address;    /* 48F2 */
 			uint16_t eeprom_total;    /* 48F0 */
 		};
 		struct
 		{
-			uint8_t pad_113[0x6];
+			uint8_t pad_87[0x6];
 			uint8_t eeprom_total_low;    /* 48F1 */
 			uint8_t eeprom_total_high;    /* 48F0 */
 		};
 		/* eeprom_test */
 		struct
 		{
-			uint8_t pad_114[0x7];
+			uint8_t pad_88[0x7];
 			uint8_t eeprom_test_address;    /* 48F0 */
 		};
 		/* end_game */
 		struct
 		{
-			uint8_t pad_115[0x7];
+			uint8_t pad_89[0x7];
 			uint8_t players_going_on;    /* 48F0 */
 		};
 		/* enemy_look_at_target */
 		struct
 		{
-			uint8_t pad_116[0x7];
+			uint8_t pad_90[0x7];
 			uint8_t target_left_bit;    /* 48F0 */
 		};
 		/* enemy_think */
 		struct
 		{
-			uint8_t pad_117[0x6];
+			uint8_t pad_91[0x6];
 			uint16_t previous_target;    /* 48F0 */
 		};
 		/* fat_goon_grab, goon_grab_try, zombie_grab_reach */
 		struct
 		{
-			uint8_t pad_118[0x7];
+			uint8_t pad_92[0x7];
 			uint8_t grab_facing;    /* 48F0 */
 		};
 		/* fat_goon_reach, fat_goon_walk_in_steps, goon_follow_floor, goon_reach_floor_level, goon_walk_up_reach_floor */
 		struct
 		{
-			uint8_t pad_119[0x6];
+			uint8_t pad_93[0x6];
 			uint8_t cell_seen;    /* 48F1 */
 		};
 		/* find_layer_column, find_layer_row */
 		struct
 		{
-			uint8_t pad_120[0x6];
+			uint8_t pad_94[0x6];
 			uint16_t map_place_offset;    /* 48F0 */
 		};
 		/* floor_blocker_write_cells, moes_street_scenery_dropper_write_floor, obstacle_raise_floor, obstacle_restore_floor, platform_scenery, scenery_block_floor */
 		struct
 		{
-			uint8_t pad_121[0x3];
+			uint8_t pad_95[0x3];
 			uint8_t floor_columns_left;    /* 48F4 */
 		};
 		/* football_player_run, football_player_start_charge */
 		struct
 		{
-			uint8_t pad_122[0x7];
+			uint8_t pad_96[0x7];
 			uint8_t players_share;    /* 48F0 */
 		};
 		/* game_finish */
 		struct
 		{
-			uint8_t pad_123[0x7];
+			uint8_t pad_97[0x7];
 			uint8_t finish_scores_left;    /* 48F0 */
 		};
 		/* game_start_draw_portraits */
 		struct
 		{
-			uint8_t pad_124[0x5];
+			uint8_t pad_98[0x5];
 			uint8_t portrait_rows_left;    /* 48F2 */
 			uint8_t portrait_columns_left;    /* 48F1 */
 			uint8_t portrait_number;    /* 48F0 */
@@ -20023,32 +19758,32 @@ struct work_ram
 		/* game_start_join_players */
 		struct
 		{
-			uint8_t pad_125[0x6];
+			uint8_t pad_99[0x6];
 			uint8_t join_slot_bit;    /* 48F1 */
 			uint8_t join_bit_or_slots;    /* 48F0 */
 		};
 		/* game_start_portraits */
 		struct
 		{
-			uint8_t pad_126[0x6];
+			uint8_t pad_100[0x6];
 			uint8_t portrait_players_left;    /* 48F1 */
 		};
 		/* game_start_portraits, game_start_run_portraits */
 		struct
 		{
-			uint8_t pad_127[0x7];
+			uint8_t pad_101[0x7];
 			uint8_t portrait_player_bit;    /* 48F0 */
 		};
 		/* heavy_obstacle_update, obstacle_update */
 		struct
 		{
-			uint8_t pad_128[0x7];
+			uint8_t pad_102[0x7];
 			uint8_t points_player_bits;    /* 48F0 */
 		};
 		/* high_scores_print_entries */
 		struct
 		{
-			uint8_t pad_129[0x4];
+			uint8_t pad_103[0x4];
 			uint8_t table_digit_shown;    /* 48F3 */
 			uint8_t table_characters_left;    /* 48F2 */
 			uint8_t table_entries_left;    /* 48F1 */
@@ -20057,67 +19792,67 @@ struct work_ram
 		/* high_scores_wave_out */
 		struct
 		{
-			uint8_t pad_130[0x6];
+			uint8_t pad_104[0x6];
 			uint8_t table_wave_offset;    /* 48F1 */
 			uint8_t wave_lines_left;    /* 48F0 */
 		};
 		/* insert_high_score, name_entry_save, player_join */
 		struct
 		{
-			uint8_t pad_131[0x6];
+			uint8_t pad_105[0x6];
 			uint16_t new_high_score;    /* 48F0 */
 		};
 		/* krusty_balloon_keep_in_arena_x, stage_7_boss_keep_in_x, wrestler_keep_in_area */
 		struct
 		{
-			uint8_t pad_132[0x5];
+			uint8_t pad_106[0x5];
 			uint16_t area_next_stage_x_low;    /* 48F1 */
 		};
 		struct
 		{
-			uint8_t pad_133[0x5];
+			uint8_t pad_107[0x5];
 			uint8_t area_next_x_fraction;    /* 48F2 */
 			uint16_t area_next_x;    /* 48F0 */
 		};
 		/* krusty_balloon_keep_in_arena_y */
 		struct
 		{
-			uint8_t pad_134[0x5];
+			uint8_t pad_108[0x5];
 			uint16_t area_next_screen_y_low;    /* 48F1 */
 		};
 		struct
 		{
-			uint8_t pad_135[0x5];
+			uint8_t pad_109[0x5];
 			uint8_t area_next_y_fraction;    /* 48F2 */
 			uint16_t area_next_y;    /* 48F0 */
 		};
 		/* layer_scroll_move */
 		struct
 		{
-			uint8_t pad_136[0x3];
+			uint8_t pad_110[0x3];
 			int8_t layer_move_y_high;    /* 48F4 */
-			uint8_t pad_137[0x1];
+			uint8_t pad_111[0x1];
 			int8_t layer_move_x_high;    /* 48F2 */
 		};
 		/* move_objects */
 		struct
 		{
-			uint8_t pad_138[0x1];
+			uint8_t pad_112[0x1];
 			uint8_t move_slots_left;    /* 48F6 */
-			uint8_t pad_139[0x2];
+			uint8_t pad_113[0x2];
 			int16_t camera_move_y;    /* 48F2 */
 			int16_t camera_move_x;    /* 48F0 */
 		};
 		/* name_entry_edit_initials */
 		struct
 		{
-			uint8_t pad_140[0x6];
+			uint8_t pad_114[0x6];
 			uint8_t initials_left;    /* 48F1 */
 		};
 		/* name_entry_save, player_join */
 		struct
 		{
-			uint8_t pad_141[0x2];
+			uint8_t pad_115[0x2];
 			uint8_t new_high_score_player;    /* 48F5 */
 			uint16_t new_high_score_points;    /* 48F3 */
 			uint8_t new_high_score_initial_3;    /* 48F2 */
@@ -20127,7 +19862,7 @@ struct work_ram
 		/* name_entry_set_up */
 		struct
 		{
-			uint8_t pad_142[0x3];
+			uint8_t pad_116[0x3];
 			uint8_t players_ranked;    /* 48F4 */
 			uint16_t maggie_x_offset;    /* 48F2 */
 			uint8_t entry_digit_state;    /* 48F1 */
@@ -20135,149 +19870,149 @@ struct work_ram
 		/* name_entry_set_up, name_entry_type_initials */
 		struct
 		{
-			uint8_t pad_143[0x7];
+			uint8_t pad_117[0x7];
 			uint8_t entry_player;    /* 48F0 */
 		};
 		/* obstacle_raise_floor */
 		struct
 		{
-			uint8_t pad_144[0x2];
+			uint8_t pad_118[0x2];
 			uint8_t floor_raise_steps;    /* 48F5 */
 		};
 		/* obstacle_rebound_fall */
 		struct
 		{
-			uint8_t pad_145[0x7];
+			uint8_t pad_119[0x7];
 			int8_t rebound_x_speed_high;    /* 48F0 */
 		};
 		/* palette_effect */
 		struct
 		{
-			uint8_t pad_146[0x7];
+			uint8_t pad_120[0x7];
 			uint8_t palette_effect_colours_left;    /* 48F0 */
 		};
 		/* palette_job */
 		struct
 		{
-			uint8_t pad_147[0x6];
+			uint8_t pad_121[0x6];
 			uint8_t palette_fade_colours_left;    /* 48F1 */
 			uint8_t palette_fade_brightens;    /* 48F0 */
 		};
 		/* palette_job_clear */
 		struct
 		{
-			uint8_t pad_148[0x6];
+			uint8_t pad_122[0x6];
 			uint8_t palette_clear_bits;    /* 48F1 */
 			uint8_t palette_clear_range;    /* 48F0 */
 		};
 		/* palette_job_load_sets */
 		struct
 		{
-			uint8_t pad_149[0x6];
+			uint8_t pad_123[0x6];
 			uint8_t palette_loads_left;    /* 48F1 */
 			uint8_t palette_loads_wanted;    /* 48F0 */
 		};
 		/* player_attack_end, player_team, player_team_move, player_walk */
 		struct
 		{
-			uint8_t pad_150[0x5];
+			uint8_t pad_124[0x5];
 			uint8_t team_animation_base;    /* 48F2 */
 		};
 		/* player_check_motion, player_floor_against_height */
 		struct
 		{
-			uint8_t pad_151[0x5];
+			uint8_t pad_125[0x5];
 			uint8_t player_floor_priority;    /* 48F2 */
 		};
 		/* player_check_screen_edges */
 		struct
 		{
-			uint8_t pad_152[0x7];
+			uint8_t pad_126[0x7];
 			uint8_t edge_floor_priority;    /* 48F0 */
 		};
 		/* player_find_entry_floor */
 		struct
 		{
-			uint8_t pad_153[0x5];
+			uint8_t pad_127[0x5];
 			uint8_t entry_places_left;    /* 48F2 */
 		};
 		/* player_find_entry_floor, player_run */
 		struct
 		{
-			uint8_t pad_154[0x4];
+			uint8_t pad_128[0x4];
 			int8_t entry_floor_height;    /* 48F3 */
 		};
 		/* player_next_height_against_floor */
 		struct
 		{
-			uint8_t pad_155[0x5];
+			uint8_t pad_129[0x5];
 			int8_t z_speed_sign;    /* 48F2 */
 		};
 		/* player_run */
 		struct
 		{
-			uint8_t pad_156[0x6];
+			uint8_t pad_130[0x6];
 			uint8_t entry_tries_left;    /* 48F1 */
 		};
 		/* player_team_move */
 		struct
 		{
-			uint8_t pad_157[0x7];
+			uint8_t pad_131[0x7];
 			uint8_t team_attack_pressed;    /* 48F0 */
 		};
 		/* player_walk */
 		struct
 		{
-			uint8_t pad_158[0x4];
+			uint8_t pad_132[0x4];
 			uint8_t walk_facing;    /* 48F3 */
 		};
 		/* players_update_second_sprites */
 		struct
 		{
-			uint8_t pad_159[0x7];
+			uint8_t pad_133[0x7];
 			uint8_t second_sprites_left;    /* 48F0 */
 		};
 		/* post_bonus_2_scene_show, stage_end_show_players */
 		struct
 		{
-			uint8_t pad_160[0x6];
+			uint8_t pad_134[0x6];
 			uint8_t shown_player_bit;    /* 48F1 */
 			uint8_t shown_player;    /* 48F0 */
 		};
 		/* print_check_result */
 		struct
 		{
-			uint8_t pad_161[0x7];
+			uint8_t pad_135[0x7];
 			uint8_t result_letters_left;    /* 48F0 */
 		};
 		/* print_hex_word, print_rom_sum, test_print_rom */
 		struct
 		{
-			uint8_t pad_162[0x7];
+			uint8_t pad_136[0x7];
 			uint8_t hex_colour;    /* 48F0 */
 		};
 		/* ram_rom_check */
 		struct
 		{
-			uint8_t pad_163[0x5];
+			uint8_t pad_137[0x5];
 			uint8_t check_wait_loops;    /* 48F2 */
 		};
 		/* robot_put_in_pieces */
 		struct
 		{
-			uint8_t pad_164[0x3];
+			uint8_t pad_138[0x3];
 			uint8_t robot_pieces_left;    /* 48F4 */
 		};
 		/* shaking_scenery_drop_food */
 		struct
 		{
-			uint8_t pad_165[0x7];
+			uint8_t pad_139[0x7];
 			uint8_t food_state;    /* 48F0 */
 		};
 		/* sort_objects_by_depth */
 		struct
 		{
-			uint8_t pad_166[0x5];
+			uint8_t pad_140[0x5];
 			uint8_t sort_slots_left;    /* 48F2 */
 			uint8_t next_sprite_number;    /* 48F1 */
 			uint8_t depth_rows_left;    /* 48F0 */
@@ -20285,127 +20020,127 @@ struct work_ram
 		/* stage_2_end_players_look_around, stage_2_end_put_players, stage_end_put_jumpers */
 		struct
 		{
-			uint8_t pad_167[0x6];
+			uint8_t pad_141[0x6];
 			uint8_t scene_player;    /* 48F1 */
 			uint8_t scene_player_bit;    /* 48F0 */
 		};
 		/* stage_3_boss_move, stage_boss_turn_toward */
 		struct
 		{
-			uint8_t pad_168[0x7];
+			uint8_t pad_142[0x7];
 			uint8_t turning_direction;    /* 48F0 */
 		};
 		/* stage_7_boss_keep_in_y */
 		struct
 		{
-			uint8_t pad_169[0x5];
+			uint8_t pad_143[0x5];
 			uint16_t area_next_y_low;    /* 48F1 */
 			uint8_t area_next_y_high;    /* 48F0 */
 		};
 		struct
 		{
-			uint8_t pad_170[0x6];
+			uint8_t pad_144[0x6];
 			uint8_t area_next_y_pixels;    /* 48F1 */
 		};
 		/* stage_7_boss_order_throws */
 		struct
 		{
-			uint8_t pad_171[0x6];
+			uint8_t pad_145[0x6];
 			uint8_t helper_throws_left;    /* 48F1 */
 			uint8_t throw_helper;    /* 48F0 */
 		};
 		/* stage_7_boss_put_in */
 		struct
 		{
-			uint8_t pad_172[0x7];
+			uint8_t pad_146[0x7];
 			uint8_t boss_helper_number;    /* 48F0 */
 		};
 		/* stage_7_end_board, stage_7_end_take_off, stage_8_start_show */
 		struct
 		{
-			uint8_t pad_173[0x6];
+			uint8_t pad_147[0x6];
 			uint8_t rider_bits;    /* 48F1 */
 			uint8_t scene_riders_left;    /* 48F0 */
 		};
 		/* stage_7_end_move_riders, stage_7_end_zoom_riders, stage_8_start_descend, stage_8_start_stop */
 		struct
 		{
-			uint8_t pad_174[0x7];
+			uint8_t pad_148[0x7];
 			uint8_t scene_objects_left;    /* 48F0 */
 		};
 		/* stage_7_scene_lift */
 		struct
 		{
-			uint8_t pad_175[0x7];
+			uint8_t pad_149[0x7];
 			uint8_t lift_items_left;    /* 48F0 */
 		};
 		/* stage_7_scene_move_chain, stage_7_scene_put_chain */
 		struct
 		{
-			uint8_t pad_176[0x7];
+			uint8_t pad_150[0x7];
 			uint8_t chain_links_left;    /* 48F0 */
 		};
 		/* stage_7_scene_set_up */
 		struct
 		{
-			uint8_t pad_177[0x6];
+			uint8_t pad_151[0x6];
 			int16_t scene_x_offset;    /* 48F0 */
 		};
 		/* stage_8_boss_bomb_throw */
 		struct
 		{
-			uint8_t pad_178[0x7];
+			uint8_t pad_152[0x7];
 			int8_t bomb_spread;    /* 48F0 */
 		};
 		/* stage_8_boss_run_around, stage_8_boss_throw */
 		struct
 		{
-			uint8_t pad_179[0x7];
+			uint8_t pad_153[0x7];
 			uint8_t bombs_left;    /* 48F0 */
 		};
 		/* stage_8_end_reunion */
 		struct
 		{
-			uint8_t pad_180[0x6];
+			uint8_t pad_154[0x6];
 			uint8_t reunion_player_bits;    /* 48F1 */
 			uint8_t reunion_player;    /* 48F0 */
 		};
 		/* stage_8_start_show */
 		struct
 		{
-			uint8_t pad_181[0x5];
+			uint8_t pad_155[0x5];
 			uint8_t rider_kind;    /* 48F2 */
 		};
 		/* stage_end_put_jumpers */
 		struct
 		{
-			uint8_t pad_182[0x5];
+			uint8_t pad_156[0x5];
 			uint8_t jumper_order;    /* 48F2 */
 		};
 		/* start_object_from_setup */
 		struct
 		{
-			uint8_t pad_183[0x7];
+			uint8_t pad_157[0x7];
 			uint8_t setup_attributes;    /* 48F0 */
 		};
 		/* story */
 		struct
 		{
-			uint8_t pad_184[0x6];
+			uint8_t pad_158[0x6];
 			uint8_t story_player_bits;    /* 48F1 */
 			uint8_t story_players_left;    /* 48F0 */
 		};
 		/* teacup_goon */
 		struct
 		{
-			uint8_t pad_185[0x6];
+			uint8_t pad_159[0x6];
 			uint8_t ride_part_angle;    /* 48F1 */
 			uint8_t ride_parts_left;    /* 48F0 */
 		};
 		/* test_color_check_draw */
 		struct
 		{
-			uint8_t pad_186[0x5];
+			uint8_t pad_160[0x5];
 			uint8_t colour_block_tiles_left;    /* 48F2 */
 			uint8_t colour_block_rows_left;    /* 48F1 */
 			uint8_t colour_blocks_left;    /* 48F0 */
@@ -20413,77 +20148,77 @@ struct work_ram
 		/* test_color_check_draw_ramp */
 		struct
 		{
-			uint8_t pad_187[0x6];
+			uint8_t pad_161[0x6];
 			uint8_t ramp_rows_left;    /* 48F1 */
 			uint8_t ramp_colours_left;    /* 48F0 */
 		};
 		/* test_io_check_draw_bit */
 		struct
 		{
-			uint8_t pad_188[0x6];
+			uint8_t pad_162[0x6];
 			uint8_t test_io_unread_byte;    /* 48F1 */
 		};
 		/* test_io_check_run */
 		struct
 		{
-			uint8_t pad_189[0x7];
+			uint8_t pad_163[0x7];
 			uint8_t test_coin_bits;    /* 48F0 */
 		};
 		/* test_options_open, test_print_coinage */
 		struct
 		{
-			uint8_t pad_190[0x7];
+			uint8_t pad_164[0x7];
 			uint8_t test_coinage_line;    /* 48F0 */
 		};
 		/* test_rom_check_sum_sprites */
 		struct
 		{
-			uint8_t pad_191[0x7];
+			uint8_t pad_165[0x7];
 			uint8_t sprite_rom_passes_left;    /* 48F0 */
 		};
 		/* test_rom_check_sum_sprites, test_sum_sprite_rom */
 		struct
 		{
-			uint8_t pad_192[0x1];
+			uint8_t pad_166[0x1];
 			uint8_t sprite_rom_address_bottom;    /* 48F6 */
 			uint16_t sprite_rom_address;    /* 48F4 */
 		};
 		/* test_sum_sprite_rom */
 		struct
 		{
-			uint8_t pad_193[0x1];
+			uint8_t pad_167[0x1];
 			uint16_t sprite_rom_address_low;    /* 48F5 */
 			uint8_t sprite_rom_address_high;    /* 48F4 */
 		};
 		struct
 		{
-			uint8_t pad_194[0x2];
+			uint8_t pad_168[0x2];
 			uint8_t sprite_rom_address_middle;    /* 48F5 */
 		};
 		/* unused_show_debug_values */
 		struct
 		{
-			uint8_t pad_195[0x6];
+			uint8_t pad_169[0x6];
 			uint16_t debug_value;    /* 48F0 */
 		};
 		struct
 		{
-			uint8_t pad_196[0x6];
+			uint8_t pad_170[0x6];
 			uint8_t debug_value_low;    /* 48F1 */
 			uint8_t debug_value_high;    /* 48F0 */
 		};
 		/* wrestler_approach */
 		struct
 		{
-			uint8_t pad_197[0x7];
+			uint8_t pad_171[0x7];
 			uint8_t attack_roll;    /* 48F0 */
 		};
 		/* write_object_sprites */
 		struct
 		{
-			uint8_t pad_198[0x2];
+			uint8_t pad_172[0x2];
 			uint8_t sprite_flipped;    /* 48F5 */
-			uint8_t pad_199[0x4];
+			uint8_t pad_173[0x4];
 			uint8_t zoom_offset_negative;    /* 48F0 */
 		};
 	};
@@ -20501,32 +20236,32 @@ struct work_ram
 		/* chain_link_offset */
 		struct
 		{
-			uint8_t pad_200[0x1];
+			uint8_t pad_174[0x1];
 			uint16_t chain_direction_and_distance;    /* 48EC */
 		};
 		struct
 		{
-			uint8_t pad_201[0x1];
+			uint8_t pad_175[0x1];
 			uint8_t chain_distance;    /* 48ED */
 			uint8_t chain_direction;    /* 48EC */
 		};
 		/* direction_to */
 		struct
 		{
-			uint8_t pad_202[0x1];
+			uint8_t pad_176[0x1];
 			int8_t direction_dy_sign;    /* 48ED */
 			int8_t direction_dx_sign;    /* 48EC */
 		};
 		/* enemy_target_nearest_player, find_nearest_player */
 		struct
 		{
-			uint8_t pad_203[0x1];
+			uint8_t pad_177[0x1];
 			uint16_t nearest_player_distance;    /* 48EC */
 		};
 		/* find_nearest_player */
 		struct
 		{
-			uint8_t pad_204[0x2];
+			uint8_t pad_178[0x2];
 			uint8_t nearest_player_distance_high;    /* 48EC */
 		};
 		/* floor */
@@ -20540,41 +20275,41 @@ struct work_ram
 		/* floor_cell_at */
 		struct
 		{
-			uint8_t pad_205[0x1];
+			uint8_t pad_179[0x1];
 			uint16_t floor_place_y;    /* 48EC */
 		};
 		struct
 		{
-			uint8_t pad_206[0x2];
+			uint8_t pad_180[0x2];
 			uint8_t floor_offset_y_sign;    /* 48EC */
 		};
 		/* orbit_offset */
 		struct
 		{
-			uint8_t pad_207[0x1];
+			uint8_t pad_181[0x1];
 			uint16_t orbit_angle_and_radius;    /* 48EC */
 		};
 		struct
 		{
-			uint8_t pad_208[0x1];
+			uint8_t pad_182[0x1];
 			uint8_t orbit_radius;    /* 48ED */
 			uint8_t orbit_angle;    /* 48EC */
 		};
 		/* scaled_sine_from_table, walk_sine_from_table */
 		struct
 		{
-			uint8_t pad_209[0x2];
+			uint8_t pad_183[0x2];
 			uint8_t sine_direction;    /* 48EC */
 		};
 		/* wave_sine */
 		struct
 		{
-			uint8_t pad_210[0x1];
+			uint8_t pad_184[0x1];
 			int16_t wave_sine_value;    /* 48EC */
 		};
 		struct
 		{
-			uint8_t pad_211[0x1];
+			uint8_t pad_185[0x1];
 			uint8_t wave_sine_low;    /* 48ED */
 			uint8_t wave_sine_high;    /* 48EC */
 		};
@@ -20592,13 +20327,13 @@ struct work_ram
 		/* boss_shade_by_vitality */
 		struct
 		{
-			uint8_t pad_212[0x1];
+			uint8_t pad_186[0x1];
 			uint8_t shade_new_level;    /* 48EA */
 			uint16_t shade_arguments;    /* 48E8 */
 		};
 		struct
 		{
-			uint8_t pad_213[0x2];
+			uint8_t pad_187[0x2];
 			uint8_t shade_effect_row;    /* 48E9 */
 			uint8_t shade_vitality_step;    /* 48E8 */
 		};
@@ -20619,14 +20354,14 @@ struct work_ram
 		struct
 		{
 			int16_t part_dx;    /* 48EA */
-			uint8_t pad_214[0x1];
+			uint8_t pad_188[0x1];
 			uint8_t placed_part_number;    /* 48E8 */
 		};
 		uint8_t part_dx_low;    /* 48EB */
 		/* cap_fall_and_land, dreamland_boss_fall */
 		struct
 		{
-			uint8_t pad_215[0x2];
+			uint8_t pad_189[0x2];
 			uint16_t land_at_height;    /* 48E8 */
 		};
 		/* chain_link_offset */
@@ -20646,20 +20381,20 @@ struct work_ram
 		/* clear_child_objects, clear_enemy_objects, clear_list_1_objects */
 		struct
 		{
-			uint8_t pad_216[0x2];
+			uint8_t pad_190[0x2];
 			uint8_t cleared_object_words_left;    /* 48E9 */
 			uint8_t cleared_objects_left;    /* 48E8 */
 		};
 		/* clear_object_sprites */
 		struct
 		{
-			uint8_t pad_217[0x3];
+			uint8_t pad_191[0x3];
 			uint8_t clear_slots_left;    /* 48E8 */
 		};
 		/* clear_objects */
 		struct
 		{
-			uint8_t pad_218[0x3];
+			uint8_t pad_192[0x3];
 			uint8_t cleared_words_left;    /* 48E8 */
 		};
 		/* direction_to */
@@ -20678,57 +20413,57 @@ struct work_ram
 		/* find_free_object_from_4d40, take_free_object */
 		struct
 		{
-			uint8_t pad_219[0x2];
+			uint8_t pad_193[0x2];
 			uint16_t free_slot_sprites;    /* 48E8 */
 		};
 		/* find_layer_column, find_layer_row, find_map_block */
 		struct
 		{
-			uint8_t pad_220[0x3];
+			uint8_t pad_194[0x3];
 			uint8_t map_layer;    /* 48E8 */
 		};
 		/* floor */
 		struct
 		{
-			uint8_t pad_221[0x1];
+			uint8_t pad_195[0x1];
 			uint8_t floor_offset_x_fraction;    /* 48EA */
 			int8_t floor_offset_x_pixels;    /* 48E9 */
 		};
 		/* floor, floor_cell_at */
 		struct
 		{
-			uint8_t pad_222[0x1];
+			uint8_t pad_196[0x1];
 			int16_t floor_offset_x;    /* 48E9 */
 		};
 		/* floor_cell_at */
 		struct
 		{
-			uint8_t pad_223[0x2];
+			uint8_t pad_197[0x2];
 			uint16_t floor_cell_column;    /* 48E8 */
 		};
 		struct
 		{
-			uint8_t pad_224[0x2];
+			uint8_t pad_198[0x2];
 			uint8_t floor_cell_column_low;    /* 48E9 */
 			uint8_t floor_offset_x_sign;    /* 48E8 */
 		};
 		/* give_hit */
 		struct
 		{
-			uint8_t pad_225[0x3];
+			uint8_t pad_199[0x3];
 			uint8_t hit_damage;    /* 48E8 */
 		};
 		/* high_score_rank */
 		struct
 		{
-			uint8_t pad_226[0x1];
+			uint8_t pad_200[0x1];
 			uint8_t high_score_place_found;    /* 48EA */
 			uint16_t ranked_score;    /* 48E8 */
 		};
 		/* insert_high_score */
 		struct
 		{
-			uint8_t pad_227[0x1];
+			uint8_t pad_201[0x1];
 			uint8_t high_score_words_left;    /* 48EA */
 			uint8_t high_score_moved_place;    /* 48E9 */
 			uint8_t new_high_score_place;    /* 48E8 */
@@ -20736,7 +20471,7 @@ struct work_ram
 		/* load_palettes */
 		struct
 		{
-			uint8_t pad_228[0x2];
+			uint8_t pad_202[0x2];
 			uint8_t palette_colours_left;    /* 48E9 */
 			uint8_t palettes_to_load;    /* 48E8 */
 		};
@@ -20764,36 +20499,36 @@ struct work_ram
 		/* place_child_object */
 		struct
 		{
-			uint8_t pad_229[0x2];
+			uint8_t pad_203[0x2];
 			int16_t child_dx;    /* 48E8 */
 		};
 		/* print_game_text */
 		struct
 		{
-			uint8_t pad_230[0x3];
+			uint8_t pad_204[0x3];
 			uint8_t game_text_colour;    /* 48E8 */
 		};
 		/* print_sprite_letter, put_sprite, unused_print_sprite_code */
 		struct
 		{
-			uint8_t pad_231[0x2];
+			uint8_t pad_205[0x2];
 			uint16_t sprite_text_code;    /* 48E8 */
 		};
 		/* request */
 		struct
 		{
-			uint8_t pad_232[0x1];
+			uint8_t pad_206[0x1];
 			uint8_t palette_request_saved_bank;    /* 48EA */
 		};
 		/* request, request_palette_fade, request_white_flash */
 		struct
 		{
-			uint8_t pad_233[0x2];
+			uint8_t pad_207[0x2];
 			uint16_t palette_request_word;    /* 48E8 */
 		};
 		struct
 		{
-			uint8_t pad_234[0x2];
+			uint8_t pad_208[0x2];
 			uint8_t palette_request_argument;    /* 48E9 */
 			uint8_t palette_request_bits;    /* 48E8 */
 		};
@@ -20814,25 +20549,25 @@ struct work_ram
 		/* test_sum_tile_rom */
 		struct
 		{
-			uint8_t pad_235[0x3];
+			uint8_t pad_209[0x3];
 			uint8_t tile_rom_pages_left;    /* 48E8 */
 		};
 		/* unused_print_sprite_code */
 		struct
 		{
-			uint8_t pad_236[0x1];
+			uint8_t pad_210[0x1];
 			uint8_t sprite_code_index;    /* 48EA */
 		};
 		/* unused_take_floor_height_and_priority, unused_take_floor_priority */
 		struct
 		{
-			uint8_t pad_237[0x3];
+			uint8_t pad_211[0x3];
 			uint8_t floor_priority_bits;    /* 48E8 */
 		};
 		/* wave_sine */
 		struct
 		{
-			uint8_t pad_238[0x1];
+			uint8_t pad_212[0x1];
 			uint8_t wave_sine_quarter;    /* 48EA */
 			uint8_t wave_sine_size;    /* 48E9 */
 			uint8_t wave_sine_angle;    /* 48E8 */
@@ -20849,7 +20584,7 @@ struct work_ram
 	uint16_t cemetery_scroll_speed;    /* 48E2 */
 	int16_t camera_y_speed;    /* 48E0 */
 	int16_t camera_x_speed;    /* 48DE */
-	uint8_t pad_239[0x2];
+	uint8_t pad_213[0x2];
 	uint16_t layer_b_offset_y;    /* 48DA */
 	uint16_t layer_b_last_scroll_y;    /* 48D8 */
 	uint8_t layer_b_scroll_y_fraction;    /* 48D7 */
@@ -20871,11 +20606,11 @@ struct work_ram
 	uint8_t last_cemetery_scroll_high;    /* 48BB */
 	uint8_t cemetery_scroll_fraction;    /* 48BA */
 	uint16_t cemetery_scroll;    /* 48B8 */
-	uint8_t pad_240[0x1];
+	uint8_t pad_214[0x1];
 	uint16_t last_stage_scroll_y;    /* 48B5 */
 	uint8_t camera_y_fraction;    /* 48B4 */
 	uint16_t camera_y;    /* 48B2 */
-	uint8_t pad_241[0x1];
+	uint8_t pad_215[0x1];
 	uint16_t last_stage_scroll_x;    /* 48AF */
 	uint8_t camera_x_fraction;    /* 48AE */
 	uint16_t camera_x;    /* 48AC */
@@ -20906,7 +20641,7 @@ struct work_ram
 	uint8_t hurry_up_out;    /* 488F */
 	uint8_t cemetery_layer_offset_step;    /* 488E */
 	uint8_t in_cemetery;    /* 488D */
-	uint8_t pad_242[0x1];
+	uint8_t pad_216[0x1];
 	uint8_t sprite_scroll_y_pad;    /* 488B */
 	uint16_t sprite_scroll_y;    /* 4889 */
 	uint8_t sprite_scroll_x_pad;    /* 4888 */
@@ -20932,10 +20667,10 @@ struct work_ram
 	uint8_t scene_running;    /* 4872 */
 	uint8_t text_colour;    /* 4871 */
 	uint8_t stage_variables;    /* 4870 */
-	uint8_t pad_243[0x4];
+	uint8_t pad_217[0x4];
 	uint8_t difficulty;    /* 486B */
 	uint8_t gauges_shown;    /* 486A */
-	uint8_t pad_244[0x2];
+	uint8_t pad_218[0x2];
 	uint8_t scene;    /* 4867 */
 	uint16_t camera_wait_frames;    /* 4865 */
 	uint16_t rank_frames;    /* 4863 */
@@ -20945,44 +20680,43 @@ struct work_ram
 	uint8_t flip_screen;    /* 485F */
 	uint8_t demo_number;    /* 485E */
 	uint8_t layer_clear_pending;    /* 485D */
-	uint8_t pad_245[0x1];
+	uint8_t pad_219[0x1];
 	uint8_t players_joined;    /* 485B */
 	uint8_t lives_per_credit;    /* 485A */
 	union
 	{
 		struct
 		{
-			uint8_t pad_246[0x1];
+			uint8_t pad_220[0x1];
 			uint8_t random_number;    /* 4858 */
 		};
 		/* next_random */
 		uint16_t random_state;    /* 4858 */
 	};
 	uint8_t player_count;    /* 4857 */
-	uint8_t dma_pending;    /* 4856 */
-	uint8_t sprite_chip_control;    /* 4855 */
-	uint8_t pad_247[0x3];
+	uint8_t sprites_pending;    /* 4856 */
+	uint8_t pad_221[0x4];
 	uint8_t coins_inserted;    /* 4851 */
 	uint8_t players_playing;    /* 4850 */
 	uint8_t player_controls[16];    /* 4840 */
 	uint8_t coin_inputs_before;    /* 483F */
 	uint8_t coin_inputs_last;    /* 483E */
 	uint8_t coin_inputs;    /* 483D */
-	uint8_t pad_248[0x1];
+	uint8_t pad_222[0x1];
 	uint8_t separate_coin_slots;    /* 483B */
 	uint8_t first_credit_extra_coins;    /* 483A */
 	uint8_t four_coin_slots;    /* 4839 */
 	uint16_t credits;    /* 4837 */
-	uint8_t pad_249[0x6];
+	uint8_t pad_223[0x6];
 	uint16_t slot_4_credits;    /* 482F */
-	uint8_t pad_250[0x6];
+	uint8_t pad_224[0x6];
 	uint16_t slot_3_credits;    /* 4827 */
-	uint8_t pad_251[0x1];
+	uint8_t pad_225[0x1];
 	uint8_t slot_2_credits_per_coins;    /* 4825 */
 	uint8_t slot_2_coins_per_credit;    /* 4824 */
 	uint8_t slot_2_counter_time;    /* 4823 */
 	uint8_t slot_2_counter_pulses;    /* 4822 */
-	uint8_t pad_252[0x1];
+	uint8_t pad_226[0x1];
 	uint16_t slot_2_credits;    /* 481F */
 	uint8_t slot_1_credit_given;    /* 481E */
 	uint8_t slot_1_credits_per_coins;    /* 481D */
@@ -20994,10 +20728,10 @@ struct work_ram
 	uint16_t frame_count;    /* 4815 */
 	uint8_t difficulty_setting;    /* 4814 */
 	uint8_t attract_sound;    /* 4813 */
-	uint8_t irq_busy;    /* 4812 */
+	uint8_t frame_busy;    /* 4812 */
 	uint8_t in_attract;    /* 4811 */
-	uint8_t board_output;    /* 4810 */
-	uint8_t board_control;    /* 480F */
+	uint8_t cabinet_outputs;    /* 4810 */
+	uint8_t pad_227[0x1];
 	uint8_t window_bank;    /* 480E */
 	uint8_t unused_mode_byte;    /* 480D */
 	union
@@ -21005,7 +20739,7 @@ struct work_ram
 		uint16_t step_timer;    /* 480B */
 		struct
 		{
-			uint8_t pad_253[0x1];
+			uint8_t pad_228[0x1];
 			uint16_t scene_timer;    /* 480A */
 		};
 	};
@@ -21018,15 +20752,237 @@ struct work_ram
 	uint8_t mode_phase;    /* 4802 */
 	uint8_t mode_step;    /* 4801 */
 	uint8_t game_mode;    /* 4800 */
-	uint8_t pad_254[0x7FF];
+	uint8_t pad_229[0x7FF];
 	uint8_t floor_map;    /* 4000 */
+	uint8_t pad_230[0x798];
+	uint8_t name_entry_ranking[8];    /* 3860 */
+	uint16_t name_entry_time;    /* 385E */
+	uint8_t name_entry_initials[12];    /* 3852 */
+	uint8_t name_entry_records[16];    /* 3842 */
+	uint8_t pad_231[0x1];
+	uint8_t name_entry_state;    /* 3840 */
+	uint8_t pad_232[0x1F43];
+	uint8_t maggie_rescuer;    /* 18FC */
+	uint16_t reunion_camera_y;    /* 18FA */
+	uint16_t reunion_camera_x;    /* 18F8 */
+	uint16_t reunion_spot_y;    /* 18F6 */
+	uint16_t reunion_spot_x;    /* 18F4 */
+	union
+	{
+		struct
+		{
+			uint16_t chain_end_link;    /* 18F2 */
+			uint16_t chain_lead_link;    /* 18F0 */
+			uint8_t pad_233[0x1];
+			uint8_t dream_wave_line_size;    /* 18EE */
+		};
+		struct
+		{
+			uint8_t dream_wave_hold_frames;    /* 18F3 */
+			uint8_t pad_234[0x1];
+			uint8_t bonus_title_step;    /* 18F1 */
+			uint16_t bonus_title_frames;    /* 18EF */
+		};
+		/* bonus_1 */
+		struct
+		{
+			uint8_t pad_235[0x5];
+			uint8_t bonus_1_intro_player;    /* 18EE */
+		};
+		/* dream_wave */
+		struct
+		{
+			uint8_t pad_236[0x1];
+			uint16_t dream_wave_unread_word;    /* 18F1 */
+		};
+		/* stage_7_scene */
+		struct
+		{
+			uint8_t pad_237[0x4];
+			uint16_t chain_spacing;    /* 18EE */
+		};
+	};
+	union
+	{
+		uint8_t dream_wave_size;    /* 18ED */
+		/* bonus_1 */
+		uint8_t bonus_1_press_sound_frames;    /* 18ED */
+		/* stage_7_scene */
+		uint8_t chain_links_moved;    /* 18ED */
+	};
+	union
+	{
+		struct
+		{
+			uint8_t dream_wave_step;    /* 18EC */
+			uint8_t bonus_1_presses[4];    /* 18E8 */
+			uint16_t scene_second_palette_effect;    /* 18E6 */
+			uint16_t scene_palette_effect;    /* 18E4 */
+			uint16_t scene_wait;    /* 18E2 */
+			uint8_t scene_substate;    /* 18E1 */
+		};
+		struct
+		{
+			uint8_t pad_238[0x4];
+			uint16_t scene_second_wait;    /* 18E7 */
+			uint16_t scene_layer_a_speed;    /* 18E5 */
+			uint8_t pad_239[0x1];
+			uint8_t scene_short_wait;    /* 18E3 */
+			uint8_t scene_countdown;    /* 18E2 */
+		};
+		/* bonus_1 */
+		struct
+		{
+			uint8_t bonus_1_balloons_gone;    /* 18EC */
+			uint8_t pad_240[0x7];
+			uint8_t bonus_1_flight_waits;    /* 18E4 */
+		};
+		/* dream_wave */
+		struct
+		{
+			uint8_t pad_241[0x1];
+			uint8_t dream_wave_phase;    /* 18EB */
+			uint8_t dream_wave_line;    /* 18EA */
+		};
+		/* ending */
+		struct
+		{
+			uint8_t pad_242[0x2];
+			uint8_t ending_scroll_wait;    /* 18EA */
+			uint8_t ending_family_step;    /* 18E9 */
+			uint16_t ending_family_frames;    /* 18E7 */
+			uint8_t staff_roll_line;    /* 18E6 */
+			uint8_t pad_243[0x1];
+			uint8_t staff_roll_wait;    /* 18E4 */
+		};
+		/* stage_1_end */
+		struct
+		{
+			uint8_t pad_244[0x6];
+			uint16_t police_car_part_3;    /* 18E5 */
+			uint16_t police_car_part_2;    /* 18E3 */
+			uint16_t police_car_part_1;    /* 18E1 */
+		};
+		/* stage_7_scene, stage_8_start */
+		uint16_t scene_layer_b_speed;    /* 18EB */
+		/* story_1 */
+		struct
+		{
+			uint8_t pad_245[0x4];
+			uint16_t story_1_palette_effect;    /* 18E7 */
+		};
+	};
+	uint8_t scene_state;    /* 18E0 */
+	uint8_t pad_246[0x41];
+	uint8_t enemy_random_number;    /* 189E */
+	uint8_t pad_247[0x1];
+	uint8_t hold_both_scrolls;    /* 189C */
+	uint8_t pad_248[0xF];
+	uint8_t dreamland_boss_phase_vitality;    /* 188C */
+	uint8_t floor_raise_height;    /* 188B */
+	uint8_t pad_249[0x1];
+	uint16_t dreamland_chain_x_offset;    /* 1888 */
+	uint16_t enemy_walk_speed;    /* 1886 */
+	uint8_t enemies_allowed;    /* 1885 */
+	uint8_t police_car_stop_signal;    /* 1884 */
+	uint8_t enemies_entered;    /* 1883 */
+	uint8_t pad_250[0x1];
+	uint8_t unread_teacup_byte;    /* 1881 */
+	uint8_t enemies_present_last_frame;    /* 1880 */
+	uint8_t rising_scenery_cue;    /* 187F */
+	uint8_t ninjas_dismissed;    /* 187E */
+	uint8_t girl_with_food_leave_count;    /* 187D */
+	uint8_t girl_with_food_drop_count;    /* 187C */
+	uint8_t knockdown_turn;    /* 187B */
+	uint8_t child_objects_in_play;    /* 187A */
+	uint8_t list_1_objects_in_play;    /* 1879 */
+	uint8_t walk_delay_turn;    /* 1878 */
+	uint8_t attackers_per_player_limit;    /* 1877 */
+	uint8_t enemies_present;    /* 1876 */
+	uint8_t pad_251[0x1];
+	uint8_t stage_player_count;    /* 1874 */
+	uint16_t nearest_player_found;    /* 1872 */
+	uint16_t least_attacked_player;    /* 1870 */
+	uint8_t pad_252[0xF];
+	uint8_t object_run_variables;    /* 1860 */
+	uint8_t pad_253[0x5];
+	uint8_t player_balloons_off;    /* 185A */
+	uint16_t player_drop_x;    /* 1858 */
+	uint16_t unread_kept_word;    /* 1856 */
+	union
+	{
+		uint16_t stage_kept_object_2;    /* 1854 */
+		/* stage_8_events */
+		struct
+		{
+			uint8_t pad_254[0x1];
+			uint8_t stage_8_events_wait;    /* 1854 */
+		};
+	};
+	union
+	{
+		uint16_t stage_kept_object;    /* 1852 */
+		/* stage_8_boss */
+		uint16_t stage_8_boss_bomb_random;    /* 1852 */
+	};
+	uint8_t pad_255[0x1];
+	uint8_t unused_stage_flag;    /* 1850 */
+	uint8_t pad_256[0x1];
+	uint8_t players_all_idle;    /* 184E */
+	uint8_t heavy_object_workers;    /* 184D */
+	uint8_t players_idle_count;    /* 184C */
+	uint8_t players_stop_request;    /* 184B */
+	uint8_t object_group_count;    /* 184A */
+	uint16_t running_player_values;    /* 1848 */
+	union
+	{
+		struct
+		{
+			uint8_t pad_257[0x1];
+			uint8_t results_place;    /* 1846 */
+		};
+		/* player_request_scroll */
+		uint16_t lower_others_line_y;    /* 1846 */
+	};
+	union
+	{
+		struct
+		{
+			uint8_t results_boxes_placed;    /* 1845 */
+			uint8_t results_last_result;    /* 1844 */
+		};
+		/* player_request_scroll */
+		uint16_t upper_others_line_y;    /* 1844 */
+	};
+	union
+	{
+		uint16_t bonus_results_state_and_timer;    /* 1842 */
+		struct
+		{
+			uint8_t bonus_results_timer;    /* 1843 */
+			uint8_t bonus_results_state;    /* 1842 */
+		};
+		/* player_request_scroll */
+		uint16_t upper_scroll_line_y;    /* 1842 */
+	};
+	union
+	{
+		uint16_t bonus_2_state_and_timer;    /* 1840 */
+		struct
+		{
+			uint8_t bonus_2_timer;    /* 1841 */
+			uint8_t bonus_2_state;    /* 1840 */
+		};
+		/* player_request_scroll */
+		uint16_t lower_scroll_line_y;    /* 1840 */
+	};
 #endif
 };
 #pragma pack(pop)
 
-_Static_assert(sizeof(struct work_ram) == 0x20C0, "struct work_ram is the board's work RAM");
+_Static_assert(sizeof(struct work_ram) == 0x47C0, "struct work_ram is the game's memory from its first variable on");
 
-#define ram (*(struct work_ram *)work_ram_bytes())
+#define ram (*(struct work_ram *)memory_at(MEMORY_RAM_START, MEMORY_RAM_SIZE))
 #define OBJECT_NUMBER(n) (&ELEMENT(ram.objects, (n)))    /* one of them, from 0 */
 
 #endif

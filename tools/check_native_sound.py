@@ -4,7 +4,7 @@ Description: runs every song and every effect on the game's sound engine and on 
              Python, and compares what each voice does, tick by tick
 Version:     0.1.0
 Created:     29-12-2026
-Modified:    29-12-2026
+Modified:    30-12-2026
 Author:      Sebastian Toyos
 
 Usage: python tools/check_native_sound.py [--jobs N] [--rom PATH] [--assets DIR] [--only PART ...] [--quick]
@@ -40,7 +40,6 @@ import random
 import re
 import struct
 import sys
-import tempfile
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -789,41 +788,23 @@ POLL, FRAME, BOARD_CLOCK = 1024, 50688, 3000000
 def ports():
     """What the program does with its ports, on game_sound.c: asks, waits for the argument to come back, reads the answer"""
     name = "the program's sound ports"
-    with tempfile.TemporaryDirectory() as folder:
-        board = Path(folder) / "board.c"
-        board.write_text('#include "simpsons/machine.h"\nsimpsons_machine simpsons_board;\n', encoding="ascii")
-        engine = Engine(STATE["assets"], more=(board, ROOT / "runtime/src/game_sound.c"),
-                        # (the work RAM's, which machine.h's inline functions name and nothing here calls)
-                        host=dict.fromkeys(("simpsons_shadow_at", "simpsons_shadow_address_of")))
+    engine = Engine(STATE["assets"], more=(ROOT / "runtime/src/game_sound.c",))
     module = engine.module
-    place = module.address("simpsons_board")
-    cycles = module.field("simpsons_machine", "cycles")
-    at = place + module.field("simpsons_machine", "sound_ports")[0]
-    hooks = [module.field("simpsons_machine", hook) for hook in ("sound_sync", "sound_irq")]
-    module.call("game_sound_reset", 48000)
-    sync, irq = (module.space["FUNCTIONS"][module.get(place, hook)] for hook in hooks)
+    module.call("game_sound_reset", 48000, 0)
     now = 100000
 
-    def pass_(time_):
-        nonlocal now
-        now += time_
-        module.set(place, cycles, now)
-
     def order(command, argument):
-        pass_(0)
-        sync()
-        module.M[at], module.M[at + 1] = command, argument
-        irq()
+        module.call("game_sound_command", command, argument, now)
+
     waits, answers = [], []
     for command, argument in POWER_ON:
         order(command, argument)
         for poll in range(1, 0x8000 * 3):
-            pass_(POLL)
-            sync()
-            if module.M[at + 3] == argument:
+            now += POLL
+            if module.call("game_sound_echo", now) == argument:
                 break
         waits.append(poll)
-        answers.append(module.M[at + 2])
+        answers.append(module.call("game_sound_answer", now))
     if tuple(answers) != GOOD_CHIPS:
         return name, 0, f"answers {bytes(answers).hex()}"
     # the power-on test gives up at 2000 (hex) polls
@@ -836,21 +817,21 @@ def ports():
         if tuple(original.pcm[2:4]) != (good, argument):
             return name, 0, f"the original answers {command:02X} with {original.pcm[2]:02X}"
     count = module.new(bytes(4))
-    module.call("game_sound_end_frame", count)
+    module.call("game_sound_end_frame", now, count)
     order(0x81, 0)
     total, loudest = 0, 0
     first = now
     for _ in range(60):
-        pass_(FRAME)
-        samples = module.call("game_sound_end_frame", count)
+        now += FRAME
+        samples = module.call("game_sound_end_frame", now, count)
         length = int.from_bytes(module.M[count:count + 4], module.order)
         total += length
         loudest = max(loudest, max(map(abs, struct.unpack_from(f"<{2 * length}h", module.M, samples))))
     if abs(total - (now - first) * 48000 / BOARD_CLOCK) > 1 or not loudest or not module.call("native_sound_playing", 0x81, 0):
         return name, total, f"{total} samples in 60 frames, the loudest {loudest}"
     order(0xFF, 0)
-    pass_(FRAME)
-    sync()
+    now += FRAME
+    module.call("game_sound_answer", now)
     if module.call("native_sound_song"):
         return name, total, "the order to reset leaves the song"
     return f"{name} (the first answer after {waits[0]} polls)", total, None

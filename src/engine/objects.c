@@ -11,7 +11,7 @@
  */
 #include "game.h"
 
-/* Clears the 33 objects, giving each its 8 sprites' place in the sprite RAM (2000 + 80 each). */
+/* Clears the 33 objects, giving each the place of its 8 sprites (2000 + 80 each). */
 void clear_objects(uint16_t *p_object_place, uint16_t *p_sprite_place)
 {
 	uint16_t object_place = 0, sprite_place = 0;

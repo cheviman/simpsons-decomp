@@ -224,7 +224,7 @@ void unused_vector_enemy_become_goon(struct object *object)
 	enemy_become_goon(object);
 }
 
-/* Prints the BCD byte in A as two digits at the tile RAM's X in colour B, a blank for a leading 0. */
+/* Prints the BCD byte in A as two digits at the tile X in colour B, a blank for a leading 0. */
 void print_bcd_byte(uint16_t place, uint16_t value)
 {
 	uint8_t bcd_byte = 0, high_digit = 0;
@@ -447,38 +447,37 @@ void vector_ask_sound_cpu_check(uint16_t *p_wait_left, uint16_t *p_answer)
 	ask_sound_cpu_check(p_wait_left, p_answer);
 }
 
-/* Asks the Z80 to check the K053260's sample ROMs (command FE88), without waiting. */
+/* Asks the sound program to check the sample ROMs (command FE88), without waiting. */
 uint16_t start_sample_rom_check(void)
 {
-	uint8_t ignored_irq_read = 0;
-
-	io_write16(sound_command_port, 0xFE88u);
-	ignored_irq_read = io_read8(sound_irq_port);
+	send_sound_command(0xFE88u);
 	return 0xFE88u;
 }
 
-/* Asks the Z80 for the check of the sample ROM 1F (commands F585 and F484), waiting for each answer. */
+/* Asks the sound program for the check of the sample ROM 1F (commands F585 and F484), waiting for each
+   answer. */
 void check_sample_rom_1f(void)
 {
 	send_sound_command_and_wait(0xF585u);
 	send_sound_command_and_wait(0xF484u);
 }
 
-/* Asks the Z80 for the check of the sample ROM 1D (commands F787 and F686), waiting for each answer. */
+/* Asks the sound program for the check of the sample ROM 1D (commands F787 and F686), waiting for each
+   answer. */
 void check_sample_rom_1d(void)
 {
 	send_sound_command_and_wait(0xF787u);
 	send_sound_command_and_wait(0xF686u);
 }
 
-/* Sets Z when the Z80 has answered start_sample_rom_check (88 in 1FC7). */
+/* Sets Z when the sound program has answered start_sample_rom_check (its echo is 88). */
 void sample_rom_check_answered(uint16_t *p_sample_check_command, uint32_t *p_answered)
 {
 	uint32_t answered = *p_answered;
-	uint8_t sound_echo = 0;
+	uint8_t echoed = 0;
 
-	sound_echo = io_read8(sound_echo_port);
-	answered = (uint8_t)(0x88u - sound_echo) == 0u;
+	echoed = sound_echo();
+	answered = (uint8_t)(0x88u - echoed) == 0u;
 	*p_sample_check_command = (*p_sample_check_command & 0xFF00u) | 0x88u;
 	*p_answered = answered;
 }
@@ -926,7 +925,7 @@ uint16_t vector_high_score_rank(uint16_t score)
 	return score;
 }
 
-/* Prints the BCD word in D as four digits at the tile RAM's X, blanks for the leading zeros. */
+/* Prints the BCD word in D as four digits at the tile X, blanks for the leading zeros. */
 void print_bcd_word(uint16_t place, uint16_t value)
 {
 	uint8_t digit = 0, digit_2 = 0, digit_3 = 0, high_byte = 0, low_byte = 0;
@@ -970,7 +969,7 @@ void vector_draw_layer_strips(uint16_t layer_and_columns, uint16_t *p_layer_map,
 	draw_layer_columns(layer_and_columns, p_layer_map, p_tile_place);
 }
 
-/* Jumps to the routine that sets the K052109's tile banks (1D80, 1F00) by the map's scene and area. */
+/* Jumps to the routine that sets the layers' tile pages by the map's scene and area. */
 void vector_set_layer_modes(void)
 {
 	set_area_tile_banks();
@@ -980,14 +979,11 @@ void vector_set_layer_modes(void)
    a screen can draw with them. */
 void reserve_objects_for_sprites(struct object *object, uint8_t object_count)
 {
-	uint8_t control = 0, order = 0;
+	uint8_t order = 0;
 	struct sprite_entry *sprite_place = NULL;
 	uint8_t objects_left = 0, sprites_left = 0;
 
 	objects_left = object_count;
-	control = ram.board_control | 2u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	order = 0xFFu;
 	do
 	{
@@ -1004,9 +1000,6 @@ void reserve_objects_for_sprites(struct object *object, uint8_t object_count)
 		object = AFTER(object, 1);
 		objects_left--;
 	} while (objects_left != 0u);
-	control = ram.board_control & ~3u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 }
 
 /* Jumps to erase_text. */

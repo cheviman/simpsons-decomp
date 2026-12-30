@@ -1422,7 +1422,7 @@ void player_throw_carried_4(uint16_t animation_offsets, struct object *player)
 	struct object *held_object = NULL;
 
 	held_object = OBJECT(player->player.held);
-	if (io_read8(0x31u) != 0u)
+	if (byte_at(0x31u) != 0u)
 	{
 		player_attack_fall(animation_offsets, player);
 		return;
@@ -1444,7 +1444,7 @@ void player_throw_carried_5(uint16_t animation_offsets, struct object *player)
 	struct object *held_object = NULL;
 
 	held_object = OBJECT(player->player.held);
-	if (io_read8(0x31u) != 0u)
+	if (byte_at(0x31u) != 0u)
 	{
 		player_attack_fall(animation_offsets, player);
 		return;

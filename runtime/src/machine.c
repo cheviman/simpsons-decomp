@@ -4,7 +4,7 @@
  *                 interrupts, the EEPROM, the video chips' memories and registers
  *    Version:     0.1.0
  *    Created:     05-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -19,17 +19,13 @@
 #include "simpsons/machine.h"
 
 #include "game/data.h"
+#include "simpsons/video.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 simpsons_machine simpsons_board;
-
-/* The copies of the board's bytes the program holds pointers to (below) */
-static void settle(void);
-static void shadow_refresh(uint32_t from, uint32_t to);
-static void shadow_forget(void);
 
 static uint64_t now(void)
 {
@@ -225,7 +221,7 @@ static uint8_t test_port(void)
 	const simpsons_eeprom *eeprom = &simpsons_board.eeprom;
 	const bool data_out = eeprom->state != EEPROM_READING_DATA || (eeprom->shift & 0x80000000u) != 0;
 
-	return (uint8_t)((simpsons_board.test & (uint8_t)~(SIMPSONS_TEST_EEPROM_DO | SIMPSONS_TEST_EEPROM_READY))
+	return (uint8_t)((simpsons_board.controls.test & (uint8_t)~(SIMPSONS_TEST_EEPROM_DO | SIMPSONS_TEST_EEPROM_READY))
 		| (data_out ? SIMPSONS_TEST_EEPROM_DO : 0) | (eeprom_ready() ? SIMPSONS_TEST_EEPROM_READY : 0));
 }
 
@@ -317,35 +313,21 @@ static void k052109_write(uint32_t offset, uint8_t data)
 
 void simpsons_reset(void)
 {
+	static const struct controls k_idle = CONTROLS_IDLE;
 	uint32_t offset;
-	int player;
 
 	memset(&simpsons_board, 0, sizeof(simpsons_board));
-	shadow_forget();
 	/* the K052109's reset writes 0 to its registers 1C00-1F00 (all zero already) */
 	for (offset = 0x1C00u; offset <= 0x1F00u; offset += 0x80u)
 		k052109_write(offset, 0);
 	memcpy(simpsons_board.eeprom.data, game_eeprom, SIMPSONS_EEPROM_SIZE);
 	simpsons_board.eeprom.locked = true;
-	simpsons_board.coins = 0xFF;
-	simpsons_board.test = SIMPSONS_TEST_IDLE;
-	for (player = 0; player < 4; player++)
-		simpsons_board.players[player] = 0xFF;
+	memcpy(&simpsons_board.controls, &k_idle, sizeof(k_idle));
 }
 
 void simpsons_set_lines(uint8_t data)
 {
-	const uint8_t bank = data & 0x3F;
-
-	if (!simpsons_shadow_pending || bank == simpsons_board.bank)
-	{
-		simpsons_board.bank = bank;
-		return;
-	}
-	/* (what the program wrote goes back before the window changes, and the copies of it show the new bank) */
-	settle();
-	simpsons_board.bank = bank;
-	shadow_refresh(0x6000u, 0x8000u);
+	simpsons_board.bank = data & 0x3F;
 }
 
 int32_t simpsons_program_offset(uint16_t address)
@@ -376,288 +358,8 @@ static void program_not_given(int32_t place, uint16_t address)
 	exit(4);
 }
 
-/* ---- a structure reached through a pointer outside the work RAM ---- */
-/* The decompiled program holds C pointers to records (game/support.h); where one's address is not in the work RAM the
-   053248 still goes there, through the bus (a palette job in the RAM at 3000-3FFF, a sprite's entry; a null pointer:
-   the K052109's RAM at 0000). The pointer is into a copy of the whole address space, laid out as the work RAM is
-   (shadow_bytes), so it and the address are a matter of arithmetic: the same address always gives the same pointer,
-   records that overlap share their bytes, there is no set of copies to run out of, and a value that is turned into a
-   pointer only to be handed on gives its address back.
-
-   The bytes of the copy that a record was made over are live (shadow_runs) until the frame's end: the program waits
-   for its frames only in the boot and in its main loop, which keep no record's pointer across the wait, and naming an
-   address again takes its bytes again. Their values come from the board without the effects of reading it (bus_peek:
-   a port reads 0, and so does the program's code, which the assets do not give; making a pointer never stops the
-   game). What the program changed in them (shadow_bytes against shadow_found) goes back through the bus before the
-   board is reached again (the next read or write, the frame's end); what the bus writes shows in them, and so does a
-   change of what an address maps to (the video bank, the K052109's window on the tile ROM, the program bank). A
-   record that overlaps the work RAM (it starts or ends out of it) has its bytes taken from the work RAM again at each
-   of those points: a write through the work RAM itself does not show in it before one, and is lost if the program
-   wrote the same byte through that record first (no record of the game is known to be there) */
-
-#define SHADOW_MAX    0x100u
-#define SHADOW_SPAN   (0x10000u + SHADOW_MAX)    /* the addresses, and on past FFFF for a record that wraps there */
-/* The stretches of live bytes apart from each other (those that touch are one), far more than a frame's records
-   make: past that the two nearest become one, the bytes between them live too, which changes nothing but the time */
-#define SHADOW_RUNS   256u
-#define IO_PORTS_FIRST 0x1F80u    /* the ports, whose reads do things (1FC4 interrupts the Z80, 1FCA the watchdog) */
-#define IO_PORTS_END   0x2000u
-
-/* A position is an address, or one past FFFF of the same byte; its place in the copy runs the way the work RAM's
-   does. shadow_found has what the board had where shadow_bytes was last in step with it */
-static SIMPSONS_ALIGN4 uint8_t shadow_bytes[SHADOW_SPAN];
-static uint8_t shadow_found[SHADOW_SPAN];
-static struct
-{
-	uint32_t first, end;    /* positions, the runs in order */
-} shadow_runs[SHADOW_RUNS + 1u];    /* (one more, until the nearest two are joined) */
-static uint32_t shadow_run_count;
-static bool settling;
-bool simpsons_shadow_pending;    /* some bytes are live */
-
-static void bus_write(uint16_t address, uint8_t data);
-
-/* Where the positions 'first' up to 'end' are in the copy */
-static inline uint32_t shadow_index(uint32_t first, uint32_t end)
-{
-#if SIMPSONS_BIG_ENDIAN
-	(void)end;
-	return first;
-#else
-	(void)first;
-	return SHADOW_SPAN - end;
-#endif
-}
-
-/* What a read of 'address' would give, with none of a read's effects: the ports, and the code the assets do not
-   give, read 0 */
-static uint8_t bus_peek(uint16_t address)
-{
-	if (address >= 0x6000u)
-	{
-		const int32_t place = simpsons_program_offset(address);
-		const uint8_t *byte;
-
-		if (!simpsons_board.program_at)
-			return game_program[place];
-		byte = simpsons_board.program_at((uint32_t)place);
-		return byte ? *byte : 0u;
-	}
-	if (address >= 0x4000u)
-		return *simpsons_work_ram_byte(address);
-	if (address >= 0x2000u)
-	{
-		if (simpsons_board.video_bank & 0x02u)
-			return address < 0x3000u ? simpsons_board.sprite_ram[address - 0x2000u]
-				: simpsons_board.extra_ram[address - 0x3000u];
-		return k052109_read(address);
-	}
-	if (address < 0x1000u && (simpsons_board.video_bank & 0x01u))
-		return simpsons_board.palette[address];
-	if (address >= IO_PORTS_FIRST)
-		return 0;
-	return k052109_read(address);
-}
-
-/* The copy's byte at a position, from the board */
-static void shadow_load(uint32_t position)
-{
-	const uint32_t index = shadow_index(position, position + 1u);
-
-	shadow_bytes[index] = shadow_found[index] = bus_peek((uint16_t)position);
-}
-
-/* A byte the bus wrote: the copy takes what the board has there now */
-static void shadow_written(uint16_t address)
-{
-	shadow_load(address);
-	if (address < SHADOW_MAX)
-	{
-		/* (its other place, unless the program has a write of its own waiting there) */
-		const uint32_t index = shadow_index(0x10000u + address, 0x10001u + address);
-
-		if (shadow_bytes[index] == shadow_found[index])
-			shadow_load(0x10000u + address);
-	}
-}
-
-/* The live bytes at the addresses 'from' up to 'to', from the board again (with nothing waiting to go back) */
-static void shadow_refresh(uint32_t from, uint32_t to)
-{
-	for (uint32_t run = 0; run < shadow_run_count; run++)
-		/* (at their own positions, and at those past FFFF) */
-		for (uint32_t page = 0; page <= 0x10000u; page += 0x10000u)
-		{
-			const uint32_t first = shadow_runs[run].first > page + from ? shadow_runs[run].first : page + from;
-			const uint32_t end = shadow_runs[run].end < page + to ? shadow_runs[run].end : page + to;
-
-			for (uint32_t position = first; position < end; position++)
-				shadow_load(position);
-		}
-}
-
-/* What the bus's registers make 0000-3FFF show: the palette's and the sprite RAM's views, the tile ROM's window */
-static uint64_t window_state(void)
-{
-	const simpsons_machine *board = &simpsons_board;
-	uint64_t state = (uint64_t)board->video_bank | (uint64_t)board->read_char_rom << 2
-		| (uint64_t)board->rom_subbank << 3;
-
-	for (int bank = 0; bank < 4; bank++)
-		state |= (uint64_t)board->char_rom_bank[bank] << (11 + 4 * bank)
-			| (uint64_t)board->char_rom_bank_2[bank] << (27 + 4 * bank);
-	return state;
-}
-
-/* What the program changed in the live bytes, back through the bus, in the order of the addresses */
-static void settle(void)
-{
-	uint64_t windows;
-
-	if (!simpsons_shadow_pending || settling)
-		return;
-	settling = true;
-	windows = window_state();
-	for (uint32_t run = 0; run < shadow_run_count; run++)
-	{
-		const uint32_t first = shadow_runs[run].first, end = shadow_runs[run].end;
-		const uint32_t start = shadow_index(first, end);
-
-		if (!memcmp(&shadow_bytes[start], &shadow_found[start], end - first))
-			continue;
-		for (uint32_t position = first; position < end; position++)
-		{
-			const uint32_t index = shadow_index(position, position + 1u);
-			const uint16_t address = (uint16_t)position;
-			const uint8_t data = shadow_bytes[index];
-
-			if (data == shadow_found[index])
-				continue;
-			if (address >= IO_PORTS_FIRST && address < IO_PORTS_END)
-			{
-				fprintf(stderr, "The program wrote %02X through a pointer to the board's port %04X in frame %llu\n",
-					data, address, (unsigned long long)simpsons_board.frame);
-				exit(4);
-			}
-			shadow_found[index] = data;
-			bus_write(address, data);
-			shadow_written(address);
-		}
-	}
-	/* (the work RAM and the spare RAM under a record that overlaps one change without the bus) */
-	for (uint32_t run = 0; run < shadow_run_count; run++)
-	{
-		const uint32_t first = shadow_runs[run].first, end = shadow_runs[run].end;
-
-		for (uint32_t position = first < SIMPSONS_WORK_RAM ? SIMPSONS_WORK_RAM : first;
-				position < end && position < SIMPSONS_WORK_RAM + SIMPSONS_WORK_RAM_SIZE; position++)
-			shadow_load(position);
-		for (uint32_t position = first < SIMPSONS_SPARE_RAM ? SIMPSONS_SPARE_RAM : first;
-				position < end && position < SIMPSONS_SPARE_RAM + SIMPSONS_SPARE_RAM_SIZE; position++)
-			shadow_load(position);
-	}
-	if (window_state() != windows)
-		shadow_refresh(0x0000u, 0x4000u);
-	settling = false;
-}
-
-/* One run less: the two with the fewest bytes between them become one, those bytes taken from the board */
-static void shadow_join_nearest(void)
-{
-	uint32_t nearest = 0;
-
-	for (uint32_t run = 1; run + 1u < shadow_run_count; run++)
-		if (shadow_runs[run + 1u].first - shadow_runs[run].end
-				< shadow_runs[nearest + 1u].first - shadow_runs[nearest].end)
-			nearest = run;
-	for (uint32_t position = shadow_runs[nearest].end; position < shadow_runs[nearest + 1u].first; position++)
-		shadow_load(position);
-	shadow_runs[nearest].end = shadow_runs[nearest + 1u].end;
-	shadow_run_count--;
-	memmove(&shadow_runs[nearest + 1u], &shadow_runs[nearest + 2u],
-		(shadow_run_count - nearest - 1u) * sizeof(shadow_runs[0]));
-}
-
-/* The positions 'first' up to 'end' are live from here on: one run with those they overlap or touch (with nothing
-   waiting to go back) */
-static void shadow_track(uint32_t first, uint32_t end)
-{
-	uint32_t at = 0, past;
-
-	while (at < shadow_run_count && shadow_runs[at].end < first)
-		at++;
-	for (past = at; past < shadow_run_count && shadow_runs[past].first <= end; past++)
-	{
-		if (shadow_runs[past].first < first)
-			first = shadow_runs[past].first;
-		if (shadow_runs[past].end > end)
-			end = shadow_runs[past].end;
-	}
-	memmove(&shadow_runs[at + 1u], &shadow_runs[past], (shadow_run_count - past) * sizeof(shadow_runs[0]));
-	shadow_run_count = shadow_run_count + 1u - (past - at);
-	shadow_runs[at].first = first;
-	shadow_runs[at].end = end;
-	if (shadow_run_count > SHADOW_RUNS)
-		shadow_join_nearest();
-}
-
-/* No pointer is left: the board's reset */
-static void shadow_forget(void)
-{
-	memset(shadow_bytes, 0, sizeof(shadow_bytes));
-	memset(shadow_found, 0, sizeof(shadow_found));
-	shadow_run_count = 0;
-	simpsons_shadow_pending = false;
-}
-
-/* The frame's end: what the program wrote goes back, and no byte is live until a record is made again (the pointers
-   stay good: their places in the copy do not move) */
-void simpsons_settle_shadow(void)
-{
-	settle();
-	shadow_run_count = 0;
-	simpsons_shadow_pending = false;
-}
-
-void *simpsons_shadow_at(uint16_t address, uint32_t size)
-{
-	const uint32_t end = address + size;
-
-	if (size > SHADOW_MAX)
-	{
-		fprintf(stderr, "The program reached a structure of %u bytes at %04X in frame %llu, out of the work RAM\n",
-			(unsigned)size, address, (unsigned long long)simpsons_board.frame);
-		exit(4);
-	}
-	settle();
-	shadow_track(address, end);
-	for (uint32_t position = address; position < end; position++)
-		shadow_load(position);
-	simpsons_shadow_pending = true;
-	return &shadow_bytes[shadow_index(address, end)];
-}
-
-uint16_t simpsons_shadow_address_of(const void *pointer, uint32_t size)
-{
-	const uintptr_t at = (uintptr_t)pointer - (uintptr_t)&shadow_bytes[0];
-
-	if (!pointer)
-		return 0;
-	if (size <= SHADOW_SPAN && at <= (uintptr_t)(SHADOW_SPAN - size))
-#if SIMPSONS_BIG_ENDIAN
-		return (uint16_t)at;
-#else
-		return (uint16_t)(SHADOW_SPAN - size - (uint32_t)at);
-#endif
-	fprintf(stderr, "The program took the address of %u bytes that are not the board's, in frame %llu\n",
-		(unsigned)size, (unsigned long long)simpsons_board.frame);
-	exit(4);
-}
-
 uint8_t simpsons_read(uint16_t address)
 {
-	if (simpsons_shadow_pending)
-		settle();
 	if (address >= 0x6000u)
 	{
 		const int32_t place = simpsons_program_offset(address);
@@ -682,12 +384,13 @@ uint8_t simpsons_read(uint16_t address)
 		return simpsons_board.palette[address];
 	switch (address)
 	{
-	case 0x1F80u: return simpsons_board.coins;
+	case 0x1F80u: return simpsons_board.controls.coins;
 	case 0x1F81u:
 		if (simpsons_board.frame_timing)
 			simpsons_board.cycles += SIMPSONS_POLL_CYCLES;
 		return test_port();
-	case 0x1F90u: case 0x1F91u: case 0x1F92u: case 0x1F93u: return simpsons_board.players[address - 0x1F90u];
+	case 0x1F90u: case 0x1F91u: case 0x1F92u: case 0x1F93u:
+		return simpsons_board.controls.players[address - 0x1F90u];
 	case 0x1FC4u:
 		/* the Z80's IRQ, held until it takes it */
 		simpsons_board.sound_irqs++;
@@ -739,23 +442,6 @@ static void eeprom_write(uint8_t data)
 }
 
 void simpsons_write(uint16_t address, uint8_t data)
-{
-	if (simpsons_shadow_pending)
-	{
-		uint64_t windows;
-
-		settle();
-		windows = window_state();
-		bus_write(address, data);
-		shadow_written(address);
-		if (window_state() != windows)
-			shadow_refresh(0x0000u, 0x4000u);
-		return;
-	}
-	bus_write(address, data);
-}
-
-static void bus_write(uint16_t address, uint8_t data)
 {
 	if (simpsons_board.write_watch)
 		simpsons_board.write_watch(address, data);
@@ -888,42 +574,26 @@ void simpsons_firq_point(void)
 	simpsons_board.firq = simpsons_board.firq_enabled;
 }
 
-static uint64_t hash_bytes(const void *data, size_t size, uint64_t hash)
+void simpsons_state(struct game_state *state)
 {
-	const uint8_t *bytes = (const uint8_t *)data;
-	size_t index;
+	const simpsons_machine *board = &simpsons_board;
 
-	for (index = 0; index < size; index++)
-		hash = (hash ^ bytes[index]) * 0x100000001b3ull;
-	return hash;
+	/* The tile chip's memory: the tiles' colours (0000-17FF), variables (1840-18FF, 3840-386F), the palette jobs
+	   (3C00-3DFF). Over it, at the places the game reaches them by, the sprites and the rows of objects by depth (3000-317F),
+	   which the program reaches with the sprite RAM in view, and then the work RAM */
+	for (uint32_t place = 0; place < SIMPSONS_WORK_RAM; place++)
+		state->memory[place] = *tile_ram_byte(place);
+	memcpy(&state->memory[0x2000], board->sprite_ram, SIMPSONS_SPRITE_RAM_SIZE);
+	memcpy(&state->memory[0x3000], board->extra_ram, 0x180);
+	memcpy(&state->memory[SIMPSONS_WORK_RAM], board->work_ram, SIMPSONS_WORK_RAM_SIZE);
+	memcpy(state->settings, board->eeprom.data, STATE_SETTINGS);
+	memcpy(&state->screen, simpsons_video_screen(), sizeof(state->screen));
 }
 
 uint64_t simpsons_state_hash(void)
 {
-	const simpsons_machine *board = &simpsons_board;
-	const uint8_t registers[] = {
-		board->char_rom_bank[0], board->char_rom_bank[1], board->char_rom_bank[2], board->char_rom_bank[3],
-		board->char_rom_bank_2[0], board->char_rom_bank_2[1], board->char_rom_bank_2[2], board->char_rom_bank_2[3],
-		board->rom_subbank, board->irq_control, board->scroll_control, board->address_map, board->tile_flip,
-		board->read_char_rom, board->read_sprite_rom, board->bank, board->video_bank, board->firq_enabled,
-		board->control, board->eeprom_out, board->sound_ports[0], board->sound_ports[1], board->sound_ports[2],
-		board->sound_ports[3]
-	};
-	uint64_t hash = 0xcbf29ce484222325ull;
-	uint32_t address;
+	static struct game_state state;
 
-	/* (the work RAM in the order of its addresses, its stack left out) */
-	for (address = SIMPSONS_WORK_RAM; address < SIMPSONS_WORK_RAM + SIMPSONS_WORK_RAM_SIZE; address++)
-		if (address < SIMPSONS_STACK_LOW || address >= SIMPSONS_STACK_TOP)
-			hash = (hash ^ *simpsons_work_ram_byte((uint16_t)address)) * 0x100000001b3ull;
-	hash = hash_bytes(board->extra_ram, sizeof(board->extra_ram), hash);
-	hash = hash_bytes(board->palette, sizeof(board->palette), hash);
-	for (address = 0; address < SIMPSONS_TILE_RAM_SIZE; address++)
-		hash = (hash ^ *tile_ram_byte(address)) * 0x100000001b3ull;
-	hash = hash_bytes(board->sprite_ram, sizeof(board->sprite_ram), hash);
-	hash = hash_bytes(board->object_ram, sizeof(board->object_ram), hash);
-	hash = hash_bytes(board->sprite_registers, sizeof(board->sprite_registers), hash);
-	hash = hash_bytes(board->priority, sizeof(board->priority), hash);
-	hash = hash_bytes(board->eeprom.data, sizeof(board->eeprom.data), hash);
-	return hash_bytes(registers, sizeof(registers), hash);
+	simpsons_state(&state);
+	return game_state_hash(&state);
 }

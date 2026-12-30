@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* The attract's demo step: its start, then its frames, by mode_phase */
-void attract_demo(uint16_t controls_port)
+void attract_demo(uint16_t controls_source)
 {
 	switch (ram.mode_phase & 0x7Fu)
 	{
@@ -20,7 +20,7 @@ void attract_demo(uint16_t controls_port)
 		demo_start();
 		return;
 	case 1:
-		demo_play(controls_port);
+		demo_play(controls_source);
 		return;
 	}
 }
@@ -53,7 +53,7 @@ void demo_start(void)
 	ram.step_subphase = 0u;
 	ram.step_countdown = 0u;
 	ram.window_bank = 0x2Cu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	playback = DEMO_PLAYBACK(0x5810u);
 	ram.demo_player = 0u;
 	ram.demo_player_bits = ram.players_playing;
@@ -94,7 +94,7 @@ void demo_play(uint16_t palette_job)
 	if (ram.step_phase == 2u)
 	{
 		ram.window_bank = 0x20u;
-		set_lines(ram.window_bank);
+		select_data_bank(ram.window_bank);
 		game_over_draw();
 		ram.palette_request_kind = 2u;
 		palette_request(palette_job, 0xBu);
@@ -116,7 +116,7 @@ void demo_play(uint16_t palette_job)
 		return;
 	}
 	ram.window_bank = 0x2Cu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	playback = DEMO_PLAYBACK(0x5810u);
 	ram.demo_player = 0u;
 	ram.demo_player_bits = ram.players_playing;
@@ -141,16 +141,16 @@ void demo_play(uint16_t palette_job)
 		ram.demo_player++;
 	} while (ram.demo_player != 4u);
 	ram.marge_demo_controls = ~ram.marge_demo_controls;
-	update_controls(PLAYER_INPUT(ADDRESS(&ram.player_controls)), ADDRESS(&ram.marge_demo_controls));
+	update_controls(PLAYER_INPUT(ADDRESS(&ram.player_controls)), ram.marge_demo_controls);
 	ram.homer_demo_controls = ~ram.homer_demo_controls;
 	controls_2 = ADDRESS(&ram.player_controls) + 0x4u;
-	update_controls(PLAYER_INPUT(controls_2), ADDRESS(&ram.homer_demo_controls));
+	update_controls(PLAYER_INPUT(controls_2), ram.homer_demo_controls);
 	ram.bart_demo_controls = ~ram.bart_demo_controls;
 	controls_2 = ADDRESS(&ram.player_controls) + 0x8u;
-	update_controls(PLAYER_INPUT(controls_2), ADDRESS(&ram.bart_demo_controls));
+	update_controls(PLAYER_INPUT(controls_2), ram.bart_demo_controls);
 	ram.lisa_demo_controls = ~ram.lisa_demo_controls;
 	controls_2 = ADDRESS(&ram.player_controls) + 0xCu;
-	update_controls(PLAYER_INPUT(controls_2), ADDRESS(&ram.lisa_demo_controls));
+	update_controls(PLAYER_INPUT(controls_2), ram.lisa_demo_controls);
 	game_mode_frame(ADDRESS(&ram.lisa_demo_controls));
 	ram.in_attract = 1u;
 }

@@ -111,8 +111,7 @@ void game_start_draw_portraits(uint16_t palette_job)
 	uint8_t columns_left = 0, rows_left = 0;
 	uint16_t area_record = 0;
 
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	ram.palette_request_kind = 1u;
 	palette_job = vector_palette_request(palette_job, 0x408u);
 	ram.palette_request_kind = 2u;
@@ -153,8 +152,7 @@ void game_start_draw_portraits(uint16_t palette_job)
 		} while (rows_left != 1u);
 		ram.portrait_number++;
 	} while (ram.portrait_number != 4u);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	ram.step_subphase++;
 }
 

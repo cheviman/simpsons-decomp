@@ -13,12 +13,12 @@
 
 /* A stage step's first substep: the title card of the scene's stage, or none for the stories' scenes,
    the cemetery and the attract's demo. */
-void stage_title_card(uint16_t controls_port)
+void stage_title_card(uint16_t controls_source)
 {
 	ram.gauges_shown = 0u;
 	if (ram.in_attract != 0u)
 	{
-		start_player_colour_cycles(controls_port);
+		start_player_colour_cycles(controls_source);
 		ram.step_subphase = 0u;
 		ram.step_phase++;
 		return;
@@ -26,34 +26,34 @@ void stage_title_card(uint16_t controls_port)
 	switch (ram.scene & 0x7Fu)
 	{
 	case 0:
-		stage_1_title_card(controls_port);
+		stage_1_title_card(controls_source);
 		return;
 	case 1:
-		stage_2_title_card(controls_port);
+		stage_2_title_card(controls_source);
 		return;
 	case 2:
 	case 4:
 	case 7:
 	case 0xA:
-		title_card_none(controls_port);
+		title_card_none(controls_source);
 		return;
 	case 3:
-		stage_3_title_card(controls_port);
+		stage_3_title_card(controls_source);
 		return;
 	case 5:
-		stage_4_title_card(controls_port);
+		stage_4_title_card(controls_source);
 		return;
 	case 6:
-		stage_5_title_card(controls_port);
+		stage_5_title_card(controls_source);
 		return;
 	case 8:
-		stage_6_title_card(controls_port);
+		stage_6_title_card(controls_source);
 		return;
 	case 9:
-		stage_7_title_card(controls_port);
+		stage_7_title_card(controls_source);
 		return;
 	case 0xB:
-		stage_8_title_card(controls_port);
+		stage_8_title_card(controls_source);
 		return;
 	}
 }
@@ -74,20 +74,20 @@ void title_card_none(uint16_t palette_job)
 
 /* Stage 1's title card for C0 frames, or until a player presses a button after 40: runs its step
    (title_card_step). */
-void stage_1_title_card(uint16_t controls_port)
+void stage_1_title_card(uint16_t controls_source)
 {
 	uint32_t skipped = 0;
 
 	ram.step_subphase++;
 	if (ram.step_subphase == 0xC0u)
 	{
-		title_card_end(controls_port);
+		title_card_end(controls_source);
 		return;
 	}
 	skipped = vector_check_skip(0x40u);
 	if (skipped)
 	{
-		title_card_end(controls_port);
+		title_card_end(controls_source);
 		return;
 	}
 	switch (ram.title_card_step & 0x7Fu)
@@ -96,7 +96,7 @@ void stage_1_title_card(uint16_t controls_port)
 		stage_1_title_sound();
 		return;
 	case 1:
-		stage_1_title_show(controls_port);
+		stage_1_title_show(controls_source);
 		return;
 	case 2:
 		title_card_count_frames();
@@ -213,8 +213,7 @@ void title_card_count_frames(void)
 	uint8_t action = 0;
 	struct object *object = NULL;
 
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	object = OBJECT_NUMBER(9);
 	action = OBJECT_NUMBER(9)->action;
 	if (action <= 0x40u)
@@ -235,20 +234,20 @@ void title_card_count_frames(void)
 }
 
 /* Stage 2's title card for C0 frames, or until a player presses a button after 40: runs its step. */
-void stage_2_title_card(uint16_t controls_port)
+void stage_2_title_card(uint16_t controls_source)
 {
 	uint32_t skipped = 0;
 
 	ram.step_subphase++;
 	if (ram.step_subphase == 0xC0u)
 	{
-		title_card_end(controls_port);
+		title_card_end(controls_source);
 		return;
 	}
 	skipped = vector_check_skip(0x40u);
 	if (skipped)
 	{
-		title_card_end(controls_port);
+		title_card_end(controls_source);
 		return;
 	}
 	switch (ram.title_card_step & 0x7Fu)
@@ -257,7 +256,7 @@ void stage_2_title_card(uint16_t controls_port)
 		title_card_ready_screen();
 		return;
 	case 1:
-		stage_2_title_show(controls_port);
+		stage_2_title_show(controls_source);
 		return;
 	case 2:
 		stage_2_title_picture_sound();
@@ -283,20 +282,20 @@ void stage_2_title_show(uint16_t palette_job)
 }
 
 /* Stage 3's title card for C0 frames, or until a player presses a button after 40: runs its step. */
-void stage_3_title_card(uint16_t controls_port)
+void stage_3_title_card(uint16_t controls_source)
 {
 	uint32_t skipped = 0;
 
 	ram.step_subphase++;
 	if (ram.step_subphase == 0xC0u)
 	{
-		title_card_end(controls_port);
+		title_card_end(controls_source);
 		return;
 	}
 	skipped = vector_check_skip(0x40u);
 	if (skipped)
 	{
-		title_card_end(controls_port);
+		title_card_end(controls_source);
 		return;
 	}
 	switch (ram.title_card_step & 0x7Fu)
@@ -305,7 +304,7 @@ void stage_3_title_card(uint16_t controls_port)
 		stage_3_title_ready_screen();
 		return;
 	case 1:
-		stage_3_title_show(controls_port);
+		stage_3_title_show(controls_source);
 		return;
 	case 2:
 		stage_3_title_picture_sound();
@@ -344,20 +343,20 @@ void stage_3_title_show(uint16_t palette_job)
 }
 
 /* Stage 4's title card for C0 frames, or until a player presses a button after 40: runs its step. */
-void stage_4_title_card(uint16_t controls_port)
+void stage_4_title_card(uint16_t controls_source)
 {
 	uint32_t skipped = 0;
 
 	ram.step_subphase++;
 	if (ram.step_subphase == 0xC0u)
 	{
-		title_card_end(controls_port);
+		title_card_end(controls_source);
 		return;
 	}
 	skipped = vector_check_skip(0x40u);
 	if (skipped)
 	{
-		title_card_end(controls_port);
+		title_card_end(controls_source);
 		return;
 	}
 	switch (ram.title_card_step & 0x7Fu)
@@ -366,7 +365,7 @@ void stage_4_title_card(uint16_t controls_port)
 		title_card_ready_screen();
 		return;
 	case 1:
-		stage_4_title_show(controls_port);
+		stage_4_title_show(controls_source);
 		return;
 	case 2:
 		stage_4_title_picture_sound();
@@ -392,20 +391,20 @@ void stage_4_title_show(uint16_t palette_job)
 }
 
 /* Stage 5's title card for C0 frames, or until a player presses a button after 40: runs its step. */
-void stage_5_title_card(uint16_t controls_port)
+void stage_5_title_card(uint16_t controls_source)
 {
 	uint32_t skipped = 0;
 
 	ram.step_subphase++;
 	if (ram.step_subphase == 0xC0u)
 	{
-		title_card_end(controls_port);
+		title_card_end(controls_source);
 		return;
 	}
 	skipped = vector_check_skip(0x40u);
 	if (skipped)
 	{
-		title_card_end(controls_port);
+		title_card_end(controls_source);
 		return;
 	}
 	switch (ram.title_card_step & 0x7Fu)
@@ -414,7 +413,7 @@ void stage_5_title_card(uint16_t controls_port)
 		stage_5_title_ready_screen();
 		return;
 	case 1:
-		stage_5_title_show(controls_port);
+		stage_5_title_show(controls_source);
 		return;
 	case 2:
 		title_card_count_frames();
@@ -454,20 +453,20 @@ void stage_5_title_show(uint16_t palette_job)
 }
 
 /* Stage 6's title card for C0 frames, or until a player presses a button after 40: runs its step. */
-void stage_6_title_card(uint16_t controls_port)
+void stage_6_title_card(uint16_t controls_source)
 {
 	uint32_t skipped = 0;
 
 	ram.step_subphase++;
 	if (ram.step_subphase == 0xC0u)
 	{
-		title_card_end(controls_port);
+		title_card_end(controls_source);
 		return;
 	}
 	skipped = vector_check_skip(0x40u);
 	if (skipped)
 	{
-		title_card_end(controls_port);
+		title_card_end(controls_source);
 		return;
 	}
 	switch (ram.title_card_step & 0x7Fu)
@@ -476,7 +475,7 @@ void stage_6_title_card(uint16_t controls_port)
 		stage_6_title_sound();
 		return;
 	case 1:
-		stage_6_title_show(controls_port);
+		stage_6_title_show(controls_source);
 		return;
 	case 2:
 		title_card_count_frames();
@@ -502,20 +501,20 @@ void stage_6_title_show(uint16_t palette_job)
 }
 
 /* Stage 7's title card for C0 frames, or until a player presses a button after 40: runs its step. */
-void stage_7_title_card(uint16_t controls_port)
+void stage_7_title_card(uint16_t controls_source)
 {
 	uint32_t skipped = 0;
 
 	ram.step_subphase++;
 	if (ram.step_subphase == 0xC0u)
 	{
-		title_card_end(controls_port);
+		title_card_end(controls_source);
 		return;
 	}
 	skipped = vector_check_skip(0x40u);
 	if (skipped)
 	{
-		title_card_end(controls_port);
+		title_card_end(controls_source);
 		return;
 	}
 	switch (ram.title_card_step & 0x7Fu)
@@ -524,7 +523,7 @@ void stage_7_title_card(uint16_t controls_port)
 		stage_7_title_sound();
 		return;
 	case 1:
-		stage_7_title_show(controls_port);
+		stage_7_title_show(controls_source);
 		return;
 	case 2:
 		stage_7_title_second_picture();
@@ -563,8 +562,7 @@ void stage_7_title_second_picture(void)
 	uint16_t picture_x = 0, z = 0;
 
 	OBJECT_NUMBER(9)->animation_flags |= 0x40u;
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	object = OBJECT_NUMBER(8);
 	picture_x = OBJECT_NUMBER(8)->x;
 	if (picture_x == 0xE0u)
@@ -586,20 +584,20 @@ void stage_7_title_second_picture(void)
 }
 
 /* Stage 8's title card for C0 frames, or until a player presses a button after 40: runs its step. */
-void stage_8_title_card(uint16_t controls_port)
+void stage_8_title_card(uint16_t controls_source)
 {
 	uint32_t skipped = 0;
 
 	ram.step_subphase++;
 	if (ram.step_subphase == 0xC0u)
 	{
-		title_card_end(controls_port);
+		title_card_end(controls_source);
 		return;
 	}
 	skipped = vector_check_skip(0x40u);
 	if (skipped)
 	{
-		title_card_end(controls_port);
+		title_card_end(controls_source);
 		return;
 	}
 	switch (ram.title_card_step & 0x7Fu)
@@ -608,7 +606,7 @@ void stage_8_title_card(uint16_t controls_port)
 		stage_8_title_sound();
 		return;
 	case 1:
-		stage_8_title_show(controls_port);
+		stage_8_title_show(controls_source);
 		return;
 	case 2:
 		title_card_count_frames();
@@ -633,13 +631,13 @@ void stage_8_title_show(uint16_t palette_job)
 
 /* The card's end: stops the sound, loads palette sets 0880, clears the screen's layers and all the
    objects, and ends the substep. */
-void title_card_end(uint16_t controls_port)
+void title_card_end(uint16_t controls_source)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
 	vector_queue_sound(0u);
 	ram.palette_request_kind = 1u;
-	vector_palette_request(controls_port, 0x880u);
+	vector_palette_request(controls_source, 0x880u);
 	vector_clear_text_layer(&ignored16, &ignored16_2);
 	vector_clear_layer_a();
 	vector_clear_objects(&ignored16, &ignored16_3);
@@ -684,8 +682,7 @@ void title_card_set_up_screen(void)
 	ram.map_scene = 2u;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	vector_draw_layer_strips(0x12Cu, &ignored16, &ignored16_3);
 }
 

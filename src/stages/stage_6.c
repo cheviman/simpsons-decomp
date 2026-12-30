@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 11, stage 6 (Dreamland), by step_phase */
-uint32_t step_stage_6(uint16_t controls_port, uint32_t left_caller)
+uint32_t step_stage_6(uint16_t controls_source, uint32_t left_caller)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
@@ -20,10 +20,10 @@ uint32_t step_stage_6(uint16_t controls_port, uint32_t left_caller)
 		stage_6_setup();
 		return left_caller;
 	case 1:
-		stage_6_title(controls_port);
+		stage_6_title(controls_source);
 		return left_caller;
 	case 2:
-		return stage_6_begin(controls_port, left_caller);
+		return stage_6_begin(controls_source, left_caller);
 	case 3:
 		stage_6_opening();
 		return left_caller;
@@ -35,10 +35,10 @@ uint32_t step_stage_6(uint16_t controls_port, uint32_t left_caller)
 	case 6:
 		return stage_6_exit(left_caller);
 	case 7:
-		stage_6_closing_scene(controls_port);
+		stage_6_closing_scene(controls_source);
 		return left_caller;
 	case 8:
-		stage_6_end_phase(controls_port);
+		stage_6_end_phase(controls_source);
 		return left_caller;
 	}
 	unreachable();
@@ -48,32 +48,29 @@ uint32_t step_stage_6(uint16_t controls_port, uint32_t left_caller)
    its stage entry and the step's scene */
 void stage_6_setup(void)
 {
-	uint8_t discarded_read = 0;
-
 	ram.gauges_shown = 0u;
 	clear_sprites();
 	clear_tile_layers();
 	reset_for_stage();
 	queue_sound_always(0u);
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	ram.stage_record_entry = stage_slots[9].record;
 	set_step_scene();
-	discarded_read = io_read8(tile_chip_scroll_control);
-	io_write8(tile_chip_scroll_control, 0u);
+	scroll_layer_a_by_lines(0u);
 	ram.step_phase++;
 }
 
 /* Stage 6's title card, run by bank 13 */
-void stage_6_title(uint16_t controls_port)
+void stage_6_title(uint16_t controls_source)
 {
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
-	stage_title_card(controls_port);
+	select_data_bank(ram.window_bank);
+	stage_title_card(controls_source);
 }
 
-/* Stage 6's start: its palettes, scroll and music, map scene 8A on both layers, the K052109's 1C80 set
-   to 3, bank 12's start, its spawns and objects, stage_players */
+/* Stage 6's start: its palettes, scroll and music, map scene 8A on both layers, layer A scrolled by
+   lines, bank 12's start, its spawns and objects, stage_players */
 uint32_t stage_6_begin(uint16_t palette_job, uint32_t left_caller)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0;
@@ -83,8 +80,7 @@ uint32_t stage_6_begin(uint16_t palette_job, uint32_t left_caller)
 	ram.palette_request_kind = 1u;
 	palette_request(palette_job, 0xF8Bu);
 	play_stage_music();
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	ram.map_scene = 0x8Au;
 	ram.map_area = 0u;
 	set_area_tile_banks();
@@ -92,14 +88,13 @@ uint32_t stage_6_begin(uint16_t palette_job, uint32_t left_caller)
 	draw_layer_columns_with_floor_map(0x12Cu);
 	left_caller = start_stage_objects(left_caller);
 	ram.window_bank = 0x1Fu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	scene_load_story_settings();
-	io_write8(tile_chip_scroll_control, 3u);
+	scroll_layer_a_by_lines(1u);
 	ram.window_bank = 0x12u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	dream_wave_draw();
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	ram.players_present = ram.players_playing;
 	ram.step_phase++;
 	return left_caller;
@@ -110,7 +105,7 @@ void stage_6_opening(void)
 {
 	stage_opening();
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	stage_scroll(0u);
 }
 
@@ -134,7 +129,7 @@ void stage_6_over(void)
 {
 	stage_over();
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	stage_scroll(0u);
 }
 
@@ -145,20 +140,20 @@ uint32_t stage_6_exit(uint32_t left_caller)
 
 	stage_players_exit(&left_caller, &players_out);
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	stage_scroll(0u);
 	return left_caller;
 }
 
 /* Stage 6's closing scene (bank 12) until it clears scene_running */
-void stage_6_closing_scene(uint16_t controls_port)
+void stage_6_closing_scene(uint16_t controls_source)
 {
 	uint16_t ignored16 = 0;
 
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
-	set_lines(ram.window_bank);
-	stage_6_end(controls_port);
+	select_data_bank(ram.window_bank);
+	stage_6_end(controls_source);
 	update_players();
 	if (ram.scene_running == 0u)
 	{
@@ -166,24 +161,21 @@ void stage_6_closing_scene(uint16_t controls_port)
 		return;
 	}
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	stage_scroll(ignored16);
 }
 
-/* Stage 6's end (bank 12) until it clears scene_running; then the K052109's 1C80 cleared, the sound
-   stopped and the next step */
-void stage_6_end_phase(uint16_t controls_port)
+/* Stage 6's end (bank 12) until it clears scene_running; then layer A scrolled as a whole again, the
+   sound stopped and the next step */
+void stage_6_end_phase(uint16_t controls_source)
 {
-	uint8_t discarded_read = 0;
-
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
-	set_lines(ram.window_bank);
-	stage_6_wake(controls_port);
+	select_data_bank(ram.window_bank);
+	stage_6_wake(controls_source);
 	if (ram.scene_running != 0u)
 		return;
-	discarded_read = io_read8(tile_chip_scroll_control);
-	io_write8(tile_chip_scroll_control, 0u);
+	scroll_layer_a_by_lines(0u);
 	queue_sound_always(0u);
 	ram.game_step++;
 	ram.step_phase = 0u;

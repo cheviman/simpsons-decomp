@@ -20,7 +20,7 @@ uint32_t start_stage_objects(uint32_t left_caller)
 	ram.nearest_player_found = ADDRESS(OBJECT_NUMBER(0));
 	ram.enemies_present = 0u;
 	ram.window_bank = 0x1Bu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	ram.spawn_next = SPAWN_LIST(spawn_list_places[(int8_t)(ram.scene << 1) / 2]);
 	spawn_stage_objects();
 	left_caller = run_enemies(left_caller);
@@ -49,14 +49,14 @@ void spawn_stage_objects(void)
 	if (ram.in_cemetery != 0u)
 	{
 		ram.window_bank = 0x1Bu;
-		set_lines(ram.window_bank);
+		select_data_bank(ram.window_bank);
 	}
 	else
 	{
 		if (check_enemy_limit(0u))
 			return;
 		ram.window_bank = 0x1Bu;
-		set_lines(ram.window_bank);
+		select_data_bank(ram.window_bank);
 	}
 	for (;;)
 	{
@@ -139,7 +139,7 @@ void take_free_object_for_spawn(uint16_t spawn_flags, struct object **p_slot, ui
 }
 
 /* Finds the first free object of an object list (0 enemies, 1, 2 child objects, 3 the stage's event),
-   clears it but for its sprite RAM place and marks it taken (carry set); carry clear when the list is
+   clears it but for its sprites' place and marks it taken (carry set); carry clear when the list is
    full. */
 void take_free_object(struct object **p_slot, uint16_t *p_list_number, uint32_t *p_slot_found)
 {

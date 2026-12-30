@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 1, the first story (Smithers takes the diamond and Maggie), by step_phase, the gauges hidden */
-void step_story_1(uint16_t controls_port)
+void step_story_1(uint16_t controls_source)
 {
 	ram.gauges_shown = 0u;
 	switch (ram.step_phase & 0x7Fu)
@@ -24,7 +24,7 @@ void step_story_1(uint16_t controls_port)
 		story_1_wait_layers();
 		return;
 	case 2:
-		story_1_run(controls_port);
+		story_1_run(controls_source);
 		return;
 	}
 }
@@ -47,15 +47,15 @@ void story_1_wait_layers(void)
 
 /* A frame of the first story, run by bank 13 until it clears scene_running; then the game's next step
    (stage 1) */
-void story_1_run(uint16_t controls_port)
+void story_1_run(uint16_t controls_source)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
-	controls_port = stage_scroll(controls_port);
+	select_data_bank(ram.window_bank);
+	controls_source = stage_scroll(controls_source);
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
-	story_1(controls_port);
+	select_data_bank(ram.window_bank);
+	story_1(controls_source);
 	if (ram.scene_running == 0u)
 	{
 		ram.game_step++;
@@ -78,10 +78,7 @@ void step_story_2(void)
 /* Step 10, the third story: only sets the step's scene and moves on */
 void step_story_3(void)
 {
-	uint8_t discarded_read = 0;
-
-	discarded_read = io_read8(tile_chip_scroll_control);
-	io_write8(tile_chip_scroll_control, 0u);
+	scroll_layer_a_by_lines(0u);
 	ram.gauges_shown = 0u;
 	set_step_scene();
 	ram.game_step++;

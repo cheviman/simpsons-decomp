@@ -12,18 +12,18 @@
 #include "game.h"
 
 /* Step 0, the game's start on the four portraits, by step_phase */
-void step_portraits(uint16_t controls_port)
+void step_portraits(uint16_t controls_source)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
-		portraits_start(controls_port);
+		portraits_start(controls_source);
 		return;
 	case 1:
-		portraits_run(controls_port);
+		portraits_run(controls_source);
 		return;
 	case 2:
-		portraits_wait(controls_port);
+		portraits_wait(controls_source);
 		return;
 	}
 }
@@ -37,7 +37,7 @@ void portraits_start(uint16_t palette_job)
 	ram.palette_request_kind = 7u;
 	palette_job = palette_request(palette_job, 0x200u);
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	stage_start_colour_cycles(palette_job);
 	set_scroll_x(0xFFF0u);
 	set_scroll_y(0u);
@@ -47,7 +47,7 @@ void portraits_start(uint16_t palette_job)
 
 /* A frame of the portraits: the players join; when one has pressed, a short wait follows (none with
    separate coin slots), and when step_timer runs out everyone with a credit is made to join */
-void portraits_run(uint16_t controls_port)
+void portraits_run(uint16_t controls_source)
 {
 	uint16_t timer_before = 0;
 
@@ -67,8 +67,8 @@ void portraits_run(uint16_t controls_port)
 	}
 	ram.scene_running = 0u;
 	ram.window_bank = 0x2Fu;
-	set_lines(ram.window_bank);
-	game_start_portraits(controls_port);
+	select_data_bank(ram.window_bank);
+	game_start_portraits(controls_source);
 	if (ram.scene_running == 0u)
 	{
 		update_players();
@@ -85,13 +85,13 @@ void portraits_run(uint16_t controls_port)
 }
 
 /* The portraits' last 64 frames after a player has pressed */
-void portraits_wait(uint16_t controls_port)
+void portraits_wait(uint16_t controls_source)
 {
 	uint8_t wait_before = 0;
 
 	ram.window_bank = 0x2Fu;
-	set_lines(ram.window_bank);
-	game_start_portraits(controls_port);
+	select_data_bank(ram.window_bank);
+	game_start_portraits(controls_source);
 	wait_before = (uint8_t)(ram.step_timer >> 8);
 	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_before - 1u & 0xFFu) << 8);
 	if (wait_before != 1u)

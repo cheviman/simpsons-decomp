@@ -109,7 +109,7 @@ void test_rom_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	uint32_t line_chosen = *p_line_chosen;
 	struct word_variable *ignored16 = WORD_VARIABLE(0u);
 
-	io_write8(0x26DDu, 0x10u);
+	put_tile(0x26DDu, 0x10u);
 	test_unmark_row(0x26DDu, &ignored16, p_menu_line);
 	*p_menu_line = test_rom_check_step(*p_menu_line);
 	test_menu_update(p_menu_line, &line_chosen);
@@ -478,7 +478,7 @@ void test_io_check_open(uint16_t tiles, uint16_t *p_text_number, uint32_t *p_lin
 	{
 		line_chosen = test_open_page(tiles, 0x17u);
 		*p_text_number = 0x1010u;
-		io_write16(0x24E2u, 0x1010u);
+		put_two_tiles(0x24E2u, 0x1010u);
 		put_two_tiles(0x24E4u, 0x1010u);
 		third_pair_place = 0x24E4u + 7u;
 		put_two_tiles(third_pair_place, 0x1010u);
@@ -497,30 +497,30 @@ void test_io_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 {
 	uint32_t line_chosen = *p_line_chosen;
 	uint32_t setting_off = 0;
-	uint8_t bit = 0, bits_left = 0, port_bits = 0, port_bits_left = 0, ports_left = 0, start_buttons_setting = 0;
-	uint16_t port = 0, setting = 0, tiles = 0, value = 0;
-	uint8_t ports_remaining = 0, kept_byte = 0;
+	uint8_t bit = 0, bits_left = 0, players_left = 0, start_buttons_setting = 0, switches = 0, switches_left = 0;
+	uint16_t player = 0, setting = 0, tiles = 0, value = 0;
+	uint8_t players_remaining = 0, kept_byte = 0;
 	uint16_t row_place = 0;
 	uint8_t bits_before_shift = 0, coin_bits_before_shift = 0;
 
-	port = player_1_input_port;
+	player = 0u;
 	tiles = 0x22CCu;
-	ports_left = 4u;
+	players_left = 4u;
 	ram.test_coin_bits = ram.coin_inputs;
 	do
 	{
-		port_bits = read_inputs(port);
-		port++;
+		switches = player_switches(player);
+		player++;
 		tiles += 9u;
 		row_place = tiles;
-		ports_remaining = ports_left;
+		players_remaining = players_left;
 		bits_left = 6u;
 		do
 		{
 			kept_byte = bits_left;
 			bit = 0u;
-			bits_before_shift = port_bits;
-			port_bits = bits_before_shift >> 1;
+			bits_before_shift = switches;
+			switches = bits_before_shift >> 1;
 			if ((bits_before_shift & 1u) == 0u)
 				bit++;
 			tiles = test_io_check_draw_bit(tiles, bit);
@@ -528,11 +528,11 @@ void test_io_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 		} while (kept_byte != 1u);
 		tiles += 0x40u;
 		setting = 0x5A60u;
-		value = port_bits << 8;
+		value = switches << 8;
 		test_read_setting(&tiles, &setting, &value, &setting_off);
-		port_bits_left = (uint8_t)(value >> 8);
+		switches_left = (uint8_t)(value >> 8);
 		start_buttons_setting = (uint8_t)value;
-		if (setting_off || (int8_t)ports_remaining > 2)
+		if (setting_off || (int8_t)players_remaining > 2)
 		{
 			bit = 0u;
 			coin_bits_before_shift = ram.test_coin_bits;
@@ -546,14 +546,14 @@ void test_io_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 		if (start_buttons_setting != 0u)
 		{
 			bit = 0u;
-			if (((port_bits_left >> 1) & 1u) == 0u)
+			if (((switches_left >> 1) & 1u) == 0u)
 				bit++;
 			test_io_check_draw_bit(tiles, bit);
 		}
 		tiles = row_place;
-		ports_left = ports_remaining - 1u;
-	} while (ports_remaining != 1u);
-	*p_menu_line = ports_left;
+		players_left = players_remaining - 1u;
+	} while (players_remaining != 1u);
+	*p_menu_line = players_left;
 	test_menu_update(p_menu_line, &line_chosen);
 	*p_line_chosen = line_chosen;
 }

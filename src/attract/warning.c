@@ -12,12 +12,12 @@
 #include "game.h"
 
 /* The attract's export warning step, by mode_phase */
-void attract_warning(uint16_t controls_port)
+void attract_warning(uint16_t controls_source)
 {
 	switch (ram.mode_phase & 0x7Fu)
 	{
 	case 0:
-		warning_skip(controls_port);
+		warning_skip(controls_source);
 		return;
 	case 1:
 		warning_first_page();
@@ -26,7 +26,7 @@ void attract_warning(uint16_t controls_port)
 		warning_second_page();
 		return;
 	case 3:
-		warning_end(controls_port);
+		warning_end(controls_source);
 		return;
 	}
 }

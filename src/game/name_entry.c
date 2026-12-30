@@ -15,14 +15,7 @@
    a last wait, then the scores saved (carry when done). */
 uint32_t name_entry(void)
 {
-	uint8_t control = 0;
-	uint8_t entry_phase = 0;
-
-	control = ram.board_control & ~3u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
-	entry_phase = io_read8(name_entry_state);
-	switch (entry_phase & 0x7Fu)
+	switch (ram.name_entry_state & 0x7Fu)
 	{
 	case 0:
 		return name_entry_set_up();
@@ -44,7 +37,7 @@ uint32_t name_entry_set_up(void)
 	struct name_entry_slot *entry = NULL;
 	struct object *object = NULL;
 	struct sprite_entry *sprite = NULL;
-	uint8_t place_tens = 0, leading_check = 0, leading_check_2 = 0, leading_check_3 = 0, players_left = 0, maggies_left = 0, old_entry_phase = 0;
+	uint8_t place_tens = 0, leading_check = 0, leading_check_2 = 0, leading_check_3 = 0, players_left = 0, maggies_left = 0;
 	uint16_t player_score = 0, sprites = 0, sprites_2 = 0, entry_player_score = 0, place_x = 0, place_y = 0, tens_x = 0, x_after_tens = 0, units_x = 0, x_after_units = 0, suffix = 0, suffix_x = 0, x_after_suffix = 0, score_x = 0, score_y = 0, digit_1_x = 0, x_after_digit = 0, digit_2_x = 0, x_after_digit_2 = 0, digit_3_x = 0, x_after_digit_3 = 0, maggie_x = 0, maggie_offset = 0, next_maggie_offset = 0;
 	struct name_entry_slot *no_place_entry = NULL;
 	struct word_variable *other_initials_at = NULL;
@@ -52,13 +45,13 @@ uint32_t name_entry_set_up(void)
 	reserve_objects_for_sprites(OBJECT_NUMBER(0), 8u);
 	name_entry_rank_players();
 	ram.players_ranked = 0u;
-	ranked = NAME_ENTRY_RANK(name_entry_ranking);
+	ranked = NAME_ENTRY_RANK(ADDRESS(&ram.name_entry_ranking));
 	do
 	{
 		player_offset = ranked->player << 1;
 		ranked = NAME_ENTRY_RANK(ADDRESS(ranked) + 1u);
 		name_entry_player = TABLE16(name_entry_player_records, (int8_t)player_offset);
-		no_place_entry = NAME_ENTRY_SLOT(name_entry_records + (int8_t)(player_offset << 1));
+		no_place_entry = NAME_ENTRY_SLOT(ADDRESS(&ram.name_entry_records) + (int8_t)(player_offset << 1));
 		player_score = WORD_VARIABLE(NAME_ENTRY_PLAYER(name_entry_player)->score)->value;
 		high_score_place = vector_high_score_rank(player_score);
 		place = (uint8_t)(high_score_place >> 8);
@@ -81,7 +74,7 @@ uint32_t name_entry_set_up(void)
 		}
 		ram.players_ranked++;
 	} while (ram.players_ranked != 4u);
-	entry = NAME_ENTRY_SLOT(name_entry_records);
+	entry = NAME_ENTRY_SLOT(ADDRESS(&ram.name_entry_records));
 	ram.entry_player = 0u;
 	do
 	{
@@ -179,7 +172,7 @@ uint32_t name_entry_set_up(void)
 		entry = AFTER(entry, 1);
 		ram.entry_player++;
 	} while (ram.entry_player != 4u);
-	initials = 0x3852u;
+	initials = ADDRESS(&ram.name_entry_initials);
 	ram.entry_player = 4u;
 	do
 	{
@@ -210,9 +203,8 @@ uint32_t name_entry_set_up(void)
 		maggies_left = ram.entry_player;
 		ram.entry_player = maggies_left - 1u;
 	} while (maggies_left != 1u);
-	io_write16(name_entry_time, 0u);
-	old_entry_phase = io_read8(name_entry_state);
-	io_write8(name_entry_state, old_entry_phase + 1u);
+	ram.name_entry_time = 0u;
+	ram.name_entry_state++;
 	return 0u;
 }
 
@@ -225,12 +217,12 @@ uint32_t name_entry_type_initials(void)
 	struct name_entry_slot *entry = NULL;
 	struct object *object = NULL;
 	uint16_t kept_word_2 = 0;
-	uint8_t maggies_left = 0, old_entry_phase = 0;
+	uint8_t maggies_left = 0;
 	uint16_t entry_time = 0, maggie_x = 0;
 
-	entry_time = io_read16(name_entry_time);
+	entry_time = ram.name_entry_time;
 	timer = entry_time + 1u;
-	io_write16(name_entry_time, timer);
+	ram.name_entry_time = timer;
 	if (timer == 0x700u)
 		return name_entry_save();
 	if (timer == 0x6C0u)
@@ -249,7 +241,7 @@ uint32_t name_entry_type_initials(void)
 			ram.entry_player = maggies_left - 1u;
 		} while (maggies_left != 1u);
 	}
-	entry = NAME_ENTRY_SLOT(name_entry_records);
+	entry = NAME_ENTRY_SLOT(ADDRESS(&ram.name_entry_records));
 	all_done = 0x80u;
 	count = 4u;
 	do
@@ -260,12 +252,11 @@ uint32_t name_entry_type_initials(void)
 	} while (count != 0u);
 	if ((int8_t)all_done < 0)
 	{
-		io_write16(name_entry_time, 0u);
-		old_entry_phase = io_read8(name_entry_state);
-		io_write8(name_entry_state, old_entry_phase + 1u);
+		ram.name_entry_time = 0u;
+		ram.name_entry_state++;
 		return 0u;
 	}
-	entry = NAME_ENTRY_SLOT(name_entry_records);
+	entry = NAME_ENTRY_SLOT(ADDRESS(&ram.name_entry_records));
 	ram.entry_player = 0u;
 	ram.sprite_text_x = 0x60u;
 	ram.sprite_text_y = 0xD8u;
@@ -286,11 +277,9 @@ uint32_t name_entry_type_initials(void)
 uint32_t name_entry_linger(void)
 {
 	uint16_t timer = 0;
-	uint16_t entry_time = 0;
 
-	entry_time = io_read16(name_entry_time);
-	timer = entry_time + 1u;
-	io_write16(name_entry_time, timer);
+	timer = ram.name_entry_time + 1u;
+	ram.name_entry_time = timer;
 	if (timer == 0x100u)
 		return name_entry_save();
 	if (timer == 0xC0u)
@@ -308,7 +297,7 @@ uint32_t name_entry_save(void)
 	uint16_t first_initials = 0, player_score = 0;
 	struct name_initials *initials_at = NULL;
 
-	ranked = NAME_ENTRY_RANK(name_entry_ranking);
+	ranked = NAME_ENTRY_RANK(ADDRESS(&ram.name_entry_ranking));
 	entries_to_save = 4u;
 	do
 	{
@@ -340,11 +329,11 @@ void name_entry_rank_players(void)
 	struct name_entry_rank *other = NULL, *ranked = NULL;
 	uint16_t other_score = 0, ranked_player_score = 0;
 
-	ranked = NAME_ENTRY_RANK(name_entry_ranking);
-	io_write8(name_entry_ranking, 0u);
-	io_write8(0x3862u, 1u);
-	io_write8(0x3864u, 2u);
-	io_write8(0x3866u, 3u);
+	ranked = NAME_ENTRY_RANK(ADDRESS(&ram.name_entry_ranking));
+	ELEMENT(ram.name_entry_ranking, 0) = 0u;
+	ELEMENT(ram.name_entry_ranking, 2) = 1u;
+	ELEMENT(ram.name_entry_ranking, 4) = 2u;
+	ELEMENT(ram.name_entry_ranking, 6) = 3u;
 	score_addresses = player_score_addresses_ADDRESS;
 	ram.rank_place = 0u;
 	do
@@ -378,7 +367,7 @@ void name_entry_rank_players(void)
    takes it and moves on; draws them with the current letter pulsing. */
 struct name_entry_slot *name_entry_edit_initials(struct name_entry_slot *entry, uint16_t name_entry_player)
 {
-	uint8_t control = 0, initial = 0, letter = 0, letter_colour = 0;
+	uint8_t initial = 0, letter = 0, letter_colour = 0;
 	uint16_t entry_record = 0, initials = 0, letter_and_colour = 0;
 	struct sprite_entry *sprite = NULL;
 	uint8_t letters_left = 0;
@@ -442,15 +431,7 @@ struct name_entry_slot *name_entry_edit_initials(struct name_entry_slot *entry, 
 		initials++;
 		sprite = print_sprite_letter(sprite, letter_and_colour);
 		if (entry->place != 0xFFu && ram.initials_left == 1u)
-		{
-			control = ram.board_control | 2u;
-			ram.board_control = control;
-			io_write8(board_control_register, control);
 			AFTER(sprite, -1)->zoom_y = name_entry_cursor_zooms[((uint8_t)ram.frame_count & 0x1Fu) >> 1];
-			control = ram.board_control & ~3u;
-			ram.board_control = control;
-			io_write8(board_control_register, control);
-		}
 		letter_x = ram.sprite_text_x;
 		next_letter_x = letter_x + 0x10u;
 		ram.sprite_text_x = next_letter_x;
@@ -463,16 +444,8 @@ struct name_entry_slot *name_entry_edit_initials(struct name_entry_slot *entry, 
 /* The name entry: prints a letter as a taller sprite (the scores' digits). */
 struct sprite_entry *name_entry_print_tall_letter(struct sprite_entry *sprite, uint16_t letter_and_colour)
 {
-	uint8_t control = 0;
-
 	sprite = print_sprite_letter(sprite, letter_and_colour);
-	control = ram.board_control | 2u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	AFTER(sprite, -1)->zoom_y_word = 0x30u;
-	control = ram.board_control & ~3u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	return sprite;
 }
 
@@ -523,13 +496,13 @@ void name_entry_draw_picture(uint16_t column_and_picture)
 }
 
 /* The name entry phase, by game_step, the gauges hidden */
-void name_entry_phase(uint16_t controls_port)
+void name_entry_phase(uint16_t controls_source)
 {
 	ram.gauges_shown = 0u;
 	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:
-		name_entry_start(controls_port);
+		name_entry_start(controls_source);
 		return;
 	case 1:
 		name_entry_run();
@@ -561,11 +534,9 @@ void name_entry_start(uint16_t palette_job)
 	ram.map_scene = 3u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	draw_layer_columns(0x2Cu, &ignored16, &ignored16_2);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	ram.game_step++;
 }
 
@@ -575,7 +546,7 @@ void name_entry_run(void)
 	uint32_t done = 0;
 
 	ram.window_bank = 0x11u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	done = name_entry();
 	if (done)
 		ram.game_step++;

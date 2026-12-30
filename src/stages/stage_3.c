@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 6, stage 3's first part (the forest, map scene 86), by step_phase */
-uint32_t step_stage_3_forest(uint16_t controls_port)
+uint32_t step_stage_3_forest(uint16_t controls_source)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
@@ -20,10 +20,10 @@ uint32_t step_stage_3_forest(uint16_t controls_port)
 		stage_3_forest_setup();
 		return 0u;
 	case 1:
-		stage_3_forest_title(controls_port);
+		stage_3_forest_title(controls_source);
 		return 0u;
 	case 2:
-		return stage_3_forest_begin(controls_port, 0u);
+		return stage_3_forest_begin(controls_source, 0u);
 	case 3:
 		stage_3_forest_opening();
 		return 0u;
@@ -52,18 +52,18 @@ void stage_3_forest_setup(void)
 	reset_for_stage();
 	queue_sound_always(0u);
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	ram.stage_record_entry = stage_slots[3].record;
 	set_step_scene();
 	ram.step_phase++;
 }
 
 /* Stage 3's title card, run by bank 13 */
-void stage_3_forest_title(uint16_t controls_port)
+void stage_3_forest_title(uint16_t controls_source)
 {
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
-	stage_title_card(controls_port);
+	select_data_bank(ram.window_bank);
+	stage_title_card(controls_source);
 }
 
 /* The forest's start: its palettes and palette effect, scroll and music, map scene 86 on both layers,
@@ -79,8 +79,7 @@ uint32_t stage_3_forest_begin(uint16_t palette_job, uint32_t left_caller)
 	ram.palette_request_kind = 2u;
 	palette_request(palette_job, 0u);
 	play_stage_music();
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	ram.map_scene = 0x86u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
@@ -88,10 +87,9 @@ uint32_t stage_3_forest_begin(uint16_t palette_job, uint32_t left_caller)
 	draw_layer_columns_with_floor_map(0x12Cu);
 	left_caller = start_stage_objects(left_caller);
 	ram.window_bank = 0x1Fu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	scene_load_story_settings();
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	ram.players_present = ram.players_playing;
 	ram.step_phase++;
 	return left_caller;
@@ -210,7 +208,7 @@ uint32_t stage_3_forest_end_phase_tail(uint16_t subphase_and_countdown)
 }
 
 /* Step 7, stage 3's second part (the Springfield Discount Cemetery, map scene 87), by step_phase */
-uint32_t step_stage_3_cemetery(uint16_t controls_port, uint32_t left_caller)
+uint32_t step_stage_3_cemetery(uint16_t controls_source, uint32_t left_caller)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
@@ -218,7 +216,7 @@ uint32_t step_stage_3_cemetery(uint16_t controls_port, uint32_t left_caller)
 		stage_3_cemetery_setup();
 		return left_caller;
 	case 1:
-		return stage_3_cemetery_begin(controls_port, left_caller);
+		return stage_3_cemetery_begin(controls_source, left_caller);
 	case 2:
 		stage_3_cemetery_opening();
 		return left_caller;
@@ -244,7 +242,7 @@ void stage_3_cemetery_setup(void)
 	reset_for_stage();
 	queue_sound_always(0u);
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	ram.stage_record_entry = stage_slots[4].record;
 	set_step_scene();
 	ram.step_phase++;
@@ -267,13 +265,12 @@ uint32_t stage_3_cemetery_begin(uint16_t palette_job, uint32_t left_caller)
 	ram.palette_request_kind = 2u;
 	palette_job = palette_request(palette_job, 0x3Bu);
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	stage_start_colour_cycles(palette_job);
 	play_stage_music();
 	ram.floor_map = 0xFFu;
 	copy_bytes(0x4001u, ADDRESS(&ram.floor_map), 0x7FFu);
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	ram.map_scene = 0x87u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
@@ -282,10 +279,9 @@ uint32_t stage_3_cemetery_begin(uint16_t palette_job, uint32_t left_caller)
 	ram.in_cemetery = 1u;
 	left_caller = start_stage_objects(left_caller);
 	ram.window_bank = 0x1Fu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	scene_load_story_settings();
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	ram.players_present = ram.players_playing;
 	ram.step_phase++;
 	return left_caller;
@@ -337,12 +333,12 @@ uint32_t stage_3_cemetery_end_phase(uint32_t left_caller)
 	run_list_1_objects(&ignored16, &left_caller);
 	run_child_objects(OBJECT(ignored16));
 	ram.window_bank = 0x1Fu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	story_stage_3_end();
 	if (ram.scene_running != 0u)
 	{
 		ram.window_bank = 0x13u;
-		set_lines(ram.window_bank);
+		select_data_bank(ram.window_bank);
 		stage_scroll(ignored16);
 		update_players();
 		return left_caller;
@@ -353,7 +349,7 @@ uint32_t stage_3_cemetery_end_phase(uint32_t left_caller)
 	ram.step_subphase = 0u;
 	ram.step_countdown = 0u;
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	stage_scroll(ignored16);
 	update_players();
 	return left_caller;

@@ -28,7 +28,7 @@ void stage_opening(void)
 	run_child_objects(OBJECT(0u));
 	routine_record = scene_routines_ADDRESS + (int8_t)(ram.scene << 2);
 	ram.window_bank = SCENE_ROUTINE(routine_record)->bank;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	switch ((uint16_t)(routine_record + 1u))
 	{
 	case scene_routines_ADDRESS + 0x1u:
@@ -82,7 +82,7 @@ void stage_play_frame(uint16_t *p_coin_slot, uint32_t *p_left_caller)
 	uint16_t coin_slot = 0, ignored16 = 0;
 
 	ram.window_bank = 0x20u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	rank_update();
 	check_collisions();
 	spawn_stage_objects();
@@ -91,13 +91,13 @@ void stage_play_frame(uint16_t *p_coin_slot, uint32_t *p_left_caller)
 	run_child_objects(OBJECT(ignored16));
 	run_stage_event();
 	ram.window_bank = 0x1Cu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	player_run_all();
 	ram.window_bank = 0x1Fu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	players_update_second_sprites();
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	stage_scroll(ignored16);
 	coin_slot = update_players();
 	coin_slot = game_phase_check(coin_slot);
@@ -152,7 +152,7 @@ void stage_players_exit(uint32_t *p_left_caller, uint32_t *p_players_out)
 	run_list_1_objects(&ignored16, p_left_caller);
 	run_child_objects(OBJECT(ignored16));
 	ram.window_bank = 0x1Cu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	player_run_all();
 	update_players();
 	if (ram.players_all_idle == 0u)

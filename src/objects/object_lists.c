@@ -21,7 +21,7 @@ uint32_t run_enemies(uint32_t left_caller)
 	uint16_t type = 0;
 
 	ram.window_bank = 0x1Au;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	empty_object_handler_1a();
 	share_out_attackers();
 	ram.enemies_present_last_frame = ram.enemies_present;
@@ -37,7 +37,7 @@ uint32_t run_enemies(uint32_t left_caller)
 			object_type = (uint8_t)(type >> 8);
 			state = type;
 			ram.window_bank = enemy_banks[(int8_t)object_type];
-			set_lines(ram.window_bank);
+			select_data_bank(ram.window_bank);
 			object_type <<= 1;
 			switch ((int8_t)object_type)
 			{
@@ -344,7 +344,7 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 			object_type = (uint8_t)(type >> 8);
 			state = type;
 			ram.window_bank = object_list_1_banks[(int8_t)object_type];
-			set_lines(ram.window_bank);
+			select_data_bank(ram.window_bank);
 			list_1_handlers = object_list_1_type_handlers_ADDRESS;
 			type_high_bit = (int8_t)object_type < 0;
 			object_type <<= 1;
@@ -669,7 +669,7 @@ uint16_t run_child_objects(struct object *child_handlers)
 			object_type = (uint8_t)(type >> 8);
 			state = type;
 			ram.window_bank = child_object_banks[(int8_t)object_type];
-			set_lines(ram.window_bank);
+			select_data_bank(ram.window_bank);
 			child_handlers = OBJECT(child_object_type_handlers_ADDRESS);
 			object_type <<= 1;
 			switch ((int8_t)object_type)
@@ -824,7 +824,7 @@ void run_stage_event(void)
 			object_type = (uint8_t)(type >> 8);
 			state = type;
 			ram.window_bank = stage_event_banks[(int8_t)object_type];
-			set_lines(ram.window_bank);
+			select_data_bank(ram.window_bank);
 			object_type <<= 1;
 			switch ((int8_t)object_type)
 			{

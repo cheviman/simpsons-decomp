@@ -11,19 +11,26 @@ What the RAM holds is in [ram_inventory.md](ram_inventory.md).
   `--dump` and the bus (`mem_read8`...) see the bytes at their addresses, as today.
 - What the game keeps in those bytes. A link from one object to another (`parent`, `target`, `hit_by`, `draw_next`...)
   stays the 16-bit address the original writes: a host's pointer there would be another state, and wider than its field.
-- The program's data (ROM), the video and the sound.
+- The program's data (ROM) and the sound. (The video changed later: [native_video.md](native_video.md).)
+
+## Since 30-12-2026
+
+The game runs with no model of the board, and its memory is one (`runtime/include/game/memory.h`): the places of the
+sprites it writes, of the objects' order by depth and of the palette jobs are in it too, so every pointer leads to the
+bytes themselves and there are no copies (what "Pointers" says of them, below, was the board's model's). `struct
+work_ram` goes by place, from 1840 to 5FFF. [native_video.md](native_video.md) has the memory's places.
 
 ## The structure
 
-`ram.h` declares `struct work_ram`, 0x20C0 bytes, and `ram` is the board's: `ram.game_mode`, `ram.camera_x`,
+`ram.h` declares `struct work_ram`, and `ram` is the game's: `ram.game_mode`, `ram.camera_x`,
 `ram.cage_parts_left`. It is written by the decompiler from `symbols.txt`, as the macros were.
 
 - **Places with two uses.** 48E8-48FF is each family of functions' own scratch: a union with a view a family, whose
   names are all different and so need no prefix. `scene_timer` and `step_timer`, which share 480B, are a union too.
 - **The objects** are `ram.objects`, 33 of `struct object`; `OBJECT_NUMBER(n)` points at one.
 - **The spare RAM.** The game keeps some 60 more variables in 1840-18FF, bytes of the K052109's RAM that the chip never
-  draws from. They are the game's, not the picture's, so they are fields of `ram` too, after the 0x2000 bytes of the
-  work RAM (the profile's `SPARE_RAM`). The bus still finds them at their addresses, and the state hash takes them where
+  draws from. They are the game's, not the picture's, so they are fields of `ram` too, at their places
+  (the profile's `SPARE_RAM`). The bus still finds them at their addresses, and the state hash takes them where
   the board has them. Nothing reads them while the tile ROM's window is open over that RAM: only the test mode opens it,
   with the interrupts off, and what it uses meanwhile is in the work RAM.
 - **Checks when it is compiled.** A `_Static_assert` for the size and the place of every variable: a wrong layout does
@@ -33,7 +40,7 @@ What the RAM holds is in [ram_inventory.md](ram_inventory.md).
 
 A little-endian host keeps the work RAM the other way round, as today, so that the 053248's words are its own. A
 big-endian host keeps it as the board does. The structures' fields are declared in both orders, under
-`GAME_BIG_ENDIAN` (`simpsons/machine.h`). The C is the same for both, because what depends on the order has a name:
+`GAME_BIG_ENDIAN` (`game/host.h`). The C is the same for both, because what depends on the order has a name:
 
 | In the C | What it is |
 |---|---|

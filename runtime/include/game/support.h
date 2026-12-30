@@ -1,40 +1,38 @@
 /**
  *    Name:        support.h
- *    Description: what the decompiled 053248 program (src/) uses besides its own C: the work RAM, the program's data
- *                 from the assets, the board's devices on the bus, the bank, the frame and the interrupts, and the
- *                 CPU's arithmetic where the IR does not spell it out
- *    Version:     0.1.0
+ *    Description: what the decompiled game (src/) uses besides its own C: its memory, its data from the assets, its
+ *                 screen, its cabinet, its sound, its frames, and the arithmetic C does not spell out
+ *    Version:     0.2.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
- *    The work RAM is the board's (simpsons/machine.h). The generated ram.h declares it as one structure, struct
- *    work_ram, whose fields the C reaches by name (ram.game_mode), and the records as pointers to structures. A
- *    little-endian host keeps it the other way round (the byte at the RAM's last address first), so that a value of
- *    the big-endian 053248 at any address is a plain value of the host's; a big-endian host keeps it as the board
- *    does. The structures declare their fields in both orders (GAME_BIG_ENDIAN), and what else depends on the order
- *    has a name, so that the C is the same for both: ELEMENT an element of an array, AFTER the record so many places
- *    on, ADDRESS a pointer's 16-bit address (the links in the RAM stay addresses), ACROSS16 the 16 bits that go past
- *    a variable. The program's data, below, is in the host's order too (data_record and the loader of the tables,
- *    game_program.c). AS8 and AT8, a part of a variable by its place in the host, are a little-endian host's: the C of
- *    the sound program reads them, the game's does not. The build turns strict aliasing off for this code.
- *    The variables the game keeps in the spare part of the tile chip's RAM (1840-18FF) are in the same structure, after
- *    the work RAM's (simpsons/machine.h).
+ *    The memory (game/memory.h) is known by its places, the 16-bit numbers the game's links are. The generated ram.h
+ *    declares its variables as one structure, struct work_ram, whose fields the C reaches by name (ram.game_mode), and
+ *    the records as pointers to structures. A little-endian computer keeps the memory the other way round, so that a
+ *    value of the game's at any place is a plain value of the computer's; a big-endian one keeps it in the order of
+ *    the places. The structures declare their fields in both orders (GAME_BIG_ENDIAN), and what else depends on the
+ *    order has a name, so that the C is the same for both: ELEMENT an element of an array, AFTER the record so many
+ *    places on, ADDRESS a pointer's place (the links in the memory stay places), ACROSS16 the 16 bits that go past a
+ *    variable. The program's data, below, is in the computer's order too (data_record and the loader of the tables,
+ *    game_program.c). The build turns strict aliasing off for this code.
  *
- *    The program's data is its assets' (game/assets.h), read through the bank the CPU has, as the program reads it: a
- *    table the C reads by name is NAME[i], a copy the loader makes of it with each element in the host's byte order
- *    (src/table.c's registry gives its place and the width of its elements); an address the program keeps in its
- *    variables (a pointer into its data) is a CPU address, which data_at() finds through the bank, and DATA16(address)
- *    reads the data there as the program has it, big endian. The board's devices (0000-3FFF: the palette, the
- *    K052109, the sprite RAM, the ports) are reached through the bus, by name: io_write8(IO_1FC2, value).
+ *    The program's data is its assets' (game/assets.h), read through the bank the game chose, as the program reads it: a
+ *    table the C reads by name is NAME[i], a copy the loader makes of it with each element in the computer's byte order
+ *    (src/table.c's registry gives its place and the width of its elements); a place the program keeps in its
+ *    variables (a pointer into its data) is one data_at() finds through the bank, and DATA16(place) reads the data
+ *    there as the program has it, the high byte first.
+ *
+ *    The screen is game/screen.h's: the game puts a tile, a colour, a scroll on it by the numbers it knows them by.
  */
 #ifndef GAME_SUPPORT_H
 #define GAME_SUPPORT_H
 
+#include "game/cabinet.h"
+#include "game/memory.h"
+#include "game/screen.h"
 #include "konami/ops.h"
-#include "simpsons/frame.h"
-#include "simpsons/machine.h"
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -51,36 +49,27 @@ extern "C" {
 #define GAME_NORETURN _Noreturn
 #endif
 
-/* A game function the board puts its own in place of (runtime/replaced.txt): tools/decompile.py writes its
-   definition as BOARD_ORIGINAL(name), which keeps the original as original_name */
+/* A function the runtime has its own for (runtime/replaced.txt): tools/decompile.py writes its definition as
+   BOARD_ORIGINAL(name), which keeps the original, for reading, as original_name (src/board/) */
 #define BOARD_ORIGINAL(name) original_##name
 
-/* ---- the work RAM ---- */
+/* ---- the memory ---- */
 
-#define GAME_BIG_ENDIAN SIMPSONS_BIG_ENDIAN
+/* The structure of 'size' bytes at a place: ram.h declares its fields in both byte orders */
+#define ram_at(place, size) memory_at((uint16_t)(place), (uint32_t)(size))
 
-/* The work RAM's bytes, which the generated ram.h sees as its struct work_ram */
-static inline void *work_ram_bytes(void)
-{
-	return simpsons_board.work_ram;
-}
+/* The place of the record or variable 'pointer' points at */
+#define ADDRESS(pointer) memory_place((pointer), (uint32_t)sizeof(*(pointer)))
 
-/* The structure of 'size' bytes at the 16-bit address 'address', in the work RAM or a copy of what is there on the
-   board (simpsons/machine.h): ram.h declares its fields in both byte orders */
-#define ram_at(address, size) simpsons_work_ram_at((uint16_t)(address), (size))
-
-/* The 16-bit address of the record or variable 'pointer' points at */
-#define ADDRESS(pointer) simpsons_address_of((pointer), (uint32_t)sizeof(*(pointer)))
-
-/* The record 'n' places after the one 'record' points at (n negative: before it). It goes by the address, so that it
-   may leave the work RAM */
+/* The record 'n' places after the one 'record' points at (n negative: before it). It goes by the place, so that it
+   may leave the variables */
 #define AFTER(record, n) \
-	((__typeof__(record))simpsons_work_ram_at((uint16_t)(simpsons_address_of((record), (uint32_t)sizeof(*(record))) \
+	((__typeof__(record))memory_at((uint16_t)(memory_place((record), (uint32_t)sizeof(*(record))) \
 		+ (uint32_t)(n) * (uint32_t)sizeof(*(record))), (uint32_t)sizeof(*(record))))
 
 /* Element 'i' of an array field of struct work_ram, as an lvalue. 'i' is a 16-bit distance with its sign, which may
-   leave the array for its neighbours in the work RAM: the place is worked out as a number, so that the compiler
-   takes it for no element of the array. A little-endian host has the elements from the last */
+   leave the array for its neighbours in the memory: the place is worked out as a number, so that the compiler
+   takes it for no element of the array. A little-endian computer has the elements from the last */
 #if GAME_BIG_ENDIAN
 #define GAME_ELEMENT_AT(array, i) ((intptr_t)(int16_t)(i))
 #else
@@ -99,8 +88,8 @@ static inline void *work_ram_bytes(void)
 #define ELEMENT(array, i) (*(__typeof__(&(array)[0]))GAME_ELEMENT_PLACE(array, i))
 #endif
 
-/* The 16 bits that start 'b' bytes into 'variable' in the board's order (b may be negative, or run past its end), as
-   an lvalue. Through a packed structure: the place may be odd */
+/* The 16 bits that start 'b' bytes into 'variable' in the order of the places (b may be negative, or run past its
+   end), as an lvalue. Through a packed structure: the place may be odd */
 #pragma pack(push, 1)
 struct game_across16
 {
@@ -115,53 +104,52 @@ struct game_across16
 #define ACROSS16(variable, b) \
 	(((struct game_across16 *)((uintptr_t)&(variable) + (uintptr_t)GAME_ACROSS16_AT(variable, b)))->value)
 
-/* Does not compile where 'field' of struct work_ram (ram.h) is not at its 16-bit address on this host */
-#define GAME_RAM_OFFSET(address) ((address) >= SIMPSONS_WORK_RAM ? (address) - SIMPSONS_WORK_RAM \
-	: SIMPSONS_WORK_RAM_SIZE + ((address) - SIMPSONS_SPARE_RAM))
+/* Does not compile where 'field' of struct work_ram (ram.h: the memory from MEMORY_RAM_START to 5FFF, in the order of
+   the places) is not at its place on this computer */
 #if GAME_BIG_ENDIAN
-#define GAME_WORK_RAM_OFFSET(field, address) ((size_t)GAME_RAM_OFFSET(address))
+#define GAME_WORK_RAM_OFFSET(field, place) ((size_t)((place) - MEMORY_RAM_START))
 #else
-#define GAME_WORK_RAM_OFFSET(field, address) \
-	((size_t)(SIMPSONS_GAME_RAM_SIZE - GAME_RAM_OFFSET(address)) - sizeof(((struct work_ram *)0)->field))
+#define GAME_WORK_RAM_OFFSET(field, place) \
+	((size_t)(MEMORY_DATA - (place)) - sizeof(((struct work_ram *)0)->field))
 #endif
-#define WORK_RAM_PLACE(field, address) \
-	_Static_assert(offsetof(struct work_ram, field) == GAME_WORK_RAM_OFFSET(field, address), \
-		#field " is not at its place in the work RAM")
-
-/* A part of a variable, or a variable read with another width: 'offset' bytes from the host's start of it. These are
-   a little-endian host's: the first byte there is the value's low one */
-#define AS8(variable)  (*(uint8_t *)&(variable))
-#define AS16(variable) (*(uint16_t *)&(variable))
-#define AT8(variable, offset)  (*(uint8_t *)((uint8_t *)&(variable) + (offset)))
-#define AT16(variable, offset) (*(uint16_t *)((uint8_t *)&(variable) + (offset)))
+#define WORK_RAM_PLACE(field, place) \
+	_Static_assert(offsetof(struct work_ram, field) == GAME_WORK_RAM_OFFSET(field, place), \
+		#field " is not at its place in the memory")
 
 /* ---- the program's data ---- */
 
-/* The data at a CPU address the program holds, through the bank the CPU has: the assets' byte there (the work RAM's
-   where the program set the pointer there). Where the assets have none (the program's code), the program stops */
-const uint8_t *data_at(uint32_t address);
+/* The data at a place the program holds, through the bank the game chose: the assets' byte there, or the memory's where
+   the place is one of the memory's. Where the assets have none (the program's code), the program stops */
+const uint8_t *data_at(uint32_t place);
 
-static inline uint32_t data8(uint32_t address)
+/* The same for a place from MEMORY_DATA on, NULL where the assets have none */
+const uint8_t *program_data(uint32_t place);
+
+/* The bank whose data is at 6000-7FFF from here on, and the one there is */
+void select_data_bank(uint32_t bank);
+uint32_t selected_data_bank(void);
+
+static inline uint32_t data8(uint32_t place)
 {
-	return *data_at(address);
+	return *data_at(place);
 }
 
-static inline uint32_t data16(uint32_t address)
+static inline uint32_t data16(uint32_t place)
 {
-	return (uint32_t)*data_at(address) << 8 | *data_at((address + 1u) & 0xFFFFu);
+	return (uint32_t)*data_at(place) << 8 | *data_at((place + 1u) & 0xFFFFu);
 }
 
-/* A record of the program's data at an address the program holds: its 'size' bytes in the host's order, as the work
-   RAM's structures (a little-endian host has them the other way round: ram.h declares its fields from its end there) */
-const void *data_record(uint32_t address, uint32_t size);
+/* A record of the program's data at a place the program holds: its 'size' bytes in the computer's order, as the
+   memory's structures */
+const void *data_record(uint32_t place, uint32_t size);
 
-#define DATA8(address)   data8(address)
-#define DATA16(address)  data16(address)
-#define DATA8S(address)  ((int8_t)data8(address))
-#define DATA16S(address) ((int16_t)data16(address))
+#define DATA8(place)   data8(place)
+#define DATA16(place)  data16(place)
+#define DATA8S(place)  ((int8_t)data8(place))
+#define DATA16S(place) ((int16_t)data16(place))
 
 /* A table the C reads by name (the registry, src/table.c): its name, its place in the program (the assets'), the
-   pointer the loader sets to its copy, and the bytes of its elements, which the copy has in the host's order */
+   pointer the loader sets to its copy, and the bytes of its elements, which the copy has in the computer's order */
 typedef struct
 {
 	const char *name;
@@ -177,137 +165,307 @@ extern const size_t game_table_count;
 #define TABLE8(table, offset)  DATA8(table##_ADDRESS + (offset))
 #define TABLE16(table, offset) DATA16(table##_ADDRESS + (offset))
 
-/* The start of the program bank's window (6000-7FFF), whatever bank the CPU's lines chose: where the fixed program reads
-   data a bank holds at the same place in each (an animation bank's set index), in the bank it chose by a table */
+/* The start of the banks' window (6000-7FFF), whatever bank the game chose: where it reads data each bank holds at the
+   same place (an animation bank's set index), in the bank it chose by a table */
 #define BANK_WINDOW 0x6000u
 
 /* A place in the 256-byte page 'base' points into, 'low' bytes from its start */
 #define IN_PAGE(base, low) (((base) & ~0xFFu) | (low))
 
-/* ---- the bus: the board's devices (0000-3FFF), and what a computed address reaches ---- */
+/* ---- the memory by places worked out as numbers ---- */
 
-static inline uint32_t mem_read8(uint32_t address)
+/* (a byte may be one of the program's data; a value of 16 bits may be at an odd place) */
+static inline uint32_t byte_at(uint32_t place)
 {
-	return simpsons_read((uint16_t)address);
+	place &= 0xFFFFu;
+	return place < MEMORY_DATA ? *memory_byte(place) : *data_at(place);
 }
 
-static inline uint32_t mem_read16(uint32_t address)
+static inline uint32_t word_at(uint32_t place)
 {
-	const uint32_t high = simpsons_read((uint16_t)address);
+	const uint32_t high = byte_at(place);
 
-	return high << 8 | simpsons_read((uint16_t)(address + 1u));
+	return high << 8 | byte_at(place + 1u);
 }
 
-static inline void mem_write8(uint32_t address, uint32_t data)
+/* (nothing is written over the program's data) */
+static inline void put_byte(uint32_t place, uint32_t value)
 {
-	simpsons_write((uint16_t)address, (uint8_t)data);
+	place &= 0xFFFFu;
+	if (place < MEMORY_DATA)
+		*memory_byte(place) = (uint8_t)value;
 }
 
-static inline void mem_write16(uint32_t address, uint32_t data)
+static inline void put_word(uint32_t place, uint32_t value)
 {
-	simpsons_write((uint16_t)address, (uint8_t)(data >> 8));
-	simpsons_write((uint16_t)(address + 1u), (uint8_t)data);
+	put_byte(place, value >> 8);
+	put_byte(place + 1u, value);
 }
 
-#define io_read8(address)          mem_read8(address)
-#define io_read16(address)         mem_read16(address)
-#define io_write8(address, data)   mem_write8((address), (data))
-#define io_write16(address, data)  mem_write16((address), (data))
+/* One after another, up: a copy over itself, one place on, spreads the first byte */
+static inline void copy_bytes(uint32_t to, uint32_t from, uint32_t count)
+{
+	for (; count != 0u; count--)
+		put_byte(to++, byte_at(from++));
+}
 
-/* ---- the board's memories, a place at a time ---- */
+static inline void fill_bytes(uint32_t place, uint32_t value, uint32_t count)
+{
+	for (; count != 0u; count--)
+		put_byte(place++, value);
+}
 
-/* A cell of the tile layers is a place in the K052109's RAM: its tile there (2000-37FF), its colour 0x2000 before; the
-   next cell is the next place, the row below 0x40 further. The functions of the colour take the cell's place too */
+static inline void fill_words(uint32_t place, uint32_t value, uint32_t count)
+{
+	for (; count != 0u; count--, place += 2u)
+		put_word(place, value);
+}
+
+/* ---- the screen (game/screen.h) ---- */
+
+/* What the game has on its screen. The tiles' colours are the memory's (0000-17FF): the runtime takes them from there
+   when it draws the screen, and the ones here are old in between */
+extern struct screen game_screen;
+
+/* A tile is known by its place: the text layer's are 2000-27FF, A's 2800-2FFF, B's 3000-37FF; the next one is at its
+   right, the row below 0x40 further. Its colour is in the memory, TILE_TO_COLOUR before. Past the layers there are no
+   tiles, and what is there is the memory's */
+#define TILE_PLACES    0x2000u
 #define TILE_TO_COLOUR 0x2000u
+
+static inline uint8_t *tile_byte(uint32_t place)
+{
+	const uint32_t tile = (place & 0xFFFFu) - TILE_PLACES;
+
+	return tile < (uint32_t)LAYERS * LAYER_TILES ? &game_screen.layer[tile / LAYER_TILES].tile[tile % LAYER_TILES] : NULL;
+}
 
 static inline uint32_t tile_at(uint32_t place)
 {
-	return mem_read8(place);
+	const uint8_t *tile = tile_byte(place);
+
+	return tile ? *tile : byte_at(place);
 }
 
 static inline void put_tile(uint32_t place, uint32_t tile)
 {
-	mem_write8(place, tile);
+	uint8_t *there = tile_byte(place);
+
+	if (there)
+		*there = (uint8_t)tile;
+	else
+		put_byte(place, tile);
 }
 
-/* two cells side by side, a byte each */
+/* two tiles side by side, a byte each, the left one the high one */
 static inline void put_two_tiles(uint32_t place, uint32_t tiles)
 {
-	mem_write16(place, tiles);
+	put_tile(place, tiles >> 8);
+	put_tile(place + 1u, tiles);
 }
 
+static inline void fill_tiles(uint32_t place, uint32_t tile, uint32_t count)
+{
+	for (; count != 0u; count--)
+		put_tile(place++, tile);
+}
+
+static inline void copy_tiles(uint32_t place, uint32_t from, uint32_t count)
+{
+	for (; count != 0u; count--)
+		put_tile(place++, byte_at(from++));
+}
+
+/* a tile's colour, by the tile's place */
 static inline uint32_t tile_colour_at(uint32_t place)
 {
-	return mem_read8(place - TILE_TO_COLOUR);
+	return byte_at(place - TILE_TO_COLOUR);
 }
 
 static inline void put_tile_colour(uint32_t place, uint32_t colour)
 {
-	mem_write8(place - TILE_TO_COLOUR, colour);
+	put_byte(place - TILE_TO_COLOUR, colour);
 }
 
 static inline void put_two_tile_colours(uint32_t place, uint32_t colours)
 {
-	mem_write16(place - TILE_TO_COLOUR, colours);
+	put_word(place - TILE_TO_COLOUR, colours);
 }
 
-/* the palette RAM (0000-0FFF while the board shows it there): a colour is a word */
-static inline uint32_t palette_colour_at(uint32_t place)
-{
-	return mem_read16(place);
-}
+/* The palette: a colour each two places, 0000-0FFF (past them, the memory: the tiles' colours) */
+#define PALETTE_PLACES (2u * SCREEN_COLOURS)
 
-static inline void set_palette_colour(uint32_t place, uint32_t colour)
+/* the first half of a colour (an even place) or the second */
+static inline void set_palette_byte(uint32_t place, uint32_t half)
 {
-	mem_write16(place, colour);
+	uint16_t *colour;
+
+	place &= 0xFFFFu;
+	if (place >= PALETTE_PLACES)
+	{
+		put_byte(place, half);
+		return;
+	}
+	colour = &game_screen.colour[place / 2u];
+	*colour = (uint16_t)(place & 1u ? (*colour & 0xFF00u) | (half & 0xFFu) : (*colour & 0xFFu) | (half & 0xFFu) << 8);
 }
 
 static inline uint32_t palette_byte_at(uint32_t place)
 {
-	return mem_read8(place);
+	place &= 0xFFFFu;
+	if (place >= PALETTE_PLACES)
+		return byte_at(place);
+	return (uint32_t)game_screen.colour[place / 2u] >> (place & 1u ? 0 : 8) & 0xFFu;
 }
 
-static inline void set_palette_byte(uint32_t place, uint32_t half)
+static inline uint32_t palette_colour_at(uint32_t place)
 {
-	mem_write8(place, half);
+	return palette_byte_at(place) << 8 | palette_byte_at(place + 1u);
 }
 
-/* a line's horizontal scroll in the K052109's RAM */
-static inline void set_line_scroll(uint32_t place, uint32_t scroll)
+static inline void set_palette_colour(uint32_t place, uint32_t colour)
 {
-	mem_write16(place, scroll);
+	set_palette_byte(place, colour >> 8);
+	set_palette_byte(place + 1u, colour);
 }
 
-/* the sprite RAM (2000-2FFF while the board shows it there) */
-static inline void put_sprite_word(uint32_t place, uint32_t word)
-{
-	mem_write16(place, word);
-}
-
-static inline uint32_t read_inputs(uint32_t place)
-{
-	return mem_read8(place);
-}
-
-/* ---- a stretch of memory, whatever is there: the CPU's block instructions, a byte (or a word) after another, up ---- */
-
-static inline void copy_bytes(uint32_t to, uint32_t from, uint32_t count)
+static inline void copy_palette(uint32_t place, uint32_t from, uint32_t count)
 {
 	for (; count != 0u; count--)
-		mem_write8(to++, mem_read8(from++));
+		set_palette_byte(place++, byte_at(from++));
 }
 
-static inline void fill_bytes(uint32_t to, uint32_t value, uint32_t count)
+static inline void clear_palette(uint32_t place, uint32_t count)
 {
 	for (; count != 0u; count--)
-		mem_write8(to++, value);
+		set_palette_byte(place++, 0u);
 }
 
-static inline void fill_words(uint32_t to, uint32_t value, uint32_t count)
+/* The scrolls: 9 bits of an x, 8 of a y. Layer A's x is its first line's when it does not scroll by lines */
+static inline void set_line_scroll(uint32_t line, uint32_t x)
 {
-	for (; count != 0u; count--, to += 2u)
-		mem_write16(to, value);
+	game_screen.line_scroll[line & (LAYER_LINES - 1u)] = (uint16_t)(x & 0x1FFu);
 }
+
+static inline void scroll_layer_a(uint32_t x, uint32_t y)
+{
+	set_line_scroll(0u, x);
+	game_screen.layer[LAYER_A].scroll_y = (uint16_t)(y & 0xFFu);
+}
+
+static inline void scroll_layer_b(uint32_t x, uint32_t y)
+{
+	game_screen.layer[LAYER_B].scroll_x = (uint16_t)(x & 0x1FFu);
+	game_screen.layer[LAYER_B].scroll_y = (uint16_t)(y & 0xFFu);
+}
+
+static inline void scroll_layer_a_by_lines(bool on)
+{
+	game_screen.scroll_by_lines = on;
+}
+
+/* The picture turned round */
+static inline void flip_layers(bool on)
+{
+	game_screen.flipped = on;
+}
+
+static inline void flip_sprites(bool on)
+{
+	game_screen.sprites_flipped = on;
+}
+
+/* Where the sprites' 0, 0 is */
+static inline void place_sprites_x(uint32_t x)
+{
+	game_screen.sprites_x = (int16_t)x;
+}
+
+static inline void place_sprites_y(uint32_t y)
+{
+	game_screen.sprites_y = (int16_t)y;
+}
+
+/* The four tile pages a tile's colour picks from, a nibble each, the first the low one */
+static inline void set_tile_pages(uint32_t first_two, uint32_t last_two)
+{
+	game_screen.tile_page[0] = first_two & 0x0Fu;
+	game_screen.tile_page[1] = first_two >> 4 & 0x0Fu;
+	game_screen.tile_page[2] = last_two & 0x0Fu;
+	game_screen.tile_page[3] = last_two >> 4 & 0x0Fu;
+}
+
+/* The smaller, the nearer */
+static inline void set_layer_depths(uint32_t text, uint32_t a, uint32_t b)
+{
+	game_screen.layer[LAYER_TEXT].depth = text & 0x3Fu;
+	game_screen.layer[LAYER_A].depth = a & 0x3Fu;
+	game_screen.layer[LAYER_B].depth = b & 0x3Fu;
+}
+
+/* Which palettes everything takes its colours from (screen_choose_colours) */
+static inline void set_screen_colours(uint32_t background_sprites_text, uint32_t layers)
+{
+	screen_choose_colours(&game_screen, (uint8_t)background_sprites_text, (uint8_t)layers);
+}
+
+/* Everything in colours that are all black, and back */
+static inline void blank_screen(void)
+{
+	set_screen_colours(0x3Fu, 0x36u);
+}
+
+static inline void show_screen(void)
+{
+	set_screen_colours(0x13u, 0x2Cu);
+}
+
+/* ---- the cabinet (game/cabinet.h) ---- */
+
+/* The coins' switches, and a player's (0 to 3): a bit 0 while it is pressed (game/controls.h) */
+uint32_t coin_switches(void);
+uint32_t player_switches(uint32_t player);
+/* 1 while the test mode's switch is on, else 0 */
+uint32_t test_switch_held(void);
+/* Bits 0 and 1: the coin counters */
+void set_cabinet_outputs(uint32_t outputs);
+
+/* ---- the sound ---- */
+
+/* A sound asked for, or an order: its number in the high byte, its argument in the low one. An order's answer comes
+   later: sound_echo gives the argument of the last one answered, and sound_answer the answer over that argument */
+void send_sound_command(uint32_t command);
+uint32_t sound_echo(void);
+uint32_t sound_answer(void);
+
+/* ---- the frames ---- */
+
+/* The game has nothing to do until its next frame: the screen is drawn, the frame's sprites are taken, the port does
+   its part, and the game's own code of each frame runs; then it comes back */
+void next_frame(void);
+
+/* From here on each frame runs the game's frame routine */
+void start_frames(void);
+
+/* What the runtime calls (src/table.c) */
+void game_entry(void);              /* the start: it does not come back */
+void game_frame_routine(void);      /* each frame's, after start_frames */
+void game_sprites_taken(void);      /* each time the screen has taken the sprites */
+
+/* What a routine leaves for a later one, which the C keeps as globals (src/game.h, src/table.c): the runtime puts back,
+   after each of the frame's two routines, what it found there */
+extern uint16_t *const game_context[];
+extern const size_t game_context_count;
+
+/* ---- what the runtime does in the game's place (runtime/replaced.txt, runtime/src/native_calls.c) ---- */
+
+uint16_t test_ram_words(uint16_t count, uint16_t start);
+uint16_t test_ram_bytes(uint16_t count, uint16_t start);
+void add_rom_bytes(uint16_t start, uint16_t count);
+void test_sum_tile_rom(uint16_t *p_sum, uint16_t *p_output_and_rom_byte);
+uint16_t test_sum_sprite_rom(uint16_t sum);
+uint16_t eeprom_write(uint16_t cell);
+uint16_t eeprom_read(uint8_t cell);
 
 /* ---- decimal sums: two digits a byte (0x99 is 99, and adding it takes one away), as the game's scores, clocks and
    places are kept. What is no digit adds as the original's "ADDA; DAA" does: the binary sum, 6 more where the low digits
@@ -336,7 +494,7 @@ static inline uint32_t bcd_add16(uint32_t a, uint32_t b)
 	return bcd_add_digits(a >> 8, b >> 8, bcd_add8_carry(a, b)) << 8 | bcd_add8(a, b);
 }
 
-/* ---- the CPU's arithmetic the IR leaves to helpers: the carry and the overflow of a + b + c, a - b - c ---- */
+/* ---- the arithmetic C does not spell out: the carry and the overflow of a + b + c, a - b - c ---- */
 
 static inline uint32_t konami_carry_add8(uint32_t a, uint32_t b, uint32_t c)
 {
@@ -386,39 +544,7 @@ static inline uint32_t konami_overflow_sub16(uint32_t a, uint32_t b, uint32_t c)
 	return ((a ^ b) & (a ^ r) & 0x8000u) != 0;
 }
 
-/* ---- the bank, the frame and the interrupts ---- */
-
-/* SETLN: the CPU's output lines, the program bank at 6000-7FFF */
-void set_lines(uint32_t value);
-
-/* Where the program finds nothing to do until its next frame (simpsons/frame.h's waits): the board moves on to its
-   next VBLANK (frame timing: instructions take no time); then the program takes the interrupts the board raised,
-   and where its IRQ handler takes the sprite DMA's FIRQ (firq_point) */
-void frame_wait(uint32_t wait);
-void take_interrupts(void);
-void firq_point(void);
-
-/* The CC's interrupt mask (I: the IRQ, F: the FIRQ), the runtime's: ORCC and ANDCC set and clear it, a PULLS of the
-   CC puts back what a PUSHS of it saved (with interrupt_mask(): the mask's bits of the CC) */
-void enable_irq(void);
-void disable_irq(void);
-void enable_firq(void);
-void disable_firq(void);
-void and_mask(uint32_t cc);
-void or_mask(uint32_t cc);
-void restore_mask(uint32_t cc);
-uint32_t interrupt_mask(void);
-
-/* The code the board runs by itself (src/table.c) */
-void game_entry(void);      /* the reset's */
-void game_irq(void);        /* the IRQ's handler */
-void game_firq(void);       /* the FIRQ's handler */
-
-/* What the code carries in its registers from one routine to a later one, which the C keeps as globals (src/game.h,
-   src/table.c): the runtime puts back what an interrupt's handler found there when the handler returns, as the CPU's
-   RTI does */
-extern uint16_t *const game_context[];
-extern const size_t game_context_count;
+/* ---- what stops the game ---- */
 
 /* The default of a switch on a jump's target, with decompile.py --checks: the original would jump to 'address', which
    no case handles */
@@ -427,7 +553,7 @@ GAME_NORETURN void invalid_jump(uint32_t address);
 /* A function the C cannot follow the stack of, which only a mistaken table leads to: the program cannot go on */
 GAME_NORETURN void lost_stack(uint32_t place);
 
-/* An opcode the CPU does not know (MAME logs it and goes on): no code the analysis finds runs one */
+/* An instruction the original's processor does not know, which it passes by: no code the analysis finds runs one */
 void illegal_opcode(uint32_t opcode);
 
 /* With tools/decompile.py --trace, every function calls game_trace when it starts and every block of code
@@ -436,11 +562,11 @@ void game_trace(uint32_t place);
 void game_trace_block(uint32_t place);
 
 /* ---- the screen's edges, as an object's x reads them ----
-   The board shows objects with x 0040-017F (SCREEN_LEFT up to SCREEN_RIGHT); an object is put in a little past a
+   The arcade shows objects with x 0040-017F (SCREEN_LEFT up to SCREEN_RIGHT); an object is put in a little past a
    side and taken away, stopped or turned back a little past one. The code's numbers for those places are written
    by the edge and how far past it they are (symbols.txt constant and window lines), so that a port with a wider
    screen moves them: SCREEN_MORE_LEFT and SCREEN_MORE_RIGHT are how much more it shows at each side (a port's
-   console build, SIMPSONS_CONSOLE, sets screen_more_left and screen_more_right every frame), 0 on the board. */
+   console build, SIMPSONS_CONSOLE, sets screen_more_left and screen_more_right every frame), 0 on the arcade's. */
 #define SCREEN_LEFT  0x40
 #define SCREEN_RIGHT 0x180
 #ifdef SIMPSONS_CONSOLE
@@ -458,7 +584,7 @@ extern int screen_more_left, screen_more_right;
 /* How many x there are from PAST_LEFT(left_margin) up to PAST_RIGHT(right_margin): what the code compares an x less
    PAST_LEFT(left_margin) with, unsigned, to tell whether it is in between */
 #define SCREEN_SPAN(left_margin, right_margin) (PAST_RIGHT(right_margin) - PAST_LEFT(left_margin))
-/* Whether x is 'from' or right of it and left of 'to', as the CPU tells it: x less 'from' below the range's length,
+/* Whether x is 'from' or right of it and left of 'to', as the original tells it: x less 'from' below the range's length,
    unsigned in 16 bits (an x left of 0 is right of every other, as FFxx) */
 #define X_BETWEEN(x, from, to) ((uint16_t)((x) - (from)) < (uint16_t)((to) - (from)))
 

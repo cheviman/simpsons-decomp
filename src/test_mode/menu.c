@@ -11,11 +11,9 @@
  */
 #include "game.h"
 
-/* Runs the test mode's page with the FIRQ and the K052109's IRQ off */
+/* Runs the test mode's page */
 void test_run_page(uint8_t scroll_fraction_left)
 {
-	disable_irq();
-	io_write8(tile_chip_irq_control, 0xFBu);
 	switch (ram.test_page & 0x7Fu)
 	{
 	case 0:
@@ -86,9 +84,6 @@ void test_run_page(uint8_t scroll_fraction_left)
 		test_back_to_menu();
 		break;
 	}
-	enable_irq();
-	take_interrupts();
-	io_write8(tile_chip_irq_control, 0xFFu);
 }
 
 /* The MANUAL TEST MENU page, by its step */
@@ -175,26 +170,20 @@ void test_menu_open(uint16_t *p_text_number, uint32_t *p_line_chosen)
 {
 	uint32_t line_chosen = *p_line_chosen;
 	uint32_t setting_off = 0;
-	uint8_t control = 0, menu_text_number = 0, palettes_left = 0, start_buttons = 0;
+	uint8_t menu_text_number = 0, palettes_left = 0, start_buttons = 0;
 	uint16_t after_text_layer = 0, ignored16 = 0, ignored16_2 = 0, palette_data = 0, setting = 0, start_buttons_word = 0, text = 0, tiles = 0;
 	uint16_t palette_record = 0;
 
-	control = ram.board_control | 1u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	palettes_left = 8u;
 	palette_data = test_mode_palettes_ADDRESS;
 	do
 	{
 		palette_record = palette_data;
 		palette_data = palette_record + 2u;
-		copy_bytes(TEST_PALETTE(palette_record)->destination, palette_data, 0x20u);
+		copy_palette(TEST_PALETTE(palette_record)->destination, palette_data, 0x20u);
 		palette_data += 0x20u;
 		palettes_left--;
 	} while (palettes_left != 0u);
-	control = ram.board_control & ~3u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	test_silence();
 	vector_clear_text_layer(&after_text_layer, &ignored16);
 	test_open_page(after_text_layer, 0u);
@@ -221,12 +210,11 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	uint16_t colour = 0, cursor_place = 0, ignored16 = 0, last_edge_colours = 0, line_bytes = 0, line_record = 0, menu_line_kept = 0;
 	struct word_variable *menu_lines = NULL;
 	uint16_t chosen_line = 0, cursor_2 = 0;
-	uint8_t player_1_port = 0, up_down_bits = 0;
+	uint8_t up_down_bits = 0;
 
 	kept_line = (uint8_t)menu_line;
 	menu_lines = WORD_VARIABLE(ADDRESS(&ram.test_menu_lines));
-	player_1_port = io_read8(player_1_input_port);
-	up_down_bits = player_1_port & 0xCu;
+	up_down_bits = player_switches(0u) & 0xCu;
 	if (up_down_bits == 0u)
 		ram.test_cursor_repeat = 0u;
 	else if (ram.test_cursor_repeat != 0u)
@@ -545,8 +533,8 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text, uint32_t *
 /* Puts tile A with colour B at X and steps X */
 uint16_t test_put_tile(uint16_t tiles, uint16_t tile_and_colour)
 {
-	io_write8(tiles - 0x2000u, (uint8_t)tile_and_colour);
-	io_write8(tiles, tile_and_colour >> 8);
+	put_tile_colour(tiles, (uint8_t)tile_and_colour);
+	put_tile(tiles, tile_and_colour >> 8);
 	tiles++;
 	return tiles;
 }

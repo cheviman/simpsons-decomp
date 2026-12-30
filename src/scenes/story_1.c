@@ -12,21 +12,21 @@
 #include "game.h"
 
 /* Story 1, the opening: runs its part; carry set when a part has ended and the next one starts. */
-void story_1(uint16_t controls_port)
+void story_1(uint16_t controls_source)
 {
 	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
-		story_1_set_up_street(controls_port);
+		story_1_set_up_street(controls_source);
 		break;
 	case 1:
-		story_1_street(controls_port);
+		story_1_street(controls_source);
 		break;
 	case 2:
 		story_1_redraw();
 		break;
 	case 3:
-		story_1_rise(controls_port);
+		story_1_rise(controls_source);
 		break;
 	case 4:
 		story_1_pan();
@@ -56,15 +56,13 @@ void story_1_set_up_street(uint16_t palette_job)
 	vector_palette_request(palette_job, 0x805u);
 	vector_queue_sound(0x9100u);
 	vector_queue_sound(0x4600u);
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	ram.map_scene = 0x82u;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
 	vector_draw_layer_strips(0x2Cu, &ignored16, &ignored16_2);
 	vector_draw_layer_strips(0x12Cu, &ignored16, &ignored16_2);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	story_put_object(story_1_street_object_start_1_ADDRESS);
 	story_put_object(story_1_street_object_start_2_ADDRESS);
 	ram.scene_short_wait = 0xB0u;
@@ -98,8 +96,7 @@ void story_1_street(uint16_t palette_job)
 	}
 	ram.palette_request_kind = 1u;
 	vector_palette_request(palette_job, 0xF05u);
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	ram.layer_a_scroll_x = 0xFFF0u;
 	ram.layer_a_scroll_y = 0u;
 	ram.map_scene = 0x81u;
@@ -107,8 +104,7 @@ void story_1_street(uint16_t palette_job)
 	vector_set_layer_modes();
 	vector_draw_layer_strips(0x2Cu, &ignored16, &effect_job);
 	vector_clear_layer_b();
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	ram.skip_wait = 0u;
 	ram.palette_request_kind = 2u;
 	effect_job = vector_palette_request(effect_job, 3u);
@@ -143,23 +139,21 @@ void story_1_redraw(void)
 	ram.layer_b_scroll_x = 0xFFF0u;
 	ram.layer_b_scroll_y = 0u;
 	ram.map_area = 0u;
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	vector_draw_layer_strips(0x124u, &ignored16, &ignored16_2);
 	ram.layer_b_scroll_x = 0xF0u;
 	ram.layer_a_scroll_x = 0x10u;
 	ram.layer_a_scroll_y = 0x200u;
 	ram.map_area = 1u;
 	vector_draw_layer_strips(0x2Cu, &ignored16, &ignored16_2);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	vector_clear_objects(&ignored16, &ignored16_2);
 	story_put_object(story_1_redraw_text_start_ADDRESS);
 	ram.scene_countdown++;
 }
 
 /* Story 1's rising part: runs its step (18E1); a button skips to the last part. */
-void story_1_rise(uint16_t controls_port)
+void story_1_rise(uint16_t controls_source)
 {
 	uint32_t skipped = 0;
 
@@ -176,7 +170,7 @@ void story_1_rise(uint16_t controls_port)
 		story_1_rise_start();
 		return;
 	case 1:
-		story_1_rise_slow_down(controls_port);
+		story_1_rise_slow_down(controls_source);
 		return;
 	case 2:
 		story_1_rise_coast();
@@ -312,13 +306,11 @@ void story_1_last_view(void)
 	ram.layer_a_scroll_y = 0u;
 	ram.layer_b_scroll_x = 0x110u;
 	ram.layer_b_scroll_y = 0u;
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	ram.map_area = 0u;
 	vector_draw_layer_strips(0x2Cu, &ignored16, &ignored16_2);
 	vector_draw_layer_strips(0x12Cu, &ignored16, &ignored16_2);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	vector_clear_objects(&ignored16, &ignored16_2);
 	story_put_object(story_1_last_view_text_start_ADDRESS);
 	ram.scene_countdown++;

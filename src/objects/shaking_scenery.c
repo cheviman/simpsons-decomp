@@ -198,7 +198,7 @@ uint16_t shaking_scenery_start(struct object *object)
 /* Marks the 3 floor cells under the object as no floor, keeping the cell's old value and place. */
 uint16_t scenery_block_floor(struct object *object)
 {
-	uint8_t column = 0, control = 0, old_cell = 0;
+	uint8_t column = 0, old_cell = 0;
 	uint16_t cell_address = 0, floor_cell = 0;
 	struct floor_cell *floor_place = NULL;
 	uint8_t cell_or_column = 0, floor_row_high = 0;
@@ -207,9 +207,6 @@ uint16_t scenery_block_floor(struct object *object)
 	object->blocked++;
 	floor_cell_under(object, &cell_address, &floor_cell);
 	old_cell = (uint8_t)(floor_cell >> 8);
-	control = ram.board_control | 2u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	object->scenery.floor_cell = old_cell;
 	object->scenery.floor_start = cell_address;
 	floor_row_high = cell_address >> 8;
@@ -227,9 +224,6 @@ uint16_t scenery_block_floor(struct object *object)
 		columns_to_block = ram.floor_columns_left;
 		ram.floor_columns_left = columns_to_block - 1u;
 	} while (columns_to_block != 1u);
-	control = ram.board_control & ~3u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	return ADDRESS(floor_place);
 }
 

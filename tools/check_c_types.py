@@ -8,7 +8,7 @@ Description: stands in for the C compiler this machine lacks, over a whole gener
              not replace a compiler. Usage: python tools/check_c_types.py [DIR]
 Version:     0.1.0
 Created:     29-12-2026
-Modified:    29-12-2026
+Modified:    30-12-2026
 Author:      Sebastian Toyos
 """
 import re
@@ -22,10 +22,11 @@ ROOT = TOOLS.parent
 INCLUDE = ROOT / "runtime" / "include"
 sys.path[:0] = [str(TOOLS / "core"), str(TOOLS)]
 
+import game_profile  # noqa: E402
 from decompiler import c_text  # noqa: E402
 
-# the game's RAMs, one after another in struct work_ram: the work RAM, and the spare part of the K052109's (1840-18FF)
-RAMS = ((0x4000, 0x2000), (0x1840, 0xC0))
+# the stretches of the game's memory struct work_ram has, one after another (the profile's RAM_STRUCTURE): (start, size)
+RAMS = tuple((start, end - start) for start, end in game_profile.RAM_STRUCTURE)
 RAMS_SIZE = sum(size for _, size in RAMS)
 
 
@@ -123,7 +124,7 @@ class Preprocessor:
     def __init__(self, folder, big_endian, report):
         self.folder, self.report = folder, report
         self.macros, self.code, self.seen = {}, [], set()
-        self.predefined = {"SIMPSONS_BIG_ENDIAN": str(big_endian), "_MSC_VER": "1944"}
+        self.predefined = {"GAME_BIG_ENDIAN": str(big_endian), "_MSC_VER": "1944"}
 
     def include(self, name):
         path = next((path for path in (self.folder / name, INCLUDE / name) if path.is_file()), None)
@@ -300,7 +301,7 @@ class Declarations:
                 self.take()
             elif token in ("static", "inline", "extern", "_Noreturn", "__extension__", "signed"):
                 self.take()
-            elif token in ("__declspec", "__attribute__", "_Alignas", "WORK_RAM_RECORD", "SIMPSONS_ALIGN4"):
+            elif token in ("__declspec", "__attribute__", "_Alignas", "WORK_RAM_RECORD", "GAME_ALIGN4"):
                 self.take()
                 if self.peek() == "(":
                     self.skip("(", ")")
@@ -1128,7 +1129,8 @@ def check_layout(orders, folder, report):
             report("ram.h", f"struct {struct}", leaf.path,
                    f"is {leaf.kind}, symbols.txt says {kind}{f'[{count}]' if count else ''} ({order})")
 
-    # the work RAM's variables
+    # the work RAM's variables (but the ones only the functions of board/ read: the profile's BOARD_CALLS)
+    gone = getattr(game_profile, "BOARD_CALLS", {}).get("gone", ())
     wanted = {}    # name -> (address, kind, count)
     def variable(name, address, kind, count=None):
         if ram_offset(address) is not None:
@@ -1156,7 +1158,7 @@ def check_layout(orders, folder, report):
             for name, (address, kind, count) in sorted(wanted.items()):
                 leaf = fields.get(name)
                 if leaf is None:
-                    if not name.startswith("unk_"):
+                    if not name.startswith("unk_") and name not in gone:
                         report("ram.h", "struct work_ram", name, f"symbols.txt's variable is no field ({order})")
                     continue
                 if isinstance(kind, tuple):
@@ -1317,8 +1319,9 @@ def main():
             if macro is not None and macro.params is None and not name.startswith("__anon"):
                 report("ram.h", f"struct {name}", member, f"a member is a macro of {macro.where}")
 
+    # (board/: the functions only the arcade's board needs, for reading, no part of what is built)
     files = sorted(path for path in folder.rglob("*.c")
-                   if "sound" not in path.relative_to(folder).parts and path.name != "ram_places.c")
+                   if path.relative_to(folder).parts[0] not in ("sound", "board") and path.name != "ram_places.c")
     defined, functions = {}, 0
     for path in files:
         file = path.relative_to(folder).as_posix()

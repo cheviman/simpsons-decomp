@@ -56,7 +56,7 @@ void game_over_show(void)
 	if (ram.layer_clear_pending != 0u)
 		return;
 	ram.window_bank = 0x20u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	game_over_draw();
 	ram.scene_timer = 0x180u;
 	ram.game_step++;
@@ -81,10 +81,9 @@ void game_finish(void)
 	uint32_t in_high_scores = 0;
 	uint16_t score = 0;
 	struct word_variable *score_address = NULL;
-	uint8_t old_scroll_control = 0, scores_left = 0;
+	uint8_t scores_left = 0;
 
-	old_scroll_control = io_read8(tile_chip_scroll_control);
-	io_write8(tile_chip_scroll_control, 0u);
+	scroll_layer_a_by_lines(0u);
 	clear_sprites();
 	clear_tile_layers();
 	score_address = WORD_VARIABLE(ADDRESS(&ram.marge_score));

@@ -3,7 +3,7 @@ Name:        check_scenarios.py
 Description: runs the shared core's check_scenarios.py (tools/core) for this game: runs every control script on the reference and on the game, frame by frame, and checks the static analysis
 Version:     0.1.0
 Created:     05-11-2026
-Modified:    29-12-2026
+Modified:    30-12-2026
 Author:      Sebastian Toyos
 
 The script is the core's (arcade-decomp, which tools/core holds); tools/game_profile.py tells it about this game.
@@ -11,6 +11,11 @@ Its usage is the core's, but for --sound: the game's sound is its own engine (do
 state are not the reference's board's, so --sound goes only with --reference-only (the reference's own sound and the Z80
 addresses it runs). The engine is checked by tools/check_native_sound.py, the emulated board by
 tools/check_sound_board.py.
+
+The state hashes (game/state.h, docs/native_video.md) changed on 30-12-2026: they are of the memory by the game's places,
+the settings and the screen in the game's terms, no longer of the board's registers. The reference's saved before
+(build/scenarios/*/hashes.txt) compare with nothing now: run once without --native-only after building, which makes them
+again. The hashes of the pictures (--video) are what they were.
 """
 import runpy
 import sys

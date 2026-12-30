@@ -44,7 +44,7 @@ void high_scores_show_first(void)
 	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left != 1u)
 		return;
-	io_write8(tile_chip_scroll_control, 3u);
+	scroll_layer_a_by_lines(1u);
 	ram.scene_timer = (ram.scene_timer & 0xFFu) | 0x8000u;
 	vector_queue_sound(0x700u);
 	ram.game_step++;
@@ -54,24 +54,22 @@ void high_scores_show_first(void)
    clears them. */
 void high_scores_wave_out(void)
 {
-	uint8_t control = 0, height = 0, wave = 0;
+	uint8_t height = 0, wave = 0;
 	struct sprite_entry *sprite = NULL;
-	struct word_variable *line_scroll = NULL;
-	uint8_t wait_left = 0, discarded_read = 0, rows_left = 0;
-	uint16_t wave_product = 0, row_scroll = 0;
+	uint8_t wait_left = 0, rows_left = 0;
+	uint16_t wave_product = 0, row_scroll = 0, row = 0;
 
 	wait_left = (uint8_t)(ram.scene_timer >> 8);
 	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left == 1u)
 	{
 		vector_queue_sound(0u);
-		discarded_read = io_read8(tile_chip_scroll_control);
-		io_write8(tile_chip_scroll_control, 0u);
+		scroll_layer_a_by_lines(0u);
 		vector_clear_sprites();
 		ram.game_step++;
 		return;
 	}
-	line_scroll = WORD_VARIABLE(tile_chip_layer_a_x);
+	row = 0u;
 	ram.wave_lines_left = 0u;
 	ram.table_wave_offset = 0xDu * (uint8_t)ram.frame_count;
 	do
@@ -79,16 +77,13 @@ void high_scores_wave_out(void)
 		wave_product = 0xDu * ram.table_wave_offset;
 		row_scroll = wave_product - 0x7001u;
 		wave = (uint8_t)row_scroll;
-		line_scroll->value = (row_scroll & ~0xFFu) | wave;
-		line_scroll = AFTER(line_scroll, 1);
+		set_line_scroll(row, ((row_scroll & 1u) << 8) | (row_scroll >> 8));
+		row++;
 		ram.table_wave_offset = wave;
 		rows_left = ram.wave_lines_left;
 		ram.wave_lines_left = rows_left - 1u;
 	} while (rows_left != 1u);
 	ram.table_wave_offset = 0xDu * (uint8_t)ram.frame_count;
-	control = ram.board_control | 2u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	sprite = SPRITE_ENTRY(0x2000u);
 	while (sprite->flags != 0u)
 	{
@@ -98,9 +93,6 @@ void high_scores_wave_out(void)
 		sprite->zoom_x = height;
 		sprite = AFTER(sprite, 1);
 	}
-	control = ram.board_control & ~3u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 }
 
 /* The attract's high score table: shows places 6 to 10; when its time is up, starts the wavy exit. */
@@ -116,7 +108,7 @@ void high_scores_show_second(void)
 	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left != 1u)
 		return;
-	io_write8(tile_chip_scroll_control, 3u);
+	scroll_layer_a_by_lines(1u);
 	ram.scene_timer = (ram.scene_timer & 0xFFu) | 0x8000u;
 	vector_queue_sound(0x700u);
 	ram.game_step++;
@@ -236,8 +228,7 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 	} while (entries_left != 1u);
 }
 
-/* Puts a letter as a sprite of the given colour at the current place, into the next sprite of the sprite
-   RAM. */
+/* Puts a letter as a sprite of the given colour at the current place, into the next free sprite. */
 struct sprite_entry *print_sprite_letter(struct sprite_entry *sprite, uint16_t letter_and_colour)
 {
 	uint16_t colour = 0;
@@ -260,18 +251,14 @@ void unused_print_sprite_code(uint16_t sprite_codes, struct sprite_entry *sprite
 	put_sprite(sprite, 0xFu);
 }
 
-/* Writes a sprite straight into the sprite RAM: the code, the current place, the given colour, at normal
+/* Writes a sprite straight into the sprites: the code, the current place, the given colour, at normal
    size; then moves on to the next sprite. */
 struct sprite_entry *put_sprite(struct sprite_entry *sprite, uint16_t colour)
 {
-	uint8_t control = 0;
 	uint8_t saved_flags = 0;
 	uint16_t sprite_code = 0, sprite_x = 0, sprite_y = 0;
 
 	saved_flags = colour >> 8;
-	control = ram.board_control | 2u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	sprite->flags = saved_flags | 0x80u;
 	sprite->priority_and_colour = colour | 0x20u;
 	sprite_code = ram.sprite_text_code;
@@ -283,28 +270,25 @@ struct sprite_entry *put_sprite(struct sprite_entry *sprite, uint16_t colour)
 	sprite->zoom_y_word = 0x40u;
 	sprite->zoom_x_word = 0x40u;
 	sprite = AFTER(sprite, 1);
-	control = ram.board_control & ~3u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	return sprite;
 }
 
 /* The attract's high score step, by mode_phase */
-void attract_high_scores(uint16_t controls_port)
+void attract_high_scores(uint16_t controls_source)
 {
 	switch (ram.mode_phase & 0x7Fu)
 	{
 	case 0:
-		high_scores_start(controls_port);
+		high_scores_start(controls_source);
 		return;
 	case 1:
 		high_scores_draw_background();
 		return;
 	case 2:
-		high_scores_show(controls_port);
+		high_scores_show(controls_source);
 		return;
 	case 3:
-		high_scores_close(controls_port);
+		high_scores_close(controls_source);
 		return;
 	}
 }
@@ -335,12 +319,10 @@ void high_scores_draw_background(void)
 	ram.map_scene = 2u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	draw_layer_columns(0x26u, &ignored16, &tile_place);
 	draw_layer_columns(0x126u, &ignored16, &tile_place);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	ram.palette_request_kind = 3u;
 	palette_request(tile_place, 0x7A53u);
 	ram.mode_phase++;
@@ -350,7 +332,7 @@ void high_scores_draw_background(void)
 void high_scores_show(uint16_t palette_job)
 {
 	ram.window_bank = 0x11u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:

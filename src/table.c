@@ -1,6 +1,6 @@
 /**
  *    Name:        table.c
- *    Description: the code the board runs by itself (the reset's, the interrupts' handlers) and the tables the game loads by name
+ *    Description: what the game starts with, what it does at each frame, and the tables it loads by name
  *    Version:     0.1.0
  *    Created:     06-11-2026
  *    Modified:    30-12-2026
@@ -14,27 +14,26 @@
 /* what the code carries in its registers (game.h) */
 uint16_t leftover_y = 0u;
 
-/* the same, for the runtime to put back what an interrupt's handler found there when it returns, as the
-   CPU does */
+/* the same, for the runtime to put back what it found there after each of the frame's two routines */
 uint16_t *const game_context[] = { &leftover_y };
 const size_t game_context_count = 1;
 
-/* the code at the reset vector */
+/* the start: it does not come back */
 void game_entry(void)
 {
 	boot();
 }
 
-/* the IRQ's handler (the K052109's, at VBLANK) */
-void game_irq(void)
+/* the game's own code of each frame */
+void game_frame_routine(void)
 {
-	irq_handler();
+	run_frame();
 }
 
-/* the FIRQ's handler (the sprite DMA's) */
-void game_firq(void)
+/* what follows the screen's taking the frame's sprites */
+void game_sprites_taken(void)
 {
-	firq_handler();
+	sprites_taken();
 }
 
 const void *bonus_intro_sounds_data;

@@ -4,7 +4,7 @@
  *                 sprite DMA's FIRQ, for the tools that run it with frame timing
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    06-11-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -14,7 +14,7 @@
  *    the program has nothing to do until the next VBLANK. Before the loop, the boot waits at 078814-078817 for the
  *    sprite DMA's FIRQ to clear 4856, and, once it has reset the EEPROM (the test switch held at power on), at
  *    07887C-078882 for the switch to be let go, which the controls do only at a VBLANK. With frame timing (kref
- *    --timing frames, and the translated program) instructions take no time, and the board moves on to its next
+ *    --timing frames, and the translation scaffold) instructions take no time, and the board moves on to its next
  *    VBLANK only at those waits (machine.h: simpsons_frame_vblank): the frames come where the program has finished
  *    its work, as on a board fast enough never to lag; the interrupt the VBLANK raises is taken after the waiting
  *    instruction.
@@ -51,7 +51,7 @@ static inline bool simpsons_frame_idle(uint16_t pc)
 	if (pc == SIMPSONS_BOOT_WAIT)
 		return *simpsons_work_ram_byte(SIMPSONS_BOOT_FLAG) != 0;
 	if (pc == SIMPSONS_SWITCH_WAIT)
-		return (simpsons_board.test & SIMPSONS_TEST_SERVICE) == 0;
+		return (simpsons_board.controls.test & CONTROL_TEST) == 0;
 	return false;
 }
 

@@ -1,6 +1,6 @@
 /**
  *    Name:        system/jobs.c
- *    Description: the queues: the main loop's jobs and the sound commands for the Z80, and the jobs themselves
+ *    Description: the queues: the main loop's jobs and the sound commands, and the jobs themselves
  *    Version:     0.1.0
  *    Created:     06-11-2026
  *    Modified:    30-12-2026
@@ -28,7 +28,7 @@ void queue_job(uint16_t job)
 	ram.job_queue_write = queue_place;
 }
 
-/* Queues the sound command D for the Z80, unless it is FFFF or the attract runs with its sound off. */
+/* Queues the sound command D, unless it is FFFF or the attract runs with its sound off. */
 uint32_t queue_sound(uint16_t command)
 {
 	uint32_t sound_given = 0;
@@ -39,7 +39,7 @@ uint32_t queue_sound(uint16_t command)
 	return queue_sound_always(command);
 }
 
-/* Queues the sound command D for the Z80, unless it is FFFF or the attract runs. */
+/* Queues the sound command D, unless it is FFFF or the attract runs. */
 void queue_sound_unless_attract(uint16_t command)
 {
 	if (command == 0xFFFFu || ram.in_attract != 0u)
@@ -47,7 +47,7 @@ void queue_sound_unless_attract(uint16_t command)
 	queue_sound_always(command);
 }
 
-/* Queues the sound command D for the Z80 unless it is FFFF. */
+/* Queues the sound command D unless it is FFFF. */
 uint32_t queue_sound_always(uint16_t command)
 {
 	uint32_t sound_given = 0;

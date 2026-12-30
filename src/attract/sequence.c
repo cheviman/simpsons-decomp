@@ -13,7 +13,7 @@
 
 /* The game's state 1, at each frame: with no credits runs the attract's scene (a coin skips to its scene
    5), with credits starts the game (state 2). */
-void attract(uint16_t controls_port)
+void attract(uint16_t controls_source)
 {
 	uint8_t credits_high = 0;
 	uint16_t slot_1_credit_count = 0, slot_2_credit_count = 0, slot_3_credit_count = 0, slot_4_credit_count = 0, credit_count = 0;
@@ -51,19 +51,19 @@ void attract(uint16_t controls_port)
 						switch (ram.mode_step & 0x7Fu)
 						{
 						case 0:
-							attract_opening_scene(controls_port);
+							attract_opening_scene(controls_source);
 							break;
 						case 1:
-							attract_demo(controls_port);
+							attract_demo(controls_source);
 							break;
 						case 2:
-							attract_title(controls_port);
+							attract_title(controls_source);
 							break;
 						case 3:
-							attract_high_scores(controls_port);
+							attract_high_scores(controls_source);
 							break;
 						case 4:
-							attract_warning(controls_port);
+							attract_warning(controls_source);
 							break;
 						case 5:
 							attract_coin_title();
@@ -94,19 +94,19 @@ void attract(uint16_t controls_port)
 			switch (ram.mode_step & 0x7Fu)
 			{
 			case 0:
-				attract_opening_scene(controls_port);
+				attract_opening_scene(controls_source);
 				break;
 			case 1:
-				attract_demo(controls_port);
+				attract_demo(controls_source);
 				break;
 			case 2:
-				attract_title(controls_port);
+				attract_title(controls_source);
 				break;
 			case 3:
-				attract_high_scores(controls_port);
+				attract_high_scores(controls_source);
 				break;
 			case 4:
-				attract_warning(controls_port);
+				attract_warning(controls_source);
 				break;
 			case 5:
 				attract_coin_title();
@@ -144,7 +144,7 @@ void attract(uint16_t controls_port)
 
 /* The attract's scene 0 by its step: the screens cleared, then bank 20's opening run step by step, then
    the next scene. */
-void attract_opening_scene(uint16_t controls_port)
+void attract_opening_scene(uint16_t controls_source)
 {
 	switch (ram.mode_phase & 0x7Fu)
 	{
@@ -155,7 +155,7 @@ void attract_opening_scene(uint16_t controls_port)
 		attract_wait_clear();
 		return;
 	case 2:
-		attract_opening_run(controls_port);
+		attract_opening_run(controls_source);
 		return;
 	case 3:
 		attract_next_scene();
@@ -184,35 +184,35 @@ void attract_wait_clear(void)
 }
 
 /* Runs bank 20's opening for its step. */
-void attract_opening_run(uint16_t controls_port)
+void attract_opening_run(uint16_t controls_source)
 {
 	ram.window_bank = 0x20u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:
-		attract_opening(controls_port);
+		attract_opening(controls_source);
 		return;
 	case 1:
 		attract_opening_end();
 		return;
 	case 2:
-		attract_bart(controls_port);
+		attract_bart(controls_source);
 		return;
 	case 3:
 		attract_homer();
 		return;
 	case 4:
-		attract_lisa(controls_port);
+		attract_lisa(controls_source);
 		return;
 	case 5:
-		attract_marge(controls_port);
+		attract_marge(controls_source);
 		return;
 	case 6:
 		attract_leap();
 		return;
 	case 7:
-		attract_last_screen(controls_port);
+		attract_last_screen(controls_source);
 		return;
 	}
 }
@@ -233,7 +233,7 @@ void attract_next_scene(void)
 
 /* The attract's scene 2 by its step: the title screen with the copyright, then the Life in Hell
    characters' credits. */
-void attract_title(uint16_t controls_port)
+void attract_title(uint16_t controls_source)
 {
 	switch (ram.mode_phase & 0x7Fu)
 	{
@@ -241,7 +241,7 @@ void attract_title(uint16_t controls_port)
 		attract_title_clear();
 		return;
 	case 1:
-		attract_title_wait(controls_port);
+		attract_title_wait(controls_source);
 		return;
 	case 2:
 		title_show_notices();
@@ -286,14 +286,12 @@ void attract_title_draw(uint16_t palette_job)
 	ram.map_scene = 0u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	draw_layer_columns(0x26u, &ignored16, &ignored16_2);
 	draw_layer_columns(0x126u, &ignored16, &ignored16_2);
 	ram.layer_a_scroll_y = 0x20u;
 	ram.layer_b_scroll_y = 0x20u;
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	OBJECT_NUMBER(14)->flags = 0x80u;
 	OBJECT_NUMBER(14)->animation_flags = 0x80u;
 	OBJECT_NUMBER(14)->kind = 0xEu;

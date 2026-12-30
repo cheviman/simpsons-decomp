@@ -828,7 +828,7 @@ void obstacle_knocked_fall(struct object *object)
    breaks instead. */
 void obstacle_raise_floor(struct object *object, uint8_t raise_steps, uint16_t *p_floor_place, uint32_t *p_left_caller)
 {
-	uint8_t column = 0, control = 0, old_cell = 0, raised_cell = 0;
+	uint8_t column = 0, old_cell = 0, raised_cell = 0;
 	uint16_t floor_cell = 0, floor_place = 0;
 	uint32_t left_caller = 0;
 	uint8_t cell_or_column = 0, floor_row_high = 0;
@@ -837,9 +837,6 @@ void obstacle_raise_floor(struct object *object, uint8_t raise_steps, uint16_t *
 	ram.floor_raise_height = raise_steps;
 	floor_cell_under(object, &floor_place, &floor_cell);
 	old_cell = (uint8_t)(floor_cell >> 8);
-	control = ram.board_control | 2u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	object->obstacle.floor_cell = old_cell;
 	floor_row_high = floor_place >> 8;
 	cell_or_column = (uint8_t)floor_place;
@@ -855,9 +852,6 @@ void obstacle_raise_floor(struct object *object, uint8_t raise_steps, uint16_t *
 		if (FLOOR_CELL(floor_place)->value != object->obstacle.floor_cell || FLOOR_CELL(floor_place + 0x40u)->value != object->obstacle.floor_cell)
 		{
 			object->state = 0xFEu;
-			control = ram.board_control & ~3u;
-			ram.board_control = control;
-			io_write8(board_control_register, control);
 			left_caller = 1u;
 			break;
 		}
@@ -872,9 +866,6 @@ void obstacle_raise_floor(struct object *object, uint8_t raise_steps, uint16_t *
 		if (raised_cell >= 0x10u)
 		{
 			object->state = 0xFEu;
-			control = ram.board_control & ~3u;
-			ram.board_control = control;
-			io_write8(board_control_register, control);
 			left_caller = 1u;
 			break;
 		}
@@ -887,9 +878,6 @@ void obstacle_raise_floor(struct object *object, uint8_t raise_steps, uint16_t *
 			columns_to_raise = ram.floor_columns_left;
 			ram.floor_columns_left = columns_to_raise - 1u;
 		} while (columns_to_raise != 1u);
-		control = ram.board_control & ~3u;
-		ram.board_control = control;
-		io_write8(board_control_register, control);
 		object->obstacle.floor_raised++;
 		left_caller = 0u;
 		break;
@@ -901,13 +889,10 @@ void obstacle_raise_floor(struct object *object, uint8_t raise_steps, uint16_t *
 /* Gives the 3 floor cells under the object their old value back. */
 uint16_t obstacle_restore_floor(struct object *object)
 {
-	uint8_t column = 0, control = 0, old_cell = 0;
+	uint8_t column = 0, old_cell = 0;
 	struct floor_cell *floor_place = NULL;
 	uint8_t columns_to_restore = 0;
 
-	control = ram.board_control | 2u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	column = object->obstacle.floor_column - 1u;
 	ram.floor_columns_left = 3u;
 	old_cell = object->obstacle.floor_cell;
@@ -921,9 +906,6 @@ uint16_t obstacle_restore_floor(struct object *object)
 		ram.floor_columns_left = columns_to_restore - 1u;
 	} while (columns_to_restore != 1u);
 	object->obstacle.floor_raised = 0u;
-	control = ram.board_control & ~3u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	return ADDRESS(floor_place);
 }
 

@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 15, stage 8 (the Springfield Nuclear Power Plant), by step_phase */
-uint32_t step_stage_8(uint16_t controls_port, uint32_t left_caller)
+uint32_t step_stage_8(uint16_t controls_source, uint32_t left_caller)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
@@ -20,13 +20,13 @@ uint32_t step_stage_8(uint16_t controls_port, uint32_t left_caller)
 		stage_8_setup();
 		return left_caller;
 	case 1:
-		stage_8_title(controls_port);
+		stage_8_title(controls_source);
 		return left_caller;
 	case 2:
-		stage_8_entrance(controls_port);
+		stage_8_entrance(controls_source);
 		return left_caller;
 	case 3:
-		return stage_8_begin(controls_port, left_caller);
+		return stage_8_begin(controls_source, left_caller);
 	case 4:
 		stage_8_opening();
 		return left_caller;
@@ -50,7 +50,7 @@ uint32_t step_stage_8(uint16_t controls_port, uint32_t left_caller)
 	case 0xD:
 		return stage_8_objects_wait(left_caller);
 	case 0xE:
-		return stage_8_end_phase(controls_port, left_caller);
+		return stage_8_end_phase(controls_source, left_caller);
 	}
 	unreachable();
 }
@@ -65,7 +65,7 @@ void stage_8_setup(void)
 	reset_for_stage();
 	queue_sound_always(0u);
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	ram.stage_record_entry = stage_slots[8].record;
 	set_step_scene();
 	ram.players_present = ram.players_playing;
@@ -73,20 +73,20 @@ void stage_8_setup(void)
 }
 
 /* Stage 8's title card, run by bank 13 */
-void stage_8_title(uint16_t controls_port)
+void stage_8_title(uint16_t controls_source)
 {
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
-	stage_title_card(controls_port);
+	select_data_bank(ram.window_bank);
+	stage_title_card(controls_source);
 }
 
 /* Stage 8's first scene (bank 12) until it clears scene_running */
-void stage_8_entrance(uint16_t controls_port)
+void stage_8_entrance(uint16_t controls_source)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
-	set_lines(ram.window_bank);
-	stage_8_start(controls_port);
+	select_data_bank(ram.window_bank);
+	stage_8_start(controls_source);
 	if (ram.scene_running == 0u)
 		ram.step_phase++;
 }
@@ -110,8 +110,7 @@ uint32_t stage_8_begin(uint16_t palette_job, uint32_t left_caller)
 	ram.palette_request_kind = 2u;
 	palette_request(palette_job, 0x3Eu);
 	play_stage_music();
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	ram.map_scene = 0x8Du;
 	ram.map_area = 1u;
 	set_area_tile_banks();
@@ -119,10 +118,9 @@ uint32_t stage_8_begin(uint16_t palette_job, uint32_t left_caller)
 	draw_layer_columns_with_floor_map(0x12Cu);
 	left_caller = start_stage_objects(left_caller);
 	ram.window_bank = 0x1Fu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	scene_load_story_settings();
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	ram.step_phase++;
 	return left_caller;
 }
@@ -138,7 +136,7 @@ void stage_8_opening(void)
 	if (ram.scene_running != 0u)
 	{
 		ram.window_bank = 0x13u;
-		set_lines(ram.window_bank);
+		select_data_bank(ram.window_bank);
 		stage_scroll(ignored16_2);
 		update_players();
 		return;
@@ -152,7 +150,7 @@ void stage_8_opening(void)
 	draw_layer_columns(0x40u, &ignored16, &ignored16_2);
 	draw_layer_columns_with_floor_map(0x140u);
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	stage_scroll(ignored16_2);
 	update_players();
 }
@@ -191,7 +189,7 @@ uint32_t stage_8_story(uint32_t left_caller)
 	ram.boss_beaten = 0u;
 	ram.scene_running = 1u;
 	ram.window_bank = 0x1Fu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	story_burns_robot_entrance();
 	if (ram.scene_running == 0u)
 	{
@@ -201,7 +199,7 @@ uint32_t stage_8_story(uint32_t left_caller)
 	run_list_1_objects(&ignored16, &left_caller);
 	run_child_objects(OBJECT(ignored16));
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	stage_scroll(ignored16);
 	update_players();
 	return left_caller;
@@ -263,14 +261,14 @@ uint32_t stage_8_closing_scene(uint32_t left_caller)
 
 	ram.scene_running = 1u;
 	ram.window_bank = 0x1Fu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	story_stage_8_end();
 	run_list_1_objects(&ignored16, &left_caller);
 	run_child_objects(OBJECT(ignored16));
 	if (ram.scene_running == 0u)
 		ram.step_phase++;
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	stage_scroll(ignored16);
 	update_players();
 	return left_caller;
@@ -287,14 +285,14 @@ uint32_t stage_8_objects_wait(uint32_t left_caller)
 }
 
 /* Stage 8's end (bank 12) until it clears scene_running; then the next step, the ending */
-uint32_t stage_8_end_phase(uint16_t controls_port, uint32_t left_caller)
+uint32_t stage_8_end_phase(uint16_t controls_source, uint32_t left_caller)
 {
 	uint16_t ignored16 = 0;
 
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
-	set_lines(ram.window_bank);
-	stage_8_end(controls_port);
+	select_data_bank(ram.window_bank);
+	stage_8_end(controls_source);
 	run_list_1_objects(&ignored16, &left_caller);
 	run_child_objects(OBJECT(ignored16));
 	if (ram.scene_running == 0u)

@@ -1,6 +1,6 @@
 /**
  *    Name:        video/clear.c
- *    Description: clearing the K052109's three tile layers and the sprite RAM
+ *    Description: clearing the three tile layers and the sprites
  *    Version:     0.1.0
  *    Created:     06-11-2026
  *    Modified:    30-12-2026
@@ -11,7 +11,7 @@
  */
 #include "game.h"
 
-/* Clears the K052109's three layers. */
+/* Clears the three tile layers. */
 void clear_tile_layers(void)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0;
@@ -93,15 +93,12 @@ void clear_text_layer(uint16_t *p_place, uint16_t *p_last_edge_colours)
 	*p_last_edge_colours = edge;
 }
 
-/* Clears the sprite RAM (2000-2FFF). */
+/* Clears the sprites (2000-2FFF). */
 void clear_sprites(void)
 {
-	uint8_t control = 0, words_left = 0;
+	uint8_t words_left = 0;
 	uint16_t bytes_left = 0, place = 0;
 
-	control = ram.board_control | 2u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	place = 0x2000u;
 	bytes_left = 0x1000u;
 	do
@@ -109,13 +106,10 @@ void clear_sprites(void)
 		words_left = 8u;
 		do
 		{
-			put_sprite_word(place, 0u);
+			put_word(place, 0u);
 			place += 2u;
 			words_left--;
 		} while (words_left != 0u);
 		bytes_left -= 0x10u;
 	} while (bytes_left != 0u);
-	control = ram.board_control & ~3u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 }

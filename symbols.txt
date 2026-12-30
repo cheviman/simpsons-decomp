@@ -397,8 +397,8 @@ field part_offset 02 dz s8
 # where the C of the 053248's functions goes (tools/decompile.py: src/PATH.c): a file line takes the functions from
 # its place up to the next file line. Provisional, but for the boot and the interrupts: a file a bank, and the fixed
 # program a file each 2000 bytes, until the functions are sorted by subject
-0786CE  file  system/boot    # the reset: the board set up, the RAM and ROM checks, the main loop that runs the jobs
-078F43  file  system/interrupts    # the IRQ's handler (the K052109's, at VBLANK: the inputs, the coin counters, the jobs) and the FIRQ's (the sprite DMA's)
+0786CE  file  system/boot    # the start: the screen set up, the RAM and ROM checks, the main loop that runs the jobs
+078F43  file  system/interrupts    # the game's own code of each frame (the inputs, the coin counters, the scrolls, the jobs) and what follows the screen's taking the sprites
 
 # ======== functions the board puts its own in place of ========
 # (runtime/replaced.txt, runtime/src/board_game.c)
@@ -2980,8 +2980,8 @@ scoped object boss_shade 56 full_vitality u8
 # (0786CE system/boot and 078F43 system/interrupts stay). The jump table's entries come first in the fixed program,
 # each a routine or a jump to one: they stay together, as the original's table of entry points for the banks.
 078000  file  system/jump_table    # the fixed program's entry points for the banks (an LBRA each) and the routines the decompiler folded into them
-0791D8  file  system/inputs    # the coin slots, the credits and the players' controls, read at each IRQ
-079269  file  video/clear    # clearing the K052109's three tile layers and the sprite RAM
+0791D8  file  system/inputs    # the coin slots, the credits and the players' controls, read at each frame
+079269  file  video/clear    # clearing the three tile layers and the sprites
 079311  file  video/text    # the text printers: the game's texts, texts at an address, hex digits
 079495  file  engine/floor    # the floor map (work RAM 4000): the cell under an object or where its speeds take it
 079548  file  system/random    # the random number
@@ -2989,7 +2989,7 @@ scoped object boss_shade 56 full_vitality u8
 07960F  file  system/reset    # clearing the variables of a stage, of a game, and the scores
 0796FD  file  game/score    # the players' scores and the high score table
 079784  file  game/skip    # whether a player's button skips what is on (a story)
-0797B7  file  system/jobs    # the queues: the main loop's jobs and the sound commands for the Z80, and the jobs themselves
+0797B7  file  system/jobs    # the queues: the main loop's jobs and the sound commands, and the jobs themselves
 079841  file  video/sprites    # the sprite engine: the objects' animations, their moves, the depth sort and their sprites
 079E39  file  attract/sequence    # the attract mode: its scenes until a credit starts the game
 07E010  file  enemies/reactions    # the enemies' shared reactions: spun away, defeated and knocked into the distance, fallen into a pit
@@ -3071,7 +3071,7 @@ comment vector_enemy_climb Jumps to the enemies' state 5: they climb or jump to 
 # 079400, folded here: 079400 "PUSHS A; LSRA" x4, "BNE; LDA #$10" (a blank for a leading 0), 07940A "STB #$-2000,X;
 # STA ,X+", 079412 "ANDA #$0F", the second digit. Called by bank 20's 040003
 0785EA  func  print_bcd_byte
-comment print_bcd_byte Prints the BCD byte in A as two digits at the tile RAM's X in colour B, a blank for a leading 0.
+comment print_bcd_byte Prints the BCD byte in A as two digits at the tile X in colour B, a blank for a leading 0.
 # 07E1CD, folded here: "LDY #$F296; LBRA $CA8A": the child record fireman_goon_effect_child (list 1, type 04, which runs
 # 07E18F)
 0785F0  func  spawn_kind_90_effect
@@ -3098,17 +3098,17 @@ comment enemy_react_with_walls Runs the enemy's shared hit reaction by field act
 comment vector_ask_sound_cpu_check Jumps to ask_sound_cpu_check.
 # 078F11, folded here: "LDD #$FE88; STD $1FC6; TST $1FC4". Called by the test mode's second ROM page (05EABA)
 078608  func  start_sample_rom_check
-comment start_sample_rom_check Asks the Z80 to check the K053260's sample ROMs (command FE88), without waiting.
+comment start_sample_rom_check Asks the sound program to check the sample ROMs (command FE88), without waiting.
 # 078EE7, folded here: "LDD #$F585; JSR $8F30", "LDD #$F484; JSR $8F30"; the test mode prints the result by 1F
 # (05EB83 "LDU #$251F" with bit 2 of the answer; texts.txt text_025BB2: 1F)
 07860B  func  check_sample_rom_1f
-comment check_sample_rom_1f Asks the Z80 for the check of the sample ROM 1F (commands F585 and F484), waiting for each answer.
+comment check_sample_rom_1f Asks the sound program for the check of the sample ROM 1F (commands F585 and F484), waiting for each answer.
 # 078EFC, folded here: "LDD #$F787", "LDD #$F686" (05EBBF "LDU #$259F", bit 3: the ROM 1D)
 07860E  func  check_sample_rom_1d
-comment check_sample_rom_1d Asks the Z80 for the check of the sample ROM 1D (commands F787 and F686), waiting for each answer.
+comment check_sample_rom_1d Asks the sound program for the check of the sample ROM 1D (commands F787 and F686), waiting for each answer.
 # 078F1D, folded here: "LDA $1FC7; CMPA #$88" (the answer to start_sample_rom_check)
 078611  func  sample_rom_check_answered
-comment sample_rom_check_answered Sets Z when the Z80 has answered start_sample_rom_check (88 in 1FC7).
+comment sample_rom_check_answered Sets Z when the sound program has answered start_sample_rom_check (its echo is 88).
 # 07CC8E
 078617  func  vector_set_speed_by_direction
 comment vector_set_speed_by_direction Jumps to the routine that sets the object's x and y speeds from a direction (A) and a speed (B).
@@ -3227,7 +3227,7 @@ comment vector_high_score_rank Jumps to high_score_rank.
 # 07941B, folded here: 07941B "PUSHS A; LSRA" x4, "BNE", 079423 "LDA #$10" ... four digits, blanks (10) for the leading
 # zeros, the colour 0. Called by bank 20's 040946
 0786A7  func  print_bcd_word
-comment print_bcd_word Prints the BCD word in D as four digits at the tile RAM's X, blanks for the leading zeros.
+comment print_bcd_word Prints the BCD word in D as four digits at the tile X, blanks for the leading zeros.
 # 07CA50
 0786AA  func  vector_find_free_slot_by_flags
 comment vector_find_free_slot_by_flags Jumps to the routine that finds a free object in the list bits 2-3 of B name (a spawn record's flags).
@@ -3236,7 +3236,7 @@ comment vector_find_free_slot_by_flags Jumps to the routine that finds a free ob
 comment vector_draw_layer_strips Jumps to the routine that draws B strips of 8 pixels of the layer A names, from its scroll on.
 # 07C931
 0786B0  func  vector_set_layer_modes
-comment vector_set_layer_modes Jumps to the routine that sets the K052109's tile banks (1D80, 1F00) by the map's scene and area.
+comment vector_set_layer_modes Jumps to the routine that sets the layers' tile pages by the map's scene and area.
 # 07E451, folded here: the sprite RAM in view (07E453-07E45F "ORA #$02"), for A objects from X (022029 "LDX #$4A40;
 # LDA #$08"), 07E465 "LDU #$59,X", 8 sprites each: flags 1 and the sprite's byte 1 (its order) from FF down
 0786B3  func  reserve_objects_for_sprites
@@ -3283,7 +3283,7 @@ comment erase_big_text Blanks a text that print_big_text printed, 2 x 2 tiles a 
 # main loop: 0789BC-0789C8 bank 20's 6003 each turn, 0789CB "LDX $4942; LDD ,X; BMI" a job waiting, 0789E4 "LDX #$E3FB;
 # ASLA; JSR [A,X]" runs it by its number with B
 0786CE  func  boot
-comment boot The reset: sets the chips up, tests and clears the RAMs, runs the EEPROM test when the test switch is held, then the RAM ROM CHECK, loads the first palettes, sets the queues, the high score table and the settings, turns the interrupts on and runs the main loop: bank 20's background work and the jobs the queue holds, one at a time.
+comment boot The start: sets the screen up, tests and clears the memory, runs the EEPROM test when the test switch is held, then the RAM ROM CHECK, loads the first palettes, sets the queues, the high score table and the settings, starts the frames and runs the main loop: bank 20's background work and the jobs the queue holds, one at a time.
 # the SWI and NMI vectors (FFFA, FFFC: 89EC), an "RTI": nothing raises them
 0789EC  func  ignore_interrupt
 comment ignore_interrupt Unused: the SWI and NMI vectors' routine; it returns at once and nothing raises them.
@@ -3292,20 +3292,20 @@ comment ignore_interrupt Unused: the SWI and NMI vectors' routine; it returns at
 # "LDA #$03,X" into <$14, 078A5C "LDA #$05,X" into <$13, 078A62 "LDA #$06,X" (the flip: 1E80, 1FA5 bits 0-1, the
 # K053246's offsets 1FA0/1FA2 kept in <$86/<$89), 078ACD "LDB #$08,X" bit 2 of <$10, "LDA #$09,X" into <$3A
 078A1A  func  apply_settings
-comment apply_settings Takes the settings the test mode keeps at 59F1 into the game's variables: the coinage, the coin slots' mode, the lives, the difficulty, the sound in the attract, the screen flipped or not (the tile and sprite chips set for it), the coin counters' port bit and the first credit's extra coins.
+comment apply_settings Takes the settings the test mode keeps at 59F1 into the game's variables: the coinage, the coin slots' mode, the lives, the difficulty, the sound in the attract, the screen flipped or not (the layers and the sprites set for it), the bit of the cabinet's outputs for the sound and the first credit's extra coins.
 # 078AEE "LDX #$200E; LDB #$10", rows of 12 words 2F2E then 12 words 2D2C, 40 apart (the text layer's codes)
 078ADE  func  draw_boot_pattern
 comment draw_boot_pattern Fills the text layer's middle, 36 tiles by 32 rows, with a pattern of tiles 2E 2F over 2C 2D.
 # 078B11 "LDU #$4000; LDY #$0E80; LBSR $8DCF; TSTB"
 078B11  func  check_work_ram
-comment check_work_ram Tests the work RAM 4000-5CFF word by word; Z when it is good.
+comment check_work_ram Tests the memory 4000-5CFF word by word; Z when it is good.
 # the screen RAM ROM CHECK (game text B: 11F 1J 16G 16F 9G 8G 12C 13C 15C 16C 17C 6G 7G): 078B24 "LDA <$56; BNE"
 # (the FIRQ), the RAMs by 1FC2 (078B29 "LDA #$06; STA $1FC2", 078B2F-078B84 LBSR $8DCF each, into 5D04-5D06; 5D07-5D08 by 078E19), the EEPROM by bank 2F's 600C (5D09), each printed OK or
 # BAD (078BDC-078C1B, LBSR $8E7F each), the sums of the program's chips against rom_13c_sum ... rom_17c_sum (078C22-
 # 078D0C), the Z80's check (078D23 "LBSR $8EB0": its ROM 6G with its sum, its RAM 7G), a wait (078D6D-078D80), then a
 # restart when anything was bad (078D82 "TST $5D02")
 078B1C  func  ram_rom_check
-comment ram_rom_check The RAM ROM CHECK screen: tests the sprite, tile and palette RAMs and the EEPROM, adds up the program's four chips and checks them against their sums, asks the Z80 to check its ROM and RAM, prints OK or BAD by each chip and each sum, waits a while and restarts the game when anything was bad.
+comment ram_rom_check The RAM ROM CHECK screen: tests the sprites', the tiles' and the palette's memory and the EEPROM, adds up the program's four ROMs and checks them against their sums, asks the sound program to check its ROM and RAM, prints OK or BAD by each one and each sum, waits a while and restarts the game when anything was bad.
 # 078D8C "LDA #$05; STA $1FC2" (the palette RAM in view), 078D92 "LDX #$0400" 15 x FFFF and 0000, 0420 16 x 001F
 078D8C  func  set_check_colours
 comment set_check_colours Sets the texts' colours for the RAM checks' screens: white (FFFF) at 0400, and red (001F) at 0420 for BAD.
@@ -3328,21 +3328,21 @@ comment add_fixed_bytes Starts the check's sum and adds U bytes from X (the fixe
 # 078E7F "ORB $5D02; STB $5D02", 078E8B "LDA #$04; STA $1FC2", 078E91 "LDX #$E41B" ("OK@" or, from 3 on, "BAD"), the
 # colour 40 (red) for BAD, 3 characters at U
 078E7F  func  print_check_result
-comment print_check_result Prints OK, or BAD in red when B is not 0 (and marks the check as failed), at the tile RAM's U.
+comment print_check_result Prints OK, or BAD in red when B is not 0 (and marks the check as failed), at the tile U.
 # 078EB0 "LDD #$F181; STD $1FC6; TST $1FC4", up to 2000 reads of 1FC7 until it echoes 81 (078EC3 "CMPB $1FC7"), then
 # "LDD $1FC6"; none: 8F00 (bit 7: no answer). The RAM ROM CHECK: bit 1 the ROM 6G bad, bit 0 the RAM 7G; the test
 # mode: bits 2 and 3 the sample ROMs
 078EB0  func  ask_sound_cpu_check
-comment ask_sound_cpu_check Asks the Z80 for its checks (command F181) and returns its answer in D, or 8F00 when it does not answer.
+comment ask_sound_cpu_check Asks the sound program for its checks (command F181) and returns its answer in D, or 8F00 when it does not answer.
 # 078ED2 "LDD #$F383; JSR $8F30", "LDD #$F282; JSR $8F30": two answers, the sum's high and low bytes
 078ED2  func  read_sound_rom_sum
-comment read_sound_rom_sum Asks the Z80 for the sum of its ROM (commands F383 and F282) and returns it in D.
+comment read_sound_rom_sum Asks the sound program for the sum of its ROM (commands F383 and F282) and returns it in D.
 # 078F24 "LDD #$FF00; STD $1FC6; TST $1FC4" (before the boot's restart, and bank 2F's 05E3A7 as the test mode leaves)
 078F24  func  reset_sound
-comment reset_sound Sends the Z80 the command FF00, without waiting.
+comment reset_sound Sends the sound program the command FF00, without waiting.
 # 078F30 "STD $1FC6; TST $1FC4" (the Z80's IRQ), 078F38 "CMPB $1FC7; BNE" until it echoes B, "LDD $1FC6"
 078F30  func  send_sound_command_and_wait
-comment send_sound_command_and_wait Sends the Z80 the command in D and waits until it echoes the command's low byte; returns its answer in D.
+comment send_sound_command_and_wait Sends the sound program the command in D and waits until it echoes the command's low byte; returns its answer in D.
 
 # ======== the interrupts (system/interrupts) ========
 # the IRQ vector (FFF8: 8F43), at each VBLANK: 078F63-078F74 the coins' inputs of the last three frames, the coin
@@ -3352,8 +3352,8 @@ comment send_sound_command_and_wait Sends the Z80 the command in D and waits unt
 # the K052109's scrolls (0790B6-0790F0) and their copies (0790F4-07912D), the wait for the sprite DMA (079130 "LDA
 # <$56; BNE"), the game state's routine (07913A "LDA <$00; ASLA; LDX #$E42B; JSR [A,X]": 0 the test mode, 1 the
 # attract, 2 the game), 079143 "LBSR $C367" and 079146 "LBSR $9841" (the sprites)
-078F43  func  irq_handler
-comment irq_handler The IRQ's routine, at each frame: counts the coins and pulses the coin counters, enters the test mode when its switch is pressed, sends the Z80 one queued sound command, then reads the controls, sets the tile layers' scrolls, runs the palette jobs and the routine of the game's state (test mode, attract or game) and updates the sprites for the DMA.
+078F43  func  run_frame
+comment run_frame The game's own code of each frame: counts the coins and pulses the coin counters, enters the test mode when its switch is pressed, sends one queued sound command, then reads the controls, sets the tile layers' scrolls, runs the palette jobs and the routine of the game's state (test mode, attract or game) and updates the sprites the screen will take. A frame that comes with the last one's code unfinished only does the first part.
 # game state 0 (E42B's first): 079184 "LDX #$E431; LDA <$01; ASLA; JMP [A,X]": 0 07918D, 1 0791A2
 079184  func  test_mode
 comment test_mode The test mode's routine at each frame, by game_scene: its start, then bank 2F's test mode.
@@ -3365,8 +3365,8 @@ comment test_mode_start Starts the test mode: clears the tile layers, the scores
 comment test_mode_run Runs a frame of bank 2F's test mode.
 # the FIRQ vector (FFF6: 91B2), after the sprite DMA: 0791B2 "ORCC #$40", 0791B6-0791BE bit 2 of 1FC2 off (no more
 # FIRQ), 0791C6-0791CE bit 4 of the K053246's register 5 off, 0791D4 "CLR <$56"
-0791B2  func  firq_handler
-comment firq_handler The FIRQ's routine, once the sprite DMA is over: turns the FIRQ and the K053246's interrupt off and clears dma_pending, which lets the next frame's sprites be written.
+0791B2  func  sprites_taken
+comment sprites_taken Once the screen has taken the frame's sprites: clears sprites_pending, which lets the next frame's be written.
 
 # ======== the coins and the controls (system/inputs) ========
 # 0791D8 "LDB <$3D; ORB <$3E; COMB; ANDB <$3F; ANDB ,S" (the slot's bit A: in the input two frames ago, out in the
@@ -3380,16 +3380,16 @@ comment coin_inserted Whether a coin went through the coin slot whose bit is in 
 comment add_coin Counts a coin in the coin slot's record at U and gives the credits it is worth when enough coins are in: into the shared credits, or into the slot's own when each slot has its credits (the first credit of a slot may take more coins).
 # 079248 "LDA <$11; BNE" (the attract plays the demo's inputs instead)
 079248  func  read_controls
-comment read_controls Reads a player's controls from the port at U into its block at X, unless the attract runs.
+comment read_controls Reads the controls of a player (0 to 3) into their block at X, unless the attract runs.
 # 07924D "LDA ,X; STA #$01,X" (last frame's), 079252 "LDA ,U; COMA; STA ,X" (this frame's), "LDA #$01,X; ANDA ,X;
 # STA #$03,X" (held), "LDA #$01,X; COMA; ANDA ,X; STA #$02,X" (newly pressed)
 07924D  func  update_controls
-comment update_controls Updates a player's controls block at X from the port at U: this frame's, last frame's, the ones newly pressed and the ones held.
+comment update_controls Updates a player's controls block at X from their switches: this frame's, last frame's, the ones newly pressed and the ones held.
 
 # ======== the tile layers (video/clear) ========
 # 079269 "BSR $9270; BSR $9275; BSR $927A"
 079269  func  clear_tile_layers
-comment clear_tile_layers Clears the K052109's three layers.
+comment clear_tile_layers Clears the three tile layers.
 # 079270 "LDX #$0800; BRA $92CB": 400 words, the codes (2800-2FFF) 1010 (blank), the colours 0
 079270  func  clear_layer_a
 comment clear_layer_a Clears layer A: its tiles blank (10) and its colours 0.
@@ -3402,7 +3402,7 @@ comment clear_layer_b Clears layer B: its tiles blank (10) and its colours 0.
 comment clear_text_layer Clears the text layer's 36 visible columns of its 32 rows and puts tile 3F in the two columns at each side of them.
 # 0792DD-0792E7 "LDA <$0F; ORA #$02; STA $1FC2" (the sprite RAM at 2000), 0792ED "LDX #$2000; LDY #$1000", cleared
 0792DD  func  clear_sprites
-comment clear_sprites Clears the sprite RAM (2000-2FFF).
+comment clear_sprites Clears the sprites (2000-2FFF).
 
 # ======== the texts (video/text) ========
 # 079311 "STA <$E8" (the colour), "LDA <$0E; PUSHS A" (the bank kept), 07931C "ASLB; BCS $9346" (bit 7: erase),
@@ -3412,16 +3412,16 @@ comment print_game_text Prints the game's text number B in colour A, or erases i
 # 07936D "LDX ,U++" (the place in the tile RAM), "LDB ,U+; CMPB #$23" ('#' the end), "CMPB #$2F" ('/' a new place),
 # "SUBB #$30; STA #$-2000,X; STB ,X+" (the colour and the tile)
 07936D  func  print_text
-comment print_text Prints the text at U in colour A: an address in the tile RAM, the characters (each a tile, the character less 30), '/' and another address, a hash the end.
+comment print_text Prints the text at U in colour A: a tile's place, the characters (each a tile, the character less 30), '/' and another address, a hash the end.
 # 079384, the same with "CLR #$-2000,X; LDB #$10; STB ,X+"
 079384  func  erase_text
 comment erase_text Blanks the text at U where print_text put it.
 # 07945C "LDU #$E435" hex_digit_tiles, 079461 "ANDA #$F0" ... the high digit, the low one, the colour B
 07945C  func  print_hex_byte
-comment print_hex_byte Prints A as two hex digits at the tile RAM's X in colour B.
+comment print_hex_byte Prints A as two hex digits at the tile X in colour B.
 # 07947D "PUSHS B; LDB <$F0; BSR $945C; PULLS A; LDB <$F0; BSR $945C"
 07947D  func  print_hex_word
-comment print_hex_word Prints D as four hex digits at the tile RAM's X in the colour at 48F0.
+comment print_hex_word Prints D as four hex digits at the tile X in the colour at 48F0.
 
 # ======== the floor map (engine/floor) ========
 # 079495 "STA <$E9; CLR <$EA; STB <$ED; CLR <$EE", then 0794EB
@@ -3450,7 +3450,7 @@ comment next_random Steps the random number on: five times it plus 3711.
 # ======== the objects' slots (engine/objects) ========
 # 07955F "LDX #$4A40; LDU #$2000", 30 words cleared each, 079572 "STU #$-07,X" (its sprites' place), up to 56A0
 07955F  func  clear_objects
-comment clear_objects Clears the 33 objects, giving each its 8 sprites' place in the sprite RAM (2000 + 80 each).
+comment clear_objects Clears the 33 objects, giving each the place of its 8 sprites (2000 + 80 each).
 # 07957F "LDX #$4F80; LDA #$08", 079587 "LDA ,X; CMPA #$01; BNE" (flags 1: lending its sprites, left as it is),
 # 079597 "LDD #$59,X" kept
 07957F  func  clear_enemy_objects
@@ -3462,18 +3462,18 @@ comment clear_list_1_objects Clears the 10 objects of list 1 (5280), all but the
 # ======== the variables (system/reset) ========
 # 07960F "LDX #$4870", 90 bytes cleared, into 07961A
 07960F  func  reset_for_stage
-comment reset_for_stage Clears the stage's variables (4870-48FF), then the objects and the tile chip's variables.
+comment reset_for_stage Clears the stage's variables (4870-48FF), then the objects and the variables at 1840-18FF.
 # 07961A "LDA <$5F" (flipped or not: the K053246's offsets 1FA0/1FA2 and their copies), 07955F twice, the variables in
 # the tile chip's RAM (18E0-18FF, 1860-18DF, 1840-185F) and 3C00-3DFF (the palette jobs) cleared, 49D3 49DB 49E3 49EB
 07961A  func  reset_sprites_and_objects
-comment reset_sprites_and_objects Sets the sprite chip's offsets for the flip setting, clears the objects, the variables the game keeps in the tile chip's RAM (1840-18FF) and the palette jobs (3C00-3DFF), and a byte of each player's record.
+comment reset_sprites_and_objects Places the sprites for the flip setting, clears the objects, the variables at 1840-18FF and the palette jobs (3C00-3DFF), and a byte of each player's record.
 # 079692 "CLRD; STD $49D4; STD $49DC; STD $49E4; STD $49EC" (the scores), into 0796A3
 079692  func  reset_for_game
 comment reset_for_game Clears the four players' scores, then the game's variables.
 # 0796A3 "LDX #$4860" A0 bytes, 3840-386F, the players' records' bytes 6 (49D6 ...) and their continue countdowns (4A02-
 # 4A1B), into 07961A
 0796A3  func  reset_for_play
-comment reset_for_play Clears the game's variables (4860-48FF, 3840-386F, the players' countdowns), then the objects and the tile chip's variables.
+comment reset_for_play Clears the game's variables (4860-48FF, 3840-386F, the players' countdowns), then the objects and the variables at 1840-18FF.
 
 # ======== the scores (game/score) ========
 # 0796FF "LDU #$E445; ASLB; LEAU B,U" (score_additions), 079705 "LDA #$01,U; ADDA #$01,X; DAA; STA #$01,X", 07970F "LDA
@@ -3500,13 +3500,13 @@ comment check_skip After waiting A frames, whether a player in the game newly pr
 comment queue_job Puts the job A with its argument B in the main loop's queue (job 0, a screen clear, is counted until done).
 # 0797D3 "CMPD #$FFFF; BEQ", "TST <$11; BEQ $97ED; TST <$13; BNE $97ED" (in the attract only with the sound setting on)
 0797D3  func  queue_sound
-comment queue_sound Queues the sound command D for the Z80, unless it is FFFF or the attract runs with its sound off.
+comment queue_sound Queues the sound command D, unless it is FFFF or the attract runs with its sound off.
 # 0797E3 "TST <$11; BNE" (never in the attract)
 0797E3  func  queue_sound_unless_attract
-comment queue_sound_unless_attract Queues the sound command D for the Z80, unless it is FFFF or the attract runs.
+comment queue_sound_unless_attract Queues the sound command D, unless it is FFFF or the attract runs.
 # 0797ED "CMPD #$FFFF; BEQ", 0797F4 "LDX $4900; STD ,X++", 4904-493F round; the IRQ sends one a frame (079054)
 0797ED  func  queue_sound_always
-comment queue_sound_always Queues the sound command D for the Z80 unless it is FFFF.
+comment queue_sound_always Queues the sound command D unless it is FFFF.
 # job 0 (the job table E3FB's first): 079808 "LDX #$E56C; ASLB; JSR [B,X]", 07980E "CLR <$5D"
 079808  func  job_clear_screen
 comment job_clear_screen Job 0: clears the tile layers B names (0 all, 1 the text layer, 2 layer A, 3 layer B) and marks the clears done.
@@ -3543,14 +3543,14 @@ comment job_none Jobs 7 to 15: nothing.
 # 079841 "LDA <$79; BNE" (frozen), 079846 "LBSR $9ADD", the sprite RAM in view (07984B-07984E "ORA #$02"), then
 # 079873, 0798F5, 079A37
 079841  func  update_sprites
-comment update_sprites At each IRQ, unless the sprites are frozen: sets the step's sprite priority, then with the sprite RAM in view animates every object, moves them and their sprites and orders their sprites by depth.
+comment update_sprites At each frame, unless the sprites are frozen: sets the step's sprite priority, then animates every object, moves them and their sprites and orders their sprites by depth.
 # 079873 "LDX #$4A40", 32 objects: flags 0 079883 (its sprites cleared), 1 left alone, else 07987F "BSR $98BD"
 079873  func  animate_objects
 comment animate_objects Runs the animation of each object that is on and clears the sprites of those that are off.
 # 07988E "LDU #$59,X", 8 sprites "STD ,U" while on, 0798A5 "LDY #$-02,U" the object that lends more (cleared, its
 # flags 0) and its sprites
 07988E  func  clear_object_sprites
-comment clear_object_sprites Clears the object's sprites in the sprite RAM, and those of the objects that lent it more.
+comment clear_object_sprites Clears the object's sprites, and those of the objects that lent it more.
 # 0798BD "LDA #$05,X; BMI" (a new animation), "LDA #$06,X; BMI" (drawn at once), "ANDA #$40; BNE" (held), flags bit 4
 # (zoomed: every frame), "LDA #$08,X" the frame's time ("DEC #$08,X")
 0798BD  func  animate_object
@@ -3564,7 +3564,7 @@ comment move_objects Moves every object that is on by its x, y and z speeds and 
 # last (079A68 "LDD #$5E,Y", 079A6D "STX #$5E,Y"); then 079A7C-079AD7 the rows in order, each sprite's byte 1 a
 # count from 1 (0 for the objects whose flags are not negative)
 079A37  func  sort_objects_by_depth
-comment sort_objects_by_depth Orders the objects by their y, a row of the table at 3000 a line, and numbers their sprites in that order for the sprite chip.
+comment sort_objects_by_depth Orders the objects by their y, a row of the table at 3000 a line, and numbers their sprites in that order for the screen.
 # 079ADD "LDX #$E574; LDA <$03; LDA A,X; STA <$FA" (step_sprite_priorities)
 079ADD  func  set_step_sprite_priority
 comment set_step_sprite_priority Sets the sprites' default priority for the story's step.
@@ -3573,7 +3573,7 @@ comment set_step_sprite_priority Sets the sprites' default priority for the stor
 # again), 079B6D the frame (4 bytes: its sprites' count and flags, time, list), 079B90 the end (a jump to a frame or
 # another animation), 079BD5 "LBSR $9DE2", 079BDB-079BEC an object lent when it needs more than 8 sprites (079CBD)
 079AE9  func  draw_object
-comment draw_object Steps the object's animation and writes its frame's sprites (and its shadow's) in the sprite RAM at Y, borrowing another object's sprites when it needs more than 8.
+comment draw_object Steps the object's animation and writes its frame's sprites (and its shadow's) at Y, borrowing another object's sprites when it needs more than 8.
 # 079C02: for each sprite of the list at U: its code (bit 15: flipped the other way), the colour (from the list or
 # attributes' low nibble), its attributes, then its place from the object's (079C49-079C59), or zoomed (079CD4: the
 # zoom from 0A/0B, its offsets by zoom_steps of bank 1D); 8 a slot, then the next lent object's (#$-02,Y); the rest of
@@ -3745,14 +3745,14 @@ comment enemy_hurt_get_up After its time down, the knocked enemy gets up (animat
 480F  var  board_control  u8
 # the copy of 1FC0 (bits 0-1 the coin counters: 078FAB "ORA #$01", 078FD4 "ANDA #$FD"; bit 2 from the setting 59F9:
 # 078ACD; 30 the rest: 078AD4 "STA <$10")
-4810  var  board_output  u8
+4810  var  cabinet_outputs  u8
 # 1 while the attract runs (079E39 "LDA #$01; STA <$11", 079EAD "CLR <$11" as the game starts): the controls are the
 # demo's (079248 "LDA <$11; BNE"), the sounds only with the setting (0797D8 "TST <$11"), the test switch clears it
 # (07904B "STA <$11")
 4811  var  in_attract  u8
 # set while an IRQ's work runs (079088 "STA <$12" ... 079180 "CLR <$12"): another IRQ meanwhile only sends a sound
 # command (079074 "LDA <$12; BEQ")
-4812  var  irq_busy  u8
+4812  var  frame_busy  u8
 # the setting "sound in attract mode" (078A5C "LDA #$05,X; STA <$13"; 0797DD "TST <$13")
 4813  var  attract_sound  u8
 # the setting of the difficulty (078A56 "LDA #$03,X; STA <$14"; bank 20's rank_base by it: 040C65 "LDA <$14")
@@ -3806,7 +3806,7 @@ comment enemy_hurt_get_up After its time down, the knocked enemy gets up (animat
 4855  var  sprite_chip_control  u8
 # set when the frame's sprites are written (079135 "LDA #$01; STA <$56"), cleared by the FIRQ once the DMA took them
 # (0791D4 "CLR <$56"); the IRQ waits for it (079130 "LDA <$56; BNE"), the boot too (078814)
-4856  var  dma_pending  u8
+4856  var  sprites_pending  u8
 # the random number (079548 "LDD <$58" ... "ADDD #$3711; STD <$58"; read as a byte by the banks: "LDA <$58")
 4858  var  random_number  u8
 # the lives a player starts with: the setting 59F5 plus one (078A4F "LDA #$04,X; INCA; STA <$5A"; 07B76F "ADDA <$5A")
@@ -4430,7 +4430,7 @@ comment stage_6_setup Stage 6's setup: the gauges hidden, the screen and the sce
 comment stage_6_title Stage 6's title card, run by bank 13
 # 07AE2B "LDD #$0F8B", 07AE44 "LDA #$8A; STA <$75", 07AE6E "LDA #$03; STA $1C80", bank 12's 6015
 07AE1A  func  stage_6_begin
-comment stage_6_begin Stage 6's start: its palettes, scroll and music, map scene 8A on both layers, the K052109's 1C80 set to 3, bank 12's start, its spawns and objects, stage_players
+comment stage_6_begin Stage 6's start: its palettes, scroll and music, map scene 8A on both layers, layer A scrolled by lines, bank 12's start, its spawns and objects, stage_players
 # 07AE9D "LBSR $B5A9; BRA $AEDE" (bank 13's 6009)
 07AE9D  func  stage_6_opening
 comment stage_6_opening Stage 6's opening, its scene's routine, with bank 13's frame work
@@ -4445,7 +4445,7 @@ comment stage_6_exit Stage 6's players leaving
 comment stage_6_closing_scene Stage 6's closing scene (bank 12) until it clears scene_running
 # 07AEEE "LDA #$01; STA <$72", bank 12's 601E, 07AF02 "LDA <$72; BNE", "CLR $1C80", the sound stopped, "INC <$03"
 07AEEE  func  stage_6_end_phase
-comment stage_6_end_phase Stage 6's end (bank 12) until it clears scene_running; then the K052109's 1C80 cleared, the sound stopped and the next step
+comment stage_6_end_phase Stage 6's end (bank 12) until it clears scene_running; then layer A scrolled as a whole again, the sound stopped and the next step
 
 # ======== bonus stage 2 (step 12) ========
 # 07AF20 "CLR <$6A; LDX #$E785; LDA <$04; ASLA; JMP [A,X]": AF2C AF5A AF97 B00F B022 B039
@@ -4698,7 +4698,7 @@ comment request_palette_fade Takes a free palette job to darken (kind 4) or brig
 # kind 6: 07BBF6 "LBSR $BF39", palette RAM on, 07BC0E "LDX #$0C00; LDY #$0100; LDD #$FFFF" (0C00-0DFF white), the
 # K053251's priorities from the request's bits (07BC2E-07BC64), 07BC67 "LDA #$06; STA ,U", its frames at byte 2
 07BBF6  func  request_white_flash
-comment request_white_flash Takes a free palette job for a white flash: a palette bank turned white and the K053251's priorities that show it on the layers the request's bits name
+comment request_white_flash Takes a free palette job for a white flash: a palette bank turned white and the choice of palettes that shows it on the layers the request's bits name
 # kind 7: 07BC78 "STA <$E8; LBSR $BF39; BCS; LDA <$E8; STA #$01,U; LDA #$07; STA ,U"
 07BC78  func  request_palette_clear
 comment request_palette_clear Takes a free palette job to clear the palette ranges the request's bits name
@@ -4763,7 +4763,7 @@ comment find_free_palette_job Finds a free palette job among the 64; carry when 
 # 07BF51 palette RAM on, bank 2D, 07BF6D "STA <$E8", 07BF70 "LDB #$10", 07BF75 "LDD ,U++; STD ,X++" (16 colours a
 # palette), "DEC <$E8"
 07BF51  func  load_palettes
-comment load_palettes Copies palettes of 16 colours from bank 2D into the palette RAM
+comment load_palettes Copies palettes of 16 colours from bank 2D into the screen's
 # 07BF94 "LDD ,U; STD <$EA", a step off each of the colour's components still above 0 (07BF9D "ANDA #$F8" blue 08,
 # 07BFA6-07BFB6 green 40 (0x20 x 2 bits), 07BFB9 "ANDA #$1E" red 02 in E9), 07BFC8 "LDD <$EA; SUBD <$E8; STD ,U"
 07BF94  func  darken_colour
@@ -5001,7 +5001,7 @@ param players_touch u other object
 # #$04"); then 07C421 "LDX #$EC8D; ASLA; JSR [A,X]" and 07C44F "LDX #$EC95" (EC8D: C46D C489 C481 C46D, EC95: C477 C49A
 # C492 C477), each loop stops after one unless 4899 (07C431 "LDA <$99; BEQ")
 07C367  func  draw_scrolled_layer_edges
-comment draw_scrolled_layer_edges In the IRQ: marks a column of each tile layer to draw when its scroll x crossed 8 pixels since last frame, a row when its scroll y did (and the floor map's, from the floor layer), then draws the marked ones, one column and one row a frame unless draw_all_layer_edges is set.
+comment draw_scrolled_layer_edges At each frame: marks a column of each tile layer to draw when its scroll x crossed 8 pixels since last frame, a row when its scroll y did (and the floor map's, from the floor layer), then draws the marked ones, one column and one row a frame unless draw_all_layer_edges is set.
 # 07C46D "LDA <$A6; LBSR $C573; LBSR $C789"
 07C46D  func  draw_floor_map_column
 comment draw_floor_map_column Fills the floor map's column at the floor layer's scroll x from its map's blocks.
@@ -5033,25 +5033,25 @@ comment draw_layer_columns_with_floor_map Draws a number of columns of a tile la
 # bank, 07C536 "LDX ,U++" the place, 07C53A-07C546 width, height, colour, 07C552 "STB #$-2000,X", 07C55D "LDA #$01"
 # (blank tile), 07C566 "LDA #$40; SUBA <$F0; LEAX A,X" the next row; callers 07A978, 07A99B ("LDA #$80; LBSR $C51C")
 07C51C  func  draw_tile_picture
-comment draw_tile_picture Draws a picture of tiles (tile_pictures) into the tile RAM in its colour, or, with bit 7 of the number, blank tiles over its place.
+comment draw_tile_picture Draws a picture of tiles (tile_pictures) into the tiles in its colour, or, with bit 7 of the number, blank tiles over its place.
 # 07C576 "LDX #$EC9D; ASLA; LDX A,X" (layer_maps), 07C57C-07C59D U = tiles + row of the scroll y x 64 + column of
 # scroll x + x offset, 07C59F-07C5AF "LDY #$4000 ... STY <$FA" (the floor map's column), 07C5B2-07C5D7 the scene's area
 # (map_scenes by <$75, <$76) and its bank kept in 489E, 07C5E5 "LDY A,Y" the strip of the x, 07C5F5 "STY <$FC", 07C60A
 # the row of the y + offset_y2, 07C612-07C615 B = the tile column in the block (0-3)
 07C573  func  find_layer_column
-comment find_layer_column For a tile layer's column at its scroll x: its place in the tile RAM, the floor map's column, the map's cell at that x and the scroll y (the area's bank switched in and kept), and the tile's column in the block.
+comment find_layer_column For a tile layer's column at its scroll x: its tiles' place, the floor map's column, the map's cell at that x and the scroll y (the area's bank switched in and kept), and the tile's column in the block.
 # 07C618 the same for a row: 07C623-07C642 U = tiles + row of scroll y + offset_y x 64 + column of the scroll x, 07C67E
 # "LDX A,Y; STX <$FC; ADDA #$02; LDD A,Y; SUBD <$FC; SUBD #$0010; STD <$FC" (from the end of a strip's row to the next
 # strip's), 07C6B0-07C6BA B = the row in the block x 4
 07C618  func  find_layer_row
-comment find_layer_row For a tile layer's row at its scroll y: its place in the tile RAM, the floor map's row, the map's cell at that y and the scroll x (the area's bank switched in and kept), the step to the next strip, and the tile's row in the block.
+comment find_layer_row For a tile layer's row at its scroll y: its tiles' place, the floor map's row, the map's cell at that y and the scroll x (the area's bank switched in and kept), the step to the next strip, and the tile's row in the block.
 # 07C6C2 "LDB ,X++" (the block's colour, past its floor pattern), 07C6C4 "LEAX A,X", 4 x 07C6C6 "LDA ,X; STB
 # #$-2000,U; STA ,U; LEAX #$04,X; LEAU #$40,U"
 07C6BD  func  draw_block_column
-comment draw_block_column Draws a column of a map block's 4 x 4 tiles down the tile RAM, with the block's colour.
+comment draw_block_column Draws a column of a map block's 4 x 4 tiles down the tiles, with the block's colour.
 # 07C6DF "LDB ,X++; LEAX A,X", 4 x 07C6E3 "LDA ,X+; STB #$-2000,U; STA ,U+"
 07C6DA  func  draw_block_row
-comment draw_block_row Draws a row of a map block's 4 x 4 tiles across the tile RAM, with the block's colour.
+comment draw_block_row Draws a row of a map block's 4 x 4 tiles across the tiles, with the block's colour.
 # 07C6F1 "STA <$A1", 07C6F4 "LDB #$01,X; STB <$A2" (the block's floor pattern), 07C6FA "LDX #$F67C" + pattern x 16 + A,
 # 4 x 07C70F "LDB ,X; STB ,Y; LEAX #$04,X; LEAY #$40,Y"
 07C6F1  func  copy_block_floor_column
@@ -5064,15 +5064,15 @@ comment copy_block_floor_row Copies 4 cells of a map block's floor pattern acros
 # "LBSR $C6BD", 07C769-07C776 "LDD <$F8; ADDD #$0020; EORA <$F8; BITA #$01; BEQ; LEAU #$-0800,U" (the tile RAM's 32
 # rows), 07C780 "LEAY #$10,Y" (the map's next row)
 07C744  func  draw_map_column
-comment draw_map_column Draws a column of 8 map blocks (256 pixels) of tiles down the tile RAM from the map's cells, wrapping at the tile RAM's bottom.
+comment draw_map_column Draws a column of 8 map blocks (256 pixels) of tiles down the tiles from the map's cells, wrapping at the layer's bottom.
 # 07C789 "LDA <$0F; ORA #$02; STA <$0F; STA $1FC2" (the sprite RAM's view on) ... 07C7E3 "ANDA #$FC", 8 blocks:
 # 07C7B6 "LDY <$FA; LDA <$F1; LBSR $C6F1", 07C7CC "LEAY #$-0800,Y"
 07C789  func  fill_floor_map_column
-comment fill_floor_map_column Fills a column of the floor map from 8 map blocks' floor patterns (256 pixels), wrapping at its 32nd row, with the board's sprite RAM view switched in meanwhile.
+comment fill_floor_map_column Fills a column of the floor map from 8 map blocks' floor patterns (256 pixels), wrapping at its 32nd row.
 # 07C7F2 12 blocks: 07C807 "LDD ,Y++; ANDA #$03", 07C813 "LBSR $C6DA", 07C81F-07C826 "EORA <$F8; BITA #$02; BEQ;
 # LEAU #$-40,U" (the tile RAM's 64 columns), 07C82B-07C832 "BITA #$01; BEQ; LDD <$FC; LEAY D,Y" (the next strip)
 07C7F2  func  draw_map_row
-comment draw_map_row Draws a row of 12 map blocks of tiles across the tile RAM from the map's cells, wrapping at its right edge and going on into the next strip of the map.
+comment draw_map_row Draws a row of 12 map blocks of tiles across the tiles from the map's cells, wrapping at its right edge and going on into the next strip of the map.
 # 07C840 the sprite RAM's view on, 11 blocks: 07C86B "LDY <$FA; LDA <$F0; LBSR $C71F", 07C884 "LEAY #$-40,Y", 07C890
 # "LDD <$FC; LEAY D,Y"
 07C840  func  fill_floor_map_row
@@ -5090,7 +5090,7 @@ comment find_layer_b_block The address of one of layer B's map blocks (18 bytes 
 # 07C931 "LDY #$EF55" (layer_modes; from 80 "LDY #$EF63"), 07C947 "LDA ,Y+; STA $1D80", 07C94D "LDA ,Y+; STA $1F00"; also
 # from the vector 0786B0 and the stages' starts
 07C931  func  set_area_tile_banks
-comment set_area_tile_banks Sets the K052109's tile ROM banks for the map's scene and area (layer_modes).
+comment set_area_tile_banks Sets the pages the layers' tiles are of for the map's scene and area (layer_modes).
 
 # ======== the spawns ========
 
@@ -5112,7 +5112,7 @@ comment take_free_object_for_spawn Takes a free object in the list a spawn's fla
 # 07CA64-07CA78 the object cleared (0x30 words, "BSETW D,X,U") but its sprite RAM place (59-5A), 07CA7B "LDB #$04; STB
 # #$00,U; COMB"; 07CA88 "CLRB" none free; also the vectors 07867D and 07862F
 07CA54  func  take_free_object
-comment take_free_object Finds the first free object of an object list (0 enemies, 1, 2 child objects, 3 the stage's event), clears it but for its sprite RAM place and marks it taken (carry set); carry clear when the list is full.
+comment take_free_object Finds the first free object of an object list (0 enemies, 1, 2 child objects, 3 the stage's event), clears it but for its sprites' place and marks it taken (carry set); carry clear when the list is full.
 param take_free_object u slot object
 # from the vector 07862C (70 callers in the banks) and 07E1CD: 07CA8A "LDB #$05,Y; LBSR $CA54; BCC", 07CA92 "LDD #$06,Y;
 # STA #$30,U; STB #$01,U" (child_object's list, state, type)
@@ -6213,7 +6213,7 @@ comment bonus_show_player_portraits The bonuses: keeps the row of the players' p
 # 021213: field 42's wait, then the text at 43: 00 the end, '$' (24) moves the tile cursor (40) by the next word, '%' (25)
 # prints the number in A (02125F), else a letter (- 30) at the cursor
 021213  func  bonus_results_type_text
-comment bonus_results_type_text The bonuses' results: types a box's text one letter every 4 frames into the tile RAM ('$' moves, '%' prints the points).
+comment bonus_results_type_text The bonuses' results: types a box's text one letter every 4 frames into the tiles ('$' moves, '%' prints the points).
 # 02125F: up to 3 digits ("CMPA #$64", "CMPA #$0A") at F8 + 1
 02125F  func  bonus_results_print_number
 comment bonus_results_print_number The bonuses' results: writes the given number as up to three digits.
@@ -6574,12 +6574,12 @@ comment high_scores_end The attract's high score table: after the fade, clears t
 comment high_scores_print_entries The high score table: prints five entries, numbered from the given place: place, initials, score and the player's little animated face.
 # 022730: sprite_font_codes[A - 30] (high byte 78), then 022757
 022730  func  print_sprite_letter
-comment print_sprite_letter Puts a letter as a sprite of the given colour at the current place, into the next sprite of the sprite RAM.
+comment print_sprite_letter Puts a letter as a sprite of the given colour at the current place, into the next free sprite.
 022748  func  unused_print_sprite_code
 comment unused_print_sprite_code Unused: would put a sprite code taken from a table, colour 0F, into the next sprite.
 # 022757: the sprite RAM on, "ORA #$80; STA ,U", code, x, y, zoom 40 / 40, "LEAU #$10,U"
 022757  func  put_sprite
-comment put_sprite Writes a sprite straight into the sprite RAM: the code, the current place, the given colour, at normal size; then moves on to the next sprite.
+comment put_sprite Writes a sprite straight into the sprites: the code, the current place, the given colour, at normal size; then moves on to the next sprite.
 
 # the ending (scene 8E: 022809 "LDA #$8E; STA <$75"), its states by 18E0 through 76EA
 0227B5  file  scenes/ending    # the ending: the family, the staff roll and the fade
@@ -17156,7 +17156,7 @@ comment eeprom_test Writes every EEPROM address with its own number and reads it
 comment eeprom_reset_settings Writes the factory settings into the EEPROM
 # 05E009 "ORCC #$10", "LDA #$FB; STA $1D00", "LDX #$7580; LDA $5908; ASLA; JSR [A,X]" (0791A2)
 05E009  func  test_run_page
-comment test_run_page Runs the test mode's page with the FIRQ and the K052109's IRQ off
+comment test_run_page Runs the test mode's page
 # 05E00C "LBRA $6A68": the sum (6A91) against EEPROM 7E-7F (078B1C)
 05E00C  func  eeprom_verify
 comment eeprom_verify Checks the settings' sum against the one stored: B 0 good, 3 bad
@@ -17268,7 +17268,7 @@ comment test_options_open Prints the options page with every setting's value
 comment test_print_off_on Prints OFF or ON for B
 # page 9 (05E3A7 "LBSR $8659; LDX $FFFE; JMP ,X")
 05E3A7  func  test_exit
-comment test_exit Leaves the test mode: tells the sound CPU, then restarts at the reset vector
+comment test_exit Leaves the test mode: resets the sound, then starts the game again
 # page 10 (05E3B0): with start buttons 5A59 on page 0A; else the premium start's pages 14/15 or 13, then page 12
 05E3B0  func  test_coin_setting_page
 comment test_coin_setting_page The 8-1 COIN SETTING page: plain, or with the premium start's settings
@@ -17289,7 +17289,7 @@ comment test_difficulty_page The 8-3 DIFFICULTY page
 comment test_attract_sound_page The 8-4 SOUND IN ATTRACT MODE page
 # page 15 (05E413 "LDY #$5A5F; LDB #$0F", "STB $1E80")
 05E413  func  test_screen_flip_page
-comment test_screen_flip_page The 8-5 VIDEO SCREEN FLIP page, flipping the K052109 as it is chosen
+comment test_screen_flip_page The 8-5 VIDEO SCREEN FLIP page, turning the layers round as it is chosen
 # page 16 (05E420 "LDY #$5A61; LDB #$10")
 05E420  func  test_sound_output_page
 comment test_sound_output_page The 8-6 SOUND OUTPUT page (monaural or stereo)
@@ -17418,22 +17418,22 @@ comment eeprom_sum Adds up EEPROM 00-7D into the scratch word
 comment test_rom_check_step Runs the ROM check's step
 # 05EABA: 5A10-5A1F cleared, "LBSR $8605" (the sound CPU's answer, bit 7 in 5A1B), "LBSR $8608" (its ROM's sum)
 05EABA  func  test_rom_check_start
-comment test_rom_check_start Clears the check's variables and asks the sound CPU to sum its ROM
+comment test_rom_check_start Clears the check's variables and asks the sound program to sum its ROM
 # 05EADE: 1D80 10 and 1F00 32, then 54 and 76, "LBSR $6BE7" each, "STX A,U" at 5A12
 05EADE  func  test_rom_check_sum_tiles
-comment test_rom_check_sum_tiles Sums a quarter of the tile ROMs (both banks of the K052109)
+comment test_rom_check_sum_tiles Sums a quarter of the tile ROMs (eight of their pages at a time)
 # 05EB19: 5A12+5A14 and 5A16+5A18 through 6CFE
 05EB19  func  test_rom_check_tiles_result
 comment test_rom_check_tiles_result Checks the two tile ROMs' sums and prints them
 # 05EB48: "LDU #$7D74" (sprite_rom_read_banks), 8 x 6C6D, 6CFE
 05EB48  func  test_rom_check_sum_sprites
-comment test_rom_check_sum_sprites Sums one sprite ROM through the K053246 and checks it
+comment test_rom_check_sum_sprites Sums one sprite ROM and checks it
 # 05EB83 "LBSR $8611" (done?), "LBSR $860B" (6G's sum), "LDU #$251F", "ANDA #$04"
 05EB83  func  test_rom_check_6g
-comment test_rom_check_6g Prints the sound board's 6G result and sum the sound CPU reports
+comment test_rom_check_6g Prints the result of the sound ROM at 6G and the sum the sound program reports
 # 05EBBF "LBSR $860E" (7G's sum), "LDU #$259F", "ANDA #$08"
 05EBBF  func  test_rom_check_7g
-comment test_rom_check_7g Prints the sound board's 7G result and sum the sound CPU reports
+comment test_rom_check_7g Prints the result of the sound ROM at 7G and the sum the sound program reports
 05EBE6  func  test_rom_check_done
 comment test_rom_check_done The check's last step: nothing more
 # 05EBE7: 1FC0 bit 3 (the tile ROM readable), 40 banks (1E00) of 0800 reads at 2000 + 5A11
@@ -25145,7 +25145,7 @@ local name_entry_draw_picture 0224CC,0224D4 a colour
 local name_entry_draw_picture 0224DE b colour
 # 022569 "LDX #$1A00; ... STD ,X++": the layer's line scrolls, waved; 0225A4 "LDX #$2000", 0225B7 "STB #$0B,X; LEAX
 # #$10,X": each sprite's height
-local high_scores_wave_out 022569,022581 x line_scroll word_variable
+local high_scores_wave_out 022569,022581 x line word_variable
 local high_scores_wave_out 0225A4,0225BA x sprite sprite_entry
 local high_scores_wave_out 02257E b wave
 local high_scores_wave_out 0225B0,0225B5 b height
@@ -25844,7 +25844,7 @@ local load_palettes 07BF75 b colour_low
 # ---- system/interrupts.c ----
 # the coin counters' outputs, a bit each (078F91 "ANDA #$FE", 078FAB "ORA #$01", 078FD4 "ANDA #$FD", 078FEE "ORA #$02";
 # each "STA <$10; STA $1FC0")
-local irq_handler 078F91,078FAB,078FD4,078FEE a output
+local run_frame 078F91,078FAB,078FD4,078FEE a output
 # the coin slots' records counted into (079005 "LDU #$4817", 079012 "LDU #$481F", 079024 "LDU #$4827", 079031 "LDU
 # #$482F"; add_coin's slot)
 # the sound queue's place read (079054 "LDX $4902; CMPX $4900", 07905E "LDD ,X++; STD $1FC6", 07906D "LDX #$4904" back
@@ -25852,19 +25852,19 @@ local irq_handler 078F91,078FAB,078FD4,078FEE a output
 # the board's control byte, kept on the stack at the start (078F5B "LDA <$0F; PUSHS A") and put back (079079/079149
 # "PULLS A; STA <$0F; STA $1FC2"), with the tile ROM read and the palette RAM off (0790D2 "ANDA #$FC") and the FIRQ
 # on (079159 "ORA #$04"); the K053246's control with its interrupt on (079169 "ORA #$10; STA <$55; STA $1FA5")
-local irq_handler 079079,079149,0790D2,079159 a control
-local irq_handler 079169 a sprite_control
+local run_frame 079079,079149,0790D2,079159 a control
+local run_frame 079169 a sprite_control
 # the high bit of each layer's x scroll less 5A (0790B9 "SUBD #$005A", 0790BC "ANDA #$01", 0790BE "EXG A,B; STD
 # $1A00"; 0790E3 for layer B, "STD $3A00")
-local irq_handler 0790BC,0790E3 a scroll_x_high
+local run_frame 0790BC,0790E3 a scroll_x_high
 # U as the IRQ leaves it for the routine of the game's state (079141 "JSR [A,X]"): the last controls' port read
 # (0790AD "LDU #$1F93", player 4's, 0790B3 "LBSR $9248" read_controls), which nothing after changes; the routines
 # hand it on, and a palette request swaps it for its palette job
-local irq_handler 0790AD u controls_port
+local run_frame 0790AD u controls_source
 # the FIRQ: the board's control byte with the FIRQ off (0791B9 "ANDA #$FB; STA <$0F; STA $1FC2") and the K053246's with
 # its interrupt off (0791C9 "ANDA #$EF; STA <$55; STA $1FA5")
-local firq_handler 0791B9 a control
-local firq_handler 0791C9 a sprite_control
+local sprites_taken 0791B9 a control
+local sprites_taken 0791C9 a sprite_control
 # test_mode_start clears the test mode's variables 5900-59EF (079193 "LDX #$5900; LEAY ,X; CLR ,X+; LDU #$00EF; BMOVE
 # Y,X,U": each byte copied from the one before)
 local test_mode_start 079196,07919D y clear_from
@@ -26512,8 +26512,8 @@ local test_color_check_draw_ramp 05E163,05E16B x tiles
 # 4 ports (05E1AB "LDB #$04", 05E1FF "DBJNZ") of 6 bits (05E1BA "LDB #$06", 05E1C7 "DBJNZ"), each bit's 0 or 1 (05E1BE
 # "CLRB", 05E1C2 "INCB"; 05E1E1/05E1F4 "CLRB", 05E1E7/05E1F9 "INCB"), the tile RAM's place (05E1A8 "LDX #$22CC", 05E1B5
 # "LEAX #$09,X", 05E1C9/05E1EC "LEAX #$40,X", 05E1FD "PULLS B,X")
-local test_io_check_run 05E1B3,05E1BF a port_bits
-local test_io_check_run 05E1AB,05E1FF b ports_left
+local test_io_check_run 05E1B3,05E1BF a switches
+local test_io_check_run 05E1AB,05E1FF b players_left
 local test_io_check_run 05E1BA,05E1C7 b bits_left
 local test_io_check_run 05E1BE,05E1C2,05E1E1,05E1E7,05E1F4,05E1F9 b bit
 # 05E1A8 "LDX #$22CC", "LEAX #$09,X", "LEAX #$40,X": the rows of bits, handed to test_io_check_draw_bit (its three
@@ -26892,8 +26892,8 @@ scoped palette_job flash 01 flash_layers u8
 scoped palette_job flash 02 frames_left u8
 # the K053251's registers 9 and 10 while the flash shows, every other frame (07BC71 "LDD <$EA; STD #$03,U" from the
 # layer bits; 07BEA5 "LDA #$03,U; STA $1FB9", 07BEAC "LDA #$04,U; STA $1FBA")
-scoped palette_job flash 03 k053251_9 u8
-scoped palette_job flash 04 k053251_10 u8
+scoped palette_job flash 03 background_sprites_text u8
+scoped palette_job flash 04 layers_a_b u8
 # kind 7, a clearing: the palette_clears it clears, a bit each (request_palette_clear 07BC80 "LDA <$E8; STA #$01,U";
 # palette_job_clear 07BEFB "LDA #$01,U; STA <$F1", 07BF04 "ANDA #$01", 07BF1B "LSR <$F1")
 scoped palette_job clearing 01 ranges u8
@@ -27596,7 +27596,7 @@ local test_io_check_run 05E1BF t1 bits_before_shift
 local test_io_check_run 05E1C7 t1 bits_to_go
 local test_io_check_run 05E1E2 t2 coin_bits_before_shift
 local test_io_check_run 05E1FF t1 ports_to_go
-local test_io_check_run 05E1D1 a port_bits_left
+local test_io_check_run 05E1D1 a switches_left
 local test_io_check_run 05E1D1 b start_buttons_setting
 # test_io_check_draw_bit: the bit (0 or 1) rotated right through the carry three times into the colour's bit 5
 # (05E20A "RORB", 05E20B "RORB", 05E20C "RORB", 05E20D "STB #$-1FC0,X")
@@ -27768,7 +27768,7 @@ field player_input 03 held u8
 59F6  var  attract_sound_option  u8
 # 078A62 "LDA #$06,X; BNE" the screen flipped (1E80, the K053246's 1FA5 bits 0-1, flip_screen)
 59F7  var  screen_flip_option  u8
-# 078ACD "LDB #$08,X; BEQ", 078AD2 "ORA #$04": board_output's bit 2 (1FC0: MAME's simpsons.cpp, "bit 2 selects mono or
+# 078ACD "LDB #$08,X; BEQ", 078AD2 "ORA #$04": cabinet_outputs's bit 2 (1FC0: MAME's simpsons.cpp, "bit 2 selects mono or
 # stereo sound")
 59F9  var  sound_output_option  u8
 # 078AD7 "LDA #$09,X; STA <$3A" (first_credit_extra_coins: the coins more a slot's first credit takes)
@@ -27909,8 +27909,8 @@ local print_check_result 078EA9 t2 letters_left_was
 # the Z80's echo of the command, 078EC9 "LDD $1FC6" its answer
 local ask_sound_cpu_check 078EB7 t1 sound_irq_read
 local ask_sound_cpu_check 078EBE t2 wait_still_left
-local ask_sound_cpu_check 078EC3 t1 sound_echo
-local ask_sound_cpu_check 078EC9 t3 sound_answer
+local ask_sound_cpu_check 078EC3 t1 echoed
+local ask_sound_cpu_check 078EC9 t3 sound_reply
 # read_sound_rom_sum: the commands F383 and F282 and the Z80's answers (078ED2 "LDD #$F383", 078ED5 "JSR $8F30",
 # 078EDB "LDD #$F282", 078EDE "JSR $8F30")
 local read_sound_rom_sum 078ED5,078EDE d sound_exchange
@@ -27918,8 +27918,8 @@ local read_sound_rom_sum 078ED5,078EDE d sound_exchange
 local reset_sound 078F2B t1 sound_irq_read
 # send_sound_command_and_wait: 078F34 "TST $1FC4", 078F38 "CMPB $1FC7; BNE" the echo, 078F3E "LDD $1FC6" the answer
 local send_sound_command_and_wait 078F34 t1 sound_irq_read
-local send_sound_command_and_wait 078F38 t1 sound_echo
-local send_sound_command_and_wait 078F3E t3 sound_answer
+local send_sound_command_and_wait 078F38 t1 echoed
+local send_sound_command_and_wait 078F3E t3 sound_reply
 # done: system/boot.c
 
 # ---- system/eeprom.c ----
@@ -27999,43 +27999,43 @@ local update_controls 07925F t3 last_controls_2
 # done: system/inputs.c
 
 # ---- system/interrupts.c ----
-# irq_handler: the coin port (078F6F "LDA $1F80; COMA; STA <$3D"), the game's mode before the FIRQ's point (078F77
+# run_frame: the coin port (078F6F "LDA $1F80; COMA; STA <$3D"), the game's mode before the FIRQ's point (078F77
 # "LDA <$00; LBEQ"), the test switch (079037 "LDA $1F81; ANDA #$01")
-local irq_handler 078F6F t1 coin_port
-local irq_handler 078F77 t2 mode_before_firq
-local irq_handler 079037 t1 test_inputs
+local run_frame 078F6F t1 coin_port
+local run_frame 078F77 t2 mode_before_firq
+local run_frame 079037 t1 test_inputs
 # the coin slots' bits and coin_inserted's / add_coin's answers (079000 "LDA #$01; LBSR $91D8", 07900B "LDA #$02",
 # 07901D "LDA #$04", 07902A "LDA #$08"; 079008 ... "LBSR $91F7")
-local irq_handler 079000,07900D,07901F,07902C d coin_bit
+local run_frame 079000,07900D,07901F,07902C d coin_bit
 # the coin slots' records handed to add_coin (079005 "LDU #$4817", 079012 "LDU #$481F", 079024 "LDU #$4827", 079031
 # "LDU #$482F")
-local irq_handler 079005,079012,079024,079031 u slot coin_slot
+local run_frame 079005,079012,079024,079031 u slot coin_slot
 # the sound queue's command sent to the Z80 (07905E "LDD ,X++", 079060 "STD $1FC6", 079064 "TST $1FC4")
-local irq_handler 07905E t1 sound_slot_place queued_sound
-local irq_handler 07905E t4 sound_command
-local irq_handler 079064 t1 sound_irq_read
-local irq_handler 07908B t1 watchdog_read
+local run_frame 07905E t1 sound_slot_place queued_sound
+local run_frame 07905E t4 sound_command
+local run_frame 079064 t1 sound_irq_read
+local run_frame 07908B t1 watchdog_read
 # the players' controls (079095 "LDX #$4840", 07909E "LDX #$4844", 0790A7 "LDX #$4848", 0790B0 "LDX #$484C"; 079098
 # "LBSR $9248")
-local irq_handler 079095,07909E,0790A7,0790B0 x controls player_input
+local run_frame 079095,07909E,0790A7,0790B0 x controls player_input
 # the K052109's x scrolls of layers A and B: the layer's x (0790B6 "LDD <$BE", 0790DD "LDD <$CE"), less 5A (0790B9 /
 # 0790E0 "SUBD #$005A"), the bytes swapped for the chip (0790BE / 0790E5 "EXG A,B"; "STD $1A00" / "STD $3A00")
-local irq_handler 0790B6 t4 layer_a_x
-local irq_handler 0790B9 t2 layer_a_chip_x
-local irq_handler 0790BE t1 layer_a_x_swapped
-local irq_handler 0790DD t4 layer_b_x
-local irq_handler 0790E0 t2 layer_b_chip_x
-local irq_handler 0790E5 t1 layer_b_x_swapped
+local run_frame 0790B6 t4 layer_a_x
+local run_frame 0790B9 t2 layer_a_chip_x
+local run_frame 0790BE t1 layer_a_x_swapped
+local run_frame 0790DD t4 layer_b_x
+local run_frame 0790E0 t2 layer_b_chip_x
+local run_frame 0790E5 t1 layer_b_x_swapped
 # this frame's scrolls kept as last frame's (0790F4 "LDD <$BE; STD <$C1", 0790FA "LDD <$C5; STD <$C8", 079100 "LDD
 # <$CE; STD <$D1", 079106 "LDD <$D5; STD <$D8"), and the camera's and the cemetery's low bytes and fractions (079112
 # "LDD <$AD; STD <$B0", 07911E "LDD <$B3; STD <$B6", 07912A "LDD <$B9; STD <$BC")
-local irq_handler 0790F4 t4 kept_layer_a_x
-local irq_handler 0790FA t4 kept_layer_a_y
-local irq_handler 079100 t4 kept_layer_b_x
-local irq_handler 079106 t4 kept_layer_b_y
-local irq_handler 079112 t4 camera_x_low
-local irq_handler 07911E t4 camera_y_low
-local irq_handler 07912A t4 cemetery_scroll_low
+local run_frame 0790F4 t4 kept_layer_a_x
+local run_frame 0790FA t4 kept_layer_a_y
+local run_frame 079100 t4 kept_layer_b_x
+local run_frame 079106 t4 kept_layer_b_y
+local run_frame 079112 t4 camera_x_low
+local run_frame 07911E t4 camera_y_low
+local run_frame 07912A t4 cemetery_scroll_low
 # done: system/interrupts.c
 
 # ---- system/jobs.c ----
@@ -28073,7 +28073,7 @@ local clear_child_objects 079609 t2 objects_left_was
 local enemy_react_with_pits 07D694 t4 cemetery_position
 local enemy_react_with_pits 07D6A4,07D6A5 d floor_probe
 # sample_rom_check_answered: the Z80's echo (078F1D "LDB #$88", 078F1F "CMPB $1FC7")
-local sample_rom_check_answered 078F1F t1 sound_echo
+local sample_rom_check_answered 078F1F t1 echoed
 local sample_rom_check_answered 078F23 d sample_check_command
 # floor_at_scratch_offset: floor_cell_at's D, the cell in A (0794B5 "BSR $94EB")
 local floor_at_scratch_offset 0794B5 d cell
@@ -32581,7 +32581,7 @@ local stage_7_scene_new_object 024919,024920 u free_slot
 local stage_7_end_board 0249FA t2 riders_left
 local stage_7_end_take_off 024A8E t2 riders_left
 # 024A0B "LDX #$4D40; LDD #$0C,X; CMPD #$00E0" (the board's x), 024A16 "LDD #$19,X; ADDD #$0004; STD #$19,X"
-local stage_7_end_take_off 024A0E t5 board_x
+local stage_7_end_take_off 024A0E t5 skater_x
 local stage_7_end_take_off 024A19 t2 new_z_speed
 # 024A2C "LBSR $6AEB" (stage_7_end_zoom_riders: X past the riders), then 024A38 "LBSR $7388" (scene_put_placement)
 local stage_7_end_take_off 024A2C,024A33,024AAD x default_object
@@ -33828,9 +33828,9 @@ scoped global dream_wave 18F1 dream_wave_unread_word u16
 18FC  var  maggie_rescuer  u8
 
 # ============================================================================================ the K052109's registers
-# layer A's y scroll: 0790C9 "STB $180C" (irq_handler: layer_a_scroll_y less 10), 0788B9 (boot: 0)
+# layer A's y scroll: 0790C9 "STB $180C" (run_frame: layer_a_scroll_y less 10), 0788B9 (boot: 0)
 180C  io  tile_chip_layer_a_y  u8
-# layer A's x scroll, a line's from here when line scroll is on: 0790C0 "STD $1A00" (irq_handler: layer_a_scroll_x less
+# layer A's x scroll, a line's from here when line scroll is on: 0790C0 "STD $1A00" (run_frame: layer_a_scroll_x less
 # 5A, its high bit in the second byte), 0788B1 (boot); the line scrolls drawn from it (022569, 025423, 0254C7, 025537
 # "LDX #$1A00": the high score table's wave, the dream's wave)
 1A00  io  tile_chip_layer_a_x  u16
@@ -33839,7 +33839,7 @@ scoped global dream_wave 18F1 dream_wave_unread_word u16
 # 07A3D1, 07ADC4, 07AE03, 07AF07, 07AF2C, 07B4C4, 0225D6, 0254B6
 1C80  io  tile_chip_scroll_control  u8
 # the K052109's interrupt control (bit 2 the IRQ: cleared to acknowledge or keep it off): 078F49 "LDA #$FB; STA $1D00",
-# 078F55 "LDA #$FF; STA $1D00" (irq_handler), 0786DA/0789B6 (boot), 05E01E/05E034 (test_run_page), 05EBED/05EC54,
+# 078F55 "LDA #$FF; STA $1D00" (run_frame), 0786DA/0789B6 (boot), 05E01E/05E034 (test_run_page), 05EBED/05EC54,
 # 05EC76/05ECE5 (the ROM sums)
 1D00  io  tile_chip_irq_control  u8
 # the K052109's tile ROM banks 0 and 1: 07C949 "STA $1D80" (set_area_tile_banks, layer_modes' tile_banks_01), 0786F2
@@ -33854,20 +33854,20 @@ scoped global dream_wave 18F1 dream_wave_unread_word u16
 # the K052109's tile ROM banks 2 and 3: 07C94F "STA $1F00" (set_area_tile_banks), 0786F6 (boot, 32), 05EAEC/05EAFF/
 # 05EB3B (the ROM check: 32, 76, 32)
 1F00  io  tile_chip_banks_2_3  u8
-# layer B's y scroll: 0790F0 "STB $380C" (irq_handler: layer_b_scroll_y less 10), 0788BD (boot: 0)
+# layer B's y scroll: 0790F0 "STB $380C" (run_frame: layer_b_scroll_y less 10), 0788BD (boot: 0)
 380C  io  tile_chip_layer_b_y  u8
-# layer B's x scroll: 0790E7 "STD $3A00" (irq_handler: layer_b_scroll_x less 5A, its high bit in the second byte),
+# layer B's x scroll: 0790E7 "STD $3A00" (run_frame: layer_b_scroll_x less 5A, its high bit in the second byte),
 # 0788B5 (boot)
 3A00  io  tile_chip_layer_b_x  u16
 
 # ============================================================================================ the board's ports
-# the coins (inverted): 078F6F "LDA $1F80; COMA; STA <$3D" (irq_handler: coin_inputs)
+# the coins (inverted): 078F6F "LDA $1F80; COMA; STA <$3D" (run_frame: coin_inputs)
 1F80  io  coin_switch_port  u8
-# the test switch (bit 0, 0 pressed) and the EEPROM (bit 4 its data, bit 5 ready): 079037 "LDA $1F81" (irq_handler: the
+# the test switch (bit 0, 0 pressed) and the EEPROM (bit 4 its data, bit 5 ready): 079037 "LDA $1F81" (run_frame: the
 # test mode), 078819/07887C (boot: the test switch held resets the EEPROM), 05E998 "LDA $1F81; ANDA #$20"
 # (eeprom_wait_ready), 05E9C6 (eeprom_receive_data)
 1F81  io  test_eeprom_port  u8
-# the players' controls: 079092/07909B/0790A4/0790AD "LDU #$1F90" ... "#$1F93" (irq_handler: read_controls for each of
+# the players' controls: 079092/07909B/0790A4/0790AD "LDU #$1F90" ... "#$1F93" (run_frame: read_controls for each of
 # the four), 05E50C "LDA $1F90" (test_menu_update), 05E1A5 "LDY #$1F90" (the I/O check). 1F91-1F93 only as those
 # constants (interrupts.c's "port = 0x1F91u"), named with the first
 1F90  io  player_1_input_port  u8
@@ -33875,25 +33875,25 @@ scoped global dream_wave 18F1 dream_wave_unread_word u16
 1F92  io  player_3_input_port  u8
 1F93  io  player_4_input_port  u8
 # the board's outputs (bits 0-1 the coin counters, bit 3 the tile ROM read through the K052109, bit 5 cleared while
-# the sprite ROM is read), a copy in board_output (4810): 078F96/078FB0/078FD9/078FF3 "STA $1FC0" (irq_handler: the
+# the sprite ROM is read), a copy in cabinet_outputs (4810): 078F96/078FB0/078FD9/078FF3 "STA $1FC0" (run_frame: the
 # coin counters' pulses), 0786EB (boot, 30), 07896E (boot), 05EC25/05EC42 and 05EC96/05ECDB (the ROM sums)
 1FC0  io  board_output_register  u8
 # the board's control (bit 0 the palette RAM at 0000, bit 1 the sprite RAM at 2000, bit 2 the FIRQ, bits 3/4/7 the
-# EEPROM's CS/CLK/DI), a copy in board_control (480F): 0787FF "STA <$0F" with each "STA $1FC2" (86 of them: irq_handler
+# EEPROM's CS/CLK/DI), a copy in board_control (480F): 0787FF "STA <$0F" with each "STA $1FC2" (86 of them: run_frame
 # 07907E-07915E, the floor and tile writers 02B2CC-02D265, the EEPROM 05E90F-05E9E7, boot 0786DF-07899A ...)
 1FC2  io  board_control_register  u8
-# reading it interrupts the Z80: "TST $1FC4" after each command written to 1FC6, 079064 (irq_handler: the sound queue),
+# reading it interrupts the Z80: "TST $1FC4" after each command written to 1FC6, 079064 (run_frame: the sound queue),
 # 078703 (boot), 078EB7 (ask_sound_cpu_check), 078F18, 078F2B (reset_sound), 078F34 (send_sound_command_and_wait),
 # start_sample_rom_check
 1FC4  io  sound_irq_port  u8
-# the K053260's ports to and from the Z80, a word: written the command, 079060 "STD $1FC6" (irq_handler: the sound
+# the K053260's ports to and from the Z80, a word: written the command, 079060 "STD $1FC6" (run_frame: the sound
 # queue's next), 0786FF (boot, 0000), 078EB3 (F181), 078F27 (FF00), 078F30 (send_sound_command_and_wait), FE88; read
 # the Z80's answer, 078EC9 / 078F3E "LDD $1FC6"
 1FC6  io  sound_command_port  u16
 # the second port read alone, the Z80's echo of the command's low byte once it has taken it: 078EC3 / 078F1F / 078F38
 # "CMPB $1FC7" (ask_sound_cpu_check, send_sound_command_and_wait), sample_rom_check_answered (88)
 1FC7  io  sound_echo_port  u8
-# the watchdog, kicked by reading it: "TST $1FCA" in irq_handler, boot's loops (07876D-078972), ram_rom_check,
+# the watchdog, kicked by reading it: "TST $1FCA" in run_frame, boot's loops (07876D-078972), ram_rom_check,
 # test_ram_words, test_ram_bytes, 05E9F2 (eeprom_delay), 05EC29 / 05ECCA (the ROM sums)
 1FCA  io  watchdog_port  u8
 
@@ -33904,7 +33904,7 @@ scoped global dream_wave 18F1 dream_wave_unread_word u16
 1FA0  io  sprite_chip_scroll_x  u16
 1FA2  io  sprite_chip_scroll_y  u16
 # the K053246's control (register 5: bit 4 the sprite DMA and its FIRQ), a copy in sprite_chip_control (4855):
-# 07916E "STA $1FA5" (irq_handler), 0791CE (firq_handler), 07880B/0788A9/0789AA (boot), 078A77/078AA6
+# 07916E "STA $1FA5" (run_frame), 0791CE (sprites_taken), 07880B/0788A9/0789AA (boot), 078A77/078AA6
 # (apply_settings), 05EB52/05EB8D (the ROM check)
 1FA5  io  sprite_chip_control_register  u8
 # the address of the sprite ROM read back (registers 6, 7 and 4: MAME's k053246_r, (6 << 17) | (7 << 9) | (4 << 1)):
@@ -33942,17 +33942,18 @@ scoped global dream_wave 18F1 dream_wave_unread_word u16
 # the name entry's state: 02200F "LDX #$7510", 022022 "LDA $3840; JMP [A,X]" (name_entry by it), 02220D / 0222AA "INC
 # $3840" (name_entry_set_up, name_entry_type_initials); cleared with 3840-386F by boot and reset_for_play (0796AE "LDX
 # #$3840")
-3840  io  name_entry_state  u8
+3840  var  name_entry_state  u8
 # each player's entry, 4 bytes from here (its place, bit 7 when done; its sprites): 02203A "LDU #$3842", 022073/
 # 022255/022267 "LDX #$3842; ... LEAX #$04,X" (high_scores.c's "entry = 0x3842u")
-3842  io  name_entry_records  u8
+3842  var  name_entry_records[16]  u8
 # the name entry's frames: 022209 "STD $385E" (0000, name_entry_set_up), 022212 "LDD $385E; ADDD #$0001; STD $385E;
 # CMPD #$0700" (time up; 06C0 the sound stopped), 0222A6 (0000 again), 0222B0/0222B7 (name_entry_linger, up to 0100)
-385E  io  name_entry_time  u16
+# their initials, 3 bytes each: 0221AD "LDX #$3852" (name_entry_set_up)
+3852  var  name_entry_initials[12]  u8
+385E  var  name_entry_time  u16
 # the players ranked best first, 2 bytes each (the player, its place): 02231D-022336 name_entry_rank_players "CLR $3860;
-# LDA #$01; STA $3862 ..." then sorted (022309 "LDU #$3860"), 022037/0222CD "LDX #$3860" (each in turn). 3862, 3864 and
-# 3866 are its next entries (one write each there: left unnamed, an io line has no array)
-3860  io  name_entry_ranking  u8
+# LDA #$01; STA $3862 ..." then sorted (022309 "LDU #$3860"), 022037/0222CD "LDX #$3860" (each in turn)
+3860  var  name_entry_ranking[8]  u8
 # the 64 palette jobs, 8 bytes each (palette_job): 07BF39 "LDU #$3C00" (find_free_palette_job), 07BC8B "LDU #$3C00"
 # (run_palette_jobs), cleared from here by 024DE3/07B47C/0787C4/079676 "LDX #$3C00; ... CLR ,X+; BMOVE" (the census's
 # four io_write8(0x3C00u, 0u) are those clears' first bytes)
@@ -34409,7 +34410,7 @@ flag check_work_ram z work_ram_good
 
 # --- src/system/inputs.c ---
 # coin_inserted: 0791F1 "COMA" after the coin's sound (0791E8 "LDD #$4002; LBSR $97ED") and 0791EE "INC <$51"
-# (coins_inserted), 0791F4 "CLRA" when no coin of the slot was released; irq_handler: "if (carry)" add_coin
+# (coins_inserted), 0791F4 "CLRA" when no coin of the slot was released; run_frame: "if (carry)" add_coin
 flag coin_inserted cy coin_dropped
 # done: src/system/inputs.c
 # done: src/system/interrupts.c
@@ -35340,7 +35341,7 @@ local test_color_check_draw_ramp 05E14F s1 kept_colour
 # B,X"; B the ports still to show (05E1AB "LDB #$04", 05E1FF "DBJNZ"), read at 05E1DA "LDB #$01,S; CMPB #$02"
 local test_io_check_run 05E1B8 s2 row_place_high
 local test_io_check_run 05E1B8 s1 row_place_low
-local test_io_check_run 05E1B8 s3 ports_remaining
+local test_io_check_run 05E1B8 s3 players_remaining
 # s4: 05E1BC "PUSHS B" (the bits still to show, 05E1BA "LDB #$06", 05E1C5 "PULLS B; DBJNZ"), 05E1CC "PUSHS Y" (the
 # next port's place, low byte, over test_read_setting) and 05E1D6 "PUSHS B" (the start buttons setting it read, 05E1EF
 # "PULLS B; TSTB"); s5: the port place's high byte
@@ -36597,33 +36598,33 @@ window cemetery_obstacle_raise_floor 0 160 X_BETWEEN PAST_LEFT(0x40) PAST_RIGHT(
 # ======================================================================================================
 # 1. U handed down the attract and the game-mode chains: the last controls port the IRQ read
 # ======================================================================================================
-# 0790AD "LDU #$1F93", 0790B3 "LBSR $9248" (read_controls): irq_handler leaves U = the last controls port and calls
-# attract(controls_port) / game_mode_frame(controls_port) / test_mode(controls_port, d) (interrupts.c 208-214;
-# symbols.txt `local irq_handler 0790AD u controls_port`, whose comment says the routines hand it on). Every function below
+# 0790AD "LDU #$1F93", 0790B3 "LBSR $9248" (read_controls): run_frame leaves U = the last controls port and calls
+# attract(controls_source) / game_mode_frame(controls_source) / test_mode(controls_source, d) (interrupts.c 208-214;
+# symbols.txt `local run_frame 0790AD u controls_source`, whose comment says the routines hand it on). Every function below
 # only hands it to the next state (demo.c 25-92 attract_title(u), attract_warning(u)...; game.c 30-110 game_start_phase(u),
 # step_stage_1(u)...); none reads it.
-param attract u controls_port
-param attract_demo u controls_port
-param attract_high_scores u controls_port
-param attract_opening u controls_port
-param attract_opening_end u controls_port
-param attract_bart u controls_port
-param attract_homer u controls_port
-param attract_lisa u controls_port
-param attract_marge u controls_port
-param attract_leap u controls_port
-param attract_last_screen u controls_port
-param attract_opening_scene u controls_port
-param attract_opening_run u controls_port
-param attract_title u controls_port
-param attract_coin_title u controls_port
-param attract_warning u controls_port
-param game_mode_frame u controls_port
-param game_start_phase u controls_port
-param game_run_step u controls_port
-param game_over_phase u controls_port
-param name_entry_phase u controls_port
-param step_portraits u controls_port
+param attract u controls_source
+param attract_demo u controls_source
+param attract_high_scores u controls_source
+param attract_opening u controls_source
+param attract_opening_end u controls_source
+param attract_bart u controls_source
+param attract_homer u controls_source
+param attract_lisa u controls_source
+param attract_marge u controls_source
+param attract_leap u controls_source
+param attract_last_screen u controls_source
+param attract_opening_scene u controls_source
+param attract_opening_run u controls_source
+param attract_title u controls_source
+param attract_coin_title u controls_source
+param attract_warning u controls_source
+param game_mode_frame u controls_source
+param game_start_phase u controls_source
+param game_run_step u controls_source
+param game_over_phase u controls_source
+param name_entry_phase u controls_source
+param step_portraits u controls_source
 # game_phase_check is different: continue.c 20 "u = update_players(); game_phase_check(u);" and update_players leaves U = the
 # coin slot record (07B70D "LDU #$4817", 07B724 "LEAU #$08,U"; players.c 585 "slot = slot_credits_ADDRESS",
 # 594 "player_out(player, slot)"); game_phase_check hands it on to player_out / player_join / continue_screen(u)
@@ -36812,10 +36813,10 @@ flag bonus_1_put_players cy players_left
 flag bonus_reward_winners cy health_below_full
 # params_2.txt -- proposals for regs_2.txt (register-named parameters), as symbols.txt lines.
 # Conventions found while tracing (shared by many lines below):
-#  * u in the game's step/scene routines is "controls_port": irq_handler (0790AD "LDU #$1F93", then "LBSR $9248") leaves
-#    the last controls port in U and game_mode_frame(controls_port) hands it on untouched through game_run_step, the
-#    step_* routines, the scene routines and stage_scroll (symbols.txt already says so at "local irq_handler 0790AD u
-#    controls_port"; a palette request swaps it for its palette job, a clear_objects leaves a sprite place there).
+#  * u in the game's step/scene routines is "controls_source": run_frame (0790AD "LDU #$1F93", then "LBSR $9248") leaves
+#    the last controls port in U and game_mode_frame(controls_source) hands it on untouched through game_run_step, the
+#    step_* routines, the scene routines and stage_scroll (symbols.txt already says so at "local run_frame 0790AD u
+#    controls_source"; a palette request swaps it for its palette job, a clear_objects leaves a sprite place there).
 #  * x of the (p_x, p_u) scene routines is the scene dispatcher's table: stage_end_jump_away (jump_steps) and
 #    stage_7_scene ("stage_7_scene_lift(&scene_steps, &u)") pass it in X: "scene_steps".
 # ---- objects: u is the handler table the object's dispatcher loaded and hands on ----
@@ -36873,38 +36874,38 @@ param player_attack_walking y spark_height
 param player_attack_move y spark_height
 param player_jump_attack y spark_height
 param player_ground_attack y spark_height
-# ---- the game's steps and scenes: u = controls_port ----
-param portraits_run u controls_port
-param portraits_wait u controls_port
+# ---- the game's steps and scenes: u = controls_source ----
+param portraits_run u controls_source
+param portraits_wait u controls_source
 param game_start_portraits u palette_job palette_job
-param ending u controls_port
-param ending_fade_start u controls_port
-param ending_staff_roll u controls_port
-param step_ending u controls_port
-param ending_run u controls_port
-param step_bonus_1 u controls_port
-param step_bonus_2 u controls_port
-param bonus_2_end_phase u controls_port
-param step_stage_1 u controls_port
-param stage_1_title u controls_port
-param stage_1_end_phase u controls_port
-param step_stage_2 u controls_port
-param stage_2_title u controls_port
-param stage_1_end u controls_port
-param stage_2_end u controls_port
-param stage_5_end u controls_port
-param post_bonus_2_scene u controls_port
-param stage_7_scene u controls_port
-param stage_7_end u controls_port
-param stage_8_end u controls_port
-param stage_8_start u controls_port
-param stage_6_end u controls_port
-param stage_6_wake u controls_port
-param stage_6_end_effect u controls_port
-param story_1 u controls_port
-param story_1_rise u controls_port
-param story_1_pan u controls_port
-param story_1_end u controls_port
+param ending u controls_source
+param ending_fade_start u controls_source
+param ending_staff_roll u controls_source
+param step_ending u controls_source
+param ending_run u controls_source
+param step_bonus_1 u controls_source
+param step_bonus_2 u controls_source
+param bonus_2_end_phase u controls_source
+param step_stage_1 u controls_source
+param stage_1_title u controls_source
+param stage_1_end_phase u controls_source
+param step_stage_2 u controls_source
+param stage_2_title u controls_source
+param stage_1_end u controls_source
+param stage_2_end u controls_source
+param stage_5_end u controls_source
+param post_bonus_2_scene u controls_source
+param stage_7_scene u controls_source
+param stage_7_end u controls_source
+param stage_8_end u controls_source
+param stage_8_start u controls_source
+param stage_6_end u controls_source
+param stage_6_wake u controls_source
+param stage_6_end_effect u controls_source
+param story_1 u controls_source
+param story_1_rise u controls_source
+param story_1_pan u controls_source
+param story_1_end u controls_source
 # story_1 loads "scene_steps = story_1_states_ADDRESS" and gives it in X to the routines that go on in it
 param story_1_redraw x scene_steps
 param story_1_pan_right x scene_steps
@@ -36912,65 +36913,65 @@ param story_1_pan_wait x scene_steps
 param story_1_finish x scene_steps
 # scroll.c: stage_scroll(u) -> screen_shake(u) -> screen_shake_by_kind / screen_shake_advance, and cemetery_scroll_update(u); they
 # return it unchanged on every path but screen_shake_advance, which leaves screen_shake_lengths there (a leftover)
-param stage_scroll u controls_port
-param cemetery_scroll_update u controls_port
-param screen_shake u controls_port
-param screen_shake_by_kind u controls_port
-param screen_shake_advance u controls_port
+param stage_scroll u controls_source
+param cemetery_scroll_update u controls_source
+param screen_shake u controls_source
+param screen_shake_by_kind u controls_source
+param screen_shake_advance u controls_source
 # stage.c: stage_play_frame / stage_players_exit end with "u = update_players()" (07B729: it leaves the last coin slot in U;
 # symbols "local update_players 07B70D,07B724 u slot coin_slot"; game_phase_check hands it on)
 param stage_play_frame u coin_slot
 param stage_players_exit u coin_slot
 # ---- scene routines called through the scene dispatchers with X and U (stage_end_jump_away, stage_7_scene, stage_8_*) ----
-param stage_7_scene_lift u controls_port
+param stage_7_scene_lift u controls_source
 param stage_7_end_set_up x scene_steps
-param stage_7_end_set_up u controls_port
+param stage_7_end_set_up u controls_source
 param stage_7_end_show x scene_steps
-param stage_7_end_show u controls_port
+param stage_7_end_show u controls_source
 param stage_7_end_slow_down x scene_steps
-param stage_7_end_slow_down u controls_port
+param stage_7_end_slow_down u controls_source
 param stage_7_end_finish x scene_steps
-param stage_7_end_finish u controls_port
+param stage_7_end_finish u controls_source
 param stage_8_start_set_up x scene_steps
-param stage_8_start_set_up u controls_port
-param stage_8_start_show u controls_port
+param stage_8_start_set_up u controls_source
+param stage_8_start_show u controls_source
 param stage_8_start_wait_end x scene_steps
 param stage_8_start_finish x scene_steps
-param stage_8_start_finish u controls_port
+param stage_8_start_finish u controls_source
 param stage_8_end_set_up x scene_steps
-param stage_8_end_set_up u controls_port
-param stage_8_end_show u controls_port
+param stage_8_end_set_up u controls_source
+param stage_8_end_show u controls_source
 param stage_8_end_switch_view x scene_steps
-param stage_8_end_switch_view u controls_port
-param stage_8_end_show_kind_13 u controls_port
-param stage_8_end_reunion u controls_port
+param stage_8_end_switch_view u controls_source
+param stage_8_end_show_kind_13 u controls_source
+param stage_8_end_reunion u controls_source
 param stage_8_end_finish x scene_steps
-param stage_8_end_finish u controls_port
+param stage_8_end_finish u controls_source
 param scene_clear x scene_steps
-param scene_clear u controls_port
-param stage_2_end_set_up u controls_port
-param stage_end_jump_away u controls_port
+param scene_clear u controls_source
+param stage_2_end_set_up u controls_source
+param stage_end_jump_away u controls_source
 # stage_ends.c stage_end_put_jumpers: "jumper = scene_put_placement(x, record_number)" (scene_put_placement's x is default_object)
 param stage_end_put_jumpers x default_object object
-param stage_end_jumper_wait u controls_port
+param stage_end_jumper_wait u controls_source
 param stage_2_end_show_area_3 x scene_steps
-param stage_2_end_show_area_3 u controls_port
+param stage_2_end_show_area_3 u controls_source
 param scene_end x scene_steps
-param scene_end u controls_port
-param stage_5_end_set_up u controls_port
+param scene_end u controls_source
+param stage_5_end_set_up u controls_source
 param stage_5_end_show_players x scene_steps
-param stage_5_end_show_players u controls_port
-param stage_end_show_players u controls_port
+param stage_5_end_show_players u controls_source
+param stage_end_show_players u controls_source
 param stage_5_end_finish x scene_steps
 param stage_6_wake_set_up x scene_steps
-param stage_6_wake_set_up u controls_port
+param stage_6_wake_set_up u controls_source
 param stage_6_wake_show_players x scene_steps
-param stage_6_wake_show_players u controls_port
-param stage_6_wake_wave u controls_port
+param stage_6_wake_show_players u controls_source
+param stage_6_wake_wave u controls_source
 param post_bonus_2_scene_set_up x scene_steps
-param post_bonus_2_scene_set_up u controls_port
+param post_bonus_2_scene_set_up u controls_source
 param post_bonus_2_scene_show x scene_steps
-param post_bonus_2_scene_show u controls_port
+param post_bonus_2_scene_show u controls_source
 # ---- story actors: u is the actor's operation table, "operations" in story_actor_run's dispatcher (story_actor_walk_to(script, &object, &operations)) ----
 param story_actor_walk_to_without_turning u operations
 param story_actor_walk_to u operations
@@ -36995,71 +36996,71 @@ local stage_5_end_show_players 024493 t3 second_effect palette_job
 local story_1_redraw 027376 t3 effect_job palette_job
 # params_3.txt: names for the register-named parameters of regs_3.txt (symbols.txt lines, evidence above each)
 # Names used more than once, with what they are:
-#   controls_port: U as the IRQ hands it to the routine of the game's state (079141 "JSR [A,X]"): the last controls'
-#     port read (0790AD "LDU #$1F93"), nothing after changes it (symbols.txt: "local irq_handler 0790AD u controls_port");
+#   controls_source: U as the IRQ hands it to the routine of the game's state (079141 "JSR [A,X]"): the last controls'
+#     port read (0790AD "LDU #$1F93"), nothing after changes it (symbols.txt: "local run_frame 0790AD u controls_source");
 #     every routine of the step chain (game_mode_frame -> game_run_step -> step_* -> *_title / *_end_phase ...) hands it on
 #   scroll_fraction_left: B as the IRQ leaves it at the dispatch: the last LDD before the dispatch is 07912A "LDD <$B9" (cemetery scroll word, B its fraction byte; the C: "b = (uint8_t)cemetery_scroll_low"), and
 #     nothing writes B before 079141; test_mode_run(d) -> test_run_page(d) -> the page's routine hand it on
 #   menu_line: B in test_menu_update: kept untouched when no line is chosen and, on a choice, the line (the C: "konami_divx(cursor, 3)"); the routines that give D to test_menu_update and read B after
 #     (test_sound_test_next's "last_and_line", test_choose_setting_run "b = (uint8_t)d") use it so
 #   text_number: A of test_open_page (param test_open_page d text_number): the page's text in test_mode_texts
-# ===================== stages (u = controls_port, a pass-along) =====================
+# ===================== stages (u = controls_source, a pass-along) =====================
 # 07A876 stage_2_end_phase: u only goes to stage_2_end(u), which hands it to scene_clear/stage_end_jump_away; its caller
-# chain is step_stage_2 <- game_run_step <- game_mode_frame (game.c: "game_mode_frame(controls_port)" in interrupts.c)
-param stage_2_end_phase u controls_port
+# chain is step_stage_2 <- game_run_step <- game_mode_frame (game.c: "game_mode_frame(controls_source)" in interrupts.c)
+param stage_2_end_phase u controls_source
 # the same for the step dispatchers: each "return step_stage_N(u)" / "stage_N_title(u)" in game.c, step_story_1.. hands
-# the u game_mode_frame got from the IRQ (interrupts.c:214 game_mode_frame(controls_port))
-param step_stage_3_forest u controls_port
-param stage_3_forest_title u controls_port
-param step_stage_3_cemetery u controls_port
-param stage_3_cemetery_end_phase u controls_port
-param step_stage_4 u controls_port
-param stage_4_title u controls_port
-param step_stage_5 u controls_port
-param stage_5_title u controls_port
+# the u game_mode_frame got from the IRQ (interrupts.c:214 game_mode_frame(controls_source))
+param step_stage_3_forest u controls_source
+param stage_3_forest_title u controls_source
+param step_stage_3_cemetery u controls_source
+param stage_3_cemetery_end_phase u controls_source
+param step_stage_4 u controls_source
+param stage_4_title u controls_source
+param step_stage_5 u controls_source
+param stage_5_title u controls_source
 # stage_5_closing_scene: u goes to story_stage_5_end(u) (which stores object_2 and returns it) and after to stage_scroll(u):
 # nothing in the function writes U; at entry it is what the dispatcher left
-param stage_5_closing_scene u controls_port
-param stage_5_end_phase u controls_port
-param step_stage_6 u controls_port
-param stage_6_title u controls_port
-param stage_6_closing_scene u controls_port
-param stage_6_end_phase u controls_port
-param step_stage_7 u controls_port
-param stage_7_title u controls_port
-param stage_7_closing_scene u controls_port
-param stage_7_end_phase u controls_port
-param step_stage_8 u controls_port
-param stage_8_title u controls_port
-param stage_8_entrance u controls_port
-param stage_8_story u controls_port
-param stage_8_end_phase u controls_port
-param step_story_1 u controls_port
-param story_1_run u controls_port
+param stage_5_closing_scene u controls_source
+param stage_5_end_phase u controls_source
+param step_stage_6 u controls_source
+param stage_6_title u controls_source
+param stage_6_closing_scene u controls_source
+param stage_6_end_phase u controls_source
+param step_stage_7 u controls_source
+param stage_7_title u controls_source
+param stage_7_closing_scene u controls_source
+param stage_7_end_phase u controls_source
+param step_stage_8 u controls_source
+param stage_8_title u controls_source
+param stage_8_entrance u controls_source
+param stage_8_story u controls_source
+param stage_8_end_phase u controls_source
+param step_story_1 u controls_source
+param story_1_run u controls_source
 # stage_title_card: u goes to start_player_colour_cycles (palette request kind 2, which never reads U) and to the
 # stage's title card (0271xx), none of which reads it
-param stage_title_card u controls_port
+param stage_title_card u controls_source
 # ===================== title cards =====================
 # stage_N_title_card: 026E1B "LDX #$7D42; ... JMP [A,X]" dispatch; inside, each card sets X to its own steps table before
 # its step dispatch ("LDX #$7D5A" 026E45 for stage 1, 7D60 stage 2, 7D66 stage 3, 7D6C stage 4, 7D72 stage 5, 7D78
 # stage 6, 7D7E stage 7, 7D86 stage 8: the C "x = stage_N_title_card_steps_ADDRESS") and hands it to the step; u is the
 # dispatcher's, passed to title_card_end and the steps
 param stage_1_title_card x card_steps
-param stage_1_title_card u controls_port
+param stage_1_title_card u controls_source
 param stage_2_title_card x card_steps
-param stage_2_title_card u controls_port
+param stage_2_title_card u controls_source
 param stage_3_title_card x card_steps
-param stage_3_title_card u controls_port
+param stage_3_title_card u controls_source
 param stage_4_title_card x card_steps
-param stage_4_title_card u controls_port
+param stage_4_title_card u controls_source
 param stage_5_title_card x card_steps
-param stage_5_title_card u controls_port
+param stage_5_title_card u controls_source
 param stage_6_title_card x card_steps
-param stage_6_title_card u controls_port
+param stage_6_title_card u controls_source
 param stage_7_title_card x card_steps
-param stage_7_title_card u controls_port
+param stage_7_title_card u controls_source
 param stage_8_title_card x card_steps
-param stage_8_title_card u controls_port
+param stage_8_title_card u controls_source
 # stage_N_title_show: reached by the card's steps dispatch (X = that card's steps table, see above); the u side is already
 # named text by the locals at 026E97.. (u text), only x is left
 param stage_1_title_show x card_steps
@@ -37074,10 +37075,10 @@ param stage_8_title_show x card_steps
 # dispatcher's), then 027180 "LBSR $869B; LBSR $8695; LBSR $868C" (clear_text_layer, clear_layer_a, vector_clear_objects):
 # X leaves as clear_objects' object_place
 param title_card_end x object_place
-param title_card_end u controls_port
+param title_card_end u controls_source
 # ===================== system =====================
 # test_mode (interrupts.c): 079141 "JSR [A,X]" through the game_mode table E42B: u is the IRQ's U, d its B (above)
-param test_mode u controls_port
+param test_mode u controls_source
 param test_mode d scroll_fraction_left
 param test_mode_run d scroll_fraction_left
 # the vectors (jump_table.c) are LBRA trampolines: their registers are the target's; the names are the target's
@@ -37213,8 +37214,8 @@ param test_music_play d sound_test_command
 param test_sound_play d sound_test_command
 param test_music_replay d sound_test_command
 param test_sound_replay d sound_test_command
-# the IRQ leaves in U the last controls port it read (local irq_handler 0790AD u controls_port) and hands it to the mode's frame
-param game_mode_frame u controls_port
+# the IRQ leaves in U the last controls port it read (local run_frame 0790AD u controls_source) and hands it to the mode's frame
+param game_mode_frame u controls_source
 
 # ======== memory reached by address, typed (the census of the faithful measure, 29-11-2026)
 # memory_1.txt: proposals for the 131 functions of mem_1.txt (symbols.txt lines and memory_routine lines)
@@ -37525,7 +37526,7 @@ elements line_up_order u8
 # --- the EEPROM's signal tables (05FC7C... "LDA ,X+; STA $1FC2"): bytes walked by a cursor ---
 elements eeprom_signal u8
 # --- queues ---
-# the sound queue's words (4904, 30 words; 078F1C-... irq_handler 07905E "LDD ,X++" sound_slot_place, 0797F8 queue_sound_always "STD ,X++")
+# the sound queue's words (4904, 30 words; 078F1C-... run_frame 07905E "LDD ,X++" sound_slot_place, 0797F8 queue_sound_always "STD ,X++")
 struct queued_sound 02
 field queued_sound 00 command u16
 # --- the camera's records (stage records, camera_entry's data field) ---
@@ -38197,10 +38198,10 @@ local eeprom_write_defaults 05EA46,05EA4B u defaults factory_setting_byte
 
 # ---------------- system/interrupts.c ----------------
 # 079054 "LDX $4902", 07905E "LDD ,X++", 07906D "LDX #$4904": X walks the sound queue
-local irq_handler 079054,07905E,07906D x queue_place queued_sound
+local run_frame 079054,07905E,07906D x queue_place queued_sound
 # 07912A "LDD <$B9": B is the cemetery scroll's fraction byte, which 079141 "JSR [A,X]" hands the dispatch
 # (param test_mode d scroll_fraction_left)
-local irq_handler 07912A b scroll_fraction_left
+local run_frame 07912A b scroll_fraction_left
 
 # ---------------- system/jobs.c ----------------
 # 0797BF "LDX $4940", 0797C3 "STD ,X++"
@@ -38683,7 +38684,7 @@ local test_print_rom_bad 05ED4E a sum_high
 local test_print_rom_bad 05ED4E b sum_low
 local test_print_rom_bad 05ED55 d printed_sum_word
 local boot 07884D d eeprom_answer
-local irq_handler 079141 d scroll_fraction_kept
+local run_frame 079141 d scroll_fraction_kept
 local palette_request 07BAD4 a request_high
 local palette_job_effect 07BD1A a control
 local palette_job_effect 07BD41 a control
@@ -38892,7 +38893,7 @@ local test_screen_check_draw 05E0D3,05E0DD,05E0E1 x tiles tile
 # entry X of test_io_check_open is its step table, not a screen place: only this load is typed.)
 local test_io_check_open 05E193,05E19D x pair_place tile
 # 05E1A5 "LDY #$1F90", 05E1B3 "LDA ,Y+" (1F90-1F93, the four players' ports), 05E1D4 "PULLS Y"
-local test_io_check_run 05E1A5,05E1B3,05E1D4 y port input_port
+local test_io_check_run 05E1A5,05E1B3,05E1D4 y player input_port
 # 05E1A8 "LDX #$22CC", "LEAX #$09,X", "LEAX #$40,X": the rows of bits, handed to test_io_check_draw_bit (its three
 # calls are its only callers): 05E204 "STB #$40,X".
 local test_io_check_run 05E1A8,05E1B5,05E1C9,05E1EC,05E1FD x tiles tile
@@ -39053,11 +39054,11 @@ local draw_boot_pattern 078AEE,078AF8,078AFD,078B05,078B0A x place tile
 # ======== the dream's wave: the lines' scroll of layer A (1A00) ========
 # 025537 "LDX #$1A00", 02554F "STD ,X++" (dream_wave_draw; entered by 024015 "LBRA $7533" and 03952B "BRA $7533",
 # both before the load)
-local dream_wave_draw 025537,02554F x line_scroll line_scroll
+local dream_wave_draw 025537,02554F x line line_scroll
 # 025423 "LDX #$1A00", 025426 "BSETW D,X,U" (dream_wave_straighten; 025428 "LBSR $741D" is its only other way in)
-local dream_wave_straighten 025423,025426 x line_scroll line_scroll
+local dream_wave_straighten 025423,025426 x line line_scroll
 # 0254C7 "LDX #$1A00", 0254E1 "STD ,X++" (dream_wave_draw_lines; callers 02544A, 025468, 025495, 0254A7, 02F4BA)
-local dream_wave_draw_lines 0254C7,0254E1 x line_scroll line_scroll
+local dream_wave_draw_lines 0254C7,0254E1 x line line_scroll
 
 # ======== the palette jobs ========
 # 07BC00-07BC08 "ORA #$01; STA $1FC2" (palette view), 07BC0E "LDX #$0C00", 07BC17 "STD ,X++": the white bank filled.

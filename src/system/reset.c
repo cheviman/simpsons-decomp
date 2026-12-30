@@ -11,32 +11,31 @@
  */
 #include "game.h"
 
-/* Clears the stage's variables (4870-48FF), then the objects and the tile chip's variables. */
+/* Clears the stage's variables (4870-48FF), then the objects and the variables at 1840-18FF. */
 uint16_t reset_for_stage(void)
 {
 	fill_bytes(ADDRESS(&ram.stage_variables), 0u, 0x90u);
 	return reset_sprites_and_objects();
 }
 
-/* Sets the sprite chip's offsets for the flip setting, clears the objects, the variables the game keeps
-   in the tile chip's RAM (1840-18FF) and the palette jobs (3C00-3DFF), and a byte of each player's
-   record. */
+/* Places the sprites for the flip setting, clears the objects, the variables at 1840-18FF and the
+   palette jobs (3C00-3DFF), and a byte of each player's record. */
 uint16_t reset_sprites_and_objects(void)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 
 	if (ram.flip_screen != 0u)
 	{
-		io_write16(sprite_chip_scroll_x, 0x255u);
+		place_sprites_x(0x255u);
 		ram.sprite_scroll_x = 0x255u;
-		io_write16(sprite_chip_scroll_y, 0x71u);
+		place_sprites_y(0x71u);
 		ram.sprite_scroll_y = 0x71u;
 	}
 	else
 	{
-		io_write16(sprite_chip_scroll_x, 0x15u);
+		place_sprites_x(0x15u);
 		ram.sprite_scroll_x = 0x15u;
-		io_write16(sprite_chip_scroll_y, 0x261u);
+		place_sprites_y(0x261u);
 		ram.sprite_scroll_y = 0x261u;
 	}
 	ram.sprite_scroll_x_pad = 0u;
@@ -65,11 +64,11 @@ uint16_t reset_for_game(void)
 }
 
 /* Clears the game's variables (4860-48FF, 3840-386F, the players' countdowns), then the objects and the
-   tile chip's variables. */
+   variables at 1840-18FF. */
 uint16_t reset_for_play(void)
 {
 	fill_bytes(ADDRESS(&ram.play_variables), 0u, 0xA0u);
-	fill_bytes(name_entry_state, 0u, 0x30u);
+	fill_bytes(ADDRESS(&ram.name_entry_state), 0u, 0x30u);
 	ram.marge_grab_hints = 0u;
 	ram.homer_grab_hints = 0u;
 	ram.bart_grab_hints = 0u;

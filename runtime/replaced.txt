@@ -1,3 +1,9 @@
-# The 053248 program's functions the board puts its own in place of (runtime/src/board_game.c): tools/decompile.py
-# writes their definitions as BOARD_ORIGINAL(name), which is original_name.
-add_rom_bytes    # the boot's ROM test adds up the program's chips, which the game does not have: the board gives what good chips sum to
+# The game's functions the runtime has its own for (runtime/src/native_calls.c; game/support.h declares them): what they
+# looked after is the arcade's. tools/decompile.py keeps the originals, for reading, in src/board/.
+test_ram_words          # the power-on test writes patterns in the memories and reads them back: here they are cleared
+test_ram_bytes          # the same, the palette
+add_rom_bytes           # the power-on test adds up the program's chips, which the game does not have: the good sums
+test_sum_tile_rom       # the test mode adds up the tiles through the chip that draws them: here, the assets' tiles
+test_sum_sprite_rom     # the same, the sprites' cells
+eeprom_write            # a setting sent bit by bit to the part that keeps them: here, game_settings
+eeprom_read             # the same, asked for

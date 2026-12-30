@@ -29,25 +29,25 @@ uint16_t print_game_text(uint16_t text_number)
 	{
 		text_entry_offset = text_offset & 0x7Fu;
 		ram.window_bank = 0x12u;
-		set_lines(ram.window_bank);
+		select_data_bank(ram.window_bank);
 		text = GAME_TEXT_ENTRY(game_texts_address[0] + text_entry_offset);
 		text = erase_text(text);
 		ram.window_bank = saved_window_bank;
-		set_lines(ram.window_bank);
+		select_data_bank(ram.window_bank);
 		return text;
 	}
 	text_entry_offset = text_offset & 0x7Fu;
 	ram.window_bank = 0x12u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	text = GAME_TEXT_ENTRY(game_texts_address[0] + text_entry_offset);
 	text = print_text(text, colour_byte);
 	ram.window_bank = saved_window_bank;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	return text;
 }
 
-/* Prints the text at U in colour A: an address in the tile RAM, the characters (each a tile, the
-   character less 30), '/' and another address, a hash the end. */
+/* Prints the text at U in colour A: a tile's place, the characters (each a tile, the character less 30),
+   '/' and another address, a hash the end. */
 uint16_t print_text(uint16_t text, uint8_t colour)
 {
 	uint8_t character = 0;
@@ -99,7 +99,7 @@ uint16_t erase_text(uint16_t text)
 	unreachable();
 }
 
-/* Prints A as two hex digits at the tile RAM's X in colour B. */
+/* Prints A as two hex digits at the tile X in colour B. */
 uint16_t print_hex_byte(uint16_t place, uint16_t value)
 {
 	uint8_t digit_tile = 0, printed_byte = 0;
@@ -116,7 +116,7 @@ uint16_t print_hex_byte(uint16_t place, uint16_t value)
 	return place;
 }
 
-/* Prints D as four hex digits at the tile RAM's X in the colour at 48F0. */
+/* Prints D as four hex digits at the tile X in the colour at 48F0. */
 uint16_t print_hex_word(uint16_t place, uint16_t value)
 {
 	uint8_t colour = 0, low_byte = 0;

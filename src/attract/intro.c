@@ -12,12 +12,12 @@
 #include "game.h"
 
 /* The attract's opening, by its substep */
-void attract_opening(uint16_t controls_port)
+void attract_opening(uint16_t controls_source)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
-		attract_opening_start(controls_port);
+		attract_opening_start(controls_source);
 		return;
 	case 1:
 		attract_opening_zoom();
@@ -38,8 +38,7 @@ void attract_opening_start(uint16_t palette_job)
 	attract_reset_layers();
 	ram.layer_a_scroll_x = 0x10u;
 	ram.layer_b_scroll_x = 0x10u;
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	tile = 0x2800u;
 	do
 	{
@@ -208,7 +207,7 @@ void attract_opening_end_wait(void)
 }
 
 /* Bart's part of the attract, by its substep */
-void attract_bart(uint16_t controls_port)
+void attract_bart(uint16_t controls_source)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
@@ -228,7 +227,7 @@ void attract_bart(uint16_t controls_port)
 		attract_bart_profile_type();
 		return;
 	case 5:
-		attract_bart_profile_end(controls_port);
+		attract_bart_profile_end(controls_source);
 		return;
 	}
 }
@@ -245,11 +244,9 @@ void attract_bart_scene_start(void)
 	ram.layer_columns_on = 1u;
 	ram.layer_a_edges_on = 1u;
 	ram.draw_all_layer_edges = 1u;
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	vector_draw_layer_strips(0x2Au, &ignored16, &ignored16_2);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	object = OBJECT_NUMBER(14);
 	picture = attract_bart_scene_picture_ADDRESS;
 	OBJECT_NUMBER(14)->x_speed = -0x100;
@@ -450,7 +447,7 @@ void attract_homer_profile_end(void)
 }
 
 /* Lisa's part of the attract, by its substep */
-void attract_lisa(uint16_t controls_port)
+void attract_lisa(uint16_t controls_source)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
@@ -470,7 +467,7 @@ void attract_lisa(uint16_t controls_port)
 		attract_lisa_profile_type();
 		return;
 	case 5:
-		attract_lisa_profile_end(controls_port);
+		attract_lisa_profile_end(controls_source);
 		return;
 	}
 }
@@ -484,12 +481,10 @@ void attract_lisa_scene_start(void)
 	attract_reset_layers();
 	ram.layer_a_scroll_x = 0x240u;
 	ram.layer_b_scroll_x = 0x240u;
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	vector_draw_layer_strips(0x40u, &ignored16, &ignored16_2);
 	ram.layer_a_scroll_x = 0x2B0u;
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	object = OBJECT_NUMBER(14);
 	picture = attract_lisa_scene_picture_1_ADDRESS;
 	attract_put_picture(&object, &picture);
@@ -597,7 +592,7 @@ void attract_lisa_scene_animate(void)
 }
 
 /* Marge and Maggie's part of the attract, by its substep */
-void attract_marge(uint16_t controls_port)
+void attract_marge(uint16_t controls_source)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
@@ -614,7 +609,7 @@ void attract_marge(uint16_t controls_port)
 		attract_marge_scene_end();
 		return;
 	case 4:
-		attract_marge_profile_start(controls_port);
+		attract_marge_profile_start(controls_source);
 		return;
 	case 5:
 		attract_marge_profile_type();
@@ -944,15 +939,15 @@ void attract_leap_end(void)
 }
 
 /* The attract's last screen of this part, by its substep */
-void attract_last_screen(uint16_t controls_port)
+void attract_last_screen(uint16_t controls_source)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
-		attract_last_screen_start(controls_port);
+		attract_last_screen_start(controls_source);
 		return;
 	case 1:
-		attract_last_screen_wait(controls_port);
+		attract_last_screen_wait(controls_source);
 		return;
 	}
 }
@@ -1193,11 +1188,9 @@ void attract_draw_layer_a(void)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	vector_draw_layer_strips(0x26u, &ignored16, &ignored16_2);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 }
 
 /* Draws layer B of the scene */
@@ -1205,11 +1198,9 @@ uint16_t attract_draw_layer_b(void)
 {
 	uint16_t ignored16 = 0, tile_place = 0;
 
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	vector_draw_layer_strips(0x126u, &ignored16, &tile_place);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	return tile_place;
 }
 

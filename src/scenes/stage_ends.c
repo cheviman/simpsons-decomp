@@ -36,13 +36,13 @@ void stage_1_end(void)
 
 /* Runs stage 2's closing scene by its state: the players jump off after the kind-9C character (who runs
    off at the stages' ends and is stage 8's first boss), then Krustyland's area 3. */
-void stage_2_end(uint16_t controls_port)
+void stage_2_end(uint16_t controls_source)
 {
 	ram.gauges_shown = 0u;
 	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
-		scene_clear(controls_port);
+		scene_clear(controls_source);
 		return;
 	case 1:
 		stage_2_end_set_up();
@@ -58,7 +58,7 @@ void stage_2_end(uint16_t controls_port)
 		return;
 	case 5:
 	case 6:
-		stage_2_end_players_look_around(controls_port);
+		stage_2_end_players_look_around(controls_source);
 		return;
 	case 7:
 		scene_end();
@@ -67,25 +67,25 @@ void stage_2_end(uint16_t controls_port)
 }
 
 /* Runs stage 5's closing scene by its state, in the gorge. */
-void stage_5_end(uint16_t controls_port)
+void stage_5_end(uint16_t controls_source)
 {
 	ram.gauges_shown = 0u;
 	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
-		scene_clear(controls_port);
+		scene_clear(controls_source);
 		return;
 	case 1:
-		stage_5_end_set_up(controls_port);
+		stage_5_end_set_up(controls_source);
 		return;
 	case 2:
 		stage_end_jump_away();
 		return;
 	case 3:
-		stage_5_end_show_players(controls_port);
+		stage_5_end_show_players(controls_source);
 		return;
 	case 4:
-		stage_5_end_fade(controls_port);
+		stage_5_end_fade(controls_source);
 		return;
 	case 5:
 		stage_5_end_finish();
@@ -94,13 +94,13 @@ void stage_5_end(uint16_t controls_port)
 }
 
 /* Runs the scene after bonus 2 by its state: the view pans up and the step goes on. */
-void post_bonus_2_scene(uint16_t controls_port)
+void post_bonus_2_scene(uint16_t controls_source)
 {
 	ram.gauges_shown = 0u;
 	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
-		post_bonus_2_scene_set_up(controls_port);
+		post_bonus_2_scene_set_up(controls_source);
 		return;
 	case 1:
 		post_bonus_2_scene_show(post_bonus_2_scene_states_ADDRESS);
@@ -154,7 +154,7 @@ void stage_7_scene(void)
 
 /* Runs stage 7's closing scene by its state: the family leaves Channel 6 aboard the kind-A4 object;
    after 128 frames a player's button skips it. */
-uint16_t stage_7_end(uint16_t controls_port)
+uint16_t stage_7_end(uint16_t controls_source)
 {
 	uint32_t skipped = 0;
 	uint16_t ignored16 = 0, sprite_place = 0;
@@ -170,25 +170,25 @@ uint16_t stage_7_end(uint16_t controls_port)
 	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
-		return stage_7_end_set_up(controls_port);
+		return stage_7_end_set_up(controls_source);
 	case 1:
-		return stage_7_end_show(controls_port);
+		return stage_7_end_show(controls_source);
 	case 2:
 		stage_7_end_board(stage_7_end_states_ADDRESS);
-		return controls_port;
+		return controls_source;
 	case 3:
 		stage_7_end_take_off();
-		return controls_port;
+		return controls_source;
 	case 4:
-		return stage_7_end_slow_down(controls_port);
+		return stage_7_end_slow_down(controls_source);
 	case 5:
-		return stage_7_end_finish(controls_port);
+		return stage_7_end_finish(controls_source);
 	}
 	unreachable();
 }
 
 /* Runs the scene after stage 8's last boss by its state: the family gets Maggie back. */
-void stage_8_end(uint16_t controls_port)
+void stage_8_end(uint16_t controls_source)
 {
 	ram.gauges_shown = 0u;
 	switch (ram.scene_state & 0x7Fu)
@@ -209,10 +209,10 @@ void stage_8_end(uint16_t controls_port)
 		stage_8_end_show_kind_13();
 		return;
 	case 5:
-		stage_8_end_reunion(controls_port);
+		stage_8_end_reunion(controls_source);
 		return;
 	case 6:
-		stage_8_end_run_family(controls_port);
+		stage_8_end_run_family(controls_source);
 		return;
 	case 7:
 		stage_8_end_finish();
@@ -223,17 +223,17 @@ void stage_8_end(uint16_t controls_port)
 /* Draws the dream's wave once: each line of layer A's x scroll swung by a sine of 64. */
 void dream_wave_draw(void)
 {
-	uint16_t line_scroll = 0, wave_value = 0;
+	uint16_t line = 0, wave_value = 0;
 	uint8_t rows_left = 0;
 
 	ram.dream_wave_line = 0u;
-	line_scroll = tile_chip_layer_a_x;
+	line = 0u;
 	do
 	{
 		wave_value = ((uint8_t)((uint32_t)(ram.dream_wave_line + ram.dream_wave_phase) << 1) << 8) | 0x40u;
 		wave_value = wave_sine(wave_value);
-		set_line_scroll(line_scroll, ((uint8_t)(wave_value + 0x196u) << 8) | (((uint16_t)(wave_value + 0x196u) >> 8) & 1u));
-		line_scroll += 2u;
+		set_line_scroll(line, (wave_value + 0x196u) & 0x1FFu);
+		line++;
 		rows_left = ram.dream_wave_line;
 		ram.dream_wave_line = rows_left - 1u;
 	} while (rows_left != 1u);
@@ -241,7 +241,7 @@ void dream_wave_draw(void)
 
 /* Runs stage 8's opening scene by its state: the family comes down into the power plant; after 128
    frames a player's button skips it. */
-void stage_8_start(uint16_t controls_port)
+void stage_8_start(uint16_t controls_source)
 {
 	uint32_t skipped = 0;
 
@@ -255,7 +255,7 @@ void stage_8_start(uint16_t controls_port)
 	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
-		stage_8_start_set_up(controls_port);
+		stage_8_start_set_up(controls_source);
 		return;
 	case 1:
 		stage_8_start_show();
@@ -279,7 +279,7 @@ void stage_8_start(uint16_t controls_port)
 }
 
 /* Runs the first part of stage 6's closing scene by its state: a long palette effect. */
-void stage_6_end(uint16_t controls_port)
+void stage_6_end(uint16_t controls_source)
 {
 	switch (ram.scene_state & 0x7Fu)
 	{
@@ -287,7 +287,7 @@ void stage_6_end(uint16_t controls_port)
 		stage_6_end_start();
 		return;
 	case 1:
-		stage_6_end_effect(controls_port);
+		stage_6_end_effect(controls_source);
 		return;
 	case 2:
 		stage_6_end_finish();
@@ -297,7 +297,7 @@ void stage_6_end(uint16_t controls_port)
 
 /* Runs the second part of stage 6's closing scene by its state: back in the gorge, the dream's wave
    fades away; after 96 frames a player's button skips it. */
-void stage_6_wake(uint16_t controls_port)
+void stage_6_wake(uint16_t controls_source)
 {
 	uint32_t skipped = 0;
 	uint16_t delay = 0;
@@ -317,10 +317,10 @@ void stage_6_wake(uint16_t controls_port)
 	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
-		stage_6_wake_set_up(controls_port);
+		stage_6_wake_set_up(controls_source);
 		return;
 	case 1:
-		stage_6_wake_show_players(controls_port);
+		stage_6_wake_show_players(controls_source);
 		return;
 	case 2:
 		stage_6_wake_start();
@@ -442,14 +442,14 @@ void stage_1_end_car_sound(void)
 }
 
 /* A scripted scene: loads its colours and clears the screen, the objects and the sprites. */
-void scene_clear(uint16_t controls_port)
+void scene_clear(uint16_t controls_source)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 
 	ram.palette_request_kind = 1u;
-	controls_port = vector_palette_request(controls_port, 0x880u);
+	controls_source = vector_palette_request(controls_source, 0x880u);
 	ram.palette_request_kind = 1u;
-	vector_palette_request(controls_port, 0xE89u);
+	vector_palette_request(controls_source, 0xE89u);
 	vector_queue_job(0u);
 	vector_set_scroll_x(0xFFF0u);
 	vector_set_scroll_y(0u);
@@ -467,13 +467,11 @@ void stage_2_end_set_up(void)
 	if (ram.layer_clear_pending != 0u)
 		return;
 	vector_queue_sound_unless_attract(0x9E00u);
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	ram.map_scene = 0x84u;
 	ram.map_area = 2u;
 	vector_draw_layer_strips(0x26u, &default_object, &ignored16);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	jumper = scene_put_placement(default_object, 0xDu);
 	jumper->zoom_x = 0x30u;
 	jumper->zoom_y = 0x30u;
@@ -670,11 +668,9 @@ void stage_2_end_show_area_3(void)
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 
 	ram.map_area = 3u;
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	vector_draw_layer_strips(0x26u, &ignored16, &ignored16_2);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	ram.scene_state++;
 }
 
@@ -757,7 +753,7 @@ void scene_end(void)
 
 /* Stage 5's closing scene: its sounds (7E00, 9A00), two palette effects, the gorge's area 1 and a
    kind-10 object (object_12_placements 8). */
-void stage_5_end_set_up(uint16_t controls_port)
+void stage_5_end_set_up(uint16_t controls_source)
 {
 	uint16_t default_object = 0, ignored16 = 0, ignored16_2 = 0;
 
@@ -766,51 +762,48 @@ void stage_5_end_set_up(uint16_t controls_port)
 	vector_queue_sound(0x7E00u);
 	vector_queue_sound_unless_attract(0x9A00u);
 	ram.palette_request_kind = 2u;
-	controls_port = vector_palette_request(controls_port, 0x10u);
-	ram.scene_palette_effect = controls_port;
+	controls_source = vector_palette_request(controls_source, 0x10u);
+	ram.scene_palette_effect = controls_source;
 	ram.palette_request_kind = 2u;
-	controls_port = vector_palette_request(controls_port, 0x11u);
-	ram.scene_second_palette_effect = controls_port;
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	controls_source = vector_palette_request(controls_source, 0x11u);
+	ram.scene_second_palette_effect = controls_source;
+	blank_screen();
 	ram.map_scene = 0x89u;
 	ram.map_area = 1u;
 	vector_set_layer_modes();
 	vector_draw_layer_strips(0x26u, &ignored16, &ignored16_2);
 	vector_draw_layer_strips(0x126u, &default_object, &ignored16_2);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	scene_put_placement(default_object, 8u);
 	ram.scene_state++;
 }
 
 /* Stage 5's closing scene: stops its palette effects and shows the players (no scenario reaches it). */
-void stage_5_end_show_players(uint16_t controls_port)
+void stage_5_end_show_players(uint16_t controls_source)
 {
 	PALETTE_JOB(ram.scene_palette_effect)->kind = 0u;
 	PALETTE_JOB(ram.scene_second_palette_effect)->kind = 0u;
-	stage_end_show_players(controls_port);
+	stage_end_show_players(controls_source);
 }
 
 /* A stage's closing scene: two palette effects, the gorge's area 3 and the players who played, the
    absent players' places blanked. */
-void stage_end_show_players(uint16_t controls_port)
+void stage_end_show_players(uint16_t controls_source)
 {
 	uint8_t record_number = 0;
 	uint16_t default_object = 0, ignored16 = 0, ignored16_2 = 0, layer_then_player = 0;
 	struct object *object = NULL;
 
 	ram.palette_request_kind = 2u;
-	controls_port = vector_palette_request(controls_port, 0x12u);
-	ram.scene_palette_effect = controls_port;
+	controls_source = vector_palette_request(controls_source, 0x12u);
+	ram.scene_palette_effect = controls_source;
 	ram.palette_request_kind = 2u;
-	controls_port = vector_palette_request(controls_port, 0x13u);
-	ram.scene_second_palette_effect = controls_port;
+	controls_source = vector_palette_request(controls_source, 0x13u);
+	ram.scene_second_palette_effect = controls_source;
 	ram.map_area = 3u;
 	vector_set_scroll_x(0xFFF0u);
 	vector_set_scroll_y(0u);
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	vector_draw_layer_strips(0x40u, &ignored16, &ignored16_2);
 	vector_draw_layer_strips(0x126u, &default_object, &ignored16_2);
 	ram.shown_player = 0u;
@@ -831,8 +824,7 @@ void stage_end_show_players(uint16_t controls_port)
 		ram.shown_player_bit = ram.shown_player_bit << 1;
 		ram.shown_player++;
 	} while (ram.shown_player != 4u);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	ram.scene_wait = 0x40u;
 	ram.scene_state++;
 }
@@ -891,7 +883,7 @@ void stage_6_end_start(void)
 }
 
 /* Stage 6's closing scene: after the wait, a palette effect and a sound (AB00) for 512 frames. */
-void stage_6_end_effect(uint16_t controls_port)
+void stage_6_end_effect(uint16_t controls_source)
 {
 	uint8_t effect_wait = 0;
 
@@ -900,8 +892,8 @@ void stage_6_end_effect(uint16_t controls_port)
 	if (effect_wait != 1u)
 		return;
 	ram.palette_request_kind = 5u;
-	controls_port = vector_palette_request(controls_port, 0xEFFu);
-	ram.scene_palette_effect = controls_port;
+	controls_source = vector_palette_request(controls_source, 0xEFFu);
+	ram.scene_palette_effect = controls_source;
 	vector_queue_sound(0xAB00u);
 	ram.scene_wait = 0x200u;
 	ram.scene_state++;
@@ -923,20 +915,20 @@ void stage_6_end_finish(void)
 }
 
 /* Stage 6's closing scene, second part: back to the gorge's area 1, the screen cleared. */
-void stage_6_wake_set_up(uint16_t controls_port)
+void stage_6_wake_set_up(uint16_t controls_source)
 {
 	ram.map_scene = 0x89u;
 	ram.map_area = 1u;
 	vector_set_layer_modes();
-	scene_clear(controls_port);
+	scene_clear(controls_source);
 }
 
 /* Stage 6's closing scene: once the screen is clear, shows the players in the gorge. */
-void stage_6_wake_show_players(uint16_t controls_port)
+void stage_6_wake_show_players(uint16_t controls_source)
 {
 	if (ram.layer_clear_pending == 0u)
 	{
-		stage_end_show_players(controls_port);
+		stage_end_show_players(controls_source);
 		return;
 	}
 }
@@ -967,12 +959,12 @@ void stage_6_wake_wave(void)
 }
 
 /* The scene after bonus 2: its colours and the layers' places, the screen cleared. */
-void post_bonus_2_scene_set_up(uint16_t controls_port)
+void post_bonus_2_scene_set_up(uint16_t controls_source)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 
 	ram.palette_request_kind = 1u;
-	vector_palette_request(controls_port, 0xE8Cu);
+	vector_palette_request(controls_source, 0xE8Cu);
 	vector_queue_job(0u);
 	ram.layer_a_scroll_x = 0x10u;
 	ram.layer_b_scroll_x = 0xFFF0u;
@@ -993,8 +985,7 @@ void post_bonus_2_scene_show(uint16_t scene_steps)
 		return;
 	vector_queue_sound_unless_attract(0xA000u);
 	scene_put_placement(scene_steps, 0x13u);
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	ram.map_scene = 0x8Bu;
 	ram.map_area = 2u;
 	vector_set_layer_modes();
@@ -1012,8 +1003,7 @@ void post_bonus_2_scene_show(uint16_t scene_steps)
 		ram.shown_player_bit = ram.shown_player_bit << 1;
 		ram.shown_player++;
 	} while (ram.shown_player != 4u);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	ram.scene_wait = 0x80u;
 	ram.scene_state++;
 }

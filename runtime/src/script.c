@@ -3,14 +3,12 @@
  *    Description: scripted controls for test runs (format in simpsons/script.h)
  *    Version:     0.1.0
  *    Created:     05-11-2026
- *    Modified:    05-11-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
  */
 #include "simpsons/script.h"
-
-#include "simpsons/machine.h"
 
 #include <errno.h>
 #include <stdbool.h>
@@ -39,17 +37,17 @@ typedef struct control
 
 /* a player's controls: leftN rightN upN downN attackN jumpN startN */
 #define PLAYER_CONTROLS(n) \
-	{ "left" #n, n, SIMPSONS_LEFT }, { "right" #n, n, SIMPSONS_RIGHT }, { "up" #n, n, SIMPSONS_UP }, \
-	{ "down" #n, n, SIMPSONS_DOWN }, { "attack" #n, n, SIMPSONS_ATTACK }, { "jump" #n, n, SIMPSONS_JUMP }, \
-	{ "start" #n, n, SIMPSONS_START }
+	{ "left" #n, n, CONTROL_LEFT }, { "right" #n, n, CONTROL_RIGHT }, { "up" #n, n, CONTROL_UP }, \
+	{ "down" #n, n, CONTROL_DOWN }, { "attack" #n, n, CONTROL_ATTACK }, { "jump" #n, n, CONTROL_JUMP }, \
+	{ "start" #n, n, CONTROL_START }
 
-static const control controls[] =
+static const control k_controls[] =
 {
-	{ "coin1", 0, SIMPSONS_COIN1 }, { "coin2", 0, SIMPSONS_COIN2 }, { "coin3", 0, SIMPSONS_COIN3 },
-	{ "coin4", 0, SIMPSONS_COIN4 }, { "service", 5, SIMPSONS_TEST_SERVICE },
+	{ "coin1", 0, CONTROL_COIN_1 }, { "coin2", 0, CONTROL_COIN_2 }, { "coin3", 0, CONTROL_COIN_3 },
+	{ "coin4", 0, CONTROL_COIN_4 }, { "service", 5, CONTROL_TEST },
 	PLAYER_CONTROLS(1), PLAYER_CONTROLS(2), PLAYER_CONTROLS(3), PLAYER_CONTROLS(4)
 };
-#define CONTROL_COUNT (sizeof(controls) / sizeof(controls[0]))
+#define CONTROL_COUNT (sizeof(k_controls) / sizeof(k_controls[0]))
 
 typedef struct script_event
 {
@@ -71,21 +69,19 @@ struct simpsons_script
 	uint64_t release_at[CONTROL_COUNT];   /* frame a press ends; 0 = not pressed by 'press' */
 };
 
-static uint8_t *control_port(int port)
+static void set_control(struct controls *controls, int index, bool pressed)
 {
-	return port == 0 ? &simpsons_board.coins : port == 5 ? &simpsons_board.test : &simpsons_board.players[port - 1];
-}
+	const control *moved = &k_controls[index];
+	uint8_t *port = moved->port == 0 ? &controls->coins : moved->port == 5 ? &controls->test
+		: &controls->players[moved->port - 1];
 
-static void set_control(int index, bool pressed)
-{
-	uint8_t *port = control_port(controls[index].port);
-	*port = pressed ? (uint8_t)(*port & ~controls[index].bit) : (uint8_t)(*port | controls[index].bit);
+	*port = pressed ? (uint8_t)(*port & ~moved->bit) : (uint8_t)(*port | moved->bit);
 }
 
 static int find_control(const char *name)
 {
 	for (size_t index = 0; index < CONTROL_COUNT; index++)
-		if (strcmp(controls[index].name, name) == 0)
+		if (strcmp(k_controls[index].name, name) == 0)
 			return (int)index;
 	return -1;
 }
@@ -277,40 +273,42 @@ void simpsons_script_free(simpsons_script *script)
 	free(script);
 }
 
-static void run_event(simpsons_script *script, const script_event *event, uint64_t frame)
+static void run_event(simpsons_script *script, const script_event *event, uint64_t frame, struct controls *controls,
+	simpsons_script_poke poke)
 {
 	switch (event->action)
 	{
 	case ACTION_PRESS:
-		set_control(event->target, true);
+		set_control(controls, event->target, true);
 		script->release_at[event->target] = frame + event->frames;
 		break;
 	case ACTION_HOLD:
-		set_control(event->target, true);
+		set_control(controls, event->target, true);
 		script->release_at[event->target] = 0;
 		break;
 	case ACTION_RELEASE:
-		set_control(event->target, false);
+		set_control(controls, event->target, false);
 		script->release_at[event->target] = 0;
 		break;
 	case ACTION_POKE:
-		simpsons_write((uint16_t)event->address, event->value);
+		poke((uint16_t)event->address, event->value);
 		break;
 	default:
 		break;
 	}
 }
 
-void simpsons_script_apply(simpsons_script *script, uint64_t frame)
+void simpsons_script_apply(simpsons_script *script, uint64_t frame, struct controls *controls,
+	simpsons_script_poke poke)
 {
 	if (!script)
 		return;
 	for (size_t index = 0; index < CONTROL_COUNT; index++)
 		if (script->release_at[index] && script->release_at[index] <= frame)
 		{
-			set_control((int)index, false);
+			set_control(controls, (int)index, false);
 			script->release_at[index] = 0;
 		}
 	while (script->next < script->count && script->events[script->next].frame <= frame)
-		run_event(script, &script->events[script->next++], frame);
+		run_event(script, &script->events[script->next++], frame, controls, poke);
 }

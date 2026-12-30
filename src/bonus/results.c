@@ -458,7 +458,7 @@ void bonus_show_player_portraits(void)
 	} while (ram.bonus_portrait_player != 4u);
 }
 
-/* The bonuses' results: types a box's text one letter every 4 frames into the tile RAM ('$' moves, '%'
+/* The bonuses' results: types a box's text one letter every 4 frames into the tiles ('$' moves, '%'
    prints the points). */
 void bonus_results_type_text(struct object *box)
 {
@@ -586,7 +586,7 @@ uint16_t bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look
 	colour = 0xB2u;
 	if (look != 3u)
 		colour = 0xF2u;
-	screen_x = box_x - io_read16(0xA0u);
+	screen_x = box_x - word_at(0xA0u);
 	tile_column = screen_x >> 3;
 	tiles = tile_column + 0x22C0u;
 	rows = 7u;
@@ -597,7 +597,7 @@ uint16_t bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look
 	box_start = tiles;
 	do
 	{
-		copy_bytes(tiles, box_tiles, 8u);
+		copy_tiles(tiles, box_tiles, 8u);
 		box_tiles += 8u;
 		tiles += 0x40u;
 		rows_left--;

@@ -372,7 +372,7 @@ void bear_stir(struct object *object)
 /* Breaks out of its cage: the parts shake, then fly; its tiles are cleared */
 struct object *bear_break_out(struct object *object)
 {
-	uint8_t control = 0, parts_phase = 0, wait_left = 0;
+	uint8_t parts_phase = 0, wait_left = 0;
 	uint16_t cell_place = 0, ignored16 = 0, row_start = 0;
 	uint8_t saved_place_low = 0, saved_place_high = 0;
 	uint8_t wait = 0;
@@ -402,16 +402,10 @@ struct object *bear_break_out(struct object *object)
 	if ((int8_t)wait_left < 0x4B)
 		return object;
 	floor_cell_under(object, &cell_place, &ignored16);
-	control = ram.board_control | 2u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	saved_place_high = cell_place >> 8;
 	saved_place_low = (uint8_t)cell_place;
-	row_start = (saved_place_high << 8) | (saved_place_low & io_read8(0xC0u));
+	row_start = (saved_place_high << 8) | (saved_place_low & byte_at(0xC0u));
 	fill_bytes(row_start, 0u, 0x100u);
-	control = ram.board_control & ~3u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	object->flags = 0x80u;
 	bear_y = object->y;
 	lowered_y = bear_y + 0x10u;
@@ -889,11 +883,11 @@ void bear_change(struct object *object)
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
 	uint8_t wait = 0, zoom = 0;
-	uint16_t child_z = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t child_z = 0, ignored16 = 0;
 	uint8_t wait_before = 0;
 
-	wait_before = io_read8(0x2Fu);
-	io_write8(0x2Fu, wait_before - 1u);
+	wait_before = byte_at(0x2Fu);
+	put_byte(0x2Fu, wait_before - 1u);
 	if (wait_before == 1u)
 	{
 		object->bear.phase = 0xEu;
@@ -903,7 +897,7 @@ void bear_change(struct object *object)
 		bear_changed(object);
 		return;
 	}
-	wait = io_read8(0x2Fu);
+	wait = byte_at(0x2Fu);
 	if (wait == 0x11u)
 	{
 		leftover_y = bear_change_child_ADDRESS;

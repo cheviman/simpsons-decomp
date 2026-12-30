@@ -218,7 +218,7 @@ void test_print_off_on(uint16_t tiles, uint8_t value)
 	test_print(0u, &tiles, &text, &line_chosen);
 }
 
-/* Leaves the test mode: tells the sound CPU, then restarts at the reset vector */
+/* Leaves the test mode: resets the sound, then starts the game again */
 void test_exit(void)
 {
 	vector_reset_sound();
@@ -317,7 +317,7 @@ void test_attract_sound_page(void)
 	test_choose_setting(0x5A5Eu, &text_and_choice, &setting_chosen);
 }
 
-/* The 8-5 VIDEO SCREEN FLIP page, flipping the K052109 as it is chosen */
+/* The 8-5 VIDEO SCREEN FLIP page, turning the layers round as it is chosen */
 void test_screen_flip_page(void)
 {
 	uint32_t setting_chosen = 0;
@@ -327,7 +327,7 @@ void test_screen_flip_page(void)
 	text_and_choice = 0xFu;
 	test_choose_setting(0x5A5Fu, &text_and_choice, &setting_chosen);
 	choice = (uint8_t)text_and_choice;
-	io_write8(tile_chip_flip, choice);
+	flip_layers(choice);
 }
 
 /* The 8-6 SOUND OUTPUT page (monaural or stereo) */
@@ -613,7 +613,7 @@ void test_premium_start_page(void)
 			test_write_setting(setting, choice);
 		next_page = 0x13u;
 	}
-	fill_bytes(0x22CCu, 0x10u, 0x600u);
+	fill_tiles(0x22CCu, 0x10u, 0x600u);
 	if (next_page != 0x14u)
 	{
 		ram.test_page = next_page;

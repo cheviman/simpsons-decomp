@@ -6,7 +6,7 @@ Description: proves that the C written with the work RAM as a structure and the 
              the C written without that step. Usage: python tools/check_open_ram.py OLD_DIR NEW_DIR
 Version:     0.1.0
 Created:     29-12-2026
-Modified:    29-12-2026
+Modified:    30-12-2026
 Author:      Sebastian Toyos
 
 Both texts of every function are brought to one tree in which a record pointer is its 16-bit address, and the trees
@@ -218,8 +218,8 @@ class Header:
         return fields, total
 
 
-# the game's RAMs, one after another in struct work_ram: the work RAM, and the spare part of the K052109's (1840-18FF)
-RAMS = ((0x4000, 0x2000), (0x1840, 0xC0))
+# struct work_ram's places, one stretch after another
+RAMS = tuple((start, end - start) for start, end in game_profile.RAM_STRUCTURE)
 RAMS_SIZE = sum(size for _, size in RAMS)
 
 
@@ -280,7 +280,7 @@ def check_headers(old, new, report):
     if "OBJECT_ADDRESS" in old.text:
         found = re.search(r"#define OBJECT_ADDRESS\(n\) \((\w+?)u \+ \(n\) \* (\w+?)u\)", old.text)
         objects = big.get("objects")
-        if not found or not objects or objects[0] + 0x4000 != int(found[1], 16) or objects[2] != int(found[2], 16) \
+        if not found or not objects or objects[0] != ram_offset(int(found[1], 16)) or objects[2] != int(found[2], 16) \
                 or "#define OBJECT_NUMBER(n) (&ELEMENT(ram.objects, (n)))" not in new.text:
             report("ram.h", "OBJECT_NUMBER is not OBJECT_ADDRESS")
     if old.record_macros != new.record_macros:

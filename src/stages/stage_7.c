@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 13, stage 7 (Channel 6), by step_phase */
-uint32_t step_stage_7(uint16_t controls_port, uint32_t left_caller)
+uint32_t step_stage_7(uint16_t controls_source, uint32_t left_caller)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
@@ -20,10 +20,10 @@ uint32_t step_stage_7(uint16_t controls_port, uint32_t left_caller)
 		stage_7_setup();
 		return left_caller;
 	case 1:
-		stage_7_title(controls_port);
+		stage_7_title(controls_source);
 		return left_caller;
 	case 2:
-		return stage_7_begin(controls_port, left_caller);
+		return stage_7_begin(controls_source, left_caller);
 	case 3:
 		stage_7_opening();
 		return left_caller;
@@ -37,7 +37,7 @@ uint32_t step_stage_7(uint16_t controls_port, uint32_t left_caller)
 	case 7:
 		return stage_7_closing_scene(left_caller);
 	case 8:
-		return stage_7_end_phase(controls_port, left_caller);
+		return stage_7_end_phase(controls_source, left_caller);
 	}
 	unreachable();
 }
@@ -52,18 +52,18 @@ void stage_7_setup(void)
 	reset_for_stage();
 	queue_sound_always(0u);
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	ram.stage_record_entry = stage_slots[7].record;
 	set_step_scene();
 	ram.step_phase++;
 }
 
 /* Stage 7's title card, run by bank 13 */
-void stage_7_title(uint16_t controls_port)
+void stage_7_title(uint16_t controls_source)
 {
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
-	stage_title_card(controls_port);
+	select_data_bank(ram.window_bank);
+	stage_title_card(controls_source);
 }
 
 /* Stage 7's start: the scroll, then the rest of it in stage_7_begin_scene */
@@ -85,8 +85,7 @@ uint32_t stage_7_begin_scene(uint16_t palette_job, uint32_t left_caller)
 	ram.palette_request_kind = 2u;
 	palette_request(palette_job, 0x29u);
 	play_stage_music();
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	ram.map_scene = 0x8Cu;
 	ram.map_area = 0u;
 	set_area_tile_banks();
@@ -94,10 +93,9 @@ uint32_t stage_7_begin_scene(uint16_t palette_job, uint32_t left_caller)
 	draw_layer_columns_with_floor_map(0x12Cu);
 	left_caller = start_stage_objects(left_caller);
 	ram.window_bank = 0x1Fu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	scene_load_story_settings();
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	ram.players_present = ram.players_playing;
 	ram.step_phase++;
 	return left_caller;
@@ -149,10 +147,10 @@ uint32_t stage_7_closing_scene(uint32_t left_caller)
 
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	stage_7_scene();
 	ram.window_bank = 0x1Fu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	story_stage_7_end();
 	run_list_1_objects(&last_object, &left_caller);
 	run_child_objects(OBJECT(last_object));
@@ -162,7 +160,7 @@ uint32_t stage_7_closing_scene(uint32_t left_caller)
 		ram.step_phase++;
 	}
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	stage_scroll(last_object);
 	update_players();
 	return left_caller;
@@ -170,14 +168,14 @@ uint32_t stage_7_closing_scene(uint32_t left_caller)
 
 /* Stage 7's end (bank 12) until it clears scene_running; then the next step and the background colour
    reset */
-uint32_t stage_7_end_phase(uint16_t controls_port, uint32_t left_caller)
+uint32_t stage_7_end_phase(uint16_t controls_source, uint32_t left_caller)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
-	set_lines(ram.window_bank);
-	controls_port = stage_7_end(controls_port);
-	run_list_1_objects(&controls_port, &left_caller);
-	controls_port = run_child_objects(OBJECT(controls_port));
+	select_data_bank(ram.window_bank);
+	controls_source = stage_7_end(controls_source);
+	run_list_1_objects(&controls_source, &left_caller);
+	controls_source = run_child_objects(OBJECT(controls_source));
 	if (ram.scene_running == 0u)
 	{
 		ram.game_step++;
@@ -185,7 +183,7 @@ uint32_t stage_7_end_phase(uint16_t controls_port, uint32_t left_caller)
 		ram.step_subphase = 0u;
 		ram.step_countdown = 0u;
 		ram.palette_request_kind = 3u;
-		palette_request(controls_port, 0u);
+		palette_request(controls_source, 0u);
 	}
 	return left_caller;
 }

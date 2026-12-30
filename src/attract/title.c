@@ -95,13 +95,11 @@ void coin_title_start(void)
 void coin_title_draw(void)
 {
 	uint16_t ignored16 = 0, sprite_place = 0;
-	uint8_t discarded_read = 0;
 
 	if (ram.layer_clear_pending != 0u)
 		return;
 	reset_for_game();
-	discarded_read = io_read8(tile_chip_scroll_control);
-	io_write8(tile_chip_scroll_control, 0u);
+	scroll_layer_a_by_lines(0u);
 	queue_sound(0u);
 	clear_objects(&ignored16, &sprite_place);
 	attract_title_draw(sprite_place);

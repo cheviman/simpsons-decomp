@@ -13,11 +13,11 @@
 
 /* Each frame of a step: clears the camera's move, runs the screen shake and the step's scrolling (the
    camera for stages 1-4 and 8, the special scrolls of the cemetery and stages 5-7, story 1's). */
-uint16_t stage_scroll(uint16_t controls_port)
+uint16_t stage_scroll(uint16_t controls_source)
 {
 	ram.camera_x_speed = 0;
 	ram.camera_y_speed = 0;
-	controls_port = screen_shake(controls_port);
+	controls_source = screen_shake(controls_source);
 	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:
@@ -28,10 +28,10 @@ uint16_t stage_scroll(uint16_t controls_port)
 	case 0xE:
 	case 0x10:
 		stage_scroll_none();
-		return controls_port;
+		return controls_source;
 	case 1:
 		story_1_scroll();
-		return controls_port;
+		return controls_source;
 	case 2:
 	case 4:
 	case 6:
@@ -39,7 +39,7 @@ uint16_t stage_scroll(uint16_t controls_port)
 	case 0xF:
 		return stage_follow_camera();
 	case 7:
-		return cemetery_scroll_update(controls_port);
+		return cemetery_scroll_update(controls_source);
 	case 9:
 		return stage_5_scroll();
 	case 0xB:
@@ -60,24 +60,24 @@ uint16_t stage_follow_camera(void)
 }
 
 /* Stage 3's cemetery (step 7): runs its scroll's step (stage_scroll_step). */
-uint16_t cemetery_scroll_update(uint16_t controls_port)
+uint16_t cemetery_scroll_update(uint16_t controls_source)
 {
 	switch (ram.stage_scroll_step & 0x7Fu)
 	{
 	case 0:
 		cemetery_scroll_start();
-		return controls_port;
+		return controls_source;
 	case 1:
 		cemetery_scroll_speed_up();
-		return controls_port;
+		return controls_source;
 	case 2:
 		cemetery_scroll_cruise();
-		return controls_port;
+		return controls_source;
 	case 3:
 		cemetery_scroll_slow_down();
-		return controls_port;
+		return controls_source;
 	case 4:
-		return ADDRESS(cemetery_put_in_boss(OBJECT(controls_port)));
+		return ADDRESS(cemetery_put_in_boss(OBJECT(controls_source)));
 	case 5:
 		return cemetery_follow_camera();
 	}
@@ -305,15 +305,15 @@ void story_1_scroll(void)
 }
 
 /* Runs the screen shake while one is on (screen_shake_on). */
-uint16_t screen_shake(uint16_t controls_port)
+uint16_t screen_shake(uint16_t controls_source)
 {
 	switch (ram.screen_shake_on & 0x7Fu)
 	{
 	case 0:
 		screen_shake_none();
-		return controls_port;
+		return controls_source;
 	case 1:
-		return screen_shake_by_kind(controls_port);
+		return screen_shake_by_kind(controls_source);
 	}
 	unreachable();
 }
@@ -324,7 +324,7 @@ void screen_shake_none(void)
 }
 
 /* Runs the screen shake of its kind (screen_shake_kind). */
-uint16_t screen_shake_by_kind(uint16_t controls_port)
+uint16_t screen_shake_by_kind(uint16_t controls_source)
 {
 	switch (ram.screen_shake_kind & 0x7Fu)
 	{
@@ -333,12 +333,12 @@ uint16_t screen_shake_by_kind(uint16_t controls_port)
 	case 2:
 		break;
 	}
-	return screen_shake_advance(controls_port);
+	return screen_shake_advance(controls_source);
 }
 
 /* Every other frame moves both layers by the shake's next step (screen_shake_steps) and the sprites the
    other way, until the kind's length (screen_shake_lengths), then ends the shake. */
-uint16_t screen_shake_advance(uint16_t controls_port)
+uint16_t screen_shake_advance(uint16_t controls_source)
 {
 	uint16_t shake = 0, shaken_scroll_x = 0;
 	uint16_t pixels = 0, back_pixels = 0;
@@ -347,7 +347,7 @@ uint16_t screen_shake_advance(uint16_t controls_port)
 	if (ram.screen_shake_frame != 1u)
 	{
 		ram.screen_shake_frame++;
-		return controls_port;
+		return controls_source;
 	}
 	ram.screen_shake_frame = 0u;
 	shake = screen_shake_steps_ADDRESS + (uint8_t)((ram.screen_shake_step & 7u) << 1);
@@ -361,7 +361,7 @@ uint16_t screen_shake_advance(uint16_t controls_port)
 	back_pixels = (int8_t)-SHAKE_STEP(shake)->pixels;
 	shaken_scroll_x = back_pixels + ram.sprite_scroll_x;
 	ram.sprite_scroll_x = shaken_scroll_x;
-	io_write16(sprite_chip_scroll_x, shaken_scroll_x);
+	place_sprites_x(shaken_scroll_x);
 	ram.screen_shake_step++;
 	if (ram.screen_shake_step != screen_shake_lengths[(int8_t)ram.screen_shake_kind])
 	{
@@ -886,9 +886,9 @@ uint16_t dreamland_scroll(void)
 	}
 	ram.stage_scroll_step++;
 	sprite_x_now = ram.sprite_scroll_x;
-	io_write16(sprite_chip_scroll_x, sprite_x_now);
+	place_sprites_x(sprite_x_now);
 	sprite_y_now = ram.sprite_scroll_y;
-	io_write16(sprite_chip_scroll_y, sprite_y_now);
+	place_sprites_y(sprite_y_now);
 	entry_data = camera_update();
 	return entry_data;
 }

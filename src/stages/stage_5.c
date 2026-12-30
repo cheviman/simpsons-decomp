@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 9, stage 5 (Springfield Butte), by step_phase */
-uint32_t step_stage_5(uint16_t controls_port, uint32_t left_caller)
+uint32_t step_stage_5(uint16_t controls_source, uint32_t left_caller)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
@@ -20,10 +20,10 @@ uint32_t step_stage_5(uint16_t controls_port, uint32_t left_caller)
 		stage_5_setup();
 		return left_caller;
 	case 1:
-		stage_5_title(controls_port);
+		stage_5_title(controls_source);
 		return left_caller;
 	case 2:
-		return stage_5_begin(controls_port, left_caller);
+		return stage_5_begin(controls_source, left_caller);
 	case 3:
 		stage_5_opening();
 		return left_caller;
@@ -38,7 +38,7 @@ uint32_t step_stage_5(uint16_t controls_port, uint32_t left_caller)
 		stage_5_closing_scene();
 		return left_caller;
 	case 8:
-		stage_5_end_phase(controls_port);
+		stage_5_end_phase(controls_source);
 		return left_caller;
 	}
 	unreachable();
@@ -54,18 +54,18 @@ void stage_5_setup(void)
 	reset_for_stage();
 	queue_sound_always(0u);
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	ram.stage_record_entry = stage_slots[6].record;
 	set_step_scene();
 	ram.step_phase++;
 }
 
 /* Stage 5's title card, run by bank 13 */
-void stage_5_title(uint16_t controls_port)
+void stage_5_title(uint16_t controls_source)
 {
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
-	stage_title_card(controls_port);
+	select_data_bank(ram.window_bank);
+	stage_title_card(controls_source);
 }
 
 /* Stage 5's start: its palettes and palette effect, scroll and music, map scene 89 on both layers, its
@@ -81,8 +81,7 @@ uint32_t stage_5_begin(uint16_t palette_job, uint32_t left_caller)
 	ram.palette_request_kind = 2u;
 	palette_request(palette_job, 0xFu);
 	play_stage_music();
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
+	blank_screen();
 	ram.map_scene = 0x89u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
@@ -90,10 +89,9 @@ uint32_t stage_5_begin(uint16_t palette_job, uint32_t left_caller)
 	draw_layer_columns(0x12Cu, &ignored16, &ignored16_2);
 	left_caller = start_stage_objects(left_caller);
 	ram.window_bank = 0x1Fu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	scene_load_story_settings();
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	show_screen();
 	ram.players_present = ram.players_playing;
 	ram.step_phase++;
 	return left_caller;
@@ -143,7 +141,7 @@ void stage_5_closing_scene(void)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x1Fu;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	story_stage_5_end();
 	if (ram.scene_running == 0u)
 	{
@@ -151,14 +149,14 @@ void stage_5_closing_scene(void)
 		ram.step_phase++;
 	}
 	ram.window_bank = 0x13u;
-	set_lines(ram.window_bank);
+	select_data_bank(ram.window_bank);
 	stage_scroll(0u);
 	update_players();
 }
 
 /* Stage 5's end, the players walking off (bank 12), which a button skips after F0 frames; then the next
    step */
-void stage_5_end_phase(uint16_t controls_port)
+void stage_5_end_phase(uint16_t controls_source)
 {
 	uint32_t skipped = 0;
 
@@ -174,8 +172,8 @@ void stage_5_end_phase(uint16_t controls_port)
 	}
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
-	set_lines(ram.window_bank);
-	stage_5_end(controls_port);
+	select_data_bank(ram.window_bank);
+	stage_5_end(controls_source);
 	if (ram.scene_running != 0u)
 		return;
 	queue_sound_always(0u);

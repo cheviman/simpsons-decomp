@@ -46,7 +46,7 @@ uint16_t test_rom_check_step(uint16_t menu_line)
 	unreachable();
 }
 
-/* Clears the check's variables and asks the sound CPU to sum its ROM */
+/* Clears the check's variables and asks the sound program to sum its ROM */
 uint16_t test_rom_check_start(void)
 {
 	uint8_t sound_cpu_answer_high = 0, sound_cpu_answer_low = 0;
@@ -70,7 +70,7 @@ uint16_t test_rom_check_start(void)
 	return sound_cpu_result;
 }
 
-/* Sums a quarter of the tile ROMs (both banks of the K052109) */
+/* Sums a quarter of the tile ROMs (eight of their pages at a time) */
 uint16_t test_rom_check_sum_tiles(void)
 {
 	uint8_t chip_offset = 0;
@@ -79,12 +79,10 @@ uint16_t test_rom_check_sum_tiles(void)
 
 	sum = 0u;
 	ram.tile_rom_address = 0u;
-	io_write8(tile_chip_banks_0_1, 0x10u);
-	io_write8(tile_chip_banks_2_3, 0x32u);
+	set_tile_pages(0x10u, 0x32u);
 	test_sum_tile_rom(&sum, &ignored16);
 	ram.tile_rom_address = 0u;
-	io_write8(tile_chip_banks_0_1, 0x54u);
-	io_write8(tile_chip_banks_2_3, 0x76u);
+	set_tile_pages(0x54u, 0x76u);
 	test_sum_tile_rom(&sum, &output_and_rom_byte);
 	chip_offset = ram.rom_check_chip << 1;
 	tile_sum_place = WORD_VARIABLE(ADDRESS(&ram.rom_check_tile_sums) + (int8_t)chip_offset);
@@ -107,24 +105,19 @@ uint16_t test_rom_check_tiles_result(void)
 	tile_sum_4 = ELEMENT(ram.rom_check_tile_sums, 3);
 	sum = ELEMENT(ram.rom_check_tile_sums, 2) + tile_sum_4;
 	check_result = test_check_rom_sum(sum);
-	io_write8(tile_chip_banks_0_1, 0x10u);
-	io_write8(tile_chip_banks_2_3, 0x32u);
+	set_tile_pages(0x10u, 0x32u);
 	ram.rom_check_chip = 0u;
 	ram.rom_check_step++;
 	step_result = (check_result & 0xFFu) | 0x3200u;
 	return step_result;
 }
 
-/* Sums one sprite ROM through the K053246 and checks it */
+/* Sums one sprite ROM and checks it */
 uint16_t test_rom_check_sum_sprites(void)
 {
-	uint8_t sprite_control = 0;
 	uint16_t handed_line = 0, sum = 0;
 	uint8_t passes_to_go = 0;
 
-	sprite_control = ram.sprite_chip_control & 0xEFu;
-	ram.sprite_chip_control = sprite_control;
-	io_write8(sprite_chip_control_register, sprite_control);
 	sum = 0u;
 	ram.sprite_rom_address = 0u;
 	ram.sprite_rom_address_bottom = sprite_rom_read_banks[(int8_t)ram.rom_check_chip];
@@ -141,17 +134,14 @@ uint16_t test_rom_check_sum_sprites(void)
 	return handed_line;
 }
 
-/* Prints the sound board's 6G result and sum the sound CPU reports */
+/* Prints the result of the sound ROM at 6G and the sum the sound program reports */
 uint16_t test_rom_check_6g(uint16_t menu_line)
 {
 	uint32_t answered = 0;
-	uint8_t answer_bits = 0, no_sound_cpu = 0, sprite_control = 0;
+	uint8_t answer_bits = 0, no_sound_cpu = 0;
 	uint16_t answer = 0, handed_line = 0, sample_sum = 0;
 	uint8_t sound_cpu_missing = 0;
 
-	sprite_control = ram.sprite_chip_control | 0x10u;
-	ram.sprite_chip_control = sprite_control;
-	io_write8(sprite_chip_control_register, sprite_control);
 	sound_cpu_missing = ram.rom_check_no_sound_cpu;
 	if (sound_cpu_missing != 0u)
 	{
@@ -181,7 +171,7 @@ uint16_t test_rom_check_6g(uint16_t menu_line)
 	return handed_line;
 }
 
-/* Prints the sound board's 7G result and sum the sound CPU reports */
+/* Prints the result of the sound ROM at 7G and the sum the sound program reports */
 uint16_t test_rom_check_7g(uint16_t menu_line)
 {
 	uint8_t answer_bits = 0, no_sound_cpu = 0;
@@ -214,105 +204,6 @@ uint16_t test_rom_check_7g(uint16_t menu_line)
 /* The check's last step: nothing more */
 void test_rom_check_done(void)
 {
-}
-
-/* Adds up the tile ROM's bytes through the K052109, interrupts off */
-void test_sum_tile_rom(uint16_t *p_sum, uint16_t *p_output_and_rom_byte)
-{
-	uint8_t control = 0, output = 0, rom_byte = 0;
-	uint16_t bytes_left = 0, rom_place = 0;
-	uint8_t watchdog_read = 0, pages_to_go = 0;
-
-	disable_irq();
-	io_write8(tile_chip_irq_control, 0xFBu);
-	disable_firq();
-	control = ram.board_control & ~4u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
-	ram.tile_rom_pages_left = 0x40u;
-	do
-	{
-		io_write8(0x1E00u, ram.tile_rom_page);
-		rom_place = 0x2000u + (int8_t)ram.rom_check_chip;
-		bytes_left = 0x800u;
-		output = ram.board_output | 8u;
-		ram.board_output = output;
-		io_write8(board_output_register, output);
-		do
-		{
-			watchdog_read = io_read8(watchdog_port);
-			rom_byte = mem_read8(rom_place);
-			*p_sum += rom_byte;
-			rom_place += 4u;
-			bytes_left--;
-		} while (bytes_left != 0u);
-		output = ram.board_output & ~8u;
-		ram.board_output = output;
-		io_write8(board_output_register, output);
-		ram.tile_rom_page++;
-		pages_to_go = ram.tile_rom_pages_left;
-		ram.tile_rom_pages_left = pages_to_go - 1u;
-	} while (pages_to_go != 1u);
-	enable_irq();
-	leftover_y = bytes_left;
-	take_interrupts();
-	io_write8(tile_chip_irq_control, 0xFFu);
-	enable_firq();
-	leftover_y = bytes_left;
-	take_interrupts();
-	control = ram.board_control | 4u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
-	*p_output_and_rom_byte = (output << 8) | rom_byte;
-}
-
-/* Adds up 10000 words of a sprite ROM through the K053246, interrupts off */
-uint16_t test_sum_sprite_rom(uint16_t sum)
-{
-	uint8_t control = 0, output = 0;
-	uint16_t reads_left = 0;
-	uint8_t address_high = 0, first_byte = 0, second_byte = 0, watchdog_read = 0;
-	uint32_t next_address = 0;
-
-	reads_left = 0u;
-	disable_irq();
-	io_write8(tile_chip_irq_control, 0xFBu);
-	disable_firq();
-	control = ram.board_control & ~4u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
-	output = ram.board_output & 0xDFu;
-	ram.board_output = output;
-	io_write8(board_output_register, output);
-	do
-	{
-		address_high = ram.sprite_rom_address_high;
-		io_write8(sprite_chip_rom_high, address_high);
-		io_write8(sprite_chip_rom_middle, ram.sprite_rom_address_middle);
-		io_write8(sprite_chip_rom_bottom, ram.sprite_rom_address_bottom);
-		first_byte = io_read8(sprite_chip_rom_first_byte);
-		second_byte = io_read8(sprite_chip_rom_second_byte);
-		sum = sum + first_byte + second_byte;
-		next_address = (((uint32_t)address_high << 16) | ram.sprite_rom_address_low) + 4u;
-		ram.sprite_rom_address_low = (next_address & 0xFF00u) | (uint8_t)next_address;
-		ram.sprite_rom_address_high = next_address >> 16;
-		watchdog_read = io_read8(watchdog_port);
-		reads_left--;
-	} while (reads_left != 0u);
-	output = ram.board_output | 0x20u;
-	ram.board_output = output;
-	io_write8(board_output_register, output);
-	enable_irq();
-	leftover_y = reads_left;
-	take_interrupts();
-	io_write8(tile_chip_irq_control, 0xFFu);
-	enable_firq();
-	leftover_y = reads_left;
-	take_interrupts();
-	control = ram.board_control | 4u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
-	return sum;
 }
 
 /* Compares a graphics ROM's sum with the right one and prints OK or BAD */

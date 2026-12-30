@@ -4,28 +4,25 @@
  *                 formats tools/core/konami/reference/kref writes
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
  *    Usage: simpsons_headless [--frames N] [--hashes FILE] [--video-hashes FILE] [--sound-hashes FILE]
  *                             [--sound-wav FILE] [--script FILE] [--service] [--assets FOLDER]
  *                             [--dump FRAME ... --dump-dir DIR]
- *    The game (runtime/src/game.c: the program on the board, its own video and sound engine) from its assets
- *    (--assets, assets/ by default); it opens no ROM. It runs with frame timing, as kref --timing frames does
- *    (simpsons/frame.h): the script is applied when each VBLANK starts, and the hashes are kref's ("FRAME HASH":
- *    simpsons_state_hash, the frame's pixels with --video-hashes), so the two compare line by line. --sound-hashes
+ *    The game (game/game.h) from its assets (--assets, assets/ by default); it opens no ROM. The script is applied when
+ *    each frame is done, where kref --timing frames applies it, and the hashes are the ones kref writes ("FRAME HASH":
+ *    the state's, game/state.h; the picture's with --video-hashes), so the two compare line by line. --sound-hashes
  *    writes the sound engine's own (its samples, its state): they compare one build of the game with another, never
  *    with kref's, which are the arcade's chips' and sound computer's. --sound-wav writes the
  *    sound the ports play (game_audio: stereo, 16 bits), as kref --sound-wav writes the reference's. --service
- *    holds the test switch from the start. --dump writes the board's memories at the end of those frames into
- *    --dump-dir's folder (FRAME_work_ram.bin, FRAME_palette.bin...), as kref --dump writes the reference's.
+ *    holds the test switch from the start. --dump writes the state at the end of those frames into --dump-dir's folder
+ *    (FRAME_memory.bin, _settings.bin, _tiles.bin, _colours.bin), as kref --dump writes the reference's.
+ *    The same port runs the translation scaffold (simpsons_headless, over runtime/src/scaffold_game.c).
  */
 #include "game/game.h"
-#include "simpsons/machine.h"
-#include "simpsons/program.h"
 #include "simpsons/script.h"
-#include "simpsons/video.h"
 
 #include <inttypes.h>
 #include <stdbool.h>
@@ -99,56 +96,56 @@ static void finish(void)
 		fclose(g_video_hashes);
 	if (g_sound_hashes)
 		fclose(g_sound_hashes);
-	printf("frames:            %" PRIu64 "\n", simpsons_board.frame);
-	printf("interrupts taken:  %u\n", program_interrupts());
-	printf("sound IRQs:        %u\n", simpsons_board.sound_irqs);
-	printf("watchdog resets:   %u\n", simpsons_board.watchdog_resets);
+	printf("frames:            %" PRIu64 "\n", game_frame_number());
+	printf("coins counted:     %u and %u\n", (unsigned)game_coins_counted(0), (unsigned)game_coins_counted(1));
 	fflush(stdout);
 	exit(0);
 }
 
-/* The board's memories at the end of a frame, a file each, as kref --dump writes them (the work RAM in the order
-   of its addresses: the board keeps it the other way round) */
-static void dump_memories(uint64_t frame)
+static void dump(uint64_t frame, const char *name, const uint8_t *data, size_t size)
 {
-	static uint8_t work_ram[SIMPSONS_WORK_RAM_SIZE];
-	static uint8_t tile_ram[SIMPSONS_TILE_RAM_SIZE];
-	const struct { const char *name; const uint8_t *data; size_t size; } memories[] = {
-		{ "work_ram", work_ram, sizeof(work_ram) },
-		{ "extra_ram", simpsons_board.extra_ram, sizeof(simpsons_board.extra_ram) },
-		{ "palette", simpsons_board.palette, sizeof(simpsons_board.palette) },
-		{ "tile_ram", tile_ram, sizeof(tile_ram) },
-		{ "sprite_ram", simpsons_board.sprite_ram, sizeof(simpsons_board.sprite_ram) },
-		{ "object_ram", simpsons_board.object_ram, sizeof(simpsons_board.object_ram) },
-		{ "eeprom", simpsons_board.eeprom.data, sizeof(simpsons_board.eeprom.data) },
-	};
+	char path[1024];
+	FILE *file;
 
-	for (uint32_t offset = 0; offset < SIMPSONS_WORK_RAM_SIZE; offset++)
-		work_ram[offset] = *simpsons_work_ram_byte((uint16_t)(SIMPSONS_WORK_RAM + offset));
-	simpsons_tile_ram_copy(tile_ram);
-	for (size_t index = 0; index < sizeof(memories) / sizeof(memories[0]); index++)
+	snprintf(path, sizeof(path), "%s/%" PRIu64 "_%s.bin", g_dump_dir, frame, name);
+	file = fopen(path, "wb");
+	if (!file)
 	{
-		char path[1024];
-		FILE *file;
-
-		snprintf(path, sizeof(path), "%s/%" PRIu64 "_%s.bin", g_dump_dir, frame, memories[index].name);
-		file = fopen(path, "wb");
-		if (!file)
-		{
-			fprintf(stderr, "%s: cannot be written\n", path);
-			exit(1);
-		}
-		fwrite(memories[index].data, 1, memories[index].size, file);
-		fclose(file);
+		fprintf(stderr, "%s: cannot be written\n", path);
+		exit(1);
 	}
+	fwrite(data, 1, size, file);
+	fclose(file);
+}
+
+/* The state at the end of a frame, a file each, as kref --dump writes the reference's: the memory by its places
+   (0000-5FFF), the settings, the tiles of the text's layer, A's and B's, and the colours, two bytes each, the high one
+   first */
+static void dump_state(uint64_t frame)
+{
+	static struct game_state state;
+	static uint8_t tiles[LAYERS * LAYER_TILES], colours[2 * SCREEN_COLOURS];
+
+	game_state_now(&state);
+	for (int layer = 0; layer < LAYERS; layer++)
+		memcpy(&tiles[layer * LAYER_TILES], state.screen.layer[layer].tile, LAYER_TILES);
+	for (int colour = 0; colour < SCREEN_COLOURS; colour++)
+	{
+		colours[2 * colour] = (uint8_t)(state.screen.colour[colour] >> 8);
+		colours[2 * colour + 1] = (uint8_t)state.screen.colour[colour];
+	}
+	dump(frame, "memory", state.memory, sizeof(state.memory));
+	dump(frame, "settings", state.settings, sizeof(state.settings));
+	dump(frame, "tiles", tiles, sizeof(tiles));
+	dump(frame, "colours", colours, sizeof(colours));
 }
 
 /* A frame is done: the controls change, the frame's sound closes and its hashes are taken, as kref's */
 static void frame_done(void)
 {
-	const uint64_t number = simpsons_board.frame;
+	const uint64_t number = game_frame_number();
 
-	simpsons_script_apply(g_script, simpsons_board.frame);
+	simpsons_script_apply(g_script, number, &game_controls, game_poke);
 	game_end_frame();
 	if (g_wav)
 	{
@@ -163,12 +160,12 @@ static void frame_done(void)
 		fprintf(g_sound_hashes, "%" PRIu64 " %016" PRIx64 " %016" PRIx64 "\n", number, game_sound_samples_hash(),
 			game_sound_state_hash());
 	if (g_hashes)
-		fprintf(g_hashes, "%" PRIu64 " %016" PRIx64 "\n", number, simpsons_state_hash());
+		fprintf(g_hashes, "%" PRIu64 " %016" PRIx64 "\n", number, game_state_hash_now());
 	if (g_video_hashes)
-		fprintf(g_video_hashes, "%" PRIu64 " %016" PRIx64 "\n", number, simpsons_video_hash(game_frame()));
+		fprintf(g_video_hashes, "%" PRIu64 " %016" PRIx64 "\n", number, picture_hash(game_picture()));
 	for (int index = 0; index < g_dump_count; index++)
 		if (g_dumps[index] == number)
-			dump_memories(number);
+			dump_state(number);
 	if (number >= g_frames)
 		finish();
 }
@@ -240,11 +237,11 @@ int main(int argc, char **argv)
 		}
 		if (!frames_given && simpsons_script_frames(g_script))
 			g_frames = simpsons_script_frames(g_script);
-		simpsons_script_apply(g_script, 0);
+		simpsons_script_apply(g_script, 0, &game_controls, game_poke);
 	}
 	if (g_wav)
 		wav_header();
 	game_frame_done = frame_done;
-	program_run();
+	game_run();
 	return 3;
 }

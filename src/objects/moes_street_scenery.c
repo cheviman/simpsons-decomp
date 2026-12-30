@@ -186,14 +186,11 @@ void moes_street_scenery_dropper_idle(void)
 /* Rewrites 32 columns of the floor map from its place, six cells each, the last columns as edges. */
 uint16_t moes_street_scenery_dropper_write_floor(struct object *object)
 {
-	uint8_t control = 0, floor_column = 0;
+	uint8_t floor_column = 0;
 	uint16_t column = 0;
 	struct floor_cell *floor_place = NULL;
 	uint8_t columns_to_write = 0;
 
-	control = ram.board_control | 2u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	ram.floor_columns_left = 0x20u;
 	floor_column = (uint8_t)object->moes_street_scenery_dropper.floor_start;
 	object->moes_street_scenery_dropper.floor_column = floor_column;
@@ -216,9 +213,6 @@ uint16_t moes_street_scenery_dropper_write_floor(struct object *object)
 		columns_to_write = ram.floor_columns_left;
 		ram.floor_columns_left = columns_to_write - 1u;
 	} while (columns_to_write != 1u);
-	control = ram.board_control & ~3u;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
 	leftover_y = column;
 	return ADDRESS(floor_place);
 }

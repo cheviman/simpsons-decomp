@@ -325,7 +325,7 @@ void football_player_start_run(struct object *object)
 /* Starts a rest (animation 85); its count of 1E goes to 003C instead of its own field 3C */
 void football_player_start_rest(struct object *object, struct object *enemy_handlers)
 {
-	io_write8(0x3Cu, 0x1Eu);
+	put_byte(0x3Cu, 0x1Eu);
 	stage_boss_set_state(object, 0x800u, 0x85u);
 	football_player_check_hit(object, enemy_handlers);
 }

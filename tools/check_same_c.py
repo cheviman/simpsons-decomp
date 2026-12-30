@@ -2,18 +2,19 @@
 # Description: runs each function that two versions of the game's C write in two ways, and compares what it does
 # Version:     0.1.0
 # Created:     29-12-2026
-# Modified:    29-12-2026
+# Modified:    30-12-2026
 # Author:      Sebastian Toyos
 """python tools/check_same_c.py BEFORE AFTER [--runs N] [--parts N] [--big-endian] [--only NAME...]
 
 BEFORE and AFTER are two folders of the generated C (src/), each with its own headers: a change of the generator, or of
 the names and types it is given, that only says the same in another way. Every function whose C differs runs in both versions (tools/c_model.py: the C itself, in
-Python) from the same random work RAM, data and arguments; what it calls answers at random, the same in both. It has to
+Python) from the same random memory, screen and arguments; what it calls answers at random, the same in both. It has to
 call the same functions with the same arguments, in the same order, after leaving the same bytes, and end with the same
 memory and result. A loop that does not end stops after the same number of rounds: a run both leave there is compared by
-its calls, and counted apart. The bus reads and writes a memory of
-its own, whatever the function calls it by (mem_write8, put_tile, fill_bytes, a structure's field, a table by name): what
-it is left with, and what the chips' registers were told and asked, in which order, have to be the same too.
+its calls, and counted apart. The memory by its places (game/memory.h: the
+variables, and the program's data after them) and the screen are the runtime's own (game/support.h), whatever the function
+reaches them by (put_byte, put_tile, fill_bytes, a structure's field, a table by name): what they are left with has to be
+the same too.
 
 A place one version is given as an address and the other as a pointer to a structure is the same place, and is compared by
 its address.
@@ -43,12 +44,11 @@ ROUNDS = 3000               # a run's loops, all together
 PAGE = 0x10000
 TABLE = 0x400               # the bytes a table has from its place on
 DATA = 0x40000              # the room for the tables one function reads
-SELF = {"simpsons_shadow_at", "simpsons_shadow_address_of", "data_at", "data_record"}
+VARIABLES, DATA_PLACES = 0x4000, 0x6000    # game/memory.h: the variables the runs' records are among
 
 
 class Astray(Exception):
-    """A random address no pointer of the game has: a structure across the end of a memory, or among the chips' registers,
-    whose order the check could not follow. The run is left out"""
+    """A random address no pointer of the game has: a structure across the end of the memory. The run is left out"""
 
 
 class Ended(Exception):
@@ -93,23 +93,23 @@ class Version:
         rows = re.findall(r'\{ "\w+", 0x(\w+)u, &(\w+)_data, (\d+) \}', table)
         self.elements = {name: (int(place, 16), int(size)) for place, name, size in rows}
         self.words = {name: set(re.findall(r"\w+", text)) for name, text in texts.items()}
-        body = ["#include \"game.h\"", "simpsons_machine simpsons_board;", "bool simpsons_shadow_pending;",
+        body = ["#include \"game.h\"", "uint8_t game_memory[MEMORY_SIZE];", "struct screen game_screen;",
                 "uint16_t leftover_y;", *(f"const void *{name};" for name in self.tables), *texts.values()]
         path = ROOT / "build" / f"check_same_{part}_{zlib.crc32(str(folder).encode()):08X}_{os.getpid()}.c"
         path.parent.mkdir(exist_ok=True)
         path.write_text("\n".join(body), encoding="ascii")
         self.program = program = c_model.Program(
             include=[ROOT / "runtime/include", folder], unaligned=True, big_endian=big_endian, host={},
-            define={"SIMPSONS_BIG_ENDIAN": int(big_endian)})
+            define={"GAME_BIG_ENDIAN": int(big_endian)})
         program.add(path)
         path.unlink()
         self.outside = {name for name in program.functions
                         if name not in program.defined and name not in c_model.File.LIBRARY} | set(texts)
         for name in self.outside:
             program.host[name] = self.answer(name, program.functions[name])
-        program.host.update(simpsons_shadow_at=self.structure_at, simpsons_shadow_address_of=self.address_of,
-                            data_at=lambda address: self.structure_at(address, 1), data_record=self.structure_at,
-                            simpsons_read=self.bus_read, simpsons_write=self.bus_write)
+        program.host.update(memory_take_data=lambda place, size: None, screen_choose_colours=self.colours,
+                            data_at=lambda address: self.place(address, 1), data_record=self.place,
+                            program_data=lambda address: self.place(address, 1))
         program.used["tick"] = self.tick
         # (the functions' own C keeps another name: a call of one of them is the check's to answer, as any other)
         text = "\n".join(program.lines)
@@ -117,13 +117,13 @@ class Version:
             text = text.replace(f"def f_{name}(", f"def own_{name}(", 1)
         program.lines = text.split("\n")
         self.module = module = Model(program, 1 << 21)
-        self.ram = module.address("simpsons_board") + program.typedefs["simpsons_machine"].fields["work_ram"][0]
-        self.ram_size = program.typedefs["simpsons_machine"].fields["work_ram"][1].size
+        self.memory = module.address("game_memory")
+        self.memory_size = program.globals["game_memory"].size
         self.scratch = module.malloc(0x1000)
-        self.shadow = module.malloc(PAGE + 0x400) + 0x200
         self.data = module.malloc(DATA)
         self.table_places = {name: module.address(name) for name in self.tables}
-        self.watched = [(self.ram, self.ram_size), (self.scratch, 0x1000), (self.shadow - 0x200, PAGE + 0x400),
+        self.screen = module.address("game_screen"), program.globals["game_screen"].size
+        self.watched = [(self.memory, self.memory_size), self.screen, (self.scratch, 0x1000),
                         (module.address("leftover_y"), 2)]
 
     # ---- what the functions reach ----
@@ -134,34 +134,15 @@ class Version:
             raise Ended
         return True
 
-    def shadow_at(self, address, size):
-        address &= 0xFFFF
-        return self.shadow + (address if self.program.big_endian else PAGE - size - address)
-
-    def structure_at(self, address, size):
-        if (address & 0xFFFF) + size > 0x1C00 and (address & 0xFFFF) < 0x2000:
-            raise Astray
-        return self.place(address, size)
-
-    def address_of(self, pointer, size):
-        if not self.shadow - 0x200 <= pointer < self.shadow + PAGE + 0x200:
-            self.log.append(("no address", pointer, size))
-            return pointer & 0xFFFF
-        offset = pointer - self.shadow
-        return (offset if self.program.big_endian else PAGE - size - offset) & 0xFFFF
+    def colours(self, screen, *given):
+        self.bus = zlib.crc32(b"colours %d %d" % given, self.bus)
 
     def place(self, address, size):
-        """Where the 'size' bytes from 'address' are: the work RAM's, or one copy of all the rest (the board's memories
-        and the program's data), which a structure, a byte's address and a table (tables_filled) all read"""
+        """Where the 'size' bytes from 'address' are in the memory, as memory_at says"""
         address &= 0xFFFF
-        end = address + size
-        offset = address - 0x4000 if 0x4000 <= address and end <= 0x6000 else \
-            0x2000 + address - 0x1840 if 0x1840 <= address and end <= 0x1900 else None
-        if offset is None:
-            if size > 1 and any(address < edge < end for edge in (0x1840, 0x1900, 0x4000, 0x6000, PAGE)):
-                raise Astray
-            return self.shadow_at(address, size)
-        return self.ram + (offset if self.program.big_endian else self.ram_size - size - offset)
+        if address + size > PAGE:
+            raise Astray
+        return self.memory + (address if self.program.big_endian else self.memory_size - size - address)
 
     def tables_filled(self, name):
         """Gives the tables the function names what the memory has at their addresses, each element in the host's order"""
@@ -174,9 +155,10 @@ class Version:
             first, end = address - before, min(address + TABLE, PAGE)
             end -= (end - first) % size
             if self.program.big_endian:
-                copy = bytearray(M[self.shadow + first:self.shadow + end])
+                copy = bytearray(M[self.memory + first:self.memory + end])
             else:
-                memory = M[self.shadow + PAGE - end:self.shadow + PAGE - first][::-1]
+                last = self.memory + self.memory_size
+                memory = M[last - end:last - first][::-1]
                 copy = bytearray(len(memory))
                 for byte in range(size):
                     copy[byte::size] = memory[size - 1 - byte::size]
@@ -186,16 +168,6 @@ class Version:
             self.put(self.table_places[f"{table}_data"], slot + before, 4)
             slot += len(copy) + 7 & ~7
 
-    def bus_read(self, address):
-        if 0x1F80 <= address < 0x2000:      # (the ports and the chips' registers: a read may do something)
-            self.bus = zlib.crc32(b"r%d" % address, self.bus)
-        return self.module.M[self.place(address, 1)]
-
-    def bus_write(self, address, value):
-        if 0x1C00 <= address < 0x2000:      # (what the chips are told, in its order; the memories: what they are left with)
-            self.bus = zlib.crc32(b"w%d %d" % (address, value), self.bus)
-        self.module.M[self.place(address, 1)] = value
-
     def sample(self):
         """A byte, of the kinds the game keeps"""
         kind = self.random.next() & 7
@@ -203,8 +175,8 @@ class Version:
         return value & 7 if kind < 4 else 0xF8 | value & 7 if kind == 4 else value & 0xFF
 
     def place_in_ram(self, size):
-        """A pointer to a structure in the work RAM"""
-        return self.ram + self.random.next() % (self.ram_size - max(size, 1))
+        """A pointer to a structure among the variables"""
+        return self.place(VARIABLES + self.random.next() % (DATA_PLACES - VARIABLES - max(size, 1)), max(size, 1))
 
     def number(self, type_, slot):
         """A value of a type for an argument or an answer; a pointer to a value has its own place"""
@@ -227,16 +199,14 @@ class Version:
 
     def seen(self):
         M = self.module.M
-        return zlib.crc32(M[self.shadow:self.shadow + PAGE], zlib.crc32(M[self.ram:self.ram + self.ram_size], self.bus))
+        start, size = self.screen
+        return zlib.crc32(M[self.memory:self.memory + self.memory_size], zlib.crc32(M[start:start + size], self.bus))
 
     def address(self, pointer, size):
         """The address of a structure the version has by its pointer"""
-        if self.ram <= pointer < self.ram + self.ram_size:
-            offset = pointer - self.ram if self.program.big_endian else self.ram_size - size - pointer + self.ram
-            return offset + 0x4000 if offset < 0x2000 else offset - 0x2000 + 0x1840
-        if self.shadow - 0x200 <= pointer < self.shadow + PAGE + 0x200:
-            offset = pointer - self.shadow
-            return (offset if self.program.big_endian else PAGE - size - offset) & 0xFFFF
+        offset = pointer - self.memory
+        if 0 <= offset < self.memory_size:
+            return (offset if self.program.big_endian else self.memory_size - size - offset) & 0xFFFF
         return pointer
 
     def said(self, given, type_):
@@ -261,8 +231,6 @@ class Version:
         size = (to_structure(own) or to_structure(other)).size
         place = self.place_in_ram(size)
         address = self.address(place, size)
-        if address < 0x4000 and address + size > 0x1900 or address < 0x6000 < address + size:
-            raise Astray
         value = place if to_structure(own) else address
         if own.kind != "ptr" or own.to.kind == "struct":
             return value
@@ -280,7 +248,7 @@ class Version:
 
     def answer(self, name, type_):
         """The function a call of 'name' runs: it keeps what it was given and what it found, leaves a byte or two of the
-        work RAM and what its pointers point at changed, and gives a number"""
+        variables and what its pointers point at changed, and gives a number"""
         def called(*given):
             said = tuple(self.said(each, parameter) for each, parameter in zip(given, type_.params))
             self.log.append((name, said, self.seen()))
@@ -299,7 +267,7 @@ class Version:
                     elif parameter.to.kind != "void":
                         self.put(each, self.sample() | self.sample() << 8 | random.next() << 16, parameter.to.size)
             for _ in range(random.next() & 3):
-                M[self.ram + random.next() % self.ram_size] = self.sample()
+                M[self.place(VARIABLES + random.next() % (DATA_PLACES - VARIABLES), 1)] = self.sample()
             if type_.ret.kind == "void":
                 return None
             if to_structure(type_.ret) != to_structure(self.other[name].ret):
@@ -359,7 +327,7 @@ def pool():
     random = Random(0x5A5A5A)
     small, minus = bytes(range(8)) * 32, bytes(range(0xF8, 0x100)) * 32
     tables = [small] * 4 + [minus] + [bytes(range(0x100))] * 3
-    return bytes(tables[random.next() & 7][random.next() & 0xFF] for _ in range(2 * PAGE + 0x400))
+    return bytes(tables[random.next() & 7][random.next() & 0xFF] for _ in range(3 * PAGE + 0x400))
 
 
 def images(version, bytes_, seed):

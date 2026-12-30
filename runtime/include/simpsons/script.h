@@ -5,12 +5,13 @@
  *                 script names
  *    Version:     0.1.0
  *    Created:     05-11-2026
- *    Modified:    05-11-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
  *    A run that applies the same script at the same frame boundaries sees the same inputs, so the game and
- *    tools/core/konami/reference/kref stay comparable frame by frame. The format is OutRunners' (its
+ *    tools/core/konami/reference/kref stay comparable frame by frame. The controls it moves and the memory it pokes are
+ *    the caller's: the game's own, or those of the board kref runs the original program on. The format is OutRunners' (its
  *    runtime/include/s32/script.h), with this board's controls (TMNT's, without its DIP switches: this board keeps
  *    its settings in the EEPROM).
  *
@@ -19,7 +20,8 @@
  *                                      after the previous event
  *      press INPUT [FRAMES]            pressed for FRAMES frames (4 by default), then released
  *      hold INPUT / release INPUT      pressed / released until another event changes it
- *      poke ADDRESS VALUE              writes a byte through the bus (hexadecimal address and value)
+ *      poke PLACE VALUE                writes a byte of the game's memory (hexadecimal place and value: 4000-5FFF, the
+ *                                      variables, are at the same place in the game and on the board)
  *      end                             the run ends with this frame
  *    INPUT: coin1-coin4, service (the test switch), and for players 1-4 leftN rightN upN downN attackN jumpN startN
  *    (attack and jump are MAME's buttons 1 and 2, the test mode's SHOOT1 and SHOOT2; player 1 is Marge, 2 Homer,
@@ -27,6 +29,8 @@
  */
 #ifndef SIMPSONS_SCRIPT_H
 #define SIMPSONS_SCRIPT_H
+
+#include "game/controls.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -41,9 +45,13 @@ typedef struct simpsons_script simpsons_script;
 simpsons_script *simpsons_script_load(const char *path, char *error, size_t error_size);
 void simpsons_script_free(simpsons_script *script);
 
-/* Applies what is due in 'frame': call it when the frame's VBLANK starts, the moment MAME polls the
-   controls, with the VBLANKs so far (frame 0 before the program starts) */
-void simpsons_script_apply(simpsons_script *script, uint64_t frame);
+/* A byte put in the caller's memory, for the script's pokes */
+typedef void (*simpsons_script_poke)(uint16_t place, uint8_t value);
+
+/* Applies what is due in 'frame' to the caller's controls and memory: call it when the frame's VBLANK starts, the moment
+   MAME polls the controls, with the VBLANKs so far (frame 0 before the program starts). No script (NULL) does nothing */
+void simpsons_script_apply(simpsons_script *script, uint64_t frame, struct controls *controls,
+	simpsons_script_poke poke);
 
 /* Frames the script asks to run ('end'), or 0 if it does not say */
 uint64_t simpsons_script_frames(const simpsons_script *script);

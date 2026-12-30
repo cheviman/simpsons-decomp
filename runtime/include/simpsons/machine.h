@@ -4,10 +4,12 @@
  *                 interrupts, the EEPROM, the video chips' memories and registers
  *    Version:     0.1.0
  *    Created:     05-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
+ *    For the tools that run the original program (kref, the translation scaffold): the game does not have it.
+ *
  *    Behavior follows MAME 0.289: konami/simpsons.cpp (Ernesto Corvi), konami/k052109.cpp,
  *    konami/k053246_k053247_k055673.cpp, konami/k053251.cpp, sound/k053260.cpp (its ports) and
  *    machine/eepromser.cpp and eeprom.cpp (the ER5911). MAME's terms are in tools/core/konami/reference/mame/LICENSE.
@@ -30,28 +32,11 @@
 #ifndef SIMPSONS_MACHINE_H
 #define SIMPSONS_MACHINE_H
 
+#include "game/controls.h"
+#include "game/state.h"
+
 #include <stdbool.h>
 #include <stdint.h>
-
-/* The host's byte order, which decides how the work RAM is kept (simpsons_work_ram_at): the compiler says it where it
-   can (MSVC's hosts are all little endian), and -DSIMPSONS_BIG_ENDIAN=0 or 1 gives it */
-#ifndef SIMPSONS_BIG_ENDIAN
-#if defined(__BYTE_ORDER__) && defined(__ORDER_BIG_ENDIAN__)
-#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-#define SIMPSONS_BIG_ENDIAN 1
-#else
-#define SIMPSONS_BIG_ENDIAN 0
-#endif
-#else
-#define SIMPSONS_BIG_ENDIAN 0
-#endif
-#endif
-
-#ifdef __cplusplus
-#define SIMPSONS_ALIGN4 alignas(4)
-#else
-#define SIMPSONS_ALIGN4 _Alignas(4)
-#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -77,16 +62,14 @@ extern "C" {
 #define SIMPSONS_WORK_RAM         0x4000u
 #define SIMPSONS_WORK_RAM_SIZE    0x2000       /* 4000-5FFF */
 /* 1840-18FF: the part of the K052109's RAM its chip does not look at, where the game keeps more of its variables. They
-   are the program's, so they live next to the work RAM, after it, laid out as it is, and not in tile_ram */
+   are the program's, so they live next to the work RAM, after it, and not in tile_ram */
 #define SIMPSONS_SPARE_RAM        0x1840u
 #define SIMPSONS_SPARE_RAM_SIZE   0xC0
 #define SIMPSONS_GAME_RAM_SIZE    (SIMPSONS_WORK_RAM_SIZE + SIMPSONS_SPARE_RAM_SIZE)
 /* The 053248's stack: the boot sets S to 5E00 (07870B) and nothing sets it again; the scenarios take it no lower
-   than SIMPSONS_STACK_LOW (kref --stack). Only the original's stack discipline writes there (the return addresses,
+   than 5D80 (kref --stack). Only the original's stack discipline writes there (the return addresses,
    the registers it pushes, the interrupts' frames), which the decompiled program keeps in its own variables: the
-   state hash leaves it out */
-#define SIMPSONS_STACK_LOW        0x5D80u
-#define SIMPSONS_STACK_TOP        0x5E00u
+   state hash leaves it out (game/state.h: STATE_STACK) */
 #define SIMPSONS_EXTRA_RAM_SIZE   0x1000       /* 3000-3FFF while the sprite RAM is in view */
 #define SIMPSONS_PALETTE_SIZE     0x1000       /* 0000-0FFF while in view: 2048 colors, xBGR 555, big endian */
 #define SIMPSONS_TILE_RAM_SIZE    0x6000       /* the K052109's (the board reaches 0000-3FFF of it) */
@@ -104,18 +87,7 @@ enum
 	SIMPSONS_CHIP_PCM          /* K053260, FC00-FC2F (its ports to the 053248 are the board's: sound_ports) */
 };
 
-/* The inputs, as MAME's ports have them: every bit active low but the EEPROM's */
-enum
-{
-	SIMPSONS_COIN1 = 0x01, SIMPSONS_COIN2 = 0x02, SIMPSONS_COIN3 = 0x04, SIMPSONS_COIN4 = 0x08
-};
-enum
-{
-	SIMPSONS_LEFT = 0x01, SIMPSONS_RIGHT = 0x02, SIMPSONS_UP = 0x04, SIMPSONS_DOWN = 0x08,
-	SIMPSONS_ATTACK = 0x10, SIMPSONS_JUMP = 0x20, SIMPSONS_START = 0x80    /* (the test mode: SHOOT1, SHOOT2) */
-};
-#define SIMPSONS_TEST_SERVICE     0x01          /* 1F81: the test mode's switch, active low */
-#define SIMPSONS_TEST_IDLE        0xCF          /* its other bits (MAME's unknown ones read 1), the EEPROM's apart */
+/* 1F81: the test mode's switch and the EEPROM's two lines (the rest, MAME's unknown ones, read 1) */
 #define SIMPSONS_TEST_EEPROM_DO   0x10
 #define SIMPSONS_TEST_EEPROM_READY 0x20
 
@@ -137,9 +109,7 @@ typedef struct
 
 typedef struct
 {
-	/* the work RAM and the spare RAM after it. Little-endian host: the other way round; big-endian: as the board has
-	   it (simpsons_work_ram_at) */
-	SIMPSONS_ALIGN4 uint8_t work_ram[SIMPSONS_GAME_RAM_SIZE];
+	uint8_t work_ram[SIMPSONS_GAME_RAM_SIZE];    /* and the spare RAM after it (simpsons_work_ram_byte) */
 	uint8_t extra_ram[SIMPSONS_EXTRA_RAM_SIZE];
 	uint8_t palette[SIMPSONS_PALETTE_SIZE];
 
@@ -198,18 +168,15 @@ typedef struct
 	uint64_t (*now)(void);
 	/* A development aid: called with every write the 053248 makes on the bus */
 	void (*write_watch)(uint16_t address, uint8_t data);
-	/* Where the program's byte at a place (its region's offset) is: the game's assets' pieces (game/assets.h's
-	   game_assets_program_at); unset, game/data.h's game_program, the ROM set's (the tools that run the original). A
-	   place the assets give nothing at, which only the original's code holds, is a mistake of the game's, and stops it */
+	/* Where the program's byte at a place (its region's offset) is: the assets' pieces (game/assets.h's
+	   game_assets_program_at: the translation scaffold); unset, game/data.h's game_program, the ROM set's (kref). A
+	   place the assets give nothing at, which only the original's code holds, is a mistake, and stops the program */
 	const uint8_t *(*program_at)(uint32_t place);
 	uint32_t coin_counters[2];
 	uint32_t watchdog_resets;
 	uint32_t unmapped_writes;      /* to the program's ROM (the reset writes 7C00) */
 
-	/* the inputs, active low */
-	uint8_t coins;
-	uint8_t test;
-	uint8_t players[4];
+	struct controls controls;      /* the inputs (1F80, 1F81 and 1F90-1F93), a bit 0 while it is pressed */
 
 	uint64_t cycles;               /* the 053248's, since reset */
 	uint64_t frame;                /* VBLANKs since reset */
@@ -217,75 +184,11 @@ typedef struct
 
 extern simpsons_machine simpsons_board;
 
-/* The work RAM's 'size' bytes from 'address' as the host has them. A little-endian host keeps the work RAM the other
-   way round (the byte at its last address first), so that a big-endian value of the 053248's of any width at any
-   address is a little-endian value of the host's there, which the decompiled program reads and writes as plain C
-   variables (game/support.h); a big-endian host keeps it as the board does. The bus and the state hash see the bytes
-   at their addresses.
-
-   The spare RAM (1840-18FF) goes on after the work RAM's bytes, in the same way: what has an address in one of the two
-   is in this array, at simpsons_ram_offset.
-
-   Outside them the pointer is to a copy of the board's bytes, laid out as the work RAM is (machine.c):
-   simpsons_shadow_at makes it, simpsons_shadow_address_of gives its address back, and simpsons_settle_shadow, at the
-   frame's end, takes back to the board what the program wrote in the copies and lets them go */
-void *simpsons_shadow_at(uint16_t address, uint32_t size);
-uint16_t simpsons_shadow_address_of(const void *pointer, uint32_t size);
-void simpsons_settle_shadow(void);
-extern bool simpsons_shadow_pending;
-
-/* Where the 'size' bytes from 'address' are among the work RAM's and the spare RAM's, in the board's order; a number
-   past SIMPSONS_GAME_RAM_SIZE - size when they are not all in one of the two */
-static inline uint32_t simpsons_ram_offset(uint16_t address, uint32_t size)
-{
-	const uint32_t offset = (uint16_t)(address - SIMPSONS_WORK_RAM);
-	const uint32_t spare = (uint16_t)(address - SIMPSONS_SPARE_RAM);
-
-	if (offset + size <= SIMPSONS_WORK_RAM_SIZE)
-		return offset;
-	return spare + size <= SIMPSONS_SPARE_RAM_SIZE ? SIMPSONS_WORK_RAM_SIZE + spare : 0xFFFFFFFFu;
-}
-
-static inline void *simpsons_work_ram_at(uint16_t address, uint32_t size)
-{
-	const uint32_t offset = simpsons_ram_offset(address, size);
-
-	if (offset < SIMPSONS_GAME_RAM_SIZE)
-#if SIMPSONS_BIG_ENDIAN
-		return &simpsons_board.work_ram[offset];
-#else
-		return &simpsons_board.work_ram[SIMPSONS_GAME_RAM_SIZE - size - offset];
-#endif
-	/* (a structure the program reaches through a pointer outside the work RAM, where the 053248 goes too: a null
-	   pointer reaches the K052109's RAM at 0000) */
-	return simpsons_shadow_at(address, size);
-}
-
-/* The address of the 'size' bytes simpsons_work_ram_at gave 'pointer' for, or of a part of them (its own size);
-   NULL gives 0. A pointer to neither the work RAM nor a copy of the board's bytes stops the game */
-static inline uint16_t simpsons_address_of(const void *pointer, uint32_t size)
-{
-	/* (a pointer below the work RAM wraps to a number past its size) */
-	const uintptr_t at = (uintptr_t)pointer - (uintptr_t)&simpsons_board.work_ram[0];
-
-	if (size <= (uint32_t)SIMPSONS_GAME_RAM_SIZE && at <= (uintptr_t)((uint32_t)SIMPSONS_GAME_RAM_SIZE - size))
-	{
-#if SIMPSONS_BIG_ENDIAN
-		const uint32_t offset = (uint32_t)at;
-#else
-		const uint32_t offset = (uint32_t)SIMPSONS_GAME_RAM_SIZE - size - (uint32_t)at;
-#endif
-
-		return (uint16_t)(offset < SIMPSONS_WORK_RAM_SIZE ? SIMPSONS_WORK_RAM + offset
-			: SIMPSONS_SPARE_RAM + (offset - SIMPSONS_WORK_RAM_SIZE));
-	}
-	return simpsons_shadow_address_of(pointer, size);
-}
-
-/* The work RAM's (or the spare RAM's) byte at 'address' */
+/* The byte at 'address' of the work RAM, or of the spare RAM, which follows it in the board's array */
 static inline uint8_t *simpsons_work_ram_byte(uint16_t address)
 {
-	return (uint8_t *)simpsons_work_ram_at(address, 1u);
+	return &simpsons_board.work_ram[address >= SIMPSONS_WORK_RAM ? address - SIMPSONS_WORK_RAM
+		: SIMPSONS_WORK_RAM_SIZE + (address - SIMPSONS_SPARE_RAM)];
 }
 
 /* The board after its reset, the inputs idle and the EEPROM as it leaves the factory (game/data.h's
@@ -319,8 +222,9 @@ void simpsons_dma_end(void);
 void simpsons_frame_vblank(bool irq_masked);
 void simpsons_firq_point(void);
 
-/* A hash of the state the program keeps: work RAM (but its stack, SIMPSONS_STACK_LOW to SIMPSONS_STACK_TOP), the
-   RAM at 3000, palette, the video chips' memories and registers, the bank, the EEPROM */
+/* The state the program keeps, said as the game says its own (game/state.h): the board's memories by the places the game
+   knows them by, the EEPROM, and what the video chips show, in the screen's terms; and its hash, the one the game takes */
+void simpsons_state(struct game_state *state);
 uint64_t simpsons_state_hash(void);
 
 /* The Z80's memory map (MAME's z80_map): its program, the bank at 8000-BFFF, its RAM, the chips, FA00 (the

@@ -1,30 +1,29 @@
 /**
  *    Name:        main.c
  *    Description: the game in a window: SDL2 shows its screen, plays its sound, reads the controls and keeps the
- *                 pace, around the same game and board the headless runs check
+ *                 pace, around the same game the headless runs check
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
  *    Usage: simpsons [--script FILE [--fast]] [--hashes FILE] [--video-hashes FILE] [--sound-hashes FILE] [--service]
  *                    [--assets FOLDER]
  *
- *    The game (runtime/src/game.c and the program) runs as it is: this file only wraps it. When each frame is done
- *    the port reads the keyboard and the game controllers into the board's inputs for the next one, closes the
- *    frame's sound and queues it, puts the frame in the window, and waits for the frame's time (the board's 59.185
- *    a second) to pass.
+ *    The game (game/game.h) runs as it is: this file only wraps it. When each frame is done the port reads the keyboard
+ *    and the game controllers into the game's controls for the next one, closes the frame's sound and queues it, puts
+ *    the frame in the window, and waits for the frame's time (the arcade's 59.185 a second) to pass.
  *
  *    The game's data is its assets (game/assets.h), the files tools/extract_assets.py writes from the player's ROM
  *    set: --assets, or the folder 'assets' beside the executable or up to three folders above it, or in the current
- *    folder. The game starts with the factory settings every time (the EEPROM's, from the assets).
+ *    folder. The game starts with the factory settings every time (from the assets).
  *
  *    --script plays a control script (runtime/include/simpsons/script.h) instead of the keyboard, to its end;
  *    --fast runs it without waiting for the frames' time. --hashes and --video-hashes write for each frame the hashes
  *    kref writes, so a run in the window compares with the reference frame by frame; --sound-hashes the sound engine's
  *    own, which compare with the headless game's.
- *    --service holds the test switch all along (from the start: the board then resets its EEPROM).
+ *    --service holds the test switch all along (from the start: the game then resets its settings).
  *
  *    Controls (the cabinet has four players, each with a coin slot and a start button, which the factory settings
  *    leave unused: a coin and the attack button bring a player in; player 1 is Marge, 2 Homer, 3 Bart, 4 Lisa):
@@ -38,10 +37,7 @@
  *    B jumps, Back is the coin, Start the start button.
  */
 #include "game/game.h"
-#include "simpsons/machine.h"
-#include "simpsons/program.h"
 #include "simpsons/script.h"
-#include "simpsons/video.h"
 
 #include <SDL.h>
 
@@ -56,7 +52,7 @@
 #define WINDOW_SCALE        3
 #define STICK_DEAD_ZONE     8000
 #define QUEUE_FRAMES_MAX    6          /* sound queued beyond this many frames is dropped */
-/* the board's refresh: 6 MHz pixels, 384 a line, 264 lines */
+/* the arcade's refresh: 6 MHz pixels, 384 a line, 264 lines */
 #define FRAME_RATE_NUMERATOR    6000000u
 #define FRAME_RATE_DENOMINATOR  (384u * 264u)
 
@@ -102,7 +98,7 @@ static void quit(void)
 
 static void show_frame(void)
 {
-	SDL_UpdateTexture(texture, NULL, game_frame()->pixels, SIMPSONS_VIDEO_WIDTH * (int)sizeof(uint32_t));
+	SDL_UpdateTexture(texture, NULL, game_picture()->pixels, SCREEN_WIDTH * (int)sizeof(uint32_t));
 	SDL_RenderClear(renderer);
 	SDL_RenderCopy(renderer, texture, NULL, NULL);
 	SDL_RenderPresent(renderer);
@@ -210,8 +206,7 @@ static bool stick(SDL_GameController *pad, SDL_GameControllerAxis axis, int sign
 	return pad && SDL_GameControllerGetAxis(pad, axis) * sign > STICK_DEAD_ZONE;
 }
 
-/* the controls into the board's inputs, which it reads in the next frame (active low: a cleared bit is a pressed
-   button) */
+/* the controls into the game's, which it reads in the next frame (a cleared bit is a pressed button) */
 static void read_controls(void)
 {
 	const Uint8 *keys = SDL_GetKeyboardState(NULL);
@@ -239,22 +234,22 @@ static void read_controls(void)
 			attack |= keys[SDL_SCANCODE_Z] || keys[SDL_SCANCODE_LCTRL];
 			jump |= keys[SDL_SCANCODE_X] || keys[SDL_SCANCODE_LALT];
 		}
-		pressed |= left ? SIMPSONS_LEFT : 0;
-		pressed |= right ? SIMPSONS_RIGHT : 0;
-		pressed |= up ? SIMPSONS_UP : 0;
-		pressed |= down ? SIMPSONS_DOWN : 0;
-		pressed |= attack ? SIMPSONS_ATTACK : 0;
-		pressed |= jump ? SIMPSONS_JUMP : 0;
-		pressed |= start ? SIMPSONS_START : 0;
-		simpsons_board.players[player] = (uint8_t)~pressed;
+		pressed |= left ? CONTROL_LEFT : 0;
+		pressed |= right ? CONTROL_RIGHT : 0;
+		pressed |= up ? CONTROL_UP : 0;
+		pressed |= down ? CONTROL_DOWN : 0;
+		pressed |= attack ? CONTROL_ATTACK : 0;
+		pressed |= jump ? CONTROL_JUMP : 0;
+		pressed |= start ? CONTROL_START : 0;
+		game_controls.players[player] = (uint8_t)~pressed;
 		if (keys[SDL_SCANCODE_5 + player] || button(pad, SDL_CONTROLLER_BUTTON_BACK))
-			coins &= (uint8_t)~(SIMPSONS_COIN1 << player);
+			coins &= (uint8_t)~(CONTROL_COIN_1 << player);
 	}
-	simpsons_board.coins = coins;
+	game_controls.coins = coins;
 	if (keys[SDL_SCANCODE_F2] || service_held)
-		simpsons_board.test &= (uint8_t)~SIMPSONS_TEST_SERVICE;
+		game_controls.test &= (uint8_t)~CONTROL_TEST;
 	else
-		simpsons_board.test |= SIMPSONS_TEST_SERVICE;
+		game_controls.test |= CONTROL_TEST;
 }
 
 /* ---- the frames ---- */
@@ -279,19 +274,19 @@ static void wait_for_frame(void)
 
 static void on_frame_done(void)
 {
-	const uint64_t number = simpsons_board.frame;
+	const uint64_t number = game_frame_number();
 
 	read_events();
 	if (script)
-		simpsons_script_apply(script, simpsons_board.frame);
+		simpsons_script_apply(script, number, &game_controls, game_poke);
 	else
 		read_controls();
 	game_end_frame();
 	queue_sound();
 	if (hashes)
-		fprintf(hashes, "%" PRIu64 " %016" PRIx64 "\n", number, simpsons_state_hash());
+		fprintf(hashes, "%" PRIu64 " %016" PRIx64 "\n", number, game_state_hash_now());
 	if (video_hashes)
-		fprintf(video_hashes, "%" PRIu64 " %016" PRIx64 "\n", number, simpsons_video_hash(game_frame()));
+		fprintf(video_hashes, "%" PRIu64 " %016" PRIx64 "\n", number, picture_hash(game_picture()));
 	if (sound_hashes)
 		fprintf(sound_hashes, "%" PRIu64 " %016" PRIx64 " %016" PRIx64 "\n", number, game_sound_samples_hash(),
 			game_sound_state_hash());
@@ -422,18 +417,18 @@ int main(int argc, char **argv)
 	}
 
 	window = SDL_CreateWindow(TITLE, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-		SIMPSONS_VIDEO_WIDTH * WINDOW_SCALE, SIMPSONS_VIDEO_HEIGHT * WINDOW_SCALE, SDL_WINDOW_RESIZABLE);
+		SCREEN_WIDTH * WINDOW_SCALE, SCREEN_HEIGHT * WINDOW_SCALE, SDL_WINDOW_RESIZABLE);
 	renderer = window ? SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED) : NULL;
 	if (!renderer)
 		renderer = window ? SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE) : NULL;
 	texture = renderer ? SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING,
-		SIMPSONS_VIDEO_WIDTH, SIMPSONS_VIDEO_HEIGHT) : NULL;
+		SCREEN_WIDTH, SCREEN_HEIGHT) : NULL;
 	if (!texture)
 	{
 		snprintf(message, sizeof(message), "The window cannot be opened: %s", SDL_GetError());
 		fail(message);
 	}
-	SDL_RenderSetLogicalSize(renderer, SIMPSONS_VIDEO_WIDTH, SIMPSONS_VIDEO_HEIGHT);
+	SDL_RenderSetLogicalSize(renderer, SCREEN_WIDTH, SCREEN_HEIGHT);
 	SDL_SetTextureScaleMode(texture, SDL_ScaleModeNearest);
 
 	{
@@ -448,9 +443,9 @@ int main(int argc, char **argv)
 	service_held = service;
 	open_audio();
 	if (script)
-		simpsons_script_apply(script, 0);
+		simpsons_script_apply(script, 0, &game_controls, game_poke);
 	game_frame_done = on_frame_done;
-	program_run();
+	game_run();
 	quit();
 	return 0;
 }
