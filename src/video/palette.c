@@ -59,7 +59,6 @@ uint16_t request_palette_sets(uint16_t request)
 		palette_job->sets.loads = (uint8_t)(loads_and_set >> 8);
 		palette_job->sets.set = (uint8_t)loads_and_set;
 		ram.window_bank = ram.palette_request_saved_bank;
-		select_data_bank(ram.window_bank);
 	}
 	return ADDRESS(palette_job);
 }
@@ -82,7 +81,6 @@ void request_palette_effect_in_slot(struct palette_job *palette_job, uint16_t re
 	ram.palette_request_saved_bank = ram.window_bank;
 	palette_job->kind = 2u;
 	ram.window_bank = 0x2Eu;
-	select_data_bank(ram.window_bank);
 	palette_job->effect.direction = 0u;
 	palette_job->effect.repeats = 0u;
 	effect_number = ram.palette_request_word;
@@ -95,7 +93,6 @@ void request_palette_effect_in_slot(struct palette_job *palette_job, uint16_t re
 	palette_job->effect.delay = delay;
 	palette_job->effect.step = delay_at + 1u;
 	ram.window_bank = ram.palette_request_saved_bank;
-	select_data_bank(ram.window_bank);
 }
 
 /* Takes a free palette job for a palette effect of bank 2E: its colours a step, its delay and its first
@@ -114,7 +111,6 @@ uint16_t request_palette_effect(uint16_t request)
 		ram.palette_request_saved_bank = ram.window_bank;
 		palette_job->kind = 2u;
 		ram.window_bank = 0x2Eu;
-		select_data_bank(ram.window_bank);
 		palette_job->effect.direction = 0u;
 		palette_job->effect.repeats = 0u;
 		effect_number = ram.palette_request_word;
@@ -127,7 +123,6 @@ uint16_t request_palette_effect(uint16_t request)
 		palette_job->effect.delay = delay;
 		palette_job->effect.step = delay_at + 1u;
 		ram.window_bank = ram.palette_request_saved_bank;
-		select_data_bank(ram.window_bank);
 	}
 	return ADDRESS(palette_job);
 }
@@ -300,21 +295,21 @@ void run_palette_jobs(void)
 void palette_job_load_sets(struct palette_job *palette_job)
 {
 	uint8_t palettes = 0, set_number = 0;
-	uint16_t destination = 0, palette_load = 0, set_table = 0, source = 0;
+	uint16_t destination = 0, palette_load = 0, source = 0;
+	const uint16_t *set_table = NULL;
 	uint8_t loads_left_was = 0;
 
 	ram.window_bank = 0x2Du;
-	select_data_bank(ram.window_bank);
 	palette_job->kind = 0u;
 	ram.palette_loads_wanted = palette_job->sets.loads;
-	set_table = palette_sets_ADDRESS;
+	set_table = palette_sets;
 	set_number = palette_job->sets.set;
 	if ((int8_t)set_number < 0)
 	{
-		set_table = palette_sets_high_ADDRESS;
+		set_table = palette_sets_high;
 		set_number &= 0x7Fu;
 	}
-	palette_load = PALETTE_SET(set_table + (int8_t)(set_number << 1));
+	palette_load = set_table[(int8_t)(set_number << 1) / 2];
 	ram.palette_loads_left = 4u;
 	do
 	{
@@ -341,7 +336,6 @@ void palette_job_effect(struct palette_job *palette_job)
 	uint16_t step = 0;
 
 	ram.window_bank = 0x2Eu;
-	select_data_bank(ram.window_bank);
 	if (palette_job->effect.frames_waited != palette_job->effect.delay)
 	{
 		palette_job->effect.frames_waited++;
@@ -656,7 +650,6 @@ void load_palettes(uint16_t destination, uint16_t source, uint8_t palette_count)
 	uint16_t colour = 0;
 
 	ram.window_bank = 0x2Du;
-	select_data_bank(ram.window_bank);
 	ram.palettes_to_load = palette_count;
 	do
 	{

@@ -54,7 +54,6 @@ void stage_4_setup(void)
 	reset_for_stage();
 	queue_sound_always(0u);
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	ram.stage_record_entry = stage_slots[5].record;
 	set_step_scene();
 	ram.step_phase++;
@@ -64,7 +63,6 @@ void stage_4_setup(void)
 void stage_4_title(void)
 {
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	stage_title_card();
 }
 
@@ -87,7 +85,6 @@ void stage_4_begin(void)
 	draw_layer_columns_with_floor_map(0x12Cu);
 	start_stage_objects();
 	ram.window_bank = 0x1Fu;
-	select_data_bank(ram.window_bank);
 	scene_load_story_settings();
 	show_screen();
 	ram.players_present = ram.players_playing;
@@ -134,13 +131,11 @@ void stage_4_end_phase(void)
 	run_list_1_objects();
 	run_child_objects();
 	ram.window_bank = 0x1Fu;
-	select_data_bank(ram.window_bank);
 	story_stage_4_end();
 	check_collisions();
 	if (ram.scene_running != 0u)
 	{
 		ram.window_bank = 0x13u;
-		select_data_bank(ram.window_bank);
 		stage_scroll();
 		update_players();
 		return;

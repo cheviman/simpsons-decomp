@@ -17,7 +17,8 @@
 void boot(void)
 {
 	uint8_t job_argument = 0, job_kind = 0, palette_count = 0, screen_flip = 0, table_bytes_left = 0;
-	uint16_t cell_2 = 0, default_entries = 0, high_score_place = 0, queue_place = 0;
+	uint16_t cell_2 = 0, high_score_place = 0, queue_place = 0;
+	const uint8_t *default_entries = NULL;
 	struct queued_job *job_place = NULL;
 	uint16_t job_word = 0;
 
@@ -42,7 +43,6 @@ void boot(void)
 	while (ram.sprites_pending != 0u)
 		next_frame();
 	ram.window_bank = 0x2Fu;
-	select_data_bank(ram.window_bank);
 	cell_2 = eeprom_read_byte(0x6Fu);
 	screen_flip = (uint8_t)cell_2;
 	if (screen_flip != 0u)
@@ -77,18 +77,17 @@ void boot(void)
 		queue_place += 2u;
 	} while (queue_place != ADDRESS(&ram.job_queue_write));
 	high_score_place = ADDRESS(&ram.high_scores);
-	default_entries = default_high_scores_ADDRESS;
+	default_entries = default_high_scores;
 	table_bytes_left = 0x50u;
 	do
 	{
-		BYTE_VARIABLE(high_score_place)->value = DEFAULT_HIGH_SCORE_BYTE(default_entries);
+		BYTE_VARIABLE(high_score_place)->value = *default_entries;
 		high_score_place++;
 		default_entries++;
 		table_bytes_left--;
 	} while (table_bytes_left != 0u);
 	clear_objects();
 	ram.window_bank = 0x2Fu;
-	select_data_bank(ram.window_bank);
 	eeprom_load_settings();
 	apply_settings();
 	ram.game_mode = 1u;
@@ -99,7 +98,6 @@ void boot(void)
 	for (;;)
 	{
 		ram.window_bank = 0x20u;
-		select_data_bank(ram.window_bank);
 		gauges_draw();
 		job_place = QUEUED_JOB(ram.job_queue_read);
 		job_word = job_place->job;

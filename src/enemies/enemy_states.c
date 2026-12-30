@@ -21,7 +21,6 @@ void unused_enemy_run_action(struct object *object)
 	enemy_look_at_target(object, target);
 	action = (uint8_t)(((object->action << 8) | object->action_step) >> 8);
 	ram.window_bank = unused_object_banks[(int8_t)action];
-	select_data_bank(ram.window_bank);
 	action <<= 1;
 	unused_enemy_run_action_jump(unused_object_handlers_ADDRESS, action);
 }
@@ -376,7 +375,6 @@ void enemy_attack(struct object *object)
 	attack = (uint8_t)(action >> 8);
 	step = action;
 	ram.window_bank = action_banks[(int8_t)attack];
-	select_data_bank(ram.window_bank);
 	attack <<= 1;
 	switch ((int8_t)attack)
 	{

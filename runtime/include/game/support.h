@@ -125,10 +125,6 @@ const uint8_t *data_at(uint32_t place);
 /* The same for a place from MEMORY_DATA on, NULL where the assets have none */
 const uint8_t *program_data(uint32_t place);
 
-/* The bank whose data is at 6000-7FFF from here on, and the one there is */
-void select_data_bank(uint32_t bank);
-uint32_t selected_data_bank(void);
-
 static inline uint32_t data8(uint32_t place)
 {
 	return *data_at(place);
@@ -473,6 +469,7 @@ void stop_frames(void);
 void game_entry(void);              /* the start: it does not come back */
 void game_frame_routine(void);      /* each frame's, from start_frames to stop_frames */
 void game_sprites_taken(void);      /* each time the screen has taken the sprites */
+uint32_t game_data_bank(void);      /* the bank whose data the program sees at 6000-7FFF */
 
 /* ---- what the runtime does in the game's place (runtime/replaced.txt, runtime/src/native_calls.c) ---- */
 

@@ -27,12 +27,12 @@ board_replaced 2
 address_names 0
 passed_registers 0
 passed_flags 0
-functions 4303
-lines 92812
-casts 2673
+functions 4304
+lines 92813
+casts 2674
 offset_switches 1
 shift_chains 14
-copies 177
+copies 139
 partial_writes 10
 mixed_partial_writes 0
 board_places 133

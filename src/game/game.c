@@ -18,7 +18,6 @@ void game_mode_frame(void)
 	next_random();
 	ram.gauges_shown = 1u;
 	ram.window_bank = 0x20u;
-	select_data_bank(ram.window_bank);
 	gauges_count_delays();
 	count_players_in_game();
 	switch (ram.mode_phase & 0x7Fu)

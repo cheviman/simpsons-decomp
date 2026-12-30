@@ -51,10 +51,8 @@ void story_1_run(void)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	stage_scroll();
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	story_1();
 	if (ram.scene_running == 0u)
 	{

@@ -48,7 +48,6 @@ void game_over_show(void)
 	if (ram.layer_clear_pending != 0u)
 		return;
 	ram.window_bank = 0x20u;
-	select_data_bank(ram.window_bank);
 	game_over_draw();
 	ram.scene_timer = 0x180u;
 	ram.game_step++;

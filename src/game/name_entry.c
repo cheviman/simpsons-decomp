@@ -454,7 +454,8 @@ struct sprite_entry *name_entry_print_tall_letter(struct sprite_entry *sprite, u
 void name_entry_draw_picture(uint16_t column_and_picture)
 {
 	uint8_t colour = 0, column = 0;
-	uint16_t block_cursor = 0, tile = 0, tile_cursor = 0;
+	uint16_t tile = 0;
+	const uint8_t *block_cursor = NULL, *tile_cursor = NULL;
 	uint8_t picture_number = 0, column_number = 0, column_tiles = 0, columns_to_draw = 0, column_palette = 0, rows_to_draw = 0, block_width = 0;
 	uint16_t column_2 = 0;
 
@@ -464,14 +465,14 @@ void name_entry_draw_picture(uint16_t column_and_picture)
 	column_2 = ((name_entry_columns[(int8_t)(column_number << 1) / 2].column << 8) | name_entry_columns[(int8_t)(column_number << 1) / 2].palette);
 	column_tiles = column_2 >> 8;
 	column_palette = column_2;
-	block_cursor = name_entry_pictures[(int8_t)(picture_number << 1) / 2];
+	block_cursor = DATA_LIST(uint8_t, name_entry_pictures[(int8_t)(picture_number << 1) / 2]);
 	do
 	{
-		tile = NAME_ENTRY_BLOCK(block_cursor)->tiles + (int8_t)column_tiles;
-		block_width = NAME_ENTRY_BLOCK(block_cursor)->width;
-		rows_to_draw = NAME_ENTRY_BLOCK(block_cursor)->height;
-		tile_cursor = block_cursor + 5u;
-		colour = NAME_ENTRY_BLOCK(block_cursor)->colour | column_palette;
+		tile = data_word(block_cursor) + (int8_t)column_tiles;
+		block_width = block_cursor[2];
+		rows_to_draw = block_cursor[3];
+		tile_cursor = block_cursor + 5;
+		colour = block_cursor[4] | column_palette;
 		if ((int8_t)column < 0)
 			colour = 0u;
 		do
@@ -480,7 +481,7 @@ void name_entry_draw_picture(uint16_t column_and_picture)
 			do
 			{
 				put_tile_colour(tile, colour);
-				put_tile(tile, PICTURE_TILE(tile_cursor));
+				put_tile(tile, *tile_cursor);
 				tile++;
 				tile_cursor++;
 				columns_to_draw--;
@@ -488,8 +489,8 @@ void name_entry_draw_picture(uint16_t column_and_picture)
 			tile += (int8_t)(0x40u - block_width);
 			rows_to_draw--;
 		} while (rows_to_draw != 0u);
-		block_cursor = tile_cursor + 1u;
-	} while (PICTURE_TILE(tile_cursor) == 0u);
+		block_cursor = tile_cursor + 1;
+	} while (*tile_cursor == 0u);
 }
 
 /* The name entry phase, by game_step, the gauges hidden */
@@ -541,7 +542,6 @@ void name_entry_run(void)
 	uint32_t done = 0;
 
 	ram.window_bank = 0x11u;
-	select_data_bank(ram.window_bank);
 	done = name_entry();
 	if (done)
 		ram.game_step++;

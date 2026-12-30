@@ -707,6 +707,8 @@ class Checker:
                         self.number(one, node, node.value)
                         self.number(other, node, node.value)
                 return INT, False
+            if node.value == "-" and self.is_data(one) and self.is_data(other) and same(decay(one).base, decay(other).base):
+                return INT, False
             if node.value in ("+", "-") and self.is_data(one) and decay(other).kind == "int":
                 return decay(one), False
             self.number(one, node, f"'{node.value}'")

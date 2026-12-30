@@ -14,7 +14,7 @@
 /* Runs the bear, stage 5's boss: shows its gauge and runs its state */
 void bear(struct object *object)
 {
-	stage_boss_set_gauge(object, bear_gauge_healths_ADDRESS, 3u);
+	stage_boss_set_gauge(object, bear_gauge_healths, 3u);
 	switch (object->bear.phase & 0x7Fu)
 	{
 	case 0:
@@ -496,7 +496,8 @@ void bear_walk(struct object *object)
 	struct object *ignored_object_2 = NULL;
 	uint32_t player_near = 0, player_off_floor = 0, slot_found = 0;
 	uint8_t direction = 0, facing = 0, offset = 0;
-	uint16_t direction_word = 0, playing_bits = 0, state_wait = 0, boulder_record = 0;
+	uint16_t direction_word = 0, playing_bits = 0, state_wait = 0;
+	const struct child_object *boulder_record = NULL;
 	struct object *target = NULL;
 	uint8_t attack_wait = 0;
 	uint16_t boulder_roll = 0;
@@ -509,10 +510,10 @@ void bear_walk(struct object *object)
 		boulder_roll = (uint32_t)(uint8_t)(ram.rank << 3) * ram.random_number;
 		if (boulder_roll >= 0x3000u)
 		{
-			boulder_record = bear_boulder_child_1_ADDRESS;
+			boulder_record = bear_boulder_child_1;
 			if ((int8_t)object->vitality < 0x20 && (ram.random_number & 3u) == 0u)
-				boulder_record = bear_boulder_child_2_ADDRESS;
-			vector_spawn_child(object, &ignored_object_2, &slot_found, CHILD_OBJECT(boulder_record));
+				boulder_record = bear_boulder_child_2;
+			vector_spawn_child(object, &ignored_object_2, &slot_found, boulder_record);
 		}
 	}
 	ram.reach_x = 0x30;

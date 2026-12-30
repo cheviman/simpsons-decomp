@@ -77,12 +77,14 @@ def functions_of(folder):
 
 
 def heads_of(folder):
-    """{name: its parameters, each (its name, whether it points at the program's data)} of a folder's prototypes"""
+    """{name: its parameters, each (its name, 1 if it points at the program's data, 2 at a pointer to it)} of a folder's
+    prototypes"""
     found = {}
     for name, given in re.findall(r"^(?!typedef|#|static)\w[\w \t*]*?\b(\w+)\(([^()]*)\);", (folder / "game.h").read_text(
             encoding="ascii"), re.M):
-        found[name] = [(re.search(r"(\w+)\W*$", each)[1], bool(re.fullmatch(r"\s*const [\w ]+ \*\w+", each)))
-                       for each in given.split(",") if each.strip() != "void"]
+        stars = [re.fullmatch(r"\s*const [\w ]+ (\*+)\w+", each) for each in given.split(",")]
+        found[name] = [(re.search(r"(\w+)\W*$", each)[1], len(star[1]) if star else 0)
+                       for each, star in zip(given.split(","), stars) if each.strip() != "void"]
     return found
 
 
@@ -190,7 +192,7 @@ class Version:
         return (own.kind == "ptr") != (other.kind == "ptr") and to_structure(own) is None and to_structure(other) is None
 
     def is_data(self, name, index, other=False):
-        return (self.other_heads if other else self.heads).get(name, [("", False)] * (index + 1))[index][1]
+        return (self.other_heads if other else self.heads).get(name, [("", 0)] * (index + 1))[index][1]
 
     def copied(self, address, size, after):
         """A copy of what the memory has around an address, each element of 'size' bytes in the host's order"""
@@ -219,11 +221,13 @@ class Version:
         address &= 0xFFFF
         if not DATA_PLACES <= address <= PAGE - LIST:
             raise Astray
-        return self.copied(address, size, LIST)
+        if (address, size) not in self.lists:
+            self.lists[address, size] = self.copied(address, size, LIST)
+        return self.lists[address, size]
 
     def tables_filled(self, name):
         """Gives the tables the function names what the memory has at their addresses, each element in the host's order"""
-        self.spans, self.slot = [], self.data
+        self.spans, self.slot, self.lists = [], self.data, {}
         for table, (place, size) in self.elements.items():
             if table in self.words[name]:
                 address = place - 0x70000 if place >= 0x78000 else 0x6000 + place % 0x2000
@@ -279,11 +283,11 @@ class Version:
         if type_.kind != "ptr":
             return given
         to, size = type_.to, type_.to.size or 1
-        if to.kind == "struct" or data:
+        if to.kind == "struct" or data == 1:
             return self.address(given, size)
         if to.kind in ("void", "func"):
             return given
-        return self.said(int.from_bytes(self.module.M[given:given + size], self.module.order), to)
+        return self.said(int.from_bytes(self.module.M[given:given + size], self.module.order), to, max(data - 1, 0))
 
     def value(self, name, index, other, slot):
         """The value of a parameter of 'name', 'other' in the other version: a place the other version has as a pointer, by
@@ -295,6 +299,12 @@ class Version:
         if other is None:
             value = self.number(own, slot)
             return value & 1 if own.kind != "ptr" and own.size == 4 else value
+        if 2 in (self.is_data(name, index), self.is_data(name, other, True)):
+            at = self.scratch + 0x10 * (slot % 0x100)
+            self.put(at, 0, 4)
+            self.data_in(at, own, self.is_data(name, index))
+            self.mixed.append((at, own.to, max(self.is_data(name, index) - 1, 0)))
+            return at
         if self.is_data(name, index) or self.is_data(name, other, True):
             # (the program's data: what one version has by its address and the other by a pointer that goes on)
             address = DATA_PLACES + self.random.next() % (PAGE - LIST - DATA_PLACES)
@@ -317,14 +327,19 @@ class Version:
         at = self.scratch + 0x10 * (slot % 0x100)
         self.put(at, 0, 4)
         self.put(at, value, own.to.size)
-        self.mixed.append((at, own.to))
+        self.mixed.append((at, own.to, 0))
         return at
+
+    def data_in(self, at, type_, data):
+        """Puts a place of the program's data in a variable: its address, or a pointer to it ('data' 2)"""
+        address = DATA_PLACES + self.random.next() % (PAGE - LIST - DATA_PLACES)
+        self.put(at, self.listed(address, type_.to.to.size) if data == 2 else address, type_.to.size)
 
     def settle(self):
         """Leaves the places the versions keep in two ways in one: by their addresses"""
-        for at, type_ in self.mixed:
+        for at, type_, data in self.mixed:
             value = int.from_bytes(self.module.M[at:at + type_.size], self.module.order)
-            self.put(at, self.said(value, type_), 4)
+            self.put(at, self.said(value, type_, data), 4)
 
     def answer(self, name, type_):
         """The function a call of 'name' runs: it keeps what it was given and what it found, leaves a byte or two of the
@@ -341,7 +356,11 @@ class Version:
                 parameter = type_.params[own] if own is not None else self.other[name].params[index]
                 each = given[own] if own is not None else self.scratch + 0xFF0
                 other = self.other[name].params[index] if index is not None else parameter
-                if own is not None and self.is_data(name, own) or index is not None and self.is_data(name, index, True):
+                kinds = (self.is_data(name, own) if own is not None else 0,
+                         self.is_data(name, index, True) if index is not None else 0)
+                if 2 in kinds:
+                    self.data_in(each, parameter, kinds[0])
+                if any(kinds):
                     continue
                 if self.by_value(parameter, other):
                     continue

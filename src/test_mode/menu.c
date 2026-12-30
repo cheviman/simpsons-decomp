@@ -257,28 +257,29 @@ void test_read_setting(uint16_t setting_2, uint16_t *p_value, uint32_t *p_settin
 /* Prints test_mode_texts[A] and takes its menu: its length, cursor variable and lines */
 void test_open_page(uint16_t tiles, uint8_t text_number)
 {
-	uint16_t text = 0;
-	uint16_t cursor_variable_place = 0, cursor_variable_address = 0;
+	uint16_t menu = 0;
+	const uint8_t *text = NULL, *text_start = NULL;
 
-	text = test_mode_texts[(int8_t)(text_number << 1) / 2];
+	menu = test_mode_texts[(int8_t)(text_number << 1) / 2];
+	text_start = DATA_LIST(uint8_t, menu);
+	text = text_start;
 	test_print(0u, &tiles, &text);
-	ram.test_menu_length = TEST_PAGE_MENU(text)->length;
-	cursor_variable_place = text + 1u;
-	cursor_variable_address = ((TEST_PAGE_MENU(cursor_variable_place)->length << 8) | (TEST_PAGE_MENU(cursor_variable_place)->cursor_variable >> 8));
-	ram.test_menu_cursor_variable = cursor_variable_address;
+	menu += (uint16_t)(text - text_start);
+	ram.test_menu_length = TEST_PAGE_MENU(menu)->length;
+	ram.test_menu_cursor_variable = TEST_PAGE_MENU(menu)->cursor_variable;
 	ram.test_check_cursor = 0u;
-	ram.test_menu_lines = cursor_variable_place + 2u;
+	ram.test_menu_lines = menu + 3u;
 	ram.test_page_step++;
 }
 
 /* The test mode's printer: letters, places, new lines, hex bytes and words, up to C0 */
-void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text)
+void test_print(uint16_t colour, uint16_t *p_tiles, const uint8_t **p_text)
 {
 	uint16_t tiles = (uint16_t)*p_tiles;
-	uint16_t text = (uint16_t)*p_text;
+	const uint8_t *text = *p_text, *saved_text = NULL;
 	uint8_t character = 0, colour_byte = 0, command = 0, tile = 0;
 	struct byte_variable *shown_variable = NULL;
-	uint16_t line_start = 0, saved_text = 0;
+	uint16_t line_start = 0;
 	uint16_t place_row_offset = 0;
 
 	colour_byte = (uint8_t)colour;
@@ -286,7 +287,7 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text)
 	ram.test_print_down = 0u;
 	for (;;)
 	{
-		character = TEST_TEXT_BYTE(text);
+		character = *text;
 		text++;
 		if (character < 0xC0u)
 		{
@@ -294,7 +295,7 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text)
 			if (character < 0x30u)
 			{
 				place_row_offset = (uint8_t)(tile + 0x30u) << 6;
-				tiles = ((place_row_offset & ~0xFFu) | (uint8_t)(place_row_offset + TEST_TEXT_BYTE(text))) + 0x208Cu;
+				tiles = ((place_row_offset & ~0xFFu) | (uint8_t)(place_row_offset + *text)) + 0x208Cu;
 				text++;
 				colour_byte = (uint8_t)colour;
 				line_start = tiles;
@@ -312,7 +313,7 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text)
 		if (character >= 0xC7u)
 		{
 			saved_text = text;
-			text = test_mode_words[(int8_t)(command << 1) / 2];
+			text = DATA_LIST(uint8_t, test_mode_words[(int8_t)(command << 1) / 2]);
 			colour = colour_byte;
 			test_print(colour, &tiles, &text);
 			text = saved_text;
@@ -368,8 +369,8 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text)
 			ram.test_print_down = 0u;
 			continue;
 		case 5:
-			shown_variable = BYTE_VARIABLE(TEST_TEXT_BYTE_16(text));
-			text += 2u;
+			shown_variable = BYTE_VARIABLE(data_word(text));
+			text += 2;
 			colour = (shown_variable->value << 8) | colour_byte;
 			test_print_hex(&tiles, colour);
 			colour_byte = (uint8_t)colour;

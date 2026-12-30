@@ -83,7 +83,6 @@ void bonus_1_intro_phase(void)
 		if (intro_wait != 1u)
 		{
 			ram.window_bank = 0x10u;
-			select_data_bank(ram.window_bank);
 			bonus_1_intro();
 			update_players();
 			return;
@@ -107,7 +106,6 @@ void bonus_1_intro_phase(void)
 void bonus_1_run(void)
 {
 	ram.window_bank = 0x10u;
-	select_data_bank(ram.window_bank);
 	bonus_1_contest();
 	update_players();
 }

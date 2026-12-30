@@ -75,7 +75,6 @@ void stage_8_setup(void)
 	reset_for_stage();
 	queue_sound_always(0u);
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	ram.stage_record_entry = stage_slots[8].record;
 	set_step_scene();
 	ram.players_present = ram.players_playing;
@@ -86,7 +85,6 @@ void stage_8_setup(void)
 void stage_8_title(void)
 {
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	stage_title_card();
 }
 
@@ -95,7 +93,6 @@ void stage_8_entrance(void)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
-	select_data_bank(ram.window_bank);
 	stage_8_start();
 	if (ram.scene_running == 0u)
 		ram.step_phase++;
@@ -126,7 +123,6 @@ void stage_8_begin(void)
 	draw_layer_columns_with_floor_map(0x12Cu);
 	start_stage_objects();
 	ram.window_bank = 0x1Fu;
-	select_data_bank(ram.window_bank);
 	scene_load_story_settings();
 	show_screen();
 	ram.step_phase++;
@@ -141,7 +137,6 @@ void stage_8_opening(void)
 	if (ram.scene_running != 0u)
 	{
 		ram.window_bank = 0x13u;
-		select_data_bank(ram.window_bank);
 		stage_scroll();
 		update_players();
 		return;
@@ -155,7 +150,6 @@ void stage_8_opening(void)
 	draw_layer_columns(0x40u);
 	draw_layer_columns_with_floor_map(0x140u);
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	stage_scroll();
 	update_players();
 }
@@ -188,7 +182,6 @@ void stage_8_story(void)
 	ram.boss_beaten = 0u;
 	ram.scene_running = 1u;
 	ram.window_bank = 0x1Fu;
-	select_data_bank(ram.window_bank);
 	story_burns_robot_entrance();
 	if (ram.scene_running == 0u)
 	{
@@ -198,7 +191,6 @@ void stage_8_story(void)
 	run_list_1_objects();
 	run_child_objects();
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	stage_scroll();
 	update_players();
 }
@@ -250,14 +242,12 @@ void stage_8_closing_scene(void)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x1Fu;
-	select_data_bank(ram.window_bank);
 	story_stage_8_end();
 	run_list_1_objects();
 	run_child_objects();
 	if (ram.scene_running == 0u)
 		ram.step_phase++;
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	stage_scroll();
 	update_players();
 }
@@ -274,7 +264,6 @@ void stage_8_end_phase(void)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
-	select_data_bank(ram.window_bank);
 	stage_8_end();
 	run_list_1_objects();
 	run_child_objects();

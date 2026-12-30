@@ -15,6 +15,7 @@ programs; a setting this module does not give keeps the core's neutral default. 
 and the decompiler); the Z80's settings are the SOUND_ ones. The reference, kref, runs the original programs on
 MAME's cores against the board model (runtime/).
 """
+import runpy
 import sys
 from pathlib import Path
 
@@ -616,6 +617,8 @@ LEFTOVERS = {
              "$wait = $found ? (uint8_t)~(new_child->z >> 8) : 0u;", "")],
         # ... the animation it has just set
         "wrestler_take_hit": [("($number & 0xFFu) | 0xFF00u", "0xFF00u | object->animation", "")],
+        # what its caller had in Y, kept and given back
+        "gauges_byte_to_bcd": [("saved_tiles = bcd_powers;", "", ""), ("*p_bcd_powers = saved_tiles;", "", "")],
         # ... the last colours the layer was cleared with, 0
         "test_menu_update": [("$line = (uint8_t)last_edge_colours;", "$line = 0u;", "")],
         # ... and the 0 of the piece's last speed
@@ -639,7 +642,31 @@ DEMAND = True
 
 # ... and then the addresses of the records of its data are pointers to them, and those records what the game loads by name
 # (tools/core/decompiler/records.py)
-RECORDS = True
+# (the records the program also goes through a byte at a time: a shape's columns, four bytes from one row to the next, and what
+# has a few bytes before its tiles or its text; and the ones it goes through a word at a time)
+RECORDS = {"bytes": ("shape_column", "tile_block_picture", "name_entry_block", "profile_text_head", "profile_text_place"),
+           "words": ("scroll_part",),
+           # the variable that holds the bank the program sees at 6000-7FFF: the runtime reads it there
+           "bank": "ram.window_bank",
+           "functions": {
+               # a page's menu follows its text: the address the game keeps of its lines, apart from the pointer that goes
+               # through the text
+               "test_open_page": [
+                   ("text = test_mode_texts[$number]; test_print($colour, &tiles, &text); "
+                    "ram.test_menu_length = TEST_PAGE_MENU(text)->length; $place = text + 1u; "
+                    "$address = ((TEST_PAGE_MENU($place)->length << 8) | (TEST_PAGE_MENU($place)->cursor_variable >> 8)); "
+                    "ram.test_menu_cursor_variable = $address; ram.test_check_cursor = 0u; ram.test_menu_lines = $place + 2u;",
+                    "uint16_t menu = 0, text_start = 0; menu = test_mode_texts[$number]; text_start = menu; "
+                    "text = text_start; test_print($colour, &tiles, &text); menu += text - text_start; "
+                    "ram.test_menu_length = TEST_PAGE_MENU(menu)->length; "
+                    "ram.test_menu_cursor_variable = TEST_PAGE_MENU(menu)->cursor_variable; ram.test_check_cursor = 0u; "
+                    "ram.test_menu_lines = menu + 3u;", "")]}}
+# ... and the rest of its rules, a file to each part of the game (tools/record_rules/)
+for part in sorted(Path(__file__).with_name("record_rules").glob("*.py")):
+    rules = runpy.run_path(str(part))["FUNCTIONS"]
+    if set(rules) & set(RECORDS["functions"]):
+        raise SystemExit(f"{part.name}: rules another file has: {', '.join(sorted(set(rules) & set(RECORDS['functions'])))}")
+    RECORDS["functions"].update(rules)
 
 # What a routine leaves in Y for one it calls (decompiler/handed.py): a parameter of it. "names": how the value is called
 # where the routine has no better name

@@ -41,7 +41,8 @@ void test_print_coinage(uint16_t tiles)
 {
 	uint32_t setting_off = 0;
 	uint8_t coinage = 0, coins = 0, colour = 0, credits_digit = 0, extra_coins = 0;
-	uint16_t coins_and_extra = 0, count = 0, text = 0, tile_and_colour = 0, value = 0;
+	uint16_t coins_and_extra = 0, count = 0, tile_and_colour = 0, value = 0;
+	const uint8_t *text = NULL;
 
 	test_read_setting(0x5A59u, &value, &setting_off);
 	coinage = (uint8_t)value;
@@ -58,7 +59,7 @@ void test_print_coinage(uint16_t tiles)
 	tile_and_colour = coins << 8;
 	tiles = test_put_tile(tiles, tile_and_colour);
 	tiles++;
-	text = test_text_coin_ADDRESS;
+	text = test_text_coin;
 	test_print(colour, &tiles, &text);
 	count = (coins << 8) | colour;
 	tiles = test_print_plural(tiles, count);
@@ -66,7 +67,7 @@ void test_print_coinage(uint16_t tiles)
 	credits_digit = coin_setting_credit_digits[1 + (int8_t)coinage] - 0x30u;
 	tile_and_colour = (credits_digit << 8) | colour;
 	tiles = test_put_tile(tiles, tile_and_colour);
-	text = test_text_credit_ADDRESS;
+	text = test_text_credit;
 	test_print(colour, &tiles, &text);
 	count = (credits_digit << 8) | colour;
 	test_print_plural(tiles, count);
@@ -77,7 +78,8 @@ void test_options_open(void)
 {
 	uint32_t setting_off = 0;
 	uint8_t colour = 0, players_digit = 0, setting_byte = 0;
-	uint16_t count = 0, text = 0, tile_and_colour = 0, tiles = 0, value = 0;
+	uint16_t count = 0, tile_and_colour = 0, tiles = 0, value = 0;
+	const uint8_t *text = NULL;
 
 	ram.test_coinage_line = 0u;
 	test_print_coinage(0x219Fu);
@@ -88,14 +90,14 @@ void test_options_open(void)
 	players_digit = setting_byte + 1u;
 	tile_and_colour = players_digit << 8;
 	tiles = test_put_tile(0x229Fu, tile_and_colour);
-	text = test_text_player_ADDRESS;
+	text = test_text_player;
 	test_print(0u, &tiles, &text);
 	count = players_digit << 8;
 	test_print_plural(tiles, count);
 	test_read_setting(0x5A5Cu, &value, &setting_off);
 	setting_byte = (uint8_t)value;
 	tiles = 0x235Fu;
-	text = test_mode_words[31 + (int8_t)(setting_byte << 1) / 2];
+	text = DATA_LIST(uint8_t, test_mode_words[31 + (int8_t)(setting_byte << 1) / 2]);
 	colour = 0u;
 	test_print(colour, &tiles, &text);
 	test_read_setting(0x5A5Eu, &value, &setting_off);
@@ -103,16 +105,16 @@ void test_options_open(void)
 	test_read_setting(0x5A5Fu, &value, &setting_off);
 	setting_byte = (uint8_t)value;
 	tiles = 0x24DFu;
-	text = test_text_normal_ADDRESS;
+	text = test_text_normal;
 	if (setting_byte != 0u)
-		text = test_text_upside_down_ADDRESS;
+		text = test_text_upside_down;
 	test_print(colour, &tiles, &text);
 	test_read_setting(0x5A61u, &value, &setting_off);
 	setting_byte = (uint8_t)value;
 	tiles = 0x259Fu;
-	text = test_text_monaural_ADDRESS;
+	text = test_text_monaural;
 	if (setting_byte != 0u)
-		text = test_text_stereo_ADDRESS;
+		text = test_text_stereo;
 	test_print(colour, &tiles, &text);
 	test_open_page(tiles, 8u);
 }
@@ -120,11 +122,11 @@ void test_options_open(void)
 /* Prints OFF or ON for B */
 void test_print_off_on(uint16_t tiles, uint8_t value)
 {
-	uint16_t text = 0;
+	const uint8_t *text = NULL;
 
-	text = test_text_off_ADDRESS;
+	text = test_text_off;
 	if ((uint8_t)value != 0u)
-		text = test_text_on_ADDRESS;
+		text = test_text_on;
 	test_print(0u, &tiles, &text);
 }
 
@@ -340,9 +342,10 @@ void test_factory_setting_page(void)
 /* Writes the factory settings and prints COMPLETE. */
 void test_factory_setting_apply(uint16_t tiles)
 {
-	uint16_t signals = 0, text = 0;
+	uint16_t signals = 0;
+	const uint8_t *text = NULL;
 
-	text = test_text_factory_setting_ADDRESS;
+	text = test_text_factory_setting;
 	test_print(0u, &tiles, &text);
 	eeprom_write_defaults(&signals);
 	test_open_page(signals, 0x11u);

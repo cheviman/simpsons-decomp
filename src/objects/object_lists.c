@@ -21,7 +21,6 @@ void run_enemies(void)
 	uint16_t type = 0;
 
 	ram.window_bank = 0x1Au;
-	select_data_bank(ram.window_bank);
 	empty_object_handler_1a();
 	share_out_attackers();
 	ram.enemies_present_last_frame = ram.enemies_present;
@@ -37,7 +36,6 @@ void run_enemies(void)
 			object_type = (uint8_t)(type >> 8);
 			state = type;
 			ram.window_bank = enemy_banks[(int8_t)object_type];
-			select_data_bank(ram.window_bank);
 			object_type <<= 1;
 			switch ((int8_t)object_type)
 			{
@@ -342,7 +340,6 @@ void run_list_1_objects(void)
 			object_type = (uint8_t)(type >> 8);
 			state = type;
 			ram.window_bank = object_list_1_banks[(int8_t)object_type];
-			select_data_bank(ram.window_bank);
 			type_high_bit = (int8_t)object_type < 0;
 			object_type <<= 1;
 			switch ((int8_t)object_type)
@@ -665,7 +662,6 @@ void run_child_objects(void)
 			object_type = (uint8_t)(type >> 8);
 			state = type;
 			ram.window_bank = child_object_banks[(int8_t)object_type];
-			select_data_bank(ram.window_bank);
 			object_type <<= 1;
 			switch ((int8_t)object_type)
 			{
@@ -818,7 +814,6 @@ void run_stage_event(void)
 			object_type = (uint8_t)(type >> 8);
 			state = type;
 			ram.window_bank = stage_event_banks[(int8_t)object_type];
-			select_data_bank(ram.window_bank);
 			object_type <<= 1;
 			switch ((int8_t)object_type)
 			{

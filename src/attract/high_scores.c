@@ -330,7 +330,6 @@ void high_scores_draw_background(void)
 void high_scores_show(void)
 {
 	ram.window_bank = 0x11u;
-	select_data_bank(ram.window_bank);
 	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:

@@ -835,7 +835,8 @@ void player_choose_attack(struct object *player)
 {
 	uint8_t attributes = 0, combo_index = 0, move_number = 0;
 	uint16_t hit = 0, hit_object = 0;
-	uint16_t move_record = 0, state = 0;
+	uint16_t state = 0;
+	const struct player_move *move_record = NULL;
 
 	player_play_voice(player, 0x3F20u);
 	if ((player->flags & 0x20u) == 0u)
@@ -861,9 +862,9 @@ void player_choose_attack(struct object *player)
 		combo_index = 0u;
 	}
 	player->player.combo_step = combo_index + 1u;
-	move_record = object_1c_moves_ADDRESS + (int8_t)(move_number << 2);
-	state = ((PLAYER_MOVE(move_record)->state << 8) | PLAYER_MOVE(move_record)->animation);
-	hit = PLAYER_MOVE(move_record)->hit;
+	move_record = &object_1c_moves[(int8_t)(move_number << 2) / 4];
+	state = ((move_record->state << 8) | move_record->animation);
+	hit = move_record->hit;
 	player_start_move(hit, player, state);
 }
 

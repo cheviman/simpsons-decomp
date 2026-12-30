@@ -109,7 +109,7 @@ void game_start_draw_portraits(void)
 	uint16_t tile = 0;
 	uint8_t tile_low = 0, tile_high = 0;
 	uint8_t columns_left = 0, rows_left = 0;
-	uint16_t area_record = 0;
+	const struct portrait_area *area_record = NULL;
 
 	blank_screen();
 	ram.palette_request_kind = 1u;
@@ -124,15 +124,15 @@ void game_start_draw_portraits(void)
 	ram.portrait_number = 0u;
 	do
 	{
-		area_record = portrait_areas_ADDRESS + (int8_t)(ram.portrait_number << 2);
-		tile = PORTRAIT_AREA(area_record)->tiles;
+		area_record = &portrait_areas[(int8_t)(ram.portrait_number << 2) / 4];
+		tile = area_record->tiles;
 		ram.portrait_rows_left = 0x14u;
 		do
 		{
 			ram.portrait_columns_left = 9u;
 			do
 			{
-				put_tile_colour(tile, PORTRAIT_AREA(area_record)->colour);
+				put_tile_colour(tile, area_record->colour);
 				tile++;
 				tile_high = tile >> 8;
 				tile_low = (uint8_t)tile;
@@ -158,7 +158,7 @@ void game_start_draw_portraits(void)
 /* Runs the four portrait objects */
 void game_start_run_portraits(void)
 {
-	uint16_t test_player = 0;
+	const struct test_player *test_player = NULL;
 	struct object *object = NULL;
 	uint8_t portrait_index = 0;
 
@@ -167,24 +167,24 @@ void game_start_run_portraits(void)
 	portrait_index = 0u;
 	do
 	{
-		test_player = test_player_records[(int8_t)(portrait_index << 1) / 2];
+		test_player = TEST_PLAYER(test_player_records[(int8_t)(portrait_index << 1) / 2]);
 		portrait_run(object, test_player);
 		object = AFTER(object, 2);
 		ram.portrait_player_bit = ram.portrait_player_bit << 1;
-		portrait_index = portrait_index + 1u;
+		portrait_index++;
 	} while (portrait_index != 4u);
 }
 
 /* Runs a portrait by its step */
-void portrait_run(struct object *object, uint16_t test_player)
+void portrait_run(struct object *object, const struct test_player *test_player)
 {
 	switch (object->portrait.step & 0x7Fu)
 	{
 	case 0:
-		portrait_start(object, TEST_PLAYER(test_player));
+		portrait_start(object, test_player);
 		return;
 	case 1:
-		portrait_wait_join(object, TEST_PLAYER(test_player));
+		portrait_wait_join(object, test_player);
 		return;
 	case 2:
 		portrait_wait(object);
@@ -248,7 +248,7 @@ void portrait_wait(struct object *object)
 }
 
 /* Animates the portrait coming alive, then its colours and its voice */
-void portrait_come_alive(struct object *object, uint16_t test_player)
+void portrait_come_alive(struct object *object, const struct test_player *test_player)
 {
 	uint8_t frame = 0;
 	uint16_t request = 0;
@@ -269,12 +269,12 @@ void portrait_come_alive(struct object *object, uint16_t test_player)
 	}
 	AFTER(object, 1)->flags = 0x80u;
 	ram.palette_request_kind = 1u;
-	request = 0x600u | TEST_PLAYER(test_player)->palette_set;
+	request = 0x600u | test_player->palette_set;
 	vector_palette_request(request);
 	ram.palette_request_kind = 2u;
-	palette_effect = TEST_PLAYER(test_player)->palette_effect;
+	palette_effect = test_player->palette_effect;
 	vector_palette_request(palette_effect);
-	start_sound = TEST_PLAYER(test_player)->sound;
+	start_sound = test_player->sound;
 	vector_queue_sound_always(start_sound);
 	object->portrait.step++;
 	object->animation = frame | 0x80u;

@@ -57,7 +57,6 @@ void stage_6_setup(void)
 	reset_for_stage();
 	queue_sound_always(0u);
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	ram.stage_record_entry = stage_slots[9].record;
 	set_step_scene();
 	scroll_layer_a_by_lines(0u);
@@ -68,7 +67,6 @@ void stage_6_setup(void)
 void stage_6_title(void)
 {
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	stage_title_card();
 }
 
@@ -89,11 +87,9 @@ void stage_6_begin(void)
 	draw_layer_columns_with_floor_map(0x12Cu);
 	start_stage_objects();
 	ram.window_bank = 0x1Fu;
-	select_data_bank(ram.window_bank);
 	scene_load_story_settings();
 	scroll_layer_a_by_lines(1u);
 	ram.window_bank = 0x12u;
-	select_data_bank(ram.window_bank);
 	dream_wave_draw();
 	show_screen();
 	ram.players_present = ram.players_playing;
@@ -105,7 +101,6 @@ void stage_6_opening(void)
 {
 	stage_opening();
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	stage_scroll();
 }
 
@@ -126,7 +121,6 @@ void stage_6_over(void)
 {
 	stage_over();
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	stage_scroll();
 }
 
@@ -137,7 +131,6 @@ void stage_6_exit(void)
 
 	stage_players_exit(&players_out);
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	stage_scroll();
 }
 
@@ -146,7 +139,6 @@ void stage_6_closing_scene(void)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
-	select_data_bank(ram.window_bank);
 	stage_6_end();
 	update_players();
 	if (ram.scene_running == 0u)
@@ -155,7 +147,6 @@ void stage_6_closing_scene(void)
 		return;
 	}
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	stage_scroll();
 }
 
@@ -165,7 +156,6 @@ void stage_6_end_phase(void)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
-	select_data_bank(ram.window_bank);
 	stage_6_wake();
 	if (ram.scene_running != 0u)
 		return;

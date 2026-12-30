@@ -80,6 +80,7 @@ const void *absent_player_blanks_data;
 const void *wave_cosines_data;
 const void *game_texts_data;
 const void *stage_slots_data;
+const void *stage_5_scroll_parts_data;
 const void *screen_shake_steps_data;
 const void *screen_shake_lengths_data;
 const void *stage_3_part_2_layer_offsets_data;
@@ -218,6 +219,9 @@ const void *dream_ball_flings_data;
 const void *cemetery_pieces_data;
 const void *cemetery_piece_setup_data;
 const void *floor_blocker_setup_data;
+const void *floor_blocker_shape_1_data;
+const void *floor_blocker_shape_2_data;
+const void *floor_blocker_shape_3_data;
 const void *goon_hat_throw_setup_data;
 const void *police_car_setup_data;
 const void *police_car_arrivals_data;
@@ -245,9 +249,18 @@ const void *police_car_door_lists_data;
 const void *carried_obstacle_setup_data;
 const void *throwable_setup_data;
 const void *platform_scenery_setup_data;
+const void *platform_scenery_shape_1_data;
+const void *platform_scenery_shape_2_data;
+const void *platform_scenery_shape_3_data;
+const void *platform_scenery_shape_4_data;
+const void *platform_scenery_shape_5_data;
 const void *platform_scenery_crash_debris_1_data;
 const void *platform_scenery_crash_debris_2_data;
 const void *scenery_debris_setup_data;
+const void *charging_scenery_shape_1_data;
+const void *charging_scenery_shape_2_data;
+const void *charging_scenery_shape_3_data;
+const void *plain_floor_shape_data;
 const void *charging_scenery_setup_data;
 const void *player_objects_data;
 const void *charging_scenery_goon_left_data;
@@ -554,6 +567,7 @@ const void *football_player_box_data;
 const void *football_player_attack_delays_by_players_data;
 const void *football_player_speed_ranges_by_rank_data;
 const void *football_player_beaten_vitality_data;
+const void *football_player_gauge_healths_data;
 const void *football_player_throw_child_data;
 const void *football_player_charge_child_data;
 const void *football_box_data;
@@ -565,8 +579,10 @@ const void *bear_start_child_2_data;
 const void *bear_start_child_3_data;
 const void *bear_box_data;
 const void *bear_boulder_child_1_data;
+const void *bear_boulder_child_2_data;
 const void *bear_attack_delays_by_players_data;
 const void *bear_beaten_vitality_data;
+const void *bear_gauge_healths_data;
 const void *bear_walk_speeds_data;
 const void *bear_charge_speeds_by_rank_data;
 const void *bear_charge_box_data;
@@ -594,6 +610,24 @@ const void *player_throw_heights_data;
 const void *player_balloon_animations_data;
 const void *pair_balloon_players_data;
 const void *player_state_classes_data;
+const void *attract_opening_picture_data;
+const void *attract_bart_scene_picture_data;
+const void *attract_homer_scene_picture_data;
+const void *attract_lisa_scene_picture_1_data;
+const void *attract_lisa_scene_picture_2_data;
+const void *attract_marge_scene_picture_2_data;
+const void *attract_marge_scene_picture_1_data;
+const void *attract_marge_scene_moving_picture_data;
+const void *attract_leap_picture_2_data;
+const void *attract_marge_scene_picture_3_data;
+const void *attract_marge_scene_picture_4_data;
+const void *attract_leap_picture_1_data;
+const void *attract_leap_picture_3_data;
+const void *attract_bart_profile_pictures_data;
+const void *attract_homer_profile_pictures_data;
+const void *attract_lisa_profile_pictures_data;
+const void *attract_marge_profile_pictures_data;
+const void *attract_maggie_profile_pictures_data;
 const void *profile_moves_data;
 const void *profile_texts_data;
 const void *gauge_player_records_data;
@@ -601,7 +635,12 @@ const void *gauge_step_tiles_data;
 const void *gauge_player_columns_data;
 const void *gauge_pictures_data;
 const void *continue_digit_pictures_data;
+const void *continue_count_blank_picture_data;
+const void *continue_picture_data;
+const void *game_over_picture_data;
+const void *credit_picture_data;
 const void *big_digits_data;
+const void *bcd_bit_values_data;
 const void *rank_base_data;
 const void *rank_by_players_data;
 const void *rank_by_scene_data;
@@ -611,13 +650,25 @@ const void *test_menu_cursor_steps_data;
 const void *test_mode_hex_digit_tiles_data;
 const void *test_mode_texts_data;
 const void *test_mode_words_data;
+const void *test_text_player_data;
 const void *coin_setting_coin_digits_data;
 const void *coin_setting_credit_digits_data;
+const void *test_text_coin_data;
+const void *test_text_credit_data;
+const void *test_text_normal_data;
+const void *test_text_monaural_data;
+const void *test_text_stereo_data;
+const void *test_text_factory_setting_data;
+const void *test_text_upside_down_data;
+const void *test_text_on_data;
+const void *test_text_off_data;
 const void *eeprom_address_signals_data;
 const void *eeprom_data_signals_data;
 const void *eeprom_wait_signal_data;
 const void *eeprom_factory_settings_data;
 const void *test_player_records_data;
+const void *portrait_areas_data;
+const void *default_high_scores_data;
 const void *coinages_data;
 const void *hex_digit_tiles_data;
 const void *score_additions_data;
@@ -625,6 +676,7 @@ const void *player_presses_data;
 const void *hurt_effect_rows_data;
 const void *step_sprite_priorities_data;
 const void *shadow_sprites_data;
+const void *animation_sets_high_data;
 const void *demos_data;
 const void *scene_routines_data;
 const void *player_records_data;
@@ -633,10 +685,14 @@ const void *stage_music_lists_data;
 const void *resumed_stage_music_lists_data;
 const void *fade_ranges_data;
 const void *palette_clears_data;
+const void *palette_sets_data;
+const void *palette_sets_high_data;
 const void *layer_maps_data;
 const void *layers_data;
 const void *block_scenes_a_data;
 const void *block_scenes_b_data;
+const void *block_scenes_a_high_data;
+const void *block_scenes_b_high_data;
 const void *layer_modes_data;
 const void *layer_modes_high_data;
 const void *tile_pictures_data;
@@ -720,6 +776,7 @@ const game_table game_tables[] =
 	{ "wave_cosines", 0x0259A4u, &wave_cosines_data, 1, 0 },
 	{ "game_texts", 0x0259E4u, &game_texts_data, 2, 0 },
 	{ "stage_slots", 0x02600Cu, &stage_slots_data, 3, 0 },
+	{ "stage_5_scroll_parts", 0x027948u, &stage_5_scroll_parts_data, 2, 0 },
 	{ "screen_shake_steps", 0x027A00u, &screen_shake_steps_data, 2, 0 },
 	{ "screen_shake_lengths", 0x027A10u, &screen_shake_lengths_data, 1, 0 },
 	{ "stage_3_part_2_layer_offsets", 0x027A5Bu, &stage_3_part_2_layer_offsets_data, 4, 0 },
@@ -858,6 +915,9 @@ const game_table game_tables[] =
 	{ "cemetery_pieces", 0x02BEA5u, &cemetery_pieces_data, 4, 0 },
 	{ "cemetery_piece_setup", 0x02BED1u, &cemetery_piece_setup_data, 6, 6 },
 	{ "floor_blocker_setup", 0x02BEE5u, &floor_blocker_setup_data, 6, 6 },
+	{ "floor_blocker_shape_1", 0x02BEF3u, &floor_blocker_shape_1_data, 1, 0 },
+	{ "floor_blocker_shape_2", 0x02BEFFu, &floor_blocker_shape_2_data, 1, 0 },
+	{ "floor_blocker_shape_3", 0x02BF0Bu, &floor_blocker_shape_3_data, 1, 0 },
 	{ "goon_hat_throw_setup", 0x02BF3Fu, &goon_hat_throw_setup_data, 6, 6 },
 	{ "police_car_setup", 0x02BF63u, &police_car_setup_data, 6, 6 },
 	{ "police_car_arrivals", 0x02BF69u, &police_car_arrivals_data, 4, 0 },
@@ -885,9 +945,18 @@ const game_table game_tables[] =
 	{ "carried_obstacle_setup", 0x02DC91u, &carried_obstacle_setup_data, 6, 6 },
 	{ "throwable_setup", 0x02DCB9u, &throwable_setup_data, 6, 6 },
 	{ "platform_scenery_setup", 0x02DCDBu, &platform_scenery_setup_data, 6, 6 },
+	{ "platform_scenery_shape_1", 0x02DCE1u, &platform_scenery_shape_1_data, 1, 0 },
+	{ "platform_scenery_shape_2", 0x02DCEDu, &platform_scenery_shape_2_data, 1, 0 },
+	{ "platform_scenery_shape_3", 0x02DCF9u, &platform_scenery_shape_3_data, 1, 0 },
+	{ "platform_scenery_shape_4", 0x02DD05u, &platform_scenery_shape_4_data, 1, 0 },
+	{ "platform_scenery_shape_5", 0x02DD11u, &platform_scenery_shape_5_data, 1, 0 },
 	{ "platform_scenery_crash_debris_1", 0x02DD23u, &platform_scenery_crash_debris_1_data, 8, 8 },
 	{ "platform_scenery_crash_debris_2", 0x02DD29u, &platform_scenery_crash_debris_2_data, 8, 8 },
 	{ "scenery_debris_setup", 0x02DD37u, &scenery_debris_setup_data, 6, 6 },
+	{ "charging_scenery_shape_1", 0x02DD4Du, &charging_scenery_shape_1_data, 1, 0 },
+	{ "charging_scenery_shape_2", 0x02DD59u, &charging_scenery_shape_2_data, 1, 0 },
+	{ "charging_scenery_shape_3", 0x02DD65u, &charging_scenery_shape_3_data, 1, 0 },
+	{ "plain_floor_shape", 0x02DD71u, &plain_floor_shape_data, 1, 0 },
 	{ "charging_scenery_setup", 0x02DD7Du, &charging_scenery_setup_data, 6, 6 },
 	{ "player_objects", 0x02DD83u, &player_objects_data, 2, 0 },
 	{ "charging_scenery_goon_left", 0x02DD8Bu, &charging_scenery_goon_left_data, 8, 8 },
@@ -1194,6 +1263,7 @@ const game_table game_tables[] =
 	{ "football_player_attack_delays_by_players", 0x03DDA6u, &football_player_attack_delays_by_players_data, 1, 0 },
 	{ "football_player_speed_ranges_by_rank", 0x03DDAAu, &football_player_speed_ranges_by_rank_data, 1, 0 },
 	{ "football_player_beaten_vitality", 0x03DDB9u, &football_player_beaten_vitality_data, 1, 0 },
+	{ "football_player_gauge_healths", 0x03DDBDu, &football_player_gauge_healths_data, 1, 0 },
 	{ "football_player_throw_child", 0x03DDC2u, &football_player_throw_child_data, 8, 8 },
 	{ "football_player_charge_child", 0x03DDC8u, &football_player_charge_child_data, 8, 8 },
 	{ "football_box", 0x03DDCEu, &football_box_data, 4, 4 },
@@ -1205,8 +1275,10 @@ const game_table game_tables[] =
 	{ "bear_start_child_3", 0x03DE24u, &bear_start_child_3_data, 8, 8 },
 	{ "bear_box", 0x03DE50u, &bear_box_data, 4, 4 },
 	{ "bear_boulder_child_1", 0x03DE54u, &bear_boulder_child_1_data, 8, 8 },
+	{ "bear_boulder_child_2", 0x03DE5Cu, &bear_boulder_child_2_data, 8, 8 },
 	{ "bear_attack_delays_by_players", 0x03DE64u, &bear_attack_delays_by_players_data, 1, 0 },
 	{ "bear_beaten_vitality", 0x03DE67u, &bear_beaten_vitality_data, 1, 0 },
+	{ "bear_gauge_healths", 0x03DE6Bu, &bear_gauge_healths_data, 1, 0 },
 	{ "bear_walk_speeds", 0x03DE70u, &bear_walk_speeds_data, 1, 0 },
 	{ "bear_charge_speeds_by_rank", 0x03DE80u, &bear_charge_speeds_by_rank_data, 2, 0 },
 	{ "bear_charge_box", 0x03DE90u, &bear_charge_box_data, 4, 4 },
@@ -1234,6 +1306,24 @@ const game_table game_tables[] =
 	{ "player_balloon_animations", 0x03FE7Fu, &player_balloon_animations_data, 1, 0 },
 	{ "pair_balloon_players", 0x03FE84u, &pair_balloon_players_data, 1, 0 },
 	{ "player_state_classes", 0x03FE94u, &player_state_classes_data, 1, 0 },
+	{ "attract_opening_picture", 0x041066u, &attract_opening_picture_data, 5, 0 },
+	{ "attract_bart_scene_picture", 0x04106Bu, &attract_bart_scene_picture_data, 5, 0 },
+	{ "attract_homer_scene_picture", 0x041070u, &attract_homer_scene_picture_data, 5, 0 },
+	{ "attract_lisa_scene_picture_1", 0x041075u, &attract_lisa_scene_picture_1_data, 5, 0 },
+	{ "attract_lisa_scene_picture_2", 0x04107Au, &attract_lisa_scene_picture_2_data, 5, 0 },
+	{ "attract_marge_scene_picture_2", 0x041089u, &attract_marge_scene_picture_2_data, 5, 0 },
+	{ "attract_marge_scene_picture_1", 0x04108Eu, &attract_marge_scene_picture_1_data, 5, 0 },
+	{ "attract_marge_scene_moving_picture", 0x041093u, &attract_marge_scene_moving_picture_data, 5, 0 },
+	{ "attract_leap_picture_2", 0x041098u, &attract_leap_picture_2_data, 5, 0 },
+	{ "attract_marge_scene_picture_3", 0x04109Du, &attract_marge_scene_picture_3_data, 5, 0 },
+	{ "attract_marge_scene_picture_4", 0x0410A2u, &attract_marge_scene_picture_4_data, 5, 0 },
+	{ "attract_leap_picture_1", 0x0410A7u, &attract_leap_picture_1_data, 5, 0 },
+	{ "attract_leap_picture_3", 0x0410ACu, &attract_leap_picture_3_data, 5, 0 },
+	{ "attract_bart_profile_pictures", 0x0410B1u, &attract_bart_profile_pictures_data, 5, 0 },
+	{ "attract_homer_profile_pictures", 0x0410BBu, &attract_homer_profile_pictures_data, 5, 0 },
+	{ "attract_lisa_profile_pictures", 0x0410C5u, &attract_lisa_profile_pictures_data, 5, 0 },
+	{ "attract_marge_profile_pictures", 0x0410CFu, &attract_marge_profile_pictures_data, 5, 0 },
+	{ "attract_maggie_profile_pictures", 0x0410D9u, &attract_maggie_profile_pictures_data, 5, 0 },
 	{ "profile_moves", 0x0410E3u, &profile_moves_data, 2, 0 },
 	{ "profile_texts", 0x041106u, &profile_texts_data, 2, 0 },
 	{ "gauge_player_records", 0x041294u, &gauge_player_records_data, 2, 0 },
@@ -1241,7 +1331,12 @@ const game_table game_tables[] =
 	{ "gauge_player_columns", 0x04130Eu, &gauge_player_columns_data, 2, 0 },
 	{ "gauge_pictures", 0x041316u, &gauge_pictures_data, 2, 0 },
 	{ "continue_digit_pictures", 0x0413F1u, &continue_digit_pictures_data, 2, 0 },
+	{ "continue_count_blank_picture", 0x041405u, &continue_count_blank_picture_data, 1, 0 },
+	{ "continue_picture", 0x0416A3u, &continue_picture_data, 1, 0 },
+	{ "game_over_picture", 0x0416F4u, &game_over_picture_data, 1, 0 },
+	{ "credit_picture", 0x041745u, &credit_picture_data, 1, 0 },
 	{ "big_digits", 0x04174Eu, &big_digits_data, 4, 0 },
+	{ "bcd_bit_values", 0x04177Au, &bcd_bit_values_data, 1, 0 },
 	{ "rank_base", 0x041782u, &rank_base_data, 1, 0 },
 	{ "rank_by_players", 0x041786u, &rank_by_players_data, 1, 0 },
 	{ "rank_by_scene", 0x04178Au, &rank_by_scene_data, 1, 0 },
@@ -1251,13 +1346,25 @@ const game_table game_tables[] =
 	{ "test_mode_hex_digit_tiles", 0x05F5AEu, &test_mode_hex_digit_tiles_data, 1, 0 },
 	{ "test_mode_texts", 0x05F5BEu, &test_mode_texts_data, 2, 0 },
 	{ "test_mode_words", 0x05F8F7u, &test_mode_words_data, 2, 0 },
+	{ "test_text_player", 0x05F984u, &test_text_player_data, 1, 0 },
 	{ "coin_setting_coin_digits", 0x05FA5Cu, &coin_setting_coin_digits_data, 1, 0 },
 	{ "coin_setting_credit_digits", 0x05FA6Eu, &coin_setting_credit_digits_data, 1, 0 },
+	{ "test_text_coin", 0x05FA9Bu, &test_text_coin_data, 1, 0 },
+	{ "test_text_credit", 0x05FAA0u, &test_text_credit_data, 1, 0 },
+	{ "test_text_normal", 0x05FABAu, &test_text_normal_data, 1, 0 },
+	{ "test_text_monaural", 0x05FADEu, &test_text_monaural_data, 1, 0 },
+	{ "test_text_stereo", 0x05FAE7u, &test_text_stereo_data, 1, 0 },
+	{ "test_text_factory_setting", 0x05FAEEu, &test_text_factory_setting_data, 1, 0 },
+	{ "test_text_upside_down", 0x05FB3Du, &test_text_upside_down_data, 1, 0 },
+	{ "test_text_on", 0x05FB65u, &test_text_on_data, 1, 0 },
+	{ "test_text_off", 0x05FB68u, &test_text_off_data, 1, 0 },
 	{ "eeprom_address_signals", 0x05FCA7u, &eeprom_address_signals_data, 1, 0 },
 	{ "eeprom_data_signals", 0x05FCB6u, &eeprom_data_signals_data, 1, 0 },
 	{ "eeprom_wait_signal", 0x05FCCBu, &eeprom_wait_signal_data, 1, 0 },
 	{ "eeprom_factory_settings", 0x05FD36u, &eeprom_factory_settings_data, 1, 0 },
 	{ "test_player_records", 0x05FD88u, &test_player_records_data, 2, 0 },
+	{ "portrait_areas", 0x05FDD8u, &portrait_areas_data, 4, 0 },
+	{ "default_high_scores", 0x07E380u, &default_high_scores_data, 1, 0 },
 	{ "coinages", 0x07E3EBu, &coinages_data, 1, 0 },
 	{ "hex_digit_tiles", 0x07E435u, &hex_digit_tiles_data, 1, 0 },
 	{ "score_additions", 0x07E445u, &score_additions_data, 2, 0 },
@@ -1265,6 +1372,7 @@ const game_table game_tables[] =
 	{ "hurt_effect_rows", 0x07E526u, &hurt_effect_rows_data, 2, 0 },
 	{ "step_sprite_priorities", 0x07E574u, &step_sprite_priorities_data, 1, 0 },
 	{ "shadow_sprites", 0x07E585u, &shadow_sprites_data, 4, 0 },
+	{ "animation_sets_high", 0x07E5BBu, &animation_sets_high_data, 2, 0 },
 	{ "demos", 0x07E6A1u, &demos_data, 2, 0 },
 	{ "scene_routines", 0x07E7D3u, &scene_routines_data, 4, 0 },
 	{ "player_records", 0x07E819u, &player_records_data, 2, 0 },
@@ -1273,10 +1381,14 @@ const game_table game_tables[] =
 	{ "resumed_stage_music_lists", 0x07E8B5u, &resumed_stage_music_lists_data, 2, 0 },
 	{ "fade_ranges", 0x07E97Fu, &fade_ranges_data, 4, 0 },
 	{ "palette_clears", 0x07E9BBu, &palette_clears_data, 4, 0 },
+	{ "palette_sets", 0x07E9CBu, &palette_sets_data, 2, 0 },
+	{ "palette_sets_high", 0x07EAEBu, &palette_sets_high_data, 2, 0 },
 	{ "layer_maps", 0x07EC9Du, &layer_maps_data, 2, 0 },
 	{ "layers", 0x07ECA1u, &layers_data, 18, 0 },
 	{ "block_scenes_a", 0x07ECC9u, &block_scenes_a_data, 2, 0 },
 	{ "block_scenes_b", 0x07ECE9u, &block_scenes_b_data, 2, 0 },
+	{ "block_scenes_a_high", 0x07ED29u, &block_scenes_a_high_data, 2, 0 },
+	{ "block_scenes_b_high", 0x07EDBBu, &block_scenes_b_high_data, 2, 0 },
 	{ "layer_modes", 0x07EF55u, &layer_modes_data, 2, 0 },
 	{ "layer_modes_high", 0x07EF63u, &layer_modes_high_data, 2, 0 },
 	{ "tile_pictures", 0x07EFB5u, &tile_pictures_data, 2, 0 },
@@ -1305,4 +1417,10 @@ const game_table game_tables[] =
 	{ "block_tile_flags", 0x07F67Cu, &block_tile_flags_data, 1, 0 },
 };
 
-const size_t game_table_count = 634;
+const size_t game_table_count = 690;
+
+/* The bank whose data the program sees at 6000-7FFF */
+uint32_t game_data_bank(void)
+{
+	return ram.window_bank;
+}

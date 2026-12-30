@@ -442,9 +442,9 @@ void vector_set_speed_by_direction(struct object *object, uint16_t heading)
 /* Unused: jumps to scaled_sine. */
 void unused_vector_scaled_sine(uint16_t heading)
 {
-	uint16_t ignored16 = 0;
+	const uint8_t *ignored_data = NULL;
 
-	scaled_sine(&ignored16, &heading);
+	scaled_sine(&ignored_data, &heading);
 }
 
 /* Jumps to the routine that gives the direction, in 256ths of a turn, from the object at X to the one at

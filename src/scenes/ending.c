@@ -351,7 +351,6 @@ void ending_run(void)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x11u;
-	select_data_bank(ram.window_bank);
 	ending();
 	if (ram.scene_running != 0u)
 		return;

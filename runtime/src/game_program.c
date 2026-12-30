@@ -38,7 +38,6 @@
 #define RECORD_MAX    64u
 #define RECORD_OF_LIST 0x80000000u     /* (kept_record) */
 
-static uint32_t g_bank;
 static bool g_frames_started;
 static bool g_tables_loaded;
 
@@ -101,20 +100,11 @@ static GAME_NORETURN void stop(const char *what, uint32_t value)
 
 /* ---- the program's data ---- */
 
-void select_data_bank(uint32_t bank)
-{
-	g_bank = bank % BANKS;
-}
-
-uint32_t selected_data_bank(void)
-{
-	return g_bank;
-}
-
-/* The program's place (its region's offset) of a place of the game's from MEMORY_DATA on */
+/* The program's place (its region's offset) of a place of the game's from MEMORY_DATA on: at 6000-7FFF, of the data of the
+   bank the game says */
 static uint32_t program_place(uint32_t place)
 {
-	return place >= 0x8000u ? FIXED_PLACE + (place - 0x8000u) : g_bank * BANK_SIZE + (place - BANK_WINDOW);
+	return place >= 0x8000u ? FIXED_PLACE + (place - 0x8000u) : game_data_bank() % BANKS * BANK_SIZE + (place - BANK_WINDOW);
 }
 
 const uint8_t *program_data(uint32_t place)
@@ -465,7 +455,6 @@ const char *game_program_reset(void)
 			return problem;
 		g_tables_loaded = true;
 	}
-	g_bank = 0;
 	g_frames_started = false;
 	return NULL;
 }

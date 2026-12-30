@@ -14,7 +14,7 @@
 /* Runs the football player, stage 4's boss: shows its gauge and runs its state */
 void football_player(struct object *object)
 {
-	stage_boss_set_gauge(object, football_player_gauge_healths_ADDRESS, 2u);
+	stage_boss_set_gauge(object, football_player_gauge_healths, 2u);
 	switch (object->football_player.phase & 0x7Fu)
 	{
 	case 0:

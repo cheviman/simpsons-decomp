@@ -28,7 +28,6 @@ void stage_opening(void)
 	run_child_objects();
 	routine_record = scene_routines_ADDRESS + (int8_t)(ram.scene << 2);
 	ram.window_bank = SCENE_ROUTINE(routine_record)->bank;
-	select_data_bank(ram.window_bank);
 	switch ((uint16_t)(routine_record + 1u))
 	{
 	case scene_routines_ADDRESS + 0x1u:
@@ -80,7 +79,6 @@ void stage_opening(void)
 void stage_play_frame(void)
 {
 	ram.window_bank = 0x20u;
-	select_data_bank(ram.window_bank);
 	rank_update();
 	check_collisions();
 	spawn_stage_objects();
@@ -89,13 +87,10 @@ void stage_play_frame(void)
 	run_child_objects();
 	run_stage_event();
 	ram.window_bank = 0x1Cu;
-	select_data_bank(ram.window_bank);
 	player_run_all();
 	ram.window_bank = 0x1Fu;
-	select_data_bank(ram.window_bank);
 	players_update_second_sprites();
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	stage_scroll();
 	update_players();
 	game_phase_check();
@@ -148,7 +143,6 @@ void stage_players_exit(uint32_t *p_players_out)
 	run_list_1_objects();
 	run_child_objects();
 	ram.window_bank = 0x1Cu;
-	select_data_bank(ram.window_bank);
 	player_run_all();
 	update_players();
 	if (ram.players_all_idle == 0u)

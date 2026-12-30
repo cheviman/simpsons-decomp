@@ -18,7 +18,6 @@ void start_stage_objects(void)
 	ram.nearest_player_found = ADDRESS(OBJECT_NUMBER(0));
 	ram.enemies_present = 0u;
 	ram.window_bank = 0x1Bu;
-	select_data_bank(ram.window_bank);
 	ram.spawn_next = SPAWN_LIST(spawn_list_places[(int8_t)(ram.scene << 1) / 2]);
 	spawn_stage_objects();
 	run_enemies();
@@ -44,16 +43,12 @@ void spawn_stage_objects(void)
 	ram.enemy_walk_speed = enemies_speed;
 	ram.stage_player_count = ram.player_count;
 	if (ram.in_cemetery != 0u)
-	{
 		ram.window_bank = 0x1Bu;
-		select_data_bank(ram.window_bank);
-	}
 	else
 	{
 		if (check_enemy_limit(0u))
 			return;
 		ram.window_bank = 0x1Bu;
-		select_data_bank(ram.window_bank);
 	}
 	for (;;)
 	{

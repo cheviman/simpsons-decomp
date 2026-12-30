@@ -86,7 +86,6 @@ void bonus_2_intro_phase(void)
 		if (intro_wait != 1u)
 		{
 			ram.window_bank = 0x10u;
-			select_data_bank(ram.window_bank);
 			bonus_2_intro();
 			update_players();
 			return;
@@ -109,7 +108,6 @@ void bonus_2_intro_phase(void)
 void bonus_2_run(void)
 {
 	ram.window_bank = 0x10u;
-	select_data_bank(ram.window_bank);
 	bonus_2_contest();
 	update_players();
 }
@@ -143,7 +141,6 @@ void bonus_2_end_phase(void)
 	{
 		ram.scene_running = 1u;
 		ram.window_bank = 0x12u;
-		select_data_bank(ram.window_bank);
 		post_bonus_2_scene();
 		if (ram.scene_running == 0u)
 		{

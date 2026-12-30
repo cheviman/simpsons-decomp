@@ -187,7 +187,6 @@ void attract_wait_clear(void)
 void attract_opening_run(void)
 {
 	ram.window_bank = 0x20u;
-	select_data_bank(ram.window_bank);
 	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:

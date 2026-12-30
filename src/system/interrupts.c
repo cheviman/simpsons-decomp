@@ -169,7 +169,6 @@ void run_frame(void)
 	draw_scrolled_layer_edges();
 	update_sprites();
 	ram.window_bank = 0x20u;
-	select_data_bank(ram.window_bank);
 	ram.frame_busy = 0u;
 }
 
@@ -202,7 +201,6 @@ void test_mode_start(void)
 void test_mode_run(void)
 {
 	ram.window_bank = 0x2Fu;
-	select_data_bank(ram.window_bank);
 	test_run_page();
 }
 

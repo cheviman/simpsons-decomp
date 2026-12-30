@@ -52,7 +52,6 @@ void demo_start(void)
 	ram.step_subphase = 0u;
 	ram.step_countdown = 0u;
 	ram.window_bank = 0x2Cu;
-	select_data_bank(ram.window_bank);
 	playback = DEMO_PLAYBACK(0x5810u);
 	ram.demo_player = 0u;
 	ram.demo_player_bits = ram.players_playing;
@@ -93,7 +92,6 @@ void demo_play(void)
 	if (ram.step_phase == 2u)
 	{
 		ram.window_bank = 0x20u;
-		select_data_bank(ram.window_bank);
 		game_over_draw();
 		ram.palette_request_kind = 2u;
 		palette_request(0xBu);
@@ -115,7 +113,6 @@ void demo_play(void)
 		return;
 	}
 	ram.window_bank = 0x2Cu;
-	select_data_bank(ram.window_bank);
 	playback = DEMO_PLAYBACK(0x5810u);
 	ram.demo_player = 0u;
 	ram.demo_player_bits = ram.players_playing;

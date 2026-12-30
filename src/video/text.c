@@ -29,20 +29,16 @@ void print_game_text(uint16_t text_number)
 	{
 		text_entry_offset = text_offset & 0x7Fu;
 		ram.window_bank = 0x12u;
-		select_data_bank(ram.window_bank);
 		text = GAME_TEXT_ENTRY(game_texts_address[0] + text_entry_offset);
 		erase_text(DATA_LIST(uint8_t, text));
 		ram.window_bank = saved_window_bank;
-		select_data_bank(ram.window_bank);
 		return;
 	}
 	text_entry_offset = text_offset & 0x7Fu;
 	ram.window_bank = 0x12u;
-	select_data_bank(ram.window_bank);
 	text = GAME_TEXT_ENTRY(game_texts_address[0] + text_entry_offset);
 	print_text(DATA_LIST(uint8_t, text), colour_byte);
 	ram.window_bank = saved_window_bank;
-	select_data_bank(ram.window_bank);
 }
 
 /* Prints the text at U in colour A: a tile's place, the characters (each a tile, the character less 30),

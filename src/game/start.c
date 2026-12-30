@@ -37,7 +37,6 @@ void portraits_start(void)
 	ram.palette_request_kind = 7u;
 	palette_request(0x200u);
 	ram.window_bank = 0x13u;
-	select_data_bank(ram.window_bank);
 	stage_start_colour_cycles();
 	set_scroll_x(0xFFF0u);
 	set_scroll_y(0u);
@@ -67,7 +66,6 @@ void portraits_run(void)
 	}
 	ram.scene_running = 0u;
 	ram.window_bank = 0x2Fu;
-	select_data_bank(ram.window_bank);
 	game_start_portraits();
 	if (ram.scene_running == 0u)
 	{
@@ -90,7 +88,6 @@ void portraits_wait(void)
 	uint8_t wait_before = 0;
 
 	ram.window_bank = 0x2Fu;
-	select_data_bank(ram.window_bank);
 	game_start_portraits();
 	wait_before = (uint8_t)(ram.step_timer >> 8);
 	ram.step_timer -= 0x100u;

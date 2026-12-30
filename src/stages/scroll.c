@@ -223,11 +223,11 @@ void cemetery_scroll_up(void)
 void stage_5_scroll(void)
 {
 	uint8_t step_offset = 0;
-	uint16_t part = 0;
+	const uint16_t *part = NULL;
 
 	camera_update();
 	step_offset = ram.stage_scroll_step << 1;
-	part = stage_5_scroll_parts_ADDRESS + (int8_t)(step_offset << 1);
+	part = &stage_5_scroll_parts[(int8_t)(step_offset << 1) / 2];
 	switch ((int8_t)step_offset)
 	{
 	case 0:
@@ -249,17 +249,17 @@ void stage_5_scroll(void)
 
 /* When the camera's x reaches the part's place (0370, 03C5, 041A, 0470, 04B0, 0500, 0550, 05A0), moves
    to the stage's next part and queues its sound command (7F01-7F07, then 7F00). */
-void stage_5_next_part(uint16_t part)
+void stage_5_next_part(const uint16_t *part)
 {
 	uint16_t start_camera_x = 0;
-	uint16_t part_x_at = 0;
+	const uint16_t *part_x_at = NULL;
 
 	part_x_at = part;
-	if (SCROLL_PART(part_x_at)->start_camera_x <= (int16_t)ram.camera_x)
+	if ((int16_t)*part_x_at <= (int16_t)ram.camera_x)
 	{
 		ram.stage_scroll_step++;
 		ram.stage_part++;
-		start_camera_x = SCROLL_PART(part_x_at + 2u)->start_camera_x;
+		start_camera_x = (int16_t)part_x_at[1];
 		vector_queue_sound(start_camera_x);
 	}
 }

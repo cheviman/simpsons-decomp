@@ -62,7 +62,7 @@ void floor_blocker_first_part(struct object *object)
 {
 	if (object->x >= 0x180u)
 		return;
-	floor_blocker_write_cells(object, floor_blocker_shape_1_ADDRESS);
+	floor_blocker_write_cells(object, floor_blocker_shape_1);
 	object->floor_blocker.part++;
 }
 
@@ -71,7 +71,7 @@ void floor_blocker_second_part(struct object *object)
 {
 	if (object->x >= 0x160u)
 		return;
-	floor_blocker_write_cells(object, floor_blocker_shape_2_ADDRESS);
+	floor_blocker_write_cells(object, floor_blocker_shape_2);
 	object->floor_blocker.part++;
 }
 
@@ -83,7 +83,7 @@ void floor_blocker_last_part(struct object *object)
 		floor_blocker_part_wait();
 		return;
 	}
-	floor_blocker_write_cells(object, floor_blocker_shape_3_ADDRESS);
+	floor_blocker_write_cells(object, floor_blocker_shape_3);
 	object->state++;
 	floor_blocker_part_wait();
 }
@@ -94,7 +94,7 @@ void floor_blocker_part_wait(void)
 }
 
 /* Writes 4 columns of 3 floor cells from the table in Y into the floor map at the object's column. */
-void floor_blocker_write_cells(struct object *object, uint16_t cells)
+void floor_blocker_write_cells(struct object *object, const uint8_t *cells)
 {
 	uint8_t floor_column = 0;
 	struct floor_cell *place = NULL;
@@ -108,9 +108,9 @@ void floor_blocker_write_cells(struct object *object, uint16_t cells)
 	{
 		floor_column &= 0x3Fu;
 		place = FLOOR_CELL(object->floor_blocker.floor_row + floor_column);
-		AFTER(place, -64)->value = SHAPE_COLUMN(cells)->top_cell;
-		place->value = SHAPE_COLUMN(cells)->middle_cell;
-		AFTER(place, 64)->value = SHAPE_COLUMN(cells)->bottom_cell;
+		AFTER(place, -64)->value = *cells;
+		place->value = cells[4];
+		AFTER(place, 64)->value = cells[8];
 		floor_column++;
 		cells++;
 		columns_left = ram.floor_columns_left;
@@ -121,7 +121,7 @@ void floor_blocker_write_cells(struct object *object, uint16_t cells)
 /* Writes the first part of its shape into the floor map. */
 void platform_scenery_first_part(struct object *object)
 {
-	platform_scenery_write_cells(object, platform_scenery_shape_1_ADDRESS);
+	platform_scenery_write_cells(object, platform_scenery_shape_1);
 	object->platform_scenery.part++;
 }
 
@@ -130,7 +130,7 @@ void platform_scenery_second_part(struct object *object)
 {
 	if (object->x >= 0x1B0u)
 		return;
-	platform_scenery_write_cells(object, platform_scenery_shape_2_ADDRESS);
+	platform_scenery_write_cells(object, platform_scenery_shape_2);
 	object->platform_scenery.part++;
 }
 
@@ -139,7 +139,7 @@ void platform_scenery_third_part(struct object *object)
 {
 	if (object->x >= 0x190u)
 		return;
-	platform_scenery_write_cells(object, platform_scenery_shape_3_ADDRESS);
+	platform_scenery_write_cells(object, platform_scenery_shape_3);
 	object->platform_scenery.part++;
 }
 
@@ -148,7 +148,7 @@ void platform_scenery_fourth_part(struct object *object)
 {
 	if (object->x >= 0x170u)
 		return;
-	platform_scenery_write_cells(object, platform_scenery_shape_4_ADDRESS);
+	platform_scenery_write_cells(object, platform_scenery_shape_4);
 	object->platform_scenery.part++;
 }
 
@@ -163,7 +163,7 @@ void platform_scenery_last_part(struct object *object)
 		platform_scenery_part_wait();
 		return;
 	}
-	platform_scenery_write_cells(object, platform_scenery_shape_5_ADDRESS);
+	platform_scenery_write_cells(object, platform_scenery_shape_5);
 	object->platform_scenery.part++;
 	object->state = 2u;
 	platform_scenery_part_wait();
@@ -175,7 +175,7 @@ void platform_scenery_part_wait(void)
 }
 
 /* Writes 4 columns of 3 floor cells from the table in Y into the floor map at the object's column. */
-void platform_scenery_write_cells(struct object *object, uint16_t cells)
+void platform_scenery_write_cells(struct object *object, const uint8_t *cells)
 {
 	uint8_t floor_column = 0;
 	struct floor_cell *place = NULL;
@@ -189,9 +189,9 @@ void platform_scenery_write_cells(struct object *object, uint16_t cells)
 	{
 		floor_column &= 0x3Fu;
 		place = FLOOR_CELL(object->platform_scenery.floor_row + floor_column);
-		AFTER(place, -64)->value = SHAPE_COLUMN(cells)->top_cell;
-		place->value = SHAPE_COLUMN(cells)->middle_cell;
-		AFTER(place, 64)->value = SHAPE_COLUMN(cells)->bottom_cell;
+		AFTER(place, -64)->value = *cells;
+		place->value = cells[4];
+		AFTER(place, 64)->value = cells[8];
 		floor_column++;
 		cells++;
 		columns_left = ram.floor_columns_left;
@@ -424,18 +424,18 @@ void scenery_debris_idle(void)
 void charging_scenery_clear_floor(struct object *object)
 {
 	object->charging_scenery.part = 0u;
-	platform_scenery_write_cells(object, plain_floor_shape_ADDRESS);
+	platform_scenery_write_cells(object, plain_floor_shape);
 	object->charging_scenery.part++;
-	platform_scenery_write_cells(object, plain_floor_shape_ADDRESS);
+	platform_scenery_write_cells(object, plain_floor_shape);
 	object->charging_scenery.part++;
-	platform_scenery_write_cells(object, plain_floor_shape_ADDRESS);
+	platform_scenery_write_cells(object, plain_floor_shape);
 	object->charging_scenery.part++;
 }
 
 /* Writes the first part of its shape into the floor map. */
 void charging_scenery_first_part(struct object *object)
 {
-	platform_scenery_write_cells(object, charging_scenery_shape_1_ADDRESS);
+	platform_scenery_write_cells(object, charging_scenery_shape_1);
 	object->charging_scenery.part++;
 }
 
@@ -444,7 +444,7 @@ void charging_scenery_second_part(struct object *object)
 {
 	if (object->x >= 0x180u)
 		return;
-	platform_scenery_write_cells(object, charging_scenery_shape_2_ADDRESS);
+	platform_scenery_write_cells(object, charging_scenery_shape_2);
 	object->charging_scenery.part++;
 }
 
@@ -456,7 +456,7 @@ void charging_scenery_last_part(struct object *object)
 		charging_scenery_part_wait();
 		return;
 	}
-	platform_scenery_write_cells(object, charging_scenery_shape_3_ADDRESS);
+	platform_scenery_write_cells(object, charging_scenery_shape_3);
 	object->charging_scenery.part++;
 	charging_scenery_part_wait();
 }

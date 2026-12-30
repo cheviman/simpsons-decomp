@@ -15,22 +15,23 @@
    and a speed: the speed times the sine and the cosine, over 16. */
 void set_speeds_from_direction(struct object *object, uint16_t heading)
 {
-	uint16_t quarter_wave = 0, x_speed = 0;
+	uint16_t x_speed = 0;
+	const uint8_t *quarter_wave = NULL;
 	uint16_t saved_heading = 0;
 
 	saved_heading = heading;
 	scaled_sine(&quarter_wave, &heading);
 	object->y_speed = heading;
 	x_speed = saved_heading + 0x4000u;
-	x_speed = scaled_sine_from_table(DATA_LIST(uint8_t, quarter_wave), x_speed);
+	x_speed = scaled_sine_from_table(quarter_wave, x_speed);
 	object->x_speed = x_speed;
 }
 
 /* The sine of a direction (sines) times a factor, over 16, signed. */
-void scaled_sine(uint16_t *p_quarter_wave, uint16_t *p_heading)
+void scaled_sine(const uint8_t **p_quarter_wave, uint16_t *p_heading)
 {
-	*p_quarter_wave = sines_ADDRESS;
-	*p_heading = scaled_sine_from_table(DATA_LIST(uint8_t, *p_quarter_wave), *p_heading);
+	*p_quarter_wave = sines;
+	*p_heading = scaled_sine_from_table(*p_quarter_wave, *p_heading);
 }
 
 /* The sine of a direction times a factor, over 16, signed, from the quarter-wave table given. */
@@ -58,10 +59,10 @@ uint16_t scaled_sine_from_table(const uint8_t *quarter_wave, uint16_t heading)
 }
 
 /* The sine of a direction at the walking speed (sines_20 times 16: 0140 at a quarter), signed. */
-void walk_sine(uint8_t sine, uint16_t *p_quarter_wave, uint16_t *p_sine)
+void walk_sine(uint8_t sine, const uint8_t **p_quarter_wave, uint16_t *p_sine)
 {
-	*p_quarter_wave = sines_20_ADDRESS;
-	*p_sine = walk_sine_from_table(DATA_LIST(uint8_t, *p_quarter_wave), sine);
+	*p_quarter_wave = sines_20;
+	*p_sine = walk_sine_from_table(*p_quarter_wave, sine);
 }
 
 /* The sine of a direction from the quarter-wave table given, times 16, signed. */
@@ -82,12 +83,13 @@ uint16_t walk_sine_from_table(const uint8_t *quarter_wave, uint8_t heading)
 /* Sets the object's y and x speeds to walk in a direction (in 256ths of a turn) at the walking speed. */
 void set_walk_speeds_from_direction(struct object *object, uint8_t heading)
 {
-	uint16_t across_heading = 0, quarter_wave = 0, speed = 0;
+	uint16_t across_heading = 0, speed = 0;
+	const uint8_t *quarter_wave = NULL;
 
 	walk_sine(heading, &quarter_wave, &speed);
 	object->y_speed = speed;
 	heading += 0x40u;
-	across_heading = walk_sine_from_table(DATA_LIST(uint8_t, quarter_wave), heading);
+	across_heading = walk_sine_from_table(quarter_wave, heading);
 	object->x_speed = across_heading;
 }
 

@@ -76,7 +76,6 @@ void continue_screen(void)
 	if (ram.marge_play_status == 2u || ram.homer_play_status == 2u || ram.bart_play_status == 2u || ram.lisa_play_status == 2u)
 	{
 		ram.window_bank = 0x20u;
-		select_data_bank(ram.window_bank);
 		continue_end();
 		resume_stage_music();
 		ram.mode_phase = 1u;
@@ -85,7 +84,6 @@ void continue_screen(void)
 		return;
 	}
 	ram.window_bank = 0x20u;
-	select_data_bank(ram.window_bank);
 	continue_draw();
 	player = player_records[(int8_t)(ram.continue_player << 1) / 2];
 	ram.continue_frames++;

@@ -660,8 +660,8 @@ void unused_stage_boss_is_still(struct object *object)
 }
 
 /* Shows the boss's health gauge B, a piece standing for the table's health by the players in play */
-void stage_boss_set_gauge(struct object *object, uint16_t piece_health_by_players, uint16_t gauge_number)
+void stage_boss_set_gauge(struct object *object, const uint8_t *piece_health_by_players, uint16_t gauge_number)
 {
-	gauge_number |= GAUGE_HEALTH(piece_health_by_players + (int8_t)ram.player_count) << 8;
+	gauge_number |= piece_health_by_players[(int8_t)ram.player_count] << 8;
 	boss_shade_by_vitality(object, gauge_number);
 }

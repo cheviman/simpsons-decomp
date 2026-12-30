@@ -327,7 +327,8 @@ struct object *draw_object(struct object *object, struct sprite_entry *sprites)
 	uint16_t animations = 0, frame_record = 0, list = 0;
 	struct object *lender = NULL;
 	uint8_t kind = 0, frame_head = 0;
-	uint16_t set_offset = 0, high_set_record = 0, high_set_offset = 0, set_record = 0, frame_list_offset = 0, frame_at = 0;
+	uint16_t set_offset = 0, high_set_offset = 0, frame_list_offset = 0, frame_at = 0;
+	const struct animation_set *high_set_record = NULL, *set_record = NULL;
 
 	ram.draw_shadow_sprite = 0u;
 	ram.sprite_slot = 0u;
@@ -340,18 +341,16 @@ struct object *draw_object(struct object *object, struct sprite_entry *sprites)
 	if ((int8_t)kind < 0)
 	{
 		set_offset = ((index_high << 8) | (kind & 0x7Fu)) << 1;
-		high_set_record = animation_sets_high_ADDRESS + set_offset;
-		ram.window_bank = ANIMATION_SET(high_set_record)->bank;
-		select_data_bank(ram.window_bank);
-		index = ANIMATION_SET(high_set_record)->index;
+		high_set_record = &animation_sets_high[set_offset / 2];
+		ram.window_bank = high_set_record->bank;
+		index = high_set_record->index;
 	}
 	else
 	{
 		high_set_offset = (uint32_t)((index_high << 8) | kind) << 1;
-		set_record = animation_sets_ADDRESS + high_set_offset;
-		ram.window_bank = ANIMATION_SET(set_record)->bank;
-		select_data_bank(ram.window_bank);
-		index = ANIMATION_SET(set_record)->index;
+		set_record = ANIMATION_SET(animation_sets_ADDRESS + high_set_offset);
+		ram.window_bank = set_record->bank;
+		index = set_record->index;
 	}
 	if (object->frame_time == 0u)
 		object->frame++;
@@ -490,7 +489,6 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 				ram.zoom_offset = offset_size_x;
 				ram.zoomed_object = ADDRESS(object);
 				ram.window_bank = 0x1Du;
-				select_data_bank(ram.window_bank);
 				step_table = zoom_steps_address[0];
 				step_offset_x = zoom_x << 1;
 				listed_offset = ram.zoom_offset;
@@ -511,7 +509,6 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 			}
 			sprite->x = new_x;
 			ram.window_bank = saved_bank;
-			select_data_bank(ram.window_bank);
 			zoom_y = object->zoom_y;
 			if (zoom_y < 0x10u)
 				zoom_y = 0x10u;
@@ -533,7 +530,6 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 				ram.zoom_offset = offset_size_y;
 				ram.zoomed_object = ADDRESS(object);
 				ram.window_bank = 0x1Du;
-				select_data_bank(ram.window_bank);
 				step_table = zoom_steps_address[0];
 				step_offset_y = zoom_y << 1;
 				listed_offset_2 = ram.zoom_offset;
@@ -555,7 +551,6 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 			zoomed_sprite_y = new_y + object->z;
 			sprite->y = zoomed_sprite_y;
 			ram.window_bank = saved_bank;
-			select_data_bank(ram.window_bank);
 		}
 		else
 		{

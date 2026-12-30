@@ -607,11 +607,11 @@ uint32_t stage_8_boss_is_still(struct object *boss)
 }
 
 /* Unused: shades the boss by its vitality, in steps a table gives for the players in the game. */
-void unused_stage_8_boss_shade_by_players(struct object *object, uint16_t piece_health_by_players, uint8_t gauge_number)
+void unused_stage_8_boss_shade_by_players(struct object *object, const uint8_t *piece_health_by_players, uint8_t gauge_number)
 {
 	uint16_t shade_step_and_row = 0;
 
-	shade_step_and_row = (gauge_number & 0xFFu) | (GAUGE_HEALTH(piece_health_by_players + (int8_t)ram.player_count) << 8);
+	shade_step_and_row = (gauge_number & 0xFFu) | (piece_health_by_players[(int8_t)ram.player_count] << 8);
 	boss_shade_by_vitality(object, shade_step_and_row);
 }
 

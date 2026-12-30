@@ -28,7 +28,8 @@ void attract_opening(void)
 /* Sets the opening up: palettes, the layers, the attract song and the big picture at full zoom */
 void attract_opening_start(void)
 {
-	uint16_t picture = 0, tile = 0;
+	uint16_t tile = 0;
+	const struct attract_picture *picture = NULL;
 	struct object *object = NULL;
 
 	ram.palette_request_kind = 3u;
@@ -55,7 +56,7 @@ void attract_opening_start(void)
 	attract_draw_layers();
 	vector_queue_sound(0x8000u);
 	object = OBJECT_NUMBER(14);
-	picture = attract_opening_picture_ADDRESS;
+	picture = attract_opening_picture;
 	OBJECT_NUMBER(14)->action = 0xFFu;
 	OBJECT_NUMBER(14)->action_step = 0u;
 	OBJECT_NUMBER(14)->zoom_x = 0xFFu;
@@ -233,7 +234,7 @@ void attract_bart(void)
 /* Starts Bart's scene: its layer and its object moving */
 void attract_bart_scene_start(void)
 {
-	uint16_t picture = 0;
+	const struct attract_picture *picture = NULL;
 	struct object *object = NULL;
 
 	attract_reset_layers();
@@ -246,7 +247,7 @@ void attract_bart_scene_start(void)
 	vector_draw_layer_strips(0x2Au);
 	show_screen();
 	object = OBJECT_NUMBER(14);
-	picture = attract_bart_scene_picture_ADDRESS;
+	picture = attract_bart_scene_picture;
 	OBJECT_NUMBER(14)->x_speed = -0x100;
 	OBJECT_NUMBER(14)->z_speed = 0x200;
 	attract_put_picture(&object, &picture);
@@ -294,7 +295,7 @@ void attract_bart_profile_start(void)
 	attract_reset_layers();
 	ram.layer_a_scroll_x = 0x5F0u;
 	attract_draw_layer_a();
-	attract_profile_place(OBJECT_NUMBER(14), attract_bart_profile_pictures_ADDRESS);
+	attract_profile_place(OBJECT_NUMBER(14), attract_bart_profile_pictures);
 	ram.step_timer = (ram.step_timer & 0xFFu) | 0xE000u;
 	ram.profile_typed = 0u;
 	ram.profile_alias_typed = 0u;
@@ -355,7 +356,7 @@ void attract_homer(void)
 /* Starts Homer's scene: its layers and its object */
 void attract_homer_scene_start(void)
 {
-	uint16_t picture = 0;
+	const struct attract_picture *picture = NULL;
 	struct object *object = NULL;
 
 	attract_reset_layers();
@@ -367,7 +368,7 @@ void attract_homer_scene_start(void)
 	attract_draw_layer_b();
 	ram.map_area = 1u;
 	object = OBJECT_NUMBER(14);
-	picture = attract_homer_scene_picture_ADDRESS;
+	picture = attract_homer_scene_picture;
 	OBJECT_NUMBER(14)->attributes = 0x20u;
 	OBJECT_NUMBER(14)->animation_flags = 0x40u;
 	attract_put_picture(&object, &picture);
@@ -409,7 +410,7 @@ void attract_homer_profile_start(void)
 {
 	ram.layer_a_scroll_x = 0x110u;
 	attract_draw_layer_a();
-	attract_profile_place(OBJECT_NUMBER(14), attract_homer_profile_pictures_ADDRESS);
+	attract_profile_place(OBJECT_NUMBER(14), attract_homer_profile_pictures);
 	ram.step_timer = (ram.step_timer & 0xFFu) | 0xE000u;
 	ram.profile_typed = 0u;
 	ram.profile_alias_typed = 0u;
@@ -468,7 +469,7 @@ void attract_lisa(void)
 /* Starts Lisa's scene: its layers and two objects */
 void attract_lisa_scene_start(void)
 {
-	uint16_t picture = 0;
+	const struct attract_picture *picture = NULL;
 	struct object *object = NULL;
 
 	attract_reset_layers();
@@ -479,9 +480,9 @@ void attract_lisa_scene_start(void)
 	ram.layer_a_scroll_x = 0x2B0u;
 	show_screen();
 	object = OBJECT_NUMBER(14);
-	picture = attract_lisa_scene_picture_1_ADDRESS;
+	picture = attract_lisa_scene_picture_1;
 	attract_put_picture(&object, &picture);
-	picture = attract_lisa_scene_picture_2_ADDRESS;
+	picture = attract_lisa_scene_picture_2;
 	attract_put_picture(&object, &picture);
 	ram.step_timer = (ram.step_timer & 0xFFu) | 0xF000u;
 	ram.step_phase++;
@@ -531,7 +532,7 @@ void attract_lisa_profile_start(void)
 {
 	ram.layer_a_scroll_x = 0x3F0u;
 	attract_draw_layer_a();
-	attract_profile_place(OBJECT_NUMBER(14), attract_lisa_profile_pictures_ADDRESS);
+	attract_profile_place(OBJECT_NUMBER(14), attract_lisa_profile_pictures);
 	ram.step_timer = (ram.step_timer & 0xFFu) | 0xC000u;
 	ram.profile_typed = 0u;
 	ram.profile_alias_typed = 0u;
@@ -613,7 +614,7 @@ void attract_marge(void)
 /* Starts Marge's scene: its layers and objects */
 void attract_marge_scene_start(void)
 {
-	uint16_t moving_picture = 0, picture = 0;
+	const struct attract_picture *moving_picture = NULL, *picture = NULL;
 	struct object *object = NULL;
 
 	attract_reset_layers();
@@ -624,21 +625,21 @@ void attract_marge_scene_start(void)
 	attract_draw_layer_b();
 	ram.map_area = 1u;
 	object = OBJECT_NUMBER(14);
-	picture = attract_marge_scene_picture_1_ADDRESS;
+	picture = attract_marge_scene_picture_1;
 	OBJECT_NUMBER(14)->attributes = 0x10u;
 	attract_put_picture(&object, &picture);
-	picture = attract_marge_scene_picture_2_ADDRESS;
+	picture = attract_marge_scene_picture_2;
 	object->animation_flags = 0x40u;
 	object->attributes = 0x10u;
 	attract_put_picture(&object, &picture);
-	picture = attract_marge_scene_picture_3_ADDRESS;
+	picture = attract_marge_scene_picture_3;
 	object->z = 0x80u;
 	attract_put_picture(&object, &picture);
-	picture = attract_marge_scene_picture_4_ADDRESS;
+	picture = attract_marge_scene_picture_4;
 	object->z = 0x80u;
 	attract_put_picture(&object, &picture);
 	object = OBJECT_NUMBER(18);
-	moving_picture = attract_marge_scene_moving_picture_ADDRESS;
+	moving_picture = attract_marge_scene_moving_picture;
 	OBJECT_NUMBER(18)->attributes = 0x30u;
 	OBJECT_NUMBER(18)->x_speed = -0x600;
 	OBJECT_NUMBER(18)->y_speed = 0x1C0;
@@ -750,8 +751,8 @@ void attract_marge_profile_start(void)
 	ram.layer_b_scroll_x = 0xFFF0u;
 	ram.map_area = 2u;
 	attract_draw_layer_a();
-	object = attract_profile_place(OBJECT_NUMBER(14), attract_marge_profile_pictures_ADDRESS);
-	attract_profile_place(object, attract_maggie_profile_pictures_ADDRESS);
+	object = attract_profile_place(OBJECT_NUMBER(14), attract_marge_profile_pictures);
+	attract_profile_place(object, attract_maggie_profile_pictures);
 	ram.step_timer = (ram.step_timer & 0xFFu) | 0xE000u;
 	ram.profile_typed = 0u;
 	ram.profile_alias_typed = 0u;
@@ -827,7 +828,7 @@ void attract_leap(void)
 /* Starts the scene: its layer, a sound and three objects, one leaping up */
 void attract_leap_start(void)
 {
-	uint16_t picture = 0;
+	const struct attract_picture *picture = NULL;
 	struct object *object = NULL;
 
 	attract_reset_layers();
@@ -836,13 +837,13 @@ void attract_leap_start(void)
 	attract_draw_layer_a();
 	vector_queue_sound(0x4400u);
 	object = OBJECT_NUMBER(14);
-	picture = attract_leap_picture_1_ADDRESS;
+	picture = attract_leap_picture_1;
 	OBJECT_NUMBER(14)->z_speed = 0xC00;
 	attract_put_picture(&object, &picture);
-	picture = attract_leap_picture_2_ADDRESS;
+	picture = attract_leap_picture_2;
 	object->animation_flags = 0x40u;
 	attract_put_picture(&object, &picture);
-	picture = attract_leap_picture_3_ADDRESS;
+	picture = attract_leap_picture_3;
 	attract_put_picture(&object, &picture);
 	AFTER(object, -1)->flags = 0u;
 	ram.step_timer = (ram.step_timer & 0xFFu) | 0x1000u;
@@ -977,7 +978,7 @@ void attract_last_screen_wait(void)
 }
 
 /* Puts a profile's two pictures in, still */
-struct object *attract_profile_place(struct object *object, uint16_t picture)
+struct object *attract_profile_place(struct object *object, const struct attract_picture *picture)
 {
 	object->x_speed = 0;
 	object->y_speed = 0;
@@ -1094,20 +1095,20 @@ void attract_profile_move_done(void)
 }
 
 /* Puts in a kind 0E object from a record (animation, x, y) and moves on to the next slot */
-void attract_put_picture(struct object **p_object, uint16_t *p_picture)
+void attract_put_picture(struct object **p_object, const struct attract_picture **p_picture)
 {
 	struct object *object = *p_object;
-	uint16_t animation_at = 0, picture_x = 0, y_at = 0, picture_y = 0;
+	uint16_t picture_x = 0, picture_y = 0;
+	const struct attract_picture *animation_at = NULL;
 
 	object->flags = 0x80u;
 	object->kind = 0xEu;
 	animation_at = *p_picture;
-	object->animation = ATTRACT_PICTURE(animation_at)->animation | 0x80u;
-	picture_x = ATTRACT_PICTURE(animation_at)->x;
+	object->animation = animation_at->animation | 0x80u;
+	picture_x = animation_at->x;
 	object->x = picture_x;
-	y_at = animation_at + 3u;
-	*p_picture = y_at + 2u;
-	picture_y = ATTRACT_PICTURE(y_at - 0x3u)->y;
+	*p_picture = animation_at + 1;
+	picture_y = animation_at->y;
 	object->y = picture_y;
 	object = AFTER(object, 1);
 	*p_object = object;
@@ -1117,28 +1118,29 @@ void attract_put_picture(struct object **p_object, uint16_t *p_picture)
 void attract_type_profile_text(uint8_t text_number)
 {
 	uint8_t letter = 0, letter_index = 0;
-	uint16_t place = 0, text = 0;
-	uint16_t profile_text = 0, counter_address = 0;
+	uint16_t place = 0;
+	const uint8_t *text = NULL, *profile_text = NULL;
+	uint16_t counter_address = 0;
 	struct byte_variable *counter = NULL;
 
-	profile_text = profile_texts[text_number & 0x7Fu];
-	text = profile_text + 2u;
-	counter_address = PROFILE_TEXT_HEAD(profile_text)->count_address;
+	profile_text = DATA_LIST(uint8_t, profile_texts[text_number & 0x7Fu]);
+	text = profile_text + 2;
+	counter_address = data_word(profile_text);
 	ram.profile_count_address = counter_address;
 	letter_index = 0u;
 	for (;;)
 	{
 		ram.profile_letter_place++;
-		letter = PROFILE_LETTER(text);
+		letter = *text;
 		text++;
 		if (letter == 0xFFu)
 			return;
 		if (letter == 0xFEu)
 		{
-			ram.profile_letter_place = PROFILE_TEXT_PLACE(text)->place;
+			ram.profile_letter_place = data_word(text);
 			ram.profile_letter_colour = 0u;
-			letter = PROFILE_LETTER(text + 2u);
-			text += 3u;
+			letter = text[2];
+			text += 3;
 		}
 		if (letter_index == BYTE_VARIABLE(ram.profile_count_address)->value)
 			break;
