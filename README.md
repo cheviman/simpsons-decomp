@@ -7,6 +7,8 @@ own opcodes, with a Z80 sound board) into platform-agnostic C, not an emulator, 
 [tmntarcade-decomp](https://github.com/cheviman/tmntarcade-decomp): both of the game's programs decompiled one
 function at a time into readable C, checked frame by frame against MAME ("Status").
 
+![Every function of the game and its sound program, by file, sized by its code](docs/treemap.png)
+
 **This repository contains no game data.** As with [n64decomp/sm64](https://github.com/n64decomp/sm64), you
 bring your own ROM set (MAME's `simpsons`) for everything else: the tools verify it, extract the assets, and
 you build your own executable, which runs from the assets and opens no ROM.
@@ -22,6 +24,13 @@ on MAME's cores), frame by frame, each frame's state and picture (`tools/check_s
   on the reference alone.
 - The sound is the game's own, so it is not compared sample by sample: its program's memory and what each voice is told to play are, in Python
   (`tools/check_native_sound.py`). Nobody has listened to it yet.
+- Function by function (`tools/replay_cases.py`), the C of `9053c56c` and the one of 31-12-2026 before its last changes were run in Python
+  from the same states of the board, and what each leaves in the memory, the sprites, the colours, the tiles and the queues was compared:
+  3,550 of the 3,592 functions of the 053248's program were run, and 3,545 gave the same at least once. The 42 not run are 23 that nothing
+  calls or that do nothing, 12 of the camera that the data never asks for, and 7 others; the 5 that never gave the same are three unused
+  ones of the bonus stages and two of the test mode, which was cut on purpose. Of 30,249 cases 745 differ, each looked at, none of them a
+  fault of the C. It found five real faults, now put right. Of 140 faults planted it sees 126; 9 of the other 14 change nothing with the
+  game's data, and 5 it can not see.
 - Not compiled yet: any other compiler (Visual Studio's, Clang), any other system, any big-endian one.
 
 - [x] ROM set verification (MAME set `simpsons`, 4 Players World, set 1), by CRC32 and SHA-1 of every file
@@ -466,6 +475,7 @@ tools/record_rules/       the profile's rules for the functions that read their 
 tools/plain_rules/        what only this game can tell the last passes over the C, a file for each (the decompiler's plainer.py)
 tools/check_same_c.py     two versions of the game's C that should say the same: every function they write in two ways
                           run in both from random states (c_model.py), in either byte order, with no compiler
+tools/treemap.py          docs/treemap.png, the picture above: every function of the two programs by its file, and how its C is (it needs Pillow)
 tools/ram_inventory.py    docs/ram_inventory.md: the work RAM's variables, records and odd addresses
 tools/noise_report.py     what the C still has of the CPU and of the board, against tools/noise_baseline.txt; check_noise_report.py, that it counts right
 docs/                     the design of the state, the screen and the sound, and left_out.md: the functions of the original that the

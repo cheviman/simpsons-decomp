@@ -7,7 +7,6 @@ from pathlib import Path
 import both_versions as T
 
 NO_RECORD = 0xE0000000            # (a link the state has that leads to no record: these and its 16 bits)
-KINDS = ("BYTE", "WORD", "LINK", "DATA_LINK", "TEXT_CELL", "FLOOR_CELL", "FLOOR_ROW", "FLOOR_BYTE", "DATA_LINK_LOW")
 WIDTH = dict(BYTE=1, WORD=2, LINK=2, DATA_LINK=2, TEXT_CELL=2, FLOOR_CELL=2, FLOOR_ROW=2, FLOOR_BYTE=1, DATA_LINK_LOW=0)
 SIZE = dict(BYTE=1, WORD=2, LINK=4, DATA_LINK=4, DATA_LINK_LOW=4)
 # the data each link of the state leads to: a kind of record and its bank (None: that of the object's type)
@@ -15,6 +14,8 @@ LEADS = {0x4873: ("spawn", 0x1B), 0x48A4: ("camera_entry", 0x13), 0x590D: ("u8",
          ("palette_job", 3): ("palette_effect_step", 0x2E), ("object", 0x2A): ("u8", None), ("object", 0x2C): ("path_step", 0x1A),
          ("object", 0x2E): ("u8", 0x1F), ("object", 0x32): ("u8", 0x1E), ("object", 0x38): ("child_object", 0x15), ("object", 0x3E): ("u8", 0x16),
          ("object", 0x43): ("u8", 0x10), ("object", 0x48): ("hit_box", None), ("demo_playback", 0): ("demo_input", 0x2C)}
+# (what the link at 2A leads to in the objects of list 1, and in the stage's event, that are none of the enemies': by the type)
+LEADS_2A = {(True, 0x29): "bystander_animation_set", (True, 0x7D): "door_release", (False, 0x01): "timed_spawn"}
 
 EXTRA = '''#include <stdint.h>
 uint8_t game_eeprom[128]; const uint8_t *game_assets_factory_settings(void){return game_eeprom;}
@@ -36,7 +37,7 @@ class StateBranch(T.Branch):
         sys.path.insert(1, str(RT / "tools"))
         import loaded_assets
         self.loaded_assets = loaded_assets
-        self.data, self.names = loaded_assets.loaded()
+        self.data, self.names = loaded_assets.loaded(RT / "assets" if (RT / "assets/data").exists() else None)
         where = {n: int(p, 16) for n, p in map(str.split, (RT / "build/data_places.txt").read_text().splitlines())}
         self.base = {s: where[n] - at for n, (s, at, _) in self.names.items()}
         self.by_place = sorted((b, s) for s, b in self.base.items())
@@ -65,17 +66,24 @@ class StateBranch(T.Branch):
         self.starts = None
 
     def follow_links(self):
-        """A read or a write through a link to nothing, or through one the state has that leads to no record, stops"""
+        """A read or a write through a link to nothing, or through one the state has that leads to no record, stops, and says at what line"""
         M, end = self.M, len(self.M)
+        lines, self.stopped_at = self.m.source.split("\n"), None
+
+        def stop(place, what):
+            at = sys._getframe(2)
+            line = re.search(r"#=(\d+)$", lines[at.f_lineno - 1]) if at.f_code.co_filename == "c_model" else None
+            self.stopped_at = at.f_code.co_name.removeprefix("f_").removesuffix("__all"), int(line[1]) if line else 0
+            raise T.c_model.CError(f"{'no link' if place < 0x1000 else 'no record at %04X' % (place & 0xFFFF)}: {what}")
 
         def load(place, size, signed):
             if 0x1000 <= place < end:
                 return int.from_bytes(M[place:place + size], "little", signed=signed)
-            raise T.c_model.CError(f"{'no link' if place < 0x1000 else 'no record at %04X' % (place & 0xFFFF)}: read")
+            stop(place, "read")
 
         def store(place, value, size):
             if not 0x1000 <= place < end:
-                raise T.c_model.CError(f"{'no link' if place < 0x1000 else 'no record at %04X' % (place & 0xFFFF)}: written")
+                stop(place, "written")
             M[place:place + size] = (value & (1 << 8 * size) - 1).to_bytes(size, "little")
         self.space.update(ck_load=load, ck_store=store, ck_fits=lambda value, size: value, ck_shift=lambda shift, size: shift, ck_index=lambda index, count: index)
 
@@ -183,6 +191,10 @@ class StateBranch(T.Branch):
             if t[2] == "BYTE" and type(t[5]) is int:
                 self.link_to.setdefault(t[3], self.game + t[0])
         self.place_of_link = {p: a for a, p in self.link_to.items()}
+        held, weapon, size = m.field("object", "player.held")[0], m.field("object", "player.weapon")[0], m.type("object").size
+        objects = next(start for start, _, _, first, _, _ in self.arrays if first == 0x4A40)
+        self.hands = [(objects + n * size + held, objects + n * size + weapon) for n in (0, 2, 4, 6)]
+        self.link_at = {t[0]: i for i, t in enumerate(self.things) if t[2] == "LINK"}
         self.kinds, self.found = {}, {}
         for k in range(int.from_bytes(self.M[(a := m.address("game_record_count")):a + 4], "little")):
             a = m.address("game_records") + k * m.type("game_record").size
@@ -201,6 +213,8 @@ class StateBranch(T.Branch):
         """The pointer a link to the program's data is, by its 16 bits; 0 where they lead to no record of its kind"""
         kind, bank = LEADS[thing[5]]
         type_ = image[0x4A41 + 0x60 * thing[6]] if bank is None else 0
+        if thing[5] == ("object", 0x2A):
+            kind = LEADS_2A.get((22 <= thing[6] < 32, type_ & 0x7F) if thing[6] >= 22 else None, kind)
         key = kind, bank, word, type_, thing[6] if bank is None else 0
         if key not in self.found:
             pointer = 0
@@ -237,6 +251,12 @@ class StateBranch(T.Branch):
                         made[row] = 0 if none else cell // 64
                     elif none:
                         made[row] = 0
+        for at, armed in self.hands:       # (two bytes of the original's, and two things here: the object a player holds, or its weapon's number)
+            word = image[(place := self.things[self.link_at[at]][3])] << 8 | image[place + 1]
+            if word < 0x100:
+                made[at:at + 4] = bytes(4)
+            elif word in self.link_to:
+                made[armed] = 0
         self.M[self.game:self.game + self.game_size] = made
         self.start_image, self.start_state, self.last = bytes(image), bytes(made), None
 

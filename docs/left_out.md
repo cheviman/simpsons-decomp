@@ -1,7 +1,7 @@
 # What the original program has and the game's C does not
 
-Every function of the 053248's program is decompiled. 3626 were in the C that the 25 scenarios verified (`9053c56c`; today's
-has not been compiled yet); these are the ones that are not in the game's C by themselves, with the reason of each group. Nothing else was taken out: what the
+Every function of the 053248's program is decompiled. 3626 were in the C that the 25 scenarios verified (`9053c56c`);
+these are the ones that are not in the game's C by themselves, with the reason of each group. Nothing else was taken out: what the
 original's other functions do is in `src/`, and where the C has functions that the original does not, it is because what
 several had in common was written once.
 
@@ -105,6 +105,10 @@ The names are those of the verified C (`9053c56c`).
 one it wants (`request_palette_sets`, `request_palette_effect`, `request_background_colour`, `request_palette_fade`, `request_white_flash`,
 `request_palette_clear`; `tools/core/decompiler/requests.py`).
 
+**4 that the verified C did not have by themselves either.** `player_throw_obstacle`, whose code is that of `player_throw_throwable` over
+again, and three that only jump: `player_broom_swing` to `player_attack_move`, `burns_debris_run_other` to `burns_debris_run`, and
+`unused_vector_fireman_goon_effect`, which nothing calls, to `beaten_enemy_effect`.
+
 ## Decompiled, kept to be read, and not built: 78
 
 `src/board/` holds what only the arcade's board needs. The owner of the project had them taken out of the game on
@@ -159,3 +163,9 @@ one it wants (`request_palette_sets`, `request_palette_effect`, `request_backgro
 | `check_samples` | Z80 | adds up the samples' ROMs, for the arcade's test mode; the game's samples are sound files, so it answers the sums of good chips |
 
 What the three of the sound program were is in `src/sound/self_test.c`, to be read; the game does not build it.
+
+**5 more of the sound program that the game has not by themselves** (`docs/native_sound.md`). Four were the arcade's chips, and with
+`--timed` they are written, for the reference: `write_fm_register` and `write_fm_channel_register`, which sent a value to the YM2151 when
+it was ready; `restart_pass_timer`, which started its timer again; and `nmi_return`, the end of a wait for the K053260. The game asks the
+layer instead (`runtime/include/sound/layer.h`), and `runtime/src/sound_schedule.c` says when a pass comes. The fifth,
+`start_music_channel`, took the next track of a song's header: it is a turn of the loop of who starts a song (`src/sound/main.c`).

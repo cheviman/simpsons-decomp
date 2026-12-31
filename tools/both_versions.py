@@ -103,14 +103,26 @@ def renamed(path, folder, prefix):
     return write(folder / (prefix + path.name), text)
 
 
+def pieces():
+    """Each piece of the program's data: {name: (its place, how many bytes)}. assets/data/layout.txt says how many, and the places are in build/data_places.txt,
+    which tools/extract_assets.py leaves there; an older layout.txt says both"""
+    lines = [line.split() for line in (ROOT / "assets/data/layout.txt").read_text(encoding="utf-8").splitlines() if line and line[0] not in "#-"]
+    if all(len(w) >= 3 and len(w[1]) == 6 and w[2].isdigit() for w in lines):
+        return {w[0]: (int(w[1], 16), int(w[2])) for w in lines}
+    places = ROOT / "build/data_places.txt"
+    if not places.exists():
+        raise SystemExit(f"{places} is not there: tools/extract_assets.py writes it")
+    where = {name: int(place, 16) for name, place in map(str.split, places.read_text(encoding="utf-8").splitlines())}
+    if lost := [w[0] for w in lines if w[0] not in where]:
+        raise SystemExit(f"{places} is of other assets than assets/data: it has not {lost[0]} and {len(lost) - 1} more")
+    return {w[0]: (where[w[0]], int(w[1])) for w in lines}
+
+
 def data_places():
     """The bytes of the program the assets give: the rest is its code, which the game stops at when it reads it"""
     held = bytearray(0x80000)
-    for line in (ROOT / "assets/data/layout.txt").read_text(encoding="utf-8").splitlines():
-        words = line.split()
-        if len(words) >= 3 and not line.startswith("#"):
-            place, size = int(words[1], 16), int(words[2])
-            held[place:place + size] = b"\1" * size
+    for place, size in pieces().values():
+        held[place:place + size] = b"\1" * size
     return held
 
 
@@ -478,8 +490,12 @@ class Branch(Side):
         return [bytes(self.M[self.memory + 0x2000:self.memory + 0x6000]), bytes(self.M[self.s:self.s + self.screen_size]),
                 bytes(self.M[e:e + 0x80]), bytes(self.M[c:c + 8])]
 
+    def memory_now(self):
+        """0000-3FFF"""
+        return bytes(self.M[self.memory + 0x2000:self.memory + 0x6000])[::-1]
+
     def parts(self):
-        mem = bytes(self.M[self.memory + 0x2000:self.memory + 0x6000])[::-1]
+        mem = self.memory_now()
         L, S, got = self.layers, self.screen, self.got
         u16 = lambda f: int.from_bytes(got(f), "little")
         s16 = lambda f: int.from_bytes(got(f), "little", signed=True)
@@ -514,7 +530,9 @@ class Branch(Side):
         mem[0x3C00:0x3E00], mem[0x2000:0x3000], mem[0x3000:0x3180] = p["jobs"], p["sprite_ram"], p["rows"]
         mem[0x4000:] = v.work_ram()[::-1]
         self.M[self.memory:self.memory + 0x6000] = bytes(mem)[::-1]
+        self.take_screen(v, p)
 
+    def take_screen(self, v, p):
         def put(field, data):
             self.M[self.s + field[0]:self.s + field[0] + len(data)] = bytes(data)
         L, S, k = self.layers, self.screen, self.sprite
@@ -599,7 +617,7 @@ def ends(side, watch, seconds, name, given):
         end = ("too long", None)
     except c_model.CError as error:
         watch.clear(); side.where = where(error, side.own); end = ("stopped", (str(error) + " " + " ".join(side.said))[:300])
-    except (IndexError, ValueError, KeyError, TypeError, OverflowError, RecursionError, ZeroDivisionError, BufferError, struct.error) as error:
+    except (NameError, IndexError, ValueError, KeyError, TypeError, OverflowError, RecursionError, ZeroDivisionError, BufferError, struct.error) as error:
         watch.clear(); end = ("broke", f"{type(error).__name__}: {error}"[:200])
     try:
         side.settle()

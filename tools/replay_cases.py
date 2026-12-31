@@ -7,6 +7,9 @@ the settings, the sounds asked for.
   replay_cases.py --join FILE...        the parts together: what was run, what differs and why
   replay_cases.py --again FILE...       the cases found different, again: with which impossible value put right they are the same
   replay_cases.py --why FILE...         of those that are left, the innermost function where each starts, and what it was given
+  replay_cases.py --nulls CASES...      each function with each link it follows at 0, in cases where it was the same: the original goes on at its
+                                        place 0, the colours of the text, as if an object were there; --states FILE... says how often the plays
+                                        have that link at 0 in an object of that type
   replay_cases.py --faults N CASES...   N faults planted in the C, one at a time: how many the cases see
 
   --src DIR (src), --name NAME: another C, with its runtime, its tools and its symbols.txt beside it
@@ -18,7 +21,7 @@ comes from anywhere else.
 What is left apart, and is counted: a case where the verified version itself stops; one where it reads, or this C does, through a link the state
 has to no object (a state of the game has none); a place of the original's the C has no member for. A place that several kinds of record use for
 things of their own is one byte there and several members here: it differs only if none of them has the original's value"""
-import argparse, pickle, random, re, shutil, sys, threading, time, types, zlib
+import argparse, ctypes, importlib.util, pickle, random, re, shutil, sys, threading, time, types, zlib
 from collections import Counter, defaultdict
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,6 +53,10 @@ class Pair(K.Pair):
         self.ours = {a: n for n, a in self.new.items() if n in self.b.own}
         self.same = {n: self.ours[a] for n, a in self.old.items() if n in self.v.own and a in self.ours}
         self.has_not = [a for a in range(0x1800, 0x6000) if a not in self.b.has and KEPT(a)]
+        self.unread, self.forgiven, says = None, Counter(), folder.parent / "tools/left_out.py"
+        if says.exists():
+            spec = importlib.util.spec_from_file_location("left_out", says); module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module); self.unread = module.places
         self.astray, shadow = set(), self.v.space["f_simpsons_shadow_at"]
 
         def shadow_at(address, size):
@@ -61,7 +68,7 @@ class Pair(K.Pair):
     def step(self, root):
         """The call of each version, or None if this C has not the function, or not with the same parameters"""
         name, given, address, slot, ours, place = root
-        x = self.b.find(self.ours.get(address, ""))
+        x = address in self.ours and self.b.find(self.ours[address])
         head = x and (self.b.m.program.heads.get(x) or self.b.m.program.heads.get(self.ours[address]))
         if not head:
             return None
@@ -73,7 +80,10 @@ class Pair(K.Pair):
         if put:
             self.v.set_image(state)
             for a, x in put:
-                self.v.poke(a, x)
+                if 0x2000 <= a < 0x3000:        # (the sprites' memory, whatever the board has there now)
+                    self.v.M[self.v.b + self.v.fields("sprite_ram")[0] + a - 0x2000] = x
+                else:
+                    self.v.poke(a, x)
             self.b.take(self.v)
         else:
             self.set_image(state)
@@ -96,6 +106,10 @@ class Pair(K.Pair):
         """What no name of the C explains: (the work RAM's places, the other parts)"""
         d, q = self.differs()
         d = [a for a in d if self.v.byte(a) not in self.b.said_by(a)]
+        if d and self.unread:               # (what the original writes in an object and nobody reads, as this C's state.h says it)
+            nobodys = self.unread(bytes(0x4000) + self.v.work_ram()[::-1])
+            self.forgiven.update(a if a < FIRST else (self.v.byte(a - (a - FIRST) % SIZE + 1) & 0x7F, (a - FIRST) % SIZE) for a in d if a in nobodys)
+            d = [a for a in d if a not in nobodys]
         if any(k in q for k in ("jobs", "spare", "names")):
             t, m = self.v.at("tile_ram"), self.b.projected()
             for k, x, y in (("jobs", 0x3C00, 0x3E00), ("spare", 0x1840, 0x1900), ("names", 0x3840, 0x3880)):
@@ -111,6 +125,29 @@ class Pair(K.Pair):
             return a, b, (), (), {}
         only = self.left_out()
         return a, b, only, *self.judged()
+
+
+class OutOfMemory(Exception):
+    pass
+
+
+def memory():
+    """The MB this process has"""
+    class Counters(ctypes.Structure):
+        _fields_ = [("size", ctypes.c_ulong), ("faults", ctypes.c_ulong)] + [(f"n{i}", ctypes.c_size_t) for i in range(8)]
+    c, kernel = Counters(), ctypes.windll.kernel32
+    c.size = ctypes.sizeof(c); kernel.GetCurrentProcess.restype = ctypes.c_void_p
+    kernel.K32GetProcessMemoryInfo(ctypes.c_void_p(kernel.GetCurrentProcess()), ctypes.byref(c), c.size)
+    return max(c.n1, c.n7) >> 20
+
+
+MOST_MEMORY = 1200
+
+
+def within(what):
+    """Stops the job when it has more memory than it is given, and says where it was"""
+    if memory() > MOST_MEMORY:
+        raise OutOfMemory(f"{memory()} MB at {what}")
 
 
 def load(paths):
@@ -167,10 +204,11 @@ def compare(p, cases, roots, part, parts, keep):
         if p.astray or b[0] == "stopped" and str(b[1]).startswith("no record at"):
             n["through a link of the state to nothing"] += 1; nowhere[step[0]] += 1; continue
         n["different"] += 1
-        key = step[0], b[0] if b[0] != "returned" else "", str(b[1])[:90] if b[0] in ("stopped", "broke") else "", tuple(sorted(q)), tuple(d[:6])
+        said = f"{b[1]} in {'%s:%s' % p.b.stopped_at}" if b[0] == "stopped" and str(b[1]).startswith("no link") else str(b[1])[:90]
+        key = step[0], b[0] if b[0] != "returned" else "", said if b[0] in ("stopped", "broke") else "", tuple(sorted(q)), tuple(d[:6])
         found.setdefault(key, [0, (roots[root], pads, packed), [(a_, p.v.byte(a_), p.b.byte(a_)) for a_ in d[:12]]])[0] += 1
         if time.time() - told > 60:
-            told = time.time(); save(); print(time.strftime("%H:%M:%S"), i, dict(n), len(found), flush=True)
+            told = time.time(); save(); print(time.strftime("%H:%M:%S"), i, dict(n), len(found), "|", memory(), "MB", flush=True); within(f"case {i}")
     save()
     return dict(n=n, found=found, compared=compared, only=only, gaps=gaps, nowhere=nowhere, uncalled=uncalled, runs=runs)
 
@@ -215,7 +253,8 @@ class Impossible:
         self.floors = sorted({(t[3], t[2]) for t in p.b.things if t[2] in ("FLOOR_CELL", "FLOOR_ROW")})
         self.all = [("the step of an action with its top bit", self.each(self.action)), ("the state of an object with its top bit", self.each(self.state)),
                     ("a step of the game with its top bit", self.steps), ("a parameter no record of the ROM gives", self.each(self.parameter)),
-                    ("a player holding what can not be held", self.held), ("a link to no object", self.link), ("an object on no floor", self.floor)]
+                    ("a player holding what can not be held", self.held), ("a link to what is no object", self.link), ("an object on no floor", self.floor),
+                    ("a floor higher than there are", self.each(lambda w, o, i: [(o + 0x5C, 0)] if w[o + 0x5C] else []))]
 
     @staticmethod
     def each(f):
@@ -248,7 +287,7 @@ class Impossible:
         return out
 
     def link(self, w):
-        return [x for a in self.links if not self.object_at(w, a) for x in ((a, 0x4A), (a + 1, 0x40))]
+        return [x for a in self.links if w[a] | w[a + 1] and not self.object_at(w, a) for x in ((a, 0x4A), (a + 1, 0x40))]
 
     def floor(self, w):
         return [x for a, what in self.floors if not 0x4000 <= w[a] << 8 | w[a + 1] < 0x4800 for x in ((a, 0x44), (a + 1, 0 if what == "FLOOR_ROW" else 0x14))]
@@ -285,6 +324,116 @@ def again(p, found, part, parts, keep):
         print(count, reason or "LEFT", dict(who[reason].most_common(200 if not reason else 8)), flush=True)
     if keep:
         Path(keep).write_bytes(pickle.dumps(dict(n=why, found=left)))
+
+
+# ---- the links at 0 ----
+
+def followed(p, folder, dirs):
+    """{function of these folders: the links of the state its body names, by itself or by the inline functions of the headers}: (record, member)"""
+    folder = Path(folder)
+    named = [(s, path, re.compile(rf"\bgame\.{re.escape(path)}\b" if s == "game" else rf"->{re.escape(path)}\b"))
+             for s, path in sorted({(t[5][0] if type(t[5]) is tuple else "game", re.sub(r"\[\d+\]$", "", t[7].split(".", 1)[1])) for t in p.b.things if t[2] in ("LINK", "DATA_LINK")})]
+    of = lambda body: {(s, path) for s, path, x in named if x.search(body)}
+    heads = {f[1]: of(f[3]) for h in folder.rglob("*.h") for f in K.FUNCTION.finditer(h.read_text(encoding="utf-8"))}
+    out = {}
+    for path in sorted(folder.rglob("*.c")):
+        if not dirs or path.relative_to(folder).parts[0] in dirs:
+            for f in K.FUNCTION.finditer(path.read_text(encoding="utf-8")):
+                some = of(f[3]).union(*(heads[w] for w in set(re.findall(r"\b(\w+)\(", f[3])) & heads.keys()))
+                if some:
+                    out[f[1]] = sorted(some)
+    return out
+
+
+def zeros(p, states):
+    """How many times the plays have each link of an object at 0 and not: {(type, its place in the object): [at 0, not]}, by what list its slot is of"""
+    out = defaultdict(lambda: [0, 0])
+    places = sorted({t[3] - FIRST for t in p.b.things if t[2] in ("LINK", "DATA_LINK") and type(t[5]) is tuple and t[5][0] == "object" and t[6] == 0})
+    for path in states:
+        for *_, state in pickle.loads(Path(path).read_bytes()):
+            p.v.set_image(pickle.loads(zlib.decompress(state))); w = p.v.work_ram()[::-1]
+            for i in range(33):
+                o = FIRST - 0x4000 + SIZE * i
+                if w[o] > 2:
+                    who = "player" if i < 8 else f"{next(l for l, (_, a, b) in K.LISTS.items() if a <= i < b)}:{w[o + 1] & 0x7F:02X}"
+                    for x in places:
+                        out[who, x][bool(w[o + x] | w[o + x + 1])] += 1
+    return dict(out)
+
+
+def nulls(p, folder, dirs, cases, roots, d, part, parts, keep, many=3):
+    links, by, told = followed(p, folder, dirs), defaultdict(list), time.time()
+    for i, ran in d["runs"].items():
+        for f in ran:
+            if f in links:
+                by[f].append(i)
+    r, n, found, untried = random.Random(5), Counter(), {}, []
+    where = defaultdict(list)           # (record, member) -> its places
+    for t in p.b.things:
+        if t[2] in ("LINK", "DATA_LINK"):
+            where[t[5][0] if type(t[5]) is tuple else "game", re.sub(r"\[\d+\]$", "", t[7].split(".", 1)[1])].append((t[3], t[6]))
+    for turn, f in enumerate(sorted(links)):
+        if turn % parts != part:
+            continue
+        x, given = p.b.find(f), []
+        if not x or not by[f]:
+            untried.append(f); continue
+        plain = p.b.space["f_" + x]
+
+        def noted(*a):
+            given.append(a)
+            return plain(*a)
+        for i in r.sample(by[f], min(many, len(by[f]))):
+            root, pads, packed, _ = cases[i]
+            state, step = pickle.loads(zlib.decompress(packed)), p.step(roots[root])
+            given.clear(); p.b.space["f_" + x] = noted
+            try:
+                p.start(state, pads); p.compare(step)
+            finally:
+                p.b.space["f_" + x] = plain
+            slots = {(p.b.place_of(a) - FIRST) // SIZE for some in given[:4] for a in some if isinstance(a, int) and p.b.game <= a < p.b.game + p.b.game_size}
+            p.v.set_image(state); w = p.v.at("tile_ram")[:0x4000] + p.v.work_ram()[::-1]
+            for link in links[f]:
+                # (the sprites' lenders, all at once: whose block of 8 goes on in none)
+                tries = [where[link]] if link[0] == "sprite_entry" else [[x] for x in where[link] if link[0] == "game" or link[0] == "object" and x[1] in slots]
+                for places in tries:
+                    place = places[0][0]
+                    if link[0] != "sprite_entry" and not w[place] | w[place + 1]:
+                        n["already 0"] += 1; continue
+                    p.start(state, pads, [(x + k, 0) for x, _ in places for k in (0, 1)])
+                    a, b, _, d_, q = p.compare(step)
+                    if a[0] not in ("returned", "frame"):
+                        n["the verified version stops"] += 1; continue
+                    if a[0] == b[0] and not d_ and not q:
+                        n["the same"] += 1; continue
+                    at = p.b.stopped_at if b[0] == "stopped" and str(b[1]).startswith("no link") else None
+                    n["this C follows a link to nothing" if at else "different"] += 1
+                    object_ = f"{w[place - (place - FIRST) % SIZE + 1]:02X}/{w[place - (place - FIRST) % SIZE + 2]:02X}" if link[0] == "object" else ""
+                    key = f, ".".join(link), at or (b[0], str(b[1])[:60] if b[0] != "returned" else "", tuple(d_[:4]), tuple(sorted(q)))
+                    found.setdefault(key, [0, (roots[root], pads, packed), (place, object_), [(a_, p.v.byte(a_), p.b.byte(a_)) for a_ in d_[:8]]])[0] += 1
+        if time.time() - told > 60:
+            told = time.time(); print(time.strftime("%H:%M:%S"), turn, "of", len(links), dict(n), len(found), "|", memory(), "MB", flush=True); within(f)
+    if keep:
+        Path(keep).write_bytes(pickle.dumps(dict(n=n, found=found, untried=untried, links=links)))
+    print(len(links), "functions follow a link;", len(untried), "of this part in no case:", " ".join(untried)); print(dict(n))
+
+
+def tell_nulls(p_own, files, zero, all_c):
+    n, found, untried = Counter(), {}, []
+    for path in files:
+        d = pickle.loads(Path(path).read_bytes()); n += d["n"]; untried += d["untried"]
+        for k, x in d["found"].items():
+            found.setdefault(k, [0, *x[1:]])[0] += x[0]
+    lines, by = Path(all_c).read_text(encoding="utf-8").split("\n"), defaultdict(list)
+    print(dict(n), "| in no case:", len(untried))
+    for (f, link, at), x in found.items():
+        by[link, at if len(at) == 2 else (f, at[0] + " " + at[1])].append((f, x, at))
+    for (link, at), some in sorted(by.items(), key=lambda x: (x[0][0], str(x[0][1]))):
+        types_ = sorted({x[2][1] for _, x, _ in some})
+        offset = (some[0][1][2][0] - FIRST) % SIZE
+        plays = {who: tuple(c) for (who, o), c in zero.items() if o == offset and c[0] and any(ty and who.endswith(":%02X" % (int(ty[:2], 16) & 0x7F)) or who == "player" and some[0][1][2][0] < FIRST + 8 * SIZE for ty in types_)}
+        code = lines[at[1] - 1].strip()[:120] if isinstance(at[1], int) and at[1] else " ".join(f"{a:04X}={v:02X}/{b:02X}" for a, v, b in some[0][1][3][:5])
+        print(f"{link} | {at[0]} {at[1]} | {code} | {sum(x[0] for _, x, _ in some)} from {' '.join(sorted({f for f, _, _ in some})[:4])} | type/state {' '.join(types_[:6])} | at 0 in the plays: {plays or 'never'}")
 
 
 # ---- where a difference starts ----
@@ -379,8 +528,21 @@ def faults(p, folder, many, cases, roots, d):
     shutil.copytree(folder.parent / "assets/data", planted / "assets/data")
     asked = types.SimpleNamespace(cases=[(0, 0, 0, {("Branch", f) for f in by})], s=types.SimpleNamespace(file=files), KINDS=K.Explorer.KINDS)
     done = K.Explorer.plant(asked, folder, planted / "src", many)
+    other = None
+    while not other:
+        try:
+            other = state_side.StateBranch(planted / "src", T.rom_data(), T.data_places(), "planted_state")
+        except T.c_model.CError as e:           # (a member the structure does not have: that fault is taken back)
+            line = int(re.match(r"\S*?:(\d+)", str(e))[1])
+            whole = "\n".join((T.KEEP / "planted_state_c/all.c").read_text(encoding="utf-8").split("\n")[:line]) + "\n}\n"
+            name = [f[1] for f in K.FUNCTION.finditer(whole)][-1]
+            bad = next(x for x in done if x[0] == name); done.remove(bad)
+            path = planted / "src" / files[name]; text = path.read_text(encoding="utf-8")
+            f = next(f for f in K.FUNCTION.finditer(text) if f[1] == name)
+            body = f[3].replace(bad[3], bad[2], 1); assert body != f[3], bad
+            path.write_text(text[:f.start(3)] + body + text[f.end(3):], encoding="utf-8")
+            print("not a fault of the language's, taken back:", *bad, flush=True)
     print(len(done), "faults planted", flush=True)
-    other = state_side.StateBranch(planted / "src", T.rom_data(), T.data_places(), "planted_state")
 
     def functions(side):
         return {m[1]: m[0] for m in re.finditer(r"^def (f_\w+)\(.*?(?=^\S|\Z)", side.m.source, re.S | re.M)}
@@ -418,8 +580,9 @@ def main():
     ap.add_argument("files", nargs="+")
     ap.add_argument("--src", default=str(ROOT / "src")); ap.add_argument("--name", default="state")
     ap.add_argument("--part", default="0/1"); ap.add_argument("--keep"); ap.add_argument("--only", nargs="*", default=())
+    ap.add_argument("--nulls", action="store_true"); ap.add_argument("--dirs", nargs="*", default=()); ap.add_argument("--states", nargs="*", default=())
     ap.add_argument("--join", action="store_true"); ap.add_argument("--again", action="store_true"); ap.add_argument("--why", action="store_true")
-    ap.add_argument("--faults", type=int); ap.add_argument("--runs", nargs="*", default=(), help="with --faults: what the comparison of the same CASES kept")
+    ap.add_argument("--faults", type=int); ap.add_argument("--runs", nargs="*", default=(), help="with --faults and --nulls: what the comparison of the same CASES kept")
     o = ap.parse_args(); part, parts = map(int, o.part.split("/"))
 
     def work():
@@ -427,17 +590,24 @@ def main():
         if o.join:
             path = T.KEEP / f"{o.name}_c/all.c"
             return tell(joined(o.files), K.own_functions(path))
+        if o.nulls and o.states:            # (the parts' files, and the states of the plays)
+            p = Pair(o.src, o.name)
+            return tell_nulls(p.b.own, o.files, zeros(p, o.states), T.KEEP / f"{o.name}_c/all.c")
         p = Pair(o.src, o.name); print("both loaded in", round(time.time() - t0), "s", flush=True)
         if o.again:
             again(p, joined(o.files)["found"], part, parts, o.keep)
         elif o.why:
             why(p, joined(o.files)["found"], part, parts, o.only)
+        elif o.nulls:
+            cases, roots = load(o.files); nulls(p, o.src, set(o.dirs), cases, roots, joined(o.runs), part, parts, o.keep)
         elif o.faults:
             cases, roots = load(o.files); faults(p, o.src, o.faults, cases, roots, joined(o.runs))
         else:
             cases, roots = load(o.files); print(len(cases), "cases", flush=True)
             tell(compare(p, cases, roots, part, parts, o.keep), p.b.own)
-        print(round(time.time() - t0), "s")
+        if p and p.forgiven:
+            print("written by the original where nobody reads (an object's type and byte, or the place), and not compared:", dict(p.forgiven))
+        print(round(time.time() - t0), "s,", memory(), "MB")
     sys.setrecursionlimit(60000); threading.stack_size(255 << 20)
     t = threading.Thread(target=work); t.start(); t.join()
 

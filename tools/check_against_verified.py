@@ -2,11 +2,14 @@
 the same state of the game in both, the same function called, and all it leaves compared: the work RAM, the tiles and the layers, the
 sprites, the palettes, the settings, the sounds asked for. The verified version runs on the model of the arcade's board, this one on its own
 runtime; a function whose parameters changed is called from inside a caller that did not (an object's type from its list, a game's step).
+One that takes an object and no more is called by itself too, with an object of the types that come to it: the ones before it work out again
+the distances and directions a state gives.
 
   build/verified/      the verified version (git show 9053c56c, whole); its symbols.txt says which function here is which of its own
   --states FILE...     real states of plays (pickles of [(play, frame, state)]), changed in the fields that choose what runs. What each line
                        needs is read from its conditions (tools/ways_in.py); the values are the ones real states have there, or what the
-                       data says (plain_rules/indexes.py, the ROM's records)
+                       data says (plain_rules/indexes.py, the ROM's records). What no condition asks for is changed too, half of the times:
+                       else it has one value in all the few states that come so far down, and a fault that needs another is never seen
   --seconds, --keep    looks for lines not run yet, and keeps what was run and found; --also goes on from what other runs kept
   --deep N             each function in N runs of its own, with the values it compares at their limits
   --replay K/N         the kept cases again: after a change of the C, this alone; --after F runs F whole frames more from each, and says the
@@ -107,10 +110,12 @@ class Source:
 
     def reached(self, roots):
         seen, todo = set(), list(roots)
+        if wrong := set(todo) - self.calls.keys():
+            raise ValueError(f"no function of this C: {wrong}")       # (a name changed: what hangs from it would go without being called)
         while todo:
             f = todo.pop()
             if f not in seen:
-                seen.add(f); todo += self.calls.get(f, ())
+                seen.add(f); todo += self.calls[f]
         return seen
 
     def handlers(self):
@@ -288,7 +293,7 @@ class Pair:
         old, new = by_address(Path(verified) / "symbols.txt"), by_address(ROOT / "symbols.txt")
         names = {a: n for n, a in new.items() if n in self.b.own}
         self.same = {n: names[a] for n, a in old.items() if n in self.v.own and a in names}     # verified's name -> this one's
-        self.old, self.new = old, new
+        self.old, self.new, self.verified = old, new, Path(verified)
 
     def set_image(self, image):
         self.v.set_image(image); self.b.take(self.v)
@@ -456,8 +461,7 @@ def records(program):
     """What the data's records put an object in with (assets/data: spawns, children, doors): (list, type's low 7 bits) -> (type, state)"""
     A = ROOT / "assets/data"
     place = {m[2]: int(m[1], 16) for m in re.finditer(r"^([0-9A-F]{6})\s+\w+\s+(\w+)", (ROOT / "symbols.txt").read_text(encoding="utf-8"), re.M)}
-    place.update({w[0]: int(w[1], 16) for l in (A / "layout.txt").read_text(encoding="utf-8").splitlines()
-                  if len(w := l.split()) >= 3 and re.fullmatch(r"[0-9A-F]{6}", w[1])})
+    place.update({name: at for name, (at, _) in T.pieces().items()})
     sections, out = {}, defaultdict(set)
     for p in sorted(A.glob("*.txt")):
         for line in p.read_text(encoding="utf-8").splitlines():
@@ -470,7 +474,7 @@ def records(program):
         *_, l, st, k = program[at:at + 8]
         out[l & 3, k & 0x7F].add((k, st))
     for name, (form, lines) in sections.items():
-        size = sum(len(w) - 1 for w in lines if w[0] == "u8")
+        size = sum(len(w) - 1 if w[0] == "u8" else 2 if w[0] == "ref" else 0 for w in lines)
         if name not in place or name.startswith("unused"):
             continue
         at = place[name]
@@ -557,7 +561,7 @@ class Explorer:
         # (the ones that draw, which the frame calls with the board's windows on other chips, go by the whole frame; so do those
         # whose verified C reads what the code before it left in Y, which is no parameter)
         frame, bodies = source.reached(["run_frame"]), {f[0]: f[2] for f in functions_of((T.KEEP / "verified_c/all.c").read_text(encoding="utf-8"))}
-        drawing = source.reached(["update_sprites", "draw_scrolled_layer_edges", "run_palette_jobs", "scroll_layer_a", "scroll_layer_b", "read_controls"])
+        drawing = source.reached(["update_sprites", "draw_scrolled_layer_edges", "run_palette_jobs", "read_controls"])
         others = source.reached(["game_mode_frame", "attract", "test_mode"])
         for f in source.body:
             if source.parameters[f] == "void" and f in self.verified and f not in drawing - others and f not in ("run_frame", "boot") \
@@ -573,12 +577,66 @@ class Explorer:
                     for n in (0, 2) if f in self.UNCALLED else (1, 14, 24):
                         for number in range(5 if mine else 1):
                             self.roots[f"object {n} {number} {f}"] = (f, ("object", n, (number,) * mine))
+        # (and each that takes an object and no more, by itself too, with an object of the types that come to it: what the ones before it
+        # work out again, a distance or a direction, is then what the state says. One of the fixed bank has in the window the bank of its
+        # object's type, as the lists' runners put it)
+        self.types_of = defaultdict(set)
+        for l, kind in {where for _, where in self.roots.values() if where and where[0] != "object"}:
+            for f in source.reached([f for f, where in self.roots.values() if where == (l, kind)]):
+                self.types_of[f].add((l, kind))
+        players, names_at = source.reached(["player_run_all"]), {name: int(at, 16) for name, at in self.old.items()}
+        program = T.rom_data()["program"]
+        banks = {l: int(re.search(rf"^(\w+)  table  {name}\[", (self.p.verified / "symbols.txt").read_text(encoding="utf-8"), re.M)[1], 16) for l, name in self.BANKS.items()}
+        for f in source.body:
+            v = self.verified.get(f)
+            if not v or not re.fullmatch(r"struct object \*\w+", source.parameters[f]) or f in drawing or not self.takes_an_object(v, bodies):
+                continue
+            of = defaultdict(list)
+            for l, kind in sorted(self.types_of[f]):
+                # (its whole type, 80 and all, is what the table goes by)
+                whole = {t for t, _ in self.records.get((l, kind), ())} or self.types.get(kind) or {kind | (0x80 if kind >= 0x40 else 0)}
+                of[l, program[banks[l] + (min(whole) ^ 0x80) - 0x80] if names_at[v] >= 0x78000 else None].append(kind)
+            for (l, bank), kinds in of.items():
+                if bank is not None and bank >= 0x3C:       # (FF: a type that has no data of its own)
+                    continue
+                n = LISTS[l][1]
+                self.roots[f"alone {n} {f}" if bank is None else f"alone {n} {f} {bank:02X}"] = (f, ("object", n, (), kinds, bank))
+            if f in players and source.parameters[f].endswith("*player"):
+                self.roots[f"alone 0 {f}"] = (f, ("object", 0, (), None, self.s.constants["PLAYERS_DATA"] if names_at[v] >= 0x78000 else None))
+        # (the player's states that come to a function: by itself, it is run in one of them)
+        self.player_states = defaultdict(set)
+        for state, called in source.switched("player_run_state").items():
+            for f in source.reached(called):
+                self.player_states[f].add(state)
         self.roots["run_frame"], self.roots["main loop"] = ("run_frame", None), ("run_jobs", None)
         self.root_of = defaultdict(set)
         for r, (f, _) in self.roots.items():
             self.root_of[f].add(r)
         self.cost = {}                          # root -> the seconds its last calls took
         self.sort_states()
+
+    BANKS = {0: "enemy_banks", 1: "object_list_1_banks", 2: "child_object_banks", 3: "stage_event_banks"}
+
+    def takes_an_object(self, v, bodies):
+        """Whether a verified function asks for an object and nothing else: any other parameter is a place for a result, or a value that
+        nobody uses, left in a register"""
+        first, *rest = [x.strip() for x in self.heads[v].split(",")]
+        return re.fullmatch(r"uint16_t (?!fields)\w+", first) and not re.search(r"\bleftover_y\b(?! = )", bodies[v]) \
+            and not (rest and re.search(r"= (?:\(\w+\))?\*p_\w+;", bodies[v])) and all("*" in x or self.unused(v, i + 1, bodies) for i, x in enumerate(rest))
+
+    def unused(self, v, i, bodies, asked=()):
+        """Whether the verified function v does nothing with its parameter i but to hand it on"""
+        if (v, i) in asked:
+            return True
+        name, body = self.heads[v].split(",")[i].split()[-1], bodies[v]
+        body = re.sub(rf"^\t+return {name};$", "", body, flags=re.M)
+        body = re.sub(rf"^(\t+){name} = ", r"\1", body, flags=re.M)
+        for m in re.finditer(rf"\b{name}\b", body):
+            call = re.search(r"(\w+)\(([^()]*)$", body[:m.start()])
+            if not call or call[1] not in bodies or not re.match(r"\s*[,)]", body[m.end():]) or call[2].rpartition(",")[2].strip() \
+                    or not self.unused(call[1], call[2].count(","), bodies, (*asked, (v, i))):
+                return False
+        return True
 
     def sort_states(self):
         """Which states a root is run from: the ones of the game's modes and steps that come to it"""
@@ -599,7 +657,14 @@ class Explorer:
             kinds[board[off + 0x5FFF - mode_at] & 0x7F, board[off + 0x5FFF - step_at]].append(state)
         self.kinds, self.near = kinds, {}
         self.images = [pickle.loads(zlib.decompress(state[2]))[0][off + 0x5FFF - 0x5FFF:off + 0x5FFF - 0x1840 + 1][::-1] for state in self.states]
-        self.handler_states = {}
+        self.handler_states, self.reads = {}, {}
+        self.real = defaultdict(set)            # (list, type) -> the objects of that type the real states have
+        for image in self.images:
+            for l, (_, first, end) in LISTS.items():
+                for n in range(first, end):
+                    if (o := image[self.slot(n) - 0x1840:][:OBJECT_SIZE])[0]:
+                        self.real[l, o[1] & 0x7F].add(o)
+        self.real = {k: sorted(some) for k, some in self.real.items()}
         self.known_values, self.w.vocabulary = {}, self.vocabulary
         self.kinds_at, self.under = defaultdict(list), {}
         for i, state in enumerate(self.states):
@@ -664,8 +729,10 @@ class Explorer:
             return "main_loop", (), self.p.b.find("run_jobs"), (), 0x78000
         v = self.verified[f]
         if where and where[0] == "object":
-            at = self.slot(where[1])
-            return self.p.v.find(v), (at, *where[2], *[0] * (len(self.heads[v].split(",")) - 1 - len(where[2]))), self.p.b.find(f), (self.p.b.pointer(at, OBJECT_SIZE), *where[2]), int(self.old[v], 16)
+            at, rest = self.slot(where[1]), self.heads[v].split(",")[1 + len(where[2]):]
+            bank = where[4] if len(where) > 4 else None
+            return self.p.v.find(v), (at, *where[2], *(self.scratch if "*" in x else 0 for x in rest)), self.p.b.find(f), (self.p.b.pointer(at, OBJECT_SIZE), *where[2]), \
+                int(self.old[v], 16) if bank is None else bank << 13
         if where:
             f = LISTS[where[0]][0]; v = self.verified[f]
         given = tuple(self.scratch if "*" in x else 0 for x in self.heads[v].split(",") if x.strip() != "void")
@@ -748,7 +815,7 @@ class Explorer:
         # (rather a short way, and one that takes little time)
         lists = {f for f, _, _ in LISTS.values()}
         ends = [e for e in ends if not any(g in lists for g, *_ in e[1])] or ends
-        weights = [(4 if e[0].startswith("run_") else 1) / (self.cost.get(e[0], .02) + .004) / (1 + i / 4) for i, e in enumerate(ends)]
+        weights = [(4 if e[0].startswith("run_") else 1) * (2 if e[0].startswith("alone ") else 1) / (self.cost.get(e[0], .02) + .004) / (1 + i / 4) for i, e in enumerate(ends)]
         return r.choices(ends, weights)[0]
 
     PLAYERS = re.compile(r"player|target|team|partner|thrower|hitter|who|nearest")
@@ -1454,11 +1521,20 @@ class Explorer:
             n, packed = r.choice(pool[-40:]); self.load(packed)
         else:
             self.load(self.state_for(root)[2])
-            if where and where[0] == "object":
+            if where and len(where) > 3 and where[3]:
+                n, kind = where[1], r.choice(where[3])
+                l = next(k for k, (_, a, b) in LISTS.items() if a <= n < b)
+                if (l, kind) in self.real and r.random() < .6:
+                    self.p.poke(self.slot(n), r.choice(self.real[l, kind]))
+                else:
+                    self.spawn(l, kind, n)
+            elif where and where[0] == "object":
                 n = where[1]
                 l = next((k for k, (_, a, b) in LISTS.items() if a <= n < b), None)
                 if l is not None and self.p.v.byte(self.slot(n)) == 0:
                     self.spawn(l, r.choice([k for m, k in self.records if m == l]), n)
+                if root.startswith("alone 0 ") and (states := self.player_states.get(self.roots[root][0])):
+                    self.set_field("object", "player.player_state", self.slot(n), r.choice(sorted(states)))
             elif where:
                 n = self.spawn(*where)
         self.runner = (LISTS[where[0]][0], n) if where and where[0] != "object" else None
@@ -1468,6 +1544,8 @@ class Explorer:
         seen = self.seen_by(chain, n)
         self.shake(n)
         self.settle(chain, seen)
+        if chain and r.random() < .5:
+            self.mix(chain, n, seen)
         for i, (g, line, _) in enumerate(chain):
             self.meet(chain, i, self.w.line(g, line), seen)
         for (g, *_), known in zip(chain, seen):
@@ -1476,6 +1554,24 @@ class Explorer:
         if self.scene:
             self.scene(self)
         return n
+
+    def mix(self, chain, n, seen):
+        """Some of what the last function of a chain and the ones it calls read, at other values of the real states: few states come
+        so far down, one made from another, and what no condition of the way asks for has the same value in all of them"""
+        f, r = chain[-1][0], self.r
+        if f not in self.reads:
+            # (not what says which object it is)
+            read = lambda g: sorted({x for x in re.findall(ways_in.LV, self.s.body[g]) if x.rsplit("->", 1)[-1] not in ("kind", "type", "flags")})
+            self.reads[f] = [(f, None, x) for x in read(f)] + [(g, given, x) for g, places in self.w.of[f].calls.items() if g in self.s.body
+                                                                for _, given in places[:1] for x in read(g)]
+        for g, given, text in r.sample(self.reads[f], min(len(self.reads[f]), r.choice((1, 2, 4)))):
+            known = seen[-1] if g == f else self.seen_by(chain[:-1] + ((f, chain[-1][1], given), (g, None, None)), n)[-1]
+            some, holds = sorted(self.vocabulary(g, text)), self.holds(g, text)
+            if some:
+                for at, size in self.place(g, text, known):
+                    v = r.choice(some)
+                    if not holds or holds[0] <= v <= holds[1]:
+                        self.put(at, size, v)
 
     EDGE = re.compile(rf"({ways_in.LV}) (<=?|>=?) ([^&|()]+(?:\([^()]*\))?)")
     BITS = re.compile(rf"({ways_in.LV}) \|= ([^;]+);")

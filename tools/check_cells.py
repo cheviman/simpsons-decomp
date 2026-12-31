@@ -68,7 +68,7 @@ DATA = {
     # (what the original blanks past the text layer is blank in the test mode)
     "test_premium_start_page": [("BLANK_TILE, 1536)", "BLANK_TILE, 0x2800 - TEXT_AT(12, 11))")],
     # (the palettes are loaded whole)
-    "load_palettes": [("ram.palettes_to_load = palette_count;", "ram.palettes_to_load = 1 + palette_count % 15;")],
+    "load_palettes": [("ram.palettes_to_load = palette_count;", "ram.palettes_to_load = 1 + palette_count % 16;")],
     "test_menu_open": [("test_mode_palettes[palette].destination", "test_mode_palettes[palette].destination & 0xFFE0u")],
     "palette_job_clear": [("clear_record->address", "(clear_record->address & 0xFE0u)"),
                           ("clear_record->extra_bytes", "(clear_record->extra_bytes & 0x3FFu | 31u)")],
