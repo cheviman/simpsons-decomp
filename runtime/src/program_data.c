@@ -415,6 +415,28 @@ bool game_data_find(const void *data, uint32_t *stretch, uint32_t *at)
 	return false;
 }
 
+bool game_data_goes_on(const void *data, int32_t records)
+{
+	const uintptr_t pointer = (uintptr_t)data;
+
+	for (size_t kind = 0; kind < game_record_count; kind++)
+		for (uint32_t index = 0; index < g_views[kind].count; index++)
+		{
+			const game_record *record = &game_records[kind];
+			const view *made = &g_views[kind].views[index];
+			const uintptr_t first = (uintptr_t)made->records;
+			const int64_t count = (made->end - made->first) / record->bytes;
+
+			if (pointer >= first && pointer < first + (uintptr_t)count * record->size)
+			{
+				const int64_t number = (int64_t)((pointer - first) / record->size) + records;
+
+				return number >= 0 && number < count;
+			}
+		}
+	return false;
+}
+
 const uint8_t *data_link(const uint8_t *bytes)
 {
 	for (size_t index = 0; index < g_stretch_count; index++)

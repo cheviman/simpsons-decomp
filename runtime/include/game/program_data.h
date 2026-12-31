@@ -92,6 +92,8 @@ const char *game_data_load(void);
 
 /* For the tools: the stretch of the assets a pointer the C has is in, and how far from its start; false: it is no data */
 bool game_data_find(const void *data, uint32_t *stretch, uint32_t *at);
+/* Whether a table has that many records more from one of them on, or before it (a negative number): what is kept of it ends there */
+bool game_data_goes_on(const void *data, int32_t records);
 
 #ifdef __cplusplus
 }

@@ -41,6 +41,12 @@ extern "C" {
 /* ... and the kind and the animation of a player's second sprite while it is off, {the object, first, end} of each of the four: the
    original leaves there what a register had. Who puts it on gives it both */
 #define STATE_UNREAD_OFF  { { 0x4AA0u, 0x04u, 0x06u }, { 0x4B60u, 0x04u, 0x06u }, { 0x4C20u, 0x04u, 0x06u }, { 0x4CE0u, 0x04u, 0x06u } }
+/* ... and the parent of a player's second sprite, one of the four, that a story has for an actor (it has a script), where it is no
+   object: the original leaves there the number of the last balloon, and what was below it. The game's is NULL */
+#define STATE_UNREAD_PARENT { 0x4AA0u, 0x4B60u, 0x4C20u, 0x4CE0u }
+#define STATE_ACTOR_SCRIPT  0x2Eu       /* a word: where the actor's script goes on, 0 for none */
+#define STATE_ACTOR_PARENT  0x40u       /* a word: its parent's place, the first object's or further on */
+#define STATE_FIRST_OBJECT  0x4A40u
 
 struct game_state
 {

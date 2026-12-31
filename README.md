@@ -5,8 +5,7 @@ own opcodes, with a Z80 sound board) into platform-agnostic C, not an emulator, 
 [segasonic-decomp](https://github.com/cheviman/segasonic-decomp),
 [outrunners-decomp](https://github.com/cheviman/outrunners-decomp) and
 [tmntarcade-decomp](https://github.com/cheviman/tmntarcade-decomp): both of the game's programs decompiled one
-function at a time into readable C. Up to commit `9053c56c` it was checked frame by frame against MAME in state, picture
-and sound; what came after has not been compiled yet ("Status").
+function at a time into readable C, checked frame by frame against MAME ("Status").
 
 **This repository contains no game data.** As with [n64decomp/sm64](https://github.com/n64decomp/sm64), you
 bring your own ROM set (MAME's `simpsons`) for everything else: the tools verify it, extract the assets, and
@@ -14,20 +13,16 @@ you build your own executable, which runs from the assets and opens no ROM.
 
 ## Status
 
-As of 31-12-2026. The comparisons with the reference below (the 25 scenarios, the runtime's checks) are of commit
-`9053c56c` (29-11-2026), compiled, on the arcade's emulated board, video and sound. Since then its own sound layer, screen,
-memory and controls took that board's place, and the C was written anew by the last passes ("Reading the C"): none of it has
-been compiled, nor compared with the reference, yet. What compares it with the C before it runs the C of both in Python:
+As of 31-12-2026, compiled with GCC 16.2 for Windows, with no error nor warning. The game against the reference (the original program
+on MAME's cores), frame by frame, each frame's state and picture (`tools/check_scenarios.py --video`):
 
-- 16 of the scripts, whole (294,700 frames): each frame's picture and the bytes of the game's memory against `9053c56c`'s. The
-  pictures are the same in all 16. The memory is the same in 14, and in the other two (stages 5 and 7) but for the number a
-  balloon keeps, which the game no longer works out (`docs/ram_design.md`). What the game asks of the sound differs in one
-  frame, the second, where the power-on test was.
-- That was the C of 31-12-2026 before its last changes (the objects, variables and settings the data names, the second
-  sprite's look). Over today's, stage 8 (without the data's part of them) and the attract mode have been run again, and are
-  the same.
-- The other nine scripts (the EEPROM's reset and the test mode's pages) have not been run whole.
-- Function by function, from states of the plays and from random ones: still running, and not yet read to the end.
+- The 16 scripts that play the game (294,700 frames): **all 16 the same**, the state from the fifth frame on. What the comparison leaves
+  out, a few bytes that nobody reads, is in `runtime/include/game/state.h`, each with its why.
+- The other nine of the 25 (the settings' reset and the test mode's pages) are of the board's tests, which the game does not have: they run
+  on the reference alone.
+- The sound is the game's own, so it is not compared sample by sample: its program's memory and what each voice is told to play are, in Python
+  (`tools/check_native_sound.py`). Nobody has listened to it yet.
+- Not compiled yet: any other compiler (Visual Studio's, Clang), any other system, any big-endian one.
 
 - [x] ROM set verification (MAME set `simpsons`, 4 Players World, set 1), by CRC32 and SHA-1 of every file
 - [x] A reference: the original programs on MAME's 053248 and Z80 cores, with MAME's K053260 and ymfm's YM2151,
@@ -38,7 +33,7 @@ been compiled, nor compared with the reference, yet. What compares it with the C
       ending; 25 scenarios, 343,270 frames on the reference
 - [x] The same scenarios compared frame by frame with the decompiled game of `9053c56c`: all 25 the same in state, picture
       and sound
-- [ ] The same with today's
+- [x] The same with today's: the 16 that play the game, in state and picture (above)
 - [x] A decoder and disassembler for the 053248 in the shared core, the same text as MAME's at every offset of
       every program bank and of every opcode with every postbyte
 - [x] The 053248's static analysis: all the code the scenarios run (42,668 places), found without traces, its
@@ -98,47 +93,47 @@ been compiled, nor compared with the reference, yet. What compares it with the C
 - [x] The assets loaded back in C byte for byte (`kref --assets-check`), the factory EEPROM among them: the loader as it was
       until 30-12-2026. Today's gives the 053248's data by name, and has been run in Python only
       (`tools/check_loaded_data.py`, `tools/check_asset_files.py`)
-- [ ] The game's pictures drawn from the assets' sheets, each loaded on its own, with no image of the graphics chips: the
+- [x] The game's pictures drawn from the assets' sheets, each loaded on its own, with no image of the graphics chips: the
       65,536 tiles and cells of the 185 sheets the same as the ROM set's, and the pictures the same pixel for pixel, run in
-      Python; not compiled yet
+      Python, and compiled in the 16 scripts
 - [x] Both programs' data read from the assets' pieces: the game builds no image of the ROM's regions. Their C reads
       its tables by name and what they lead to by pointer: no function of either knows a place of its ROM
       (`tools/check_data_places.py`, `tools/noise_report.py`'s `rom_reads`)
 
-Written, and waiting for a compiler:
+Compiled on 31-12-2026:
 
-- [ ] The game's own screen, memory and controls in place of the board's model ([docs/native_video.md](docs/native_video.md)):
+- [x] The game's own screen, memory and controls in place of the board's model ([docs/native_video.md](docs/native_video.md)):
       written. The game links with no video chip, register, port, interrupt nor bank of the CPU, and its C has no access to
-      the board. Compared only by running the C in Python (`tools/c_model.py`). Not compiled nor seen yet, nor the 25
-      scenarios run with it
+      the board. The same as the reference in the 16 scripts, headless, and in its window for the first 2,097 frames of stage 1
 - [ ] The game's sound played by the decompiled sound program (`src/sound/`) over a synthesizer and a sampler of its own, in
       place of the emulated sound board ([docs/native_sound.md](docs/native_sound.md)): written, and the same as the original's
-      pass by pass in its memory and in what each voice is told to play (`tools/check_native_sound.py`); not compiled nor
-      listened to yet, nor the 25 scenarios run with it
+      pass by pass in its memory and in what each voice is told to play (`tools/check_native_sound.py`); compiled, and not
+      listened to yet
 - [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): 4,315 of the 4,325, and all of the
       sound program's. Of the other 10, one is the original's own, a jump through a table that holds no code, in a function
       nothing runs; eight have more than one answer, and leave the others at a place they are given; and one gives two
       numbers in one, a byte each (`rescued_maggie_sound`). What the C still keeps of the machine's is listed under "Reading the C"
-- [ ] Nothing of the game tries the arcade's board out: the power-on test and the test mode's checks (memories, ROMs, sound
+- [x] Nothing of the game tries the arcade's board out: the power-on test and the test mode's checks (memories, ROMs, sound
       computer, screen, colours, switches and coin slots, sounds) are out of it, 68 functions; the credits and the options
       stay. Against the game with them, run in Python on 30-12-2026, five scripts of up to 1,800 frames were the same but for
-      the test's own scratch (three bytes, up to frame 4) and the sound reset taken a frame sooner; not compiled yet
-- [ ] The game's state as C ([docs/ram_design.md](docs/ram_design.md)): one plain structure (`game.game_mode`), its
+      the test's own scratch (three bytes, up to frame 4) and the sound reset taken a frame sooner
+- [x] The game's state as C ([docs/ram_design.md](docs/ram_design.md)): one plain structure (`game.game_mode`), its
       objects and records with C pointers from one to another (`object->parent`), the same in both byte orders; to compare
       a frame with the original's, a table made from the structures turns it back into the original's bytes. The program's
       data (tables and records) is read in the host's order too. Compared in Python with the version before, function
-      by function and frame by frame; not yet compiled
-- [ ] C that does not lean on the 053248: no register, flag nor bank of its is in it; not compiled yet
+      by function and frame by frame, and compiled with the reference
+- [x] C that does not lean on the 053248: no register, flag nor bank of its is in it
 - [ ] Ports to other platforms, from `ports/sdl2/`
 
 ## Getting started
 
 Requirements: Python 3.10 or newer (the tools use its standard library only), CMake 3.20 or newer, a C11 and C++20
-compiler (Visual Studio 2026 Build Tools on Windows) and, for the game's window, the SDL2 development files: on
-Windows, unpack `SDL2-devel-2.x.x-VC.zip` from [SDL's releases](https://github.com/libsdl-org/SDL/releases) into
+compiler (on Windows, Visual Studio 2026 Build Tools, or MinGW's GCC, as [w64devkit](https://github.com/skeeto/w64devkit) has it
+in one archive with CMake and Ninja) and, for the game's window, the SDL2 development files: on Windows, unpack
+`SDL2-devel-2.x.x-VC.zip` (for GCC, `-mingw.zip`) from [SDL's releases](https://github.com/libsdl-org/SDL/releases) into
 `build/downloads/sdl2/`; elsewhere, the system's package (`libsdl2-dev`). Without SDL2 only the headless builds
-are made. The game was built and played on Windows up to `9053c56c`; what is here now has not been built yet, there nor with
-the other compilers it is written for.
+are made. What is here now was built with GCC 16.2 on Windows (Ninja, `-DCMAKE_BUILD_TYPE=Release`); with Visual Studio's compiler the
+last one built was `9053c56c`.
 
 1. Clone with the shared core, [arcade-decomp](https://github.com/cheviman/arcade-decomp), which this repository
    keeps in `tools/core` as a git submodule (the tools are the same for every game; a clone made without
@@ -304,9 +299,8 @@ twice, with the chips' registers (`build/sound_timed`, above) and over the game'
 pass by pass, and wants the same calls to the chips in the same order, the same 2 KB of the program's memory and the
 layer's voices set as the registers say; of the synthesizer's notes beside the reference's YM2151 it compares the pitch
 and the loudness alone. It runs the C of both in Python, with no compiler (some minutes; `--only 81` or `--only effects`
-for a part). What it can not say is how it sounds: **nobody has listened to the game's sound yet**, nor has a compiler
-built it ([docs/native_sound.md](docs/native_sound.md) has what was compared, with the numbers, and what is left for a
-build and a pair of ears):
+for a part). What it can not say is how it sounds: **nobody has listened to the game's sound yet**
+([docs/native_sound.md](docs/native_sound.md) has what was compared, with the numbers, and what is left for a pair of ears):
 
 ```bash
 python tools/check_native_sound.py --jobs 6

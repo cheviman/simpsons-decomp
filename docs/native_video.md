@@ -5,8 +5,8 @@ arcade's board, no video chip, no register, no port, no interrupt and no bank of
 is the arcade's program on its board; the board's model is still here, for the tools that run that program ("What stays of
 the board", below). The sound had already gone the same way: [native_sound.md](native_sound.md).
 
-**State (31-12-2026): written, not compiled, nor compared with the reference.** Nobody has built it or seen a picture of it
-yet. What was compared by running the C in Python, and what is left to check, is in the last two sections.
+**State (31-12-2026): compiled, and the same as the reference, picture by picture, in the 16 scripts that play the game (294,700
+frames).** What was compared before by running the C in Python, and what is left to check, is in the last two sections.
 
 ## What the game sees
 
@@ -277,15 +277,12 @@ decompiled one of commit `6947924`, not the original on its board: that is what 
 One thing is another: at the start the game's first sound command comes some frames later (it was at frame 44), as the time the
 original spends on its settings' chip is not counted.
 
-## What only compiling can tell
+## What is left to check
 
-- That it builds. `CMakeLists.txt` was never run. `tools/check_build.py` reads its targets and every C file in them as a compiler would,
+- That it builds with other compilers than GCC 16.2 on Windows. `tools/check_build.py` reads its targets and every C file in them as a compiler would,
   for five computers (GCC on Linux, MSVC and MinGW on Windows, one that keeps its numbers the other way round, one of 32 bits), and says
   what stops a build or gets a warning; it does not see what only the optimizer finds, nor the system's own headers and SDL's, of which
   it has stand-ins. `kref_053248.cpp` is C++: of it, only its calls to the runtime and the fields it asks for were compared.
   The scaffold needs the original translated: `python tools/recompile.py ROM_SET` writes it in `build/generated`, with no compiler, in some ten
   seconds. Read with it (31-12-2026; 3,662 functions), no name is missing and nothing stops a build; what gets a warning is 9,743 variables of it that nobody uses.
-- That the game's frames are the original's: `check_scenarios.py --video` over every script.
-- The first frames, before the original turns its sprites' copy on: the board has no sprites yet, and the game always takes
-  those of its memory. If the hashes differ there, look at this first.
-- How it looks and answers in a window.
+- How it answers in a window to who plays: only a script has.

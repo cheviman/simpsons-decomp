@@ -6,8 +6,8 @@ extracted WAV files, for the ones that were the K053260's. There is no Z80, no r
 this page calls *the original* is the program as it was, driving the two chips; the reference tools build that one ("The
 reference's", below).
 
-**State (31-12-2026): written and checked without a compiler. Nobody has compiled it or heard it yet.** What was compared, and
-what only a build and a pair of ears can tell, is in the last two sections.
+**State (31-12-2026): compiled, and compared in Python. Nobody has heard it yet.** What was compared, and what only a pair of ears
+can tell, is in the last two sections.
 
 Until 30-12-2026 the game played with an engine written by hand (a sequencer, and scripts for the effects). It was as the
 original in what it told each voice, but it was not the original's program: it is gone from the game.
@@ -220,9 +220,8 @@ difference (and 657,938 more on big-endian); 725 of the 726 functions the game b
   sample's start, a drum of a kit, a pan, a sum past 127, a track's jump, the self test, the byte order...). The check failed on 31, and
   passed on the copies with none. The other gives an effect another's instrument, which has the same bytes: nothing tells them apart.
 
-## What only compiling and listening can tell
+## What only listening can tell
 
-- That it compiles and links, and how fast it is: no compiler has seen it.
 - That it sounds right. The check says that each voice is told the same as the arcade's, not that an ear takes one for the other:
   begin with the instruments above, and with the samples' steps, which are not smoothed.
 - That the tempo's difference is not heard, over a scene that waits for its music.

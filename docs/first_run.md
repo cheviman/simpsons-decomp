@@ -1,7 +1,7 @@
 # From a new clone to "N of 16"
 
-**Nothing here that needs a compiler has been run**: the computer it was written on has none. The commands were read
-against `CMakeLists.txt` and the tools' own options; the ones that are Python alone were run (below, "What was run").
+Run on 31-12-2026 with GCC 16.2 (w64devkit 2.12.1) and Ninja on Windows: the game, its window and `kref` build with no warning, and the
+count is **16 of 16** (below, "What was run"). The commands for the other compilers were only read against `CMakeLists.txt`.
 
 The plan's 25 scripts are 16 that the game plays and 9 that it does not (`eeprom_reset`, `test_*`: the power-on
 settings' reset and the test mode's pages, which the game has not). So the game's count is **N of 16**; the other 9 run
@@ -139,7 +139,7 @@ build/bin/simpsons_game_headless --script tests/controls/NAME.txt --dump FRAME -
 |---|---|
 | Compile errors on `game.` members, or `state_records` not found | `src/` is older than the runtime: write it again (step 1) |
 | `decompile.py` ends with `MemoryError` | It did not fit: close what else takes memory, and use a 64-bit Python. Here it stopped before it wrote a file |
-| Other compile errors (no warning stops a build: nothing asks for `-Werror` or `/WX`) | No compiler has seen this C or this runtime. `python tools/check_build.py` reads them without one, and is not one. Change the rule or the runtime, not `src/` |
+| Other compile errors (no warning stops a build: nothing asks for `-Werror` or `/WX`) | Only GCC 16.2 has built this C and this runtime. `python tools/check_build.py` reads them as other compilers would, and is none. Change the rule or the runtime, not `src/` |
 | `The game's assets in assets cannot be read: data/layout.txt: a line it does not read (...)` | Assets extracted by an older extractor: extract them again |
 | `The states do not compare with the original's: ...` | `build/data_places.txt` is missing or of other assets: run from the root, with the assets extracted into `assets/` |
 | `The ROM set in rom cannot be read` | Run from the root, with the ROM set in `rom/` |
@@ -156,7 +156,11 @@ build/bin/simpsons_game_headless --script tests/controls/NAME.txt --dump FRAME -
 
 ## What was run
 
-On 31-12-2026, with Python 3.12 on Windows and no compiler, over the runtime and the tools of `9dc26b1` with this commit.
+With the compiler, on 31-12-2026 (`check_scenarios.py --video`): the 16 scripts of the game, 294,700 frames, the same as `kref`'s in
+state and picture. The first run found two things that no reading of the C had: bonus 1 read the list of a map's strips past
+where it is kept, and SDL2's two libraries were linked in the wrong order for GNU's linker.
+
+Before there was one, with Python 3.12 on Windows, over the runtime and the tools of `9dc26b1` with this commit.
 The game's C is one written from `39a0d9c` (what the writer had changed since is its rules about comments); `src/` of this
 branch was not written.
 
@@ -172,7 +176,7 @@ branch was not written.
 | `check_scenarios.py`, with stand-ins for the two programs | the runs go to `build/scenarios_game_state/` and a file planted in `build/scenarios/` stays (the script before writes over it); a program that ends with a code is said to |
 | `decompile.py` | **not to its end**: stopped at 2.4 GB, this computer's limit for a job, after 10 minutes, as it wrote the C (at `882e207`) |
 
-Not run: a compiler, CMake, `kref` or the game, `check_native_sound.py`, and the hash as a big-endian computer.
+Not run: another compiler, the game on a big-endian computer, and the translation scaffold.
 
 What `check_state_hash.py` can not see: a field that is missing or out of place where every state of the plays has 0 there
 (of the 10,826 bytes a field stands for, 4,686 were not 0 in some state; the 2,436 with none were 0 in all); whether the

@@ -416,6 +416,21 @@ def changes(sides, state, reference_bytes):
                 reference_put(place, memory[place])
             say(all(seen) if flags else not any(seen), f"left out: the look of the second sprite at {at:04X} {'seen while it is on' if flags else 'not seen while it is off'}")
         reference_put(at, was)
+    # ... and of its parent, where a story has it for an actor and it is no object (STATE_UNREAD_PARENT): seen with no script, or if it is one
+    line = re.search(r"^#define STATE_UNREAD_PARENT\s+(.*)$", text, re.M)[1]
+    for at in (int(a, 16) for a in re.findall(r"(0x\w+)u", line)):
+        kept = {place: memory[place] for place in (at + 0x2E, at + 0x2F, at + 0x40, at + 0x41)}
+        for script, parent, expected in ((0x7B, 0x01, False), (0x00, 0x01, True), (0x7B, 0x4B, True)):
+            reference_put(at + 0x2E, script)
+            reference_put(at + 0x2F, 0)
+            reference_put(at + 0x40, parent)
+            reference_put(at + 0x41, 0x2B)
+            before = sides.reference_now()[1]
+            reference_put(at + 0x41, 0x2C)
+            say((sides.reference_now()[1] != before) == expected, f"left out: the parent {parent:02X}2B of the second sprite at {at:04X}, script {script:02X}00: "
+                                                                  f"{'seen' if expected else 'not seen'}")
+        for place, value in kept.items():
+            reference_put(place, value)
     return good, wrong
 
 

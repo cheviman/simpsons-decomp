@@ -92,7 +92,8 @@ the object's number (`ram_addresses`, below).
   waits (`end_game`). The EEPROM's routines work in three bytes that are three of the 22 settings, which nobody goes by
   (`eeprom_load_settings`).
 - **A parent that is no object.** A story takes the players' second sprites for its actors, and where an actor has its parent they have the
-  number of their last balloon: 1, 2 or 3 over the high byte, so the original's parent is 0100, 0200 or 0300. Ours is `NULL`. The only one
+  number of their last balloon: 1, 2 or 3 over the high byte, so the original's parent is 0100, 0200 or 0300, or that and what was
+  below it (012B in stage 5's play). Ours is `NULL`, and the comparison leaves those two bytes out (`STATE_UNREAD_PARENT`). The only one
   that goes by an actor's parent is `story_actor_remove`, which takes the actor out of its parent's children: the original looks for the
   actor's own place in the 11 words from there + 43 on, which are colours of the text's tiles, and does not find it. Both end with
   `story_players_left` at 0.

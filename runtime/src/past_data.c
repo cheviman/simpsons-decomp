@@ -96,12 +96,19 @@ static uint32_t number_there(const data_place *list, int8_t number)
 	return ALL_ROUND - MEMORY_BYTES + (uint32_t)(byte_there(list, entry) << 8 | byte_there(list, entry + 1u));
 }
 
+/* A strip of a map's, or NULL for a number its list does not have */
+static const uint16_t *strip_of(const uint16_t **map_strips, int8_t number)
+{
+	return game_data_goes_on(map_strips, number) ? map_strips[number] : NULL;
+}
+
 const uint16_t *map_strip(const uint16_t **map_strips, int8_t number)
 {
+	const uint16_t *own = strip_of(map_strips, number);
 	data_place list;
 
-	if (map_strips[number] != NULL)
-		return map_strips[number];
+	if (own != NULL)
+		return own;
 	find_place(map_strips, &list);
 	return strip_there(&list, number_there(&list, number));
 }
@@ -109,13 +116,13 @@ const uint16_t *map_strip(const uint16_t **map_strips, int8_t number)
 void find_map_row(const uint16_t **map_strips, int8_t number, struct map_row *row)
 {
 	const int8_t next = (int8_t)(number == 63 ? -64 : number + 1);
-	const uint16_t **strips = row->cells;
+	const uint16_t **strips = row->cells, *own = strip_of(map_strips, number), *own_next = strip_of(map_strips, next);
 	data_place list, strip;
 	uint32_t first, second;
 
 	strips[0] = map_strip(map_strips, number);
 	strips[1] = map_strip(map_strips, next);
-	if (map_strips[number] != NULL && map_strips[next] != NULL)
+	if (own != NULL && own_next != NULL)
 	{
 		strips[2] = strips[1] + (strips[1] - strips[0]);
 		return;
@@ -123,12 +130,12 @@ void find_map_row(const uint16_t **map_strips, int8_t number, struct map_row *ro
 	find_place(map_strips, &list);
 	first = number_there(&list, number);
 	second = number_there(&list, next);
-	if (map_strips[number] != NULL)
+	if (own != NULL)
 	{
 		find_place(strips[0], &strip);
 		first = strip.at;
 	}
-	if (map_strips[next] != NULL)
+	if (own_next != NULL)
 	{
 		find_place(strips[1], &strip);
 		second = strip.at;

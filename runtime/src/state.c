@@ -42,13 +42,14 @@ static int among(const struct stretch *stretches, size_t count, unsigned place)
 	return 0;
 }
 
-/* Whether the comparison leaves a place out (STATE_LEFT_OUT, STATE_UNREAD, and STATE_UNREAD_OF and STATE_UNREAD_OFF by the object it
-   is of) */
+/* Whether the comparison leaves a place out (STATE_LEFT_OUT, STATE_UNREAD, and STATE_UNREAD_OF, STATE_UNREAD_OFF and
+   STATE_UNREAD_PARENT by the object it is of) */
 static int left_out(const uint8_t *memory, unsigned place)
 {
 	static const struct stretch k_left_out[] = STATE_LEFT_OUT, k_unread[] = STATE_UNREAD;
 	static const struct { uint8_t type, first, end; } k_unread_of[] = STATE_UNREAD_OF;
 	static const struct { uint16_t object; uint8_t first, end; } k_unread_off[] = STATE_UNREAD_OFF;
+	static const uint16_t k_unread_parent[] = STATE_UNREAD_PARENT;
 
 	if (among(k_left_out, sizeof(k_left_out) / sizeof(k_left_out[0]), place) ||
 	    among(k_unread, sizeof(k_unread) / sizeof(k_unread[0]), place))
@@ -65,6 +66,13 @@ static int left_out(const uint8_t *memory, unsigned place)
 		if (place >= (unsigned)k_unread_off[index].object + k_unread_off[index].first &&
 		    place < (unsigned)k_unread_off[index].object + k_unread_off[index].end)
 			return memory[k_unread_off[index].object] == 0;
+	for (size_t index = 0; index < sizeof(k_unread_parent) / sizeof(k_unread_parent[0]); index++)
+	{
+		const uint8_t *actor = memory + k_unread_parent[index], *parent = actor + STATE_ACTOR_PARENT;
+
+		if (place - k_unread_parent[index] - STATE_ACTOR_PARENT < 2u)
+			return (actor[STATE_ACTOR_SCRIPT] | actor[STATE_ACTOR_SCRIPT + 1u]) != 0 && (parent[0] << 8 | parent[1]) < (int)STATE_FIRST_OBJECT;
+	}
 	return 0;
 }
 
