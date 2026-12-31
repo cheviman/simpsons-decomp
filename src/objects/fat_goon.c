@@ -1,9 +1,9 @@
 /**
  *    Name:        objects/fat_goon.c
- *    Description: the fat goons (kind 81): their setups, entrances and starts
+ *    Description: the fat goons: their setups, entrances and starts
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Runs a fat goon that grabs: its start, then the enemies' shared fight by its step. */
 void fat_goon_grabber_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case FAT_GOON_GRABBER_START:
 		fat_goon_grabber_start(object);
@@ -39,7 +39,7 @@ void fat_goon_grabber_update(struct object *object, uint8_t state)
 /* Runs the fat goon with a mallet: its start, then the enemies' shared fight by its step. */
 void mallet_goon_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case MALLET_GOON_START:
 		mallet_goon_start(object);
@@ -64,7 +64,7 @@ void mallet_goon_update(struct object *object, uint8_t state)
 /* Runs the fat goon that carries an obstacle in and throws it, then fights. */
 void fat_goon_thrower_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case FAT_GOON_THROWER_START:
 		fat_goon_thrower_start(object);
@@ -89,10 +89,11 @@ void fat_goon_thrower_update(struct object *object, uint8_t state)
 	enemy_remove_off_screen(object);
 }
 
-/* Runs the fat goon that comes down from far away under a balloon, then fights. */
+/* Runs the fat goon that comes down from the front under a balloon, four times its size at first, then
+   fights. */
 void fat_goon_descent_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case FAT_GOON_DESCENT_START:
 		fat_goon_descent_start(object);
@@ -120,7 +121,7 @@ void fat_goon_descent_update(struct object *object, uint8_t state)
 /* Runs the fat goon that walks in for a time and then fights. */
 void fat_goon_walk_in_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case FAT_GOON_WALK_IN_START:
 		fat_goon_walk_in_start(object);
@@ -148,7 +149,7 @@ void fat_goon_walk_in_update(struct object *object, uint8_t state)
 /* Runs the fat goon that shows after a wait and moves onto the floor, then fights. */
 void fat_goon_delayed_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case FAT_GOON_DELAYED_START:
 		fat_goon_delayed_start(object);
@@ -173,16 +174,16 @@ void fat_goon_delayed_update(struct object *object, uint8_t state)
 	enemy_remove_off_screen(object);
 }
 
-/* Runs the fat goon that comes from the back of the stage, then fights. */
-void fat_goon_from_back_update(struct object *object, uint8_t state)
+/* Runs the fat goon that comes in from the front, walking back into the stage, then fights. */
+void fat_goon_from_front_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
-	case FAT_GOON_FROM_BACK_START:
-		fat_goon_from_back_start(object);
+	case FAT_GOON_FROM_FRONT_START:
+		fat_goon_from_front_start(object);
 		break;
-	case FAT_GOON_FROM_BACK_STEPS:
-		fat_goon_from_back_steps(object);
+	case FAT_GOON_FROM_FRONT_STEPS:
+		fat_goon_from_front_steps(object);
 		break;
 	case ENEMY_THINK:
 		enemy_think(object);
@@ -201,10 +202,10 @@ void fat_goon_from_back_update(struct object *object, uint8_t state)
 	enemy_remove_off_screen(object);
 }
 
-/* Runs the fat goon that walks up the screen into the stage, onto the ground, then fights. */
+/* Runs the fat goon that walks down the screen, toward the front, out onto the ground, then fights. */
 void fat_goon_entrance_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case FAT_GOON_ENTRANCE_START:
 		fat_goon_entrance_start(object);
@@ -232,7 +233,7 @@ void fat_goon_entrance_update(struct object *object, uint8_t state)
 /* Runs the fat goon that drops in and walks a route to its floor, then fights. */
 void fat_goon_drop_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case FAT_GOON_DROP_START:
 		fat_goon_drop_start(object);
@@ -257,10 +258,10 @@ void fat_goon_drop_update(struct object *object, uint8_t state)
 	enemy_remove_off_screen(object);
 }
 
-/* Runs the fat goon that walks up the screen into the stage, onto any floor, then fights. */
+/* Runs the fat goon that walks down the screen, toward the front, onto any floor, then fights. */
 void fat_goon_entrance_to_floor_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case FAT_GOON_ENTRANCE_START:
 		fat_goon_entrance_start(object);
@@ -285,10 +286,10 @@ void fat_goon_entrance_to_floor_update(struct object *object, uint8_t state)
 	enemy_remove_off_screen(object);
 }
 
-/* Runs the fat goon that stands out of play until it comes on screen or is hit, then fights. */
+/* Runs the fat goon that stands out of play until it comes left of x 256 or is hit, then fights. */
 void fat_goon_waiting_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case FAT_GOON_WAITING_START:
 		fat_goon_waiting_start(object);
@@ -316,7 +317,7 @@ void fat_goon_waiting_update(struct object *object, uint8_t state)
 /* Runs a fat goon that strikes: its start, then the enemies' shared fight. */
 void fat_goon_puncher_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case FAT_GOON_PUNCHER_START:
 		fat_goon_puncher_start(object);
@@ -341,7 +342,7 @@ void fat_goon_puncher_update(struct object *object, uint8_t state)
 /* Runs the plain fat goon: its start, then the enemies' shared fight. */
 void fat_goon_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case FAT_GOON_START:
 		fat_goon_start(object);
@@ -366,7 +367,7 @@ void fat_goon_update(struct object *object, uint8_t state)
 /* Runs the fat goon that jumps in from a side of the cemetery, then fights. */
 void fat_goon_jump_in_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case FAT_GOON_JUMP_IN_START:
 		fat_goon_jump_in_start(object);
@@ -394,7 +395,7 @@ void fat_goon_jump_in_update(struct object *object, uint8_t state)
 /* Runs the fat goon that comes up from below the cemetery's floor, then fights. */
 void fat_goon_from_below_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case FAT_GOON_FROM_BELOW_START:
 		fat_goon_from_below_start(object);
@@ -422,7 +423,7 @@ void fat_goon_from_below_update(struct object *object, uint8_t state)
 /* Runs a fat goon that grabs and body-slams: its start, then the enemies' shared fight. */
 void fat_goon_jumper_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case FAT_GOON_JUMPER_START:
 		fat_goon_jumper_start(object);
@@ -444,15 +445,15 @@ void fat_goon_jumper_update(struct object *object, uint8_t state)
 	enemy_remove_off_screen(object);
 }
 
-/* Sets a fat goon up: its sprite, hit box and life, facing the nearest player, the plain fat goon's
-   behaviour. */
+/* Sets a fat goon up: its sprite, hit box and life, facing left, with the direction to the nearest
+   player taken, and the plain fat goon's behaviour. */
 void fat_goon_setup(struct object *object)
 {
 	start_object_from_setup(object, fat_goon_object_setup);
 	object->attributes |= OBJECT_FACES_LEFT;
 	object->enemy_class = ENEMY_CLASS_FAT_GOON;
 	enemy_look_at_target(object, enemy_target_nearest_player(object));
-	object->behaviour = data_place(fat_goon_behaviour);
+	object->behaviour = fat_goon_behaviour;
 	object->retarget_time = 16;
 }
 
@@ -470,14 +471,14 @@ void fat_goon_start(struct object *object)
    thinking as a fat goon. */
 void unused_become_fat_goon(struct object *enemy)
 {
-	enemy_start_as_type(enemy, fat_goon_object_setup, ENEMY_CLASS_FAT_GOON, data_place(fat_goon_behaviour), 14);
+	enemy_start_as_type(enemy, fat_goon_object_setup, ENEMY_CLASS_FAT_GOON, fat_goon_behaviour, 14);
 }
 
 /* Sets a fat goon up with the grabbing behaviour. */
 void fat_goon_grabber_setup(struct object *object)
 {
 	fat_goon_base_setup(object);
-	object->behaviour = data_place(fat_goon_grabber_setup_enemy_behaviour);
+	object->behaviour = fat_goon_grabber_setup_enemy_behaviour;
 }
 
 /* Sets up the grabbing fat goon and lets it fight at once. */
@@ -495,7 +496,7 @@ void fat_goon_grabber_start(struct object *object)
 void fat_goon_puncher_setup(struct object *object)
 {
 	fat_goon_base_setup(object);
-	object->behaviour = data_place(fat_goon_puncher_setup_enemy_behaviour);
+	object->behaviour = fat_goon_puncher_setup_enemy_behaviour;
 }
 
 /* Sets up the striking fat goon and lets it fight at once. */
@@ -507,7 +508,8 @@ void fat_goon_puncher_start(struct object *object)
 	object->state = ENEMY_THINK;
 }
 
-/* Sets a fat goon up without a behaviour: its sprite, hit box and life, facing the nearest player. */
+/* Sets a fat goon up without a behaviour: its sprite, hit box and life, facing left, with the direction
+   to the nearest player taken. */
 void fat_goon_base_setup(struct object *object)
 {
 	start_object_from_setup(object, fat_goon_base_object_setup);
@@ -528,7 +530,7 @@ void fat_goon_weaken(struct object *object)
 void fat_goon_jumper_setup(struct object *object)
 {
 	fat_goon_base_setup(object);
-	object->behaviour = data_place(fat_goon_jumper_setup_enemy_behaviour);
+	object->behaviour = fat_goon_jumper_setup_enemy_behaviour;
 }
 
 /* Sets up the grabbing and body-slamming fat goon and lets it fight at once. */
@@ -547,7 +549,7 @@ void mallet_goon_setup(struct object *object)
 	fat_goon_base_setup(object);
 	fat_goon_weaken(object);
 	object->kind = KIND_FAT_GOON_WITH_MALLET;
-	object->behaviour = data_place(mallet_goon_setup_enemy_behaviour);
+	object->behaviour = mallet_goon_setup_enemy_behaviour;
 }
 
 /* Sets up the fat goon with a mallet and lets it fight at once. */
@@ -599,7 +601,7 @@ void fat_goon_drop_start(struct object *object)
 /* Runs the dropping fat goon's route by its substep. */
 void fat_goon_drop_route_update(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case FAT_GOON_DROP_FALL:
 		fat_goon_drop_fall(object);
@@ -607,8 +609,8 @@ void fat_goon_drop_route_update(struct object *object)
 	case FAT_GOON_DROP_TAKE_ROUTE:
 		fat_goon_drop_take_route(object);
 		return;
-	case FAT_GOON_DROP_WALK_UP_LEFT:
-		fat_goon_drop_walk_up_left(object);
+	case FAT_GOON_DROP_WALK_FRONT_LEFT:
+		fat_goon_drop_walk_front_left(object);
 		return;
 	case FAT_GOON_DROP_WALK_TO_FLOOR:
 	case FAT_GOON_DROP_WALK_TO_FLOOR_2:
@@ -623,8 +625,8 @@ void fat_goon_drop_route_update(struct object *object)
 	case FAT_GOON_DROP_FALL_AGAIN:
 		fat_goon_drop_fall_again(object);
 		return;
-	case FAT_GOON_DROP_WALK_UP:
-		fat_goon_drop_walk_up(object);
+	case FAT_GOON_DROP_WALK_FRONT:
+		fat_goon_drop_walk_front(object);
 		return;
 	}
 }
@@ -647,13 +649,13 @@ void fat_goon_drop_take_route(struct object *object)
 		const struct fat_goon_drop_route *fat_goon_drop_route = &fat_goon_drop_routes[object->parameter];
 		object->fat_goon_drop.route_floor = fat_goon_drop_route->floor;
 		object->action_step = fat_goon_drop_route->next_step;
-		LOW_BYTE(object->floor_z) = object->fat_goon_drop.route_floor;
+		object->floor_z = object->fat_goon_drop.route_floor;
 		object->fat_goon_drop.route_wait = fat_goon_drop_route->wait;
 	}
 }
 
-/* Starts the fat goon walking up and to the left. */
-void fat_goon_drop_walk_up_left(struct object *object)
+/* Starts the fat goon walking toward the front and to the left. */
+void fat_goon_drop_walk_front_left(struct object *object)
 {
 	object->x_speed = -PIXELS(1) / 2;
 	object->y_speed = -PIXELS(1) / 2;
@@ -664,7 +666,7 @@ void fat_goon_drop_walk_up_left(struct object *object)
 /* Walks until the floor under it is the route's floor, then lets the fat goon fight. */
 void fat_goon_drop_walk_to_floor(struct object *object)
 {
-	if (((floor_at_offset(object, 0) & 0xF) << 3) != object->fat_goon_drop.route_floor)
+	if (FLOOR_HEIGHT(floor_at_offset(object, 0)) != object->fat_goon_drop.route_floor)
 	{
 		if (--object->fat_goon_drop.route_wait == 0)
 			object->attributes = OBJECT_PRIORITY_1;
@@ -706,8 +708,8 @@ void fat_goon_drop_fall_again(struct object *object)
 	}
 }
 
-/* After the second fall, starts the fat goon walking up. */
-void fat_goon_drop_walk_up(struct object *object)
+/* After the second fall, starts the fat goon walking toward the front. */
+void fat_goon_drop_walk_front(struct object *object)
 {
 	if (--object->timer == 0)
 	{
@@ -718,10 +720,10 @@ void fat_goon_drop_walk_up(struct object *object)
 	}
 }
 
-/* Runs the steps of the fat goon that walks up onto any floor, by its substep. */
+/* Runs the steps of the fat goon that walks toward the front onto any floor, by its substep. */
 void fat_goon_entrance_to_floor_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case FAT_GOON_ENTRANCE_SHOW:
 		fat_goon_entrance_show(object);
@@ -770,7 +772,7 @@ void fat_goon_entrance_start(struct object *object)
 /* Runs the steps of the fat goon stepping out onto the ground, by its substep. */
 void fat_goon_entrance_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case FAT_GOON_ENTRANCE_APPEAR:
 		fat_goon_entrance_appear(object);
@@ -826,7 +828,7 @@ void fat_goon_entrance_pose_end(struct object *object)
 	}
 }
 
-/* After its wait, starts the fat goon walking up the screen. */
+/* After its wait, starts the fat goon walking down the screen, toward the front. */
 void fat_goon_entrance_walk_out(struct object *object)
 {
 	if (--object->fat_goon_entrance.entrance_wait == 0)
@@ -848,22 +850,16 @@ void fat_goon_walk_in_start(struct object *object)
 /* Runs the steps of the walking-in fat goon by its substep, keeping its priority by the floor. */
 void fat_goon_walk_in_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case FAT_GOON_WALK_IN_GO:
-		fat_goon_walk_in_go(object);
+		goon_rush_in_start(object);
 		break;
 	case FAT_GOON_WALK_IN_END:
 		fat_goon_walk_in_end(object);
 		break;
 	}
 	goon_follow_floor(object);
-}
-
-/* Starts the fat goon walking towards its target. */
-void fat_goon_walk_in_go(struct object *object)
-{
-	goon_rush_in_start(object);
 }
 
 /* When the walk's frames run out, faces the nearest player and lets the fat goon fight. */
@@ -874,49 +870,49 @@ void fat_goon_walk_in_end(struct object *object)
 	goon_walk_at_nearest_player(object);
 }
 
-/* Sets up the fat goon coming from the back of the stage, facing the nearest player. */
-void fat_goon_from_back_start(struct object *object)
+/* Sets up the fat goon coming in from the front, facing the nearest player. */
+void fat_goon_from_front_start(struct object *object)
 {
 	fat_goon_setup(object);
-	goon_show_at_back(object);
+	goon_show_at_front(object);
 }
 
-/* Runs the steps of the fat goon coming from the back, by its substep. */
-void fat_goon_from_back_steps(struct object *object)
+/* Runs the steps of the fat goon coming in from the front, by its substep. */
+void fat_goon_from_front_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
-	case FAT_GOON_FROM_BACK_PLACE:
-		fat_goon_from_back_place(object);
+	case FAT_GOON_FROM_FRONT_PLACE:
+		fat_goon_from_front_place(object);
 		return;
-	case FAT_GOON_FROM_BACK_WALK:
-		fat_goon_from_back_walk(object);
+	case FAT_GOON_FROM_FRONT_WALK:
+		fat_goon_from_front_walk(object);
 		return;
-	case FAT_GOON_FROM_BACK_WAIT:
-		fat_goon_from_back_wait(object);
+	case FAT_GOON_FROM_FRONT_WAIT:
+		fat_goon_from_front_wait(object);
 		return;
 	}
 }
 
-/* Puts the fat goon at the back of the stage, at the x its spawn's state picks, walking down. */
-void fat_goon_from_back_place(struct object *object)
+/* Puts the fat goon toward the front, at the x its spawn's state picks, walking back into the stage. */
+void fat_goon_from_front_place(struct object *object)
 {
 	object->flags = OBJECT_SHOWN;
-	object->x = fat_goon_from_back_xs[object->parameter];
+	object->x = fat_goon_from_front_xs[object->parameter];
 	object->y = 64;
 	object->y_speed = PIXELS(1);
 	object->action_step++;
 }
 
-/* Walks down until there is floor under it, facing its target every 8 frames. */
-void fat_goon_from_back_walk(struct object *object)
+/* Walks back into the stage until there is floor under it, facing its target every 8 frames. */
+void fat_goon_from_front_walk(struct object *object)
 {
 	uint8_t cell = floor_at_offset(object, 0);
 
 	if (!(cell & 0x80))
 	{
 		object->next_floor_cell = cell;
-		LOW_BYTE(object->floor_z) = (cell & 0xF) << 3;
+		object->floor_z = FLOOR_HEIGHT(cell);
 		object->parameter = 0;
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->timer = 32;
@@ -926,7 +922,7 @@ void fat_goon_from_back_walk(struct object *object)
 }
 
 /* Waits 32 frames on the floor facing its target, then lets the fat goon fight. */
-void fat_goon_from_back_wait(struct object *object)
+void fat_goon_from_front_wait(struct object *object)
 {
 	if (--object->timer != 0)
 	{
@@ -936,7 +932,7 @@ void fat_goon_from_back_wait(struct object *object)
 	object->state++;
 }
 
-/* Sets up the fat goon that carries an obstacle, walking for as many steps as its spawn's state says. */
+/* Sets up the fat goon that carries an obstacle, its spawn's state kept to give to the obstacle. */
 void fat_goon_thrower_start(struct object *object)
 {
 	object->fat_goon_thrower.carry_time = object->parameter;
@@ -950,7 +946,7 @@ void fat_goon_thrower_start(struct object *object)
 /* Runs the thrower's steps by its substep, stopping where the floor ahead changes. */
 void fat_goon_thrower_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case FAT_GOON_THROWER_PICK_UP:
 		fat_goon_thrower_pick_up(object);
@@ -962,7 +958,7 @@ void fat_goon_thrower_steps(struct object *object)
 		fat_goon_thrower_throw(object);
 		break;
 	case FAT_GOON_THROWER_END:
-		fat_goon_thrower_end(object);
+		enemy_end_action_with_time(object);
 		break;
 	}
 	if (floor_ahead(object) != object->fat_goon_thrower.start_cell)
@@ -977,12 +973,10 @@ void fat_goon_thrower_steps(struct object *object)
 void fat_goon_thrower_pick_up(struct object *object)
 {
 	object->timer = 64;
-	uint8_t x_speed_high;
 	if (object->target_direction < TURN / 4 || object->target_direction >= (TURN * 3) / 4)
-		x_speed_high = 2;
+		object->x_speed = PIXELS(2);
 	else
-		x_speed_high = -1;
-	object->x_speed = x_speed_high << 8;
+		object->x_speed = -PIXELS(1);
 	struct object *carried = spawn_child_object(object, fat_goon_thrower_pick_up_child);
 	if (carried == NULL)
 	{
@@ -990,14 +984,14 @@ void fat_goon_thrower_pick_up(struct object *object)
 		object->timer = 0;
 		return;
 	}
-	set_fat_goon_thrower_carried_object(object, carried);
+	object->fat_goon_thrower.carried_object = carried;
 	carried->parameter = object->fat_goon_thrower.carry_time;
 	carried->carried = true;
 	object->fat_goon_thrower.carry_time = 8;
 	object->action_step++;
 }
 
-/* Stops the fat goon for the 16 frames before it throws. */
+/* Stops the fat goon and starts its throw. */
 static void fat_goon_get_ready_to_throw(struct object *object)
 {
 	object->animation = ANIMATION_RESTART | 39;
@@ -1011,7 +1005,7 @@ static void fat_goon_get_ready_to_throw(struct object *object)
    near. */
 void fat_goon_thrower_carry(struct object *object)
 {
-	struct object *carried = fat_goon_thrower_carried_object_of(object);
+	struct object *carried = object->fat_goon_thrower.carried_object;
 
 	carried->carried = true;
 	if (carried->state & 0x80)
@@ -1036,7 +1030,7 @@ void fat_goon_thrower_carry(struct object *object)
 		if (object->target_direction & 0x80)
 			object->y_speed = -object->y_speed;
 	}
-	carried = fat_goon_thrower_carried_object_of(object);
+	carried = object->fat_goon_thrower.carried_object;
 	carried->animation_flags |= ANIMATION_DRAW_NOW;
 	carried->x = object->x;
 	carried->y = object->y;
@@ -1056,7 +1050,7 @@ void fat_goon_thrower_throw(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
-	struct object *carried = fat_goon_thrower_carried_object_of(object);
+	struct object *carried = object->fat_goon_thrower.carried_object;
 	carried->state = 2;
 	carried->x_speed = PIXELS(7) / 2;
 	carried->z_speed = PIXELS(1);
@@ -1064,12 +1058,6 @@ void fat_goon_thrower_throw(struct object *object)
 		carried->x_speed = -carried->x_speed;
 	object->timer = 32;
 	object->action_step++;
-}
-
-/* After the throw, waits 32 frames and lets the fat goon fight. */
-void fat_goon_thrower_end(struct object *object)
-{
-	enemy_end_action_with_time(object);
 }
 
 /* Waits until the fat goon is over the ground floor, then takes its priority and height. */
@@ -1113,7 +1101,7 @@ void fat_goon_delayed_start(struct object *object)
 /* Runs the delayed fat goon's steps by its substep. */
 void fat_goon_delayed_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case FAT_GOON_DELAYED_APPEAR:
 		fat_goon_delayed_appear(object);
@@ -1137,7 +1125,8 @@ void fat_goon_delayed_appear(struct object *object)
 	object->action_step++;
 }
 
-/* Sets up the fat goon coming down from far away, small and high, with the balloon it will let go of. */
+/* Sets up the fat goon coming down from the front, high and four times its size, with the balloon it
+   will let go of. */
 void fat_goon_descent_start(struct object *object)
 {
 	fat_goon_setup(object);
@@ -1149,7 +1138,7 @@ void fat_goon_descent_start(struct object *object)
 		object->state = ENEMY_THINK;
 		return;
 	}
-	set_fat_goon_carried_object(object, child);
+	object->fat_goon.carried_object = child;
 	object->animation = ANIMATION_RESTART | 47;
 	object->timer = 104;
 	const struct descent_start *descent_start = &fat_goon_descent_starts[object->parameter];
@@ -1169,7 +1158,7 @@ void fat_goon_descent_start(struct object *object)
 /* Runs the descending fat goon's steps by its substep, facing its target. */
 void fat_goon_descent_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case FAT_GOON_DESCENT_FALL:
 		fat_goon_descent_fall(object);
@@ -1181,13 +1170,14 @@ void fat_goon_descent_steps(struct object *object)
 	enemy_face_target(object);
 }
 
-/* Grows the fat goon as it comes nearer, and after its time lets the balloon go. */
+/* Shrinks the fat goon to its size as it goes back into the stage, and after its time lets the balloon
+   go. */
 void fat_goon_descent_fall(struct object *object)
 {
 	uint8_t cell = floor_at_offset(object, 0);
 
 	if (!(cell & 0x80))
-		LOW_BYTE(object->floor_z) = (cell & 0xF) << 3;
+		object->floor_z = FLOOR_HEIGHT(cell);
 	uint8_t bigger_zoom = object->zoom_x + 1;
 	if (bigger_zoom <= NORMAL_SIZE)
 	{
@@ -1198,7 +1188,7 @@ void fat_goon_descent_fall(struct object *object)
 	if (--object->timer == 0)
 	{
 		object->y_speed = 0;
-		fat_goon_carried_object_of(object)->state = DESCENT_BALLOON_RELEASE;
+		object->fat_goon.carried_object->state = DESCENT_BALLOON_RELEASE;
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 		object->animation = ANIMATION_RESTART | 40;
 		object->action_step++;
@@ -1230,13 +1220,13 @@ void fat_goon_jump_in_start(struct object *object)
 /* Runs the steps of the fat goon jumping in, by its substep. */
 void fat_goon_jump_in_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case FAT_GOON_JUMP_IN_JUMP:
 		fat_goon_jump_in_jump(object);
 		return;
 	case FAT_GOON_JUMP_IN_LAND:
-		fat_goon_jump_in_land(object);
+		goon_jump_in_land(object);
 		return;
 	}
 }
@@ -1246,23 +1236,15 @@ void fat_goon_jump_in_jump(struct object *object)
 {
 	uint8_t cell = floor_ahead_x(object);
 
-	ram.priority_bits = cell;
 	object->floor_cell = cell;
 	if (cell & 0x80)
 	{
-		object->z_speed = ram.cemetery_scroll_speed;
+		object->z_speed = game.cemetery_scroll_speed;
 		return;
 	}
-	LOW_BYTE(object->floor_z) = (cell & 0xF) << 3;
-	ram.priority_bits &= OBJECT_PRIORITY;
+	object->floor_z = FLOOR_HEIGHT(cell);
 	object->attributes &= OBJECT_OWN_COLOUR | OBJECT_FACES_LEFT;
-	goon_ride_until_floor(object);
-}
-
-/* Lands, then finds the nearest player and fights. */
-void fat_goon_jump_in_land(struct object *object)
-{
-	goon_jump_in_land(object);
+	goon_start_leap(object);
 }
 
 /* Sets up the fat goon under the cemetery's floor, at the x its spawn's state picks. */
@@ -1279,25 +1261,13 @@ void fat_goon_from_below_start(struct object *object)
 /* Runs the steps of the fat goon coming up from below, by its substep. */
 void fat_goon_from_below_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case FAT_GOON_FROM_BELOW_RISE:
-		fat_goon_from_below_rise(object);
+		goon_from_below_leap(object);
 		return;
 	case FAT_GOON_FROM_BELOW_LAND:
-		fat_goon_from_below_land(object);
+		goon_jump_in_land(object);
 		return;
 	}
-}
-
-/* Rises until out of the floor, then jumps out forward. */
-void fat_goon_from_below_rise(struct object *object)
-{
-	goon_from_below_leap(object);
-}
-
-/* Lands, then finds the nearest player and fights. */
-void fat_goon_from_below_land(struct object *object)
-{
-	goon_jump_in_land(object);
 }

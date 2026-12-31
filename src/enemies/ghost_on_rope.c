@@ -1,9 +1,9 @@
 /**
  *    Name:        enemies/ghost_on_rope.c
- *    Description: stage 3's kind 9A object that hangs above and drops on the players
+ *    Description: stage 3's ghost on a rope, which hangs above and drops on the players
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,7 @@
    climbs back up; when hit it falls. */
 void ghost_on_rope_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GHOST_ON_ROPE_SETUP:
 		ghost_on_rope_setup(object);
@@ -35,21 +35,21 @@ void ghost_on_rope_update(struct object *object, uint8_t state)
 	case GHOST_ON_ROPE_CLIMB:
 		ghost_on_rope_climb(object);
 		break;
-	case OBJECT_BEATEN & 0x7F:
+	case OBJECT_BEATEN:
 		ghost_on_rope_fall(object);
 		break;
-	case OBJECT_HURT & 0x7F:
+	case OBJECT_HURT:
 		ghost_on_rope_hurt(object);
 		break;
 	}
-	object_take_special_hit(object);
+	object_take_flinching_hit(object);
 	enemy_remove_off_screen(object);
 }
 
-/* The hit on the ghost on a rope, by its action_step: it shakes, then falls. */
+/* The hit on the ghost on a rope, by its action_step: it flashes, then falls. */
 void ghost_on_rope_hurt(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case GHOST_ON_ROPE_HURT_START:
 		ghost_on_rope_hurt_start(object);
@@ -58,7 +58,6 @@ void ghost_on_rope_hurt(struct object *object)
 		ghost_on_rope_hurt_flash(object);
 		return;
 	}
-	unreachable();
 }
 
 /* Stops the hit object with the hit sound and a short wait. */
@@ -71,7 +70,7 @@ void ghost_on_rope_hurt_start(struct object *object)
 	queue_sound(SOUND_HIT);
 }
 
-/* Flashes the hit object for 8 frames, then lets it fall (step FE). */
+/* Flashes the hit object for 8 frames, then lets it fall (OBJECT_BEATEN). */
 void ghost_on_rope_hurt_flash(struct object *object)
 {
 	if (--object->timer != 0)
@@ -85,8 +84,8 @@ void ghost_on_rope_hurt_flash(struct object *object)
 	object->animation_flags = ANIMATION_DRAW_NOW;
 }
 
-/* Pulls the beaten object down; when it lands, with a thud, it is knocked out like a beaten enemy (stars
-   and the knocked-down animation), left one vitality point. */
+/* Pulls the beaten object down; when it lands, with a sound, it turns into a plain goon lying knocked
+   out (stars and the knocked-down animation), left one vitality point, which then gets up and fights. */
 void ghost_on_rope_fall(struct object *object)
 {
 	if (!apply_gravity(object))
@@ -99,7 +98,7 @@ void ghost_on_rope_fall(struct object *object)
 	struct object *nearest_player = enemy_target_nearest_player(object);
 	queue_sound(SOUND_BURST);
 	enemy_look_at_target(object, nearest_player);
-	spawn_fireman_goon_effect(object);
+	spawn_beaten_enemy_effect(object);
 	enemy_hurt_become_goon(object);
 	object->vitality = 1;
 }
@@ -119,12 +118,12 @@ void ghost_on_rope_setup(struct object *object)
 	object->ghost_on_rope.drop_x_offset = start->x_offset;
 	object->ghost_on_rope.drop_unused = start->unused;
 	object->parameter = start->mode;
-	object->ghost_on_rope.stage_x = object->x + ram.camera_x;
+	object->ghost_on_rope.stage_x = object->x + game.camera_x;
 	object->state++;
 }
 
-/* In mode 0 starts watching for players; in mode 1 lets it fall (step FE) once it comes onto the
-   screen's left part. */
+/* With a parameter of 0 starts watching for players; otherwise lets it fall, beaten, once it comes onto
+   the screen's left part. */
 void ghost_on_rope_wait_mode(struct object *object)
 {
 	if (object->parameter == 0)
@@ -136,18 +135,18 @@ void ghost_on_rope_wait_mode(struct object *object)
 		object->state = OBJECT_BEATEN;
 }
 
-/* Every 4 frames looks for the nearest player; within 64 pixels across and in depth, drops toward him
-   from its place, with a sound. */
+/* Every 4 frames looks for the nearest player; within 64 pixels across and in depth, drops from its
+   place, moved by its x offset to one side and the next time to the other, with a sound, facing him. */
 void ghost_on_rope_watch(struct object *object)
 {
-	if (ram.frame_count & 3)
+	if (game.frame_count & 3)
 		return;
 	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	if (object->target_dx >= 64 || object->target_dy >= 64)
 		return;
 	object->animation_flags = ANIMATION_DRAW_NOW;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
-	object->x = object->ghost_on_rope.stage_x - ram.camera_x + object->ghost_on_rope.drop_x_offset;
+	object->x = object->ghost_on_rope.stage_x - game.camera_x + object->ghost_on_rope.drop_x_offset;
 	object->ghost_on_rope.drop_x_offset = -object->ghost_on_rope.drop_x_offset;
 	object->z_speed = -PIXELS(2);
 	queue_sound(SOUND_GHOST_DROPS);
@@ -159,12 +158,12 @@ void ghost_on_rope_watch(struct object *object)
    box, facing the player. */
 void ghost_on_rope_drop(struct object *object)
 {
-	if (object->z >= 16u)
+	if (object->z < 0 || object->z >= 16)
 		return;
-	object->timer = (ram.random_number & 0x1F) + 8;
+	object->timer = (random_byte() & 0x1F) + 8;
 	object->z_speed = 0;
 	object->animation = ANIMATION_RESTART;
-	set_hit_box(object, ghost_on_rope_drop_box);
+	take_hit_box(object, ghost_on_rope_drop_box);
 	object->state++;
 	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	enemy_face_target(object);
@@ -175,7 +174,7 @@ void ghost_on_rope_hang(struct object *object)
 {
 	if (--object->timer != 0)
 		return;
-	set_hit_box(object, ghost_on_rope_body_box);
+	take_hit_box(object, ghost_on_rope_body_box);
 	object->animation = ANIMATION_RESTART | 1;
 	object->x_speed = 0;
 	object->z_speed = PIXELS(2);
@@ -185,7 +184,7 @@ void ghost_on_rope_hang(struct object *object)
 /* Stops it at the top and makes it watch for players again. */
 void ghost_on_rope_climb(struct object *object)
 {
-	if (object->z >= 128u)
+	if (object->z < 0 || object->z >= 128)
 	{
 		object->z_speed = 0;
 		object->state = GHOST_ON_ROPE_WATCH;

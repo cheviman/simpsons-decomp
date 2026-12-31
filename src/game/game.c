@@ -3,7 +3,7 @@
  *    Description: the game mode's frame and its first phase
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -16,11 +16,10 @@
 void game_mode_frame(void)
 {
 	next_random();
-	ram.gauges_shown = true;
-	ram.window_bank = GAUGES_DATA;
+	game.gauges_shown = true;
 	gauges_count_delays();
 	count_players_in_game();
-	switch (ram.mode_phase & 0x7F)
+	switch (game.mode_phase)
 	{
 	case GAME_START_PHASE:
 		game_start_phase();
@@ -39,14 +38,14 @@ void game_mode_frame(void)
 		break;
 	}
 	award_enemy_points();
-	ram.in_attract = false;
+	game.in_attract = false;
 }
 
 /* The game's first phase, by game_step: the screen cleared, then the palettes */
 void game_start_phase(void)
 {
-	ram.gauges_shown = false;
-	switch (ram.game_step & 0x7F)
+	game.gauges_shown = false;
+	switch (game.game_step)
 	{
 	case GAME_START_CLEAR:
 		game_start_clear();
@@ -60,38 +59,36 @@ void game_start_phase(void)
 /* Clears the sprites, the scores and the sound and queues the tile layers' clear as a game starts */
 void game_start_clear(void)
 {
-	if (ram.layer_clear_pending)
+	if (game.layer_clear_pending)
 		return;
 	scroll_layer_a_by_lines(false);
 	queue_job(0, 0);
 	clear_sprites();
 	reset_for_game();
 	queue_sound_always(SOUND_STOP);
-	ram.game_step++;
+	game.game_step++;
 }
 
 /* Once the layers are clear, sets the background colour and the palettes and moves the game on to its
    steps, from the portraits */
 void game_start_palettes(void)
 {
-	if (ram.layer_clear_pending)
+	if (game.layer_clear_pending)
 		return;
-	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	palette_request(0);
-	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0xF << 8);
-	ram.mode_phase++;
-	ram.game_step = STEP_PORTRAITS;
-	ram.step_phase = 0;
-	ram.step_subphase = 0;
-	ram.step_countdown = 0;
+	request_background_colour(0);
+	request_palette_sets(0xF, 0);
+	game.mode_phase++;
+	game.game_step = STEP_PORTRAITS;
+	game.step_phase = 0;
+	game.step_subphase = 0;
+	game.step_countdown = 0;
 }
 
 /* Runs the game's step, by game_step: the portraits, the stories, the stages, the bonus stages and the
    ending */
 void game_run_step(void)
 {
-	switch (ram.game_step & 0x7F)
+	switch (game.game_step)
 	{
 	case STEP_PORTRAITS:
 		step_portraits();
@@ -151,46 +148,49 @@ void game_run_step(void)
 /* Puts the steps of the game's mode back to the first. */
 void game_mode_start_over(void)
 {
-	ram.mode_phase = 0;
-	ram.game_step = 0;
-	ram.step_phase = 0;
-	ram.step_subphase = 0;
-	ram.step_countdown = 0;
+	game.mode_phase = 0;
+	game.game_step = 0;
+	game.step_phase = 0;
+	game.step_subphase = 0;
+	game.step_countdown = 0;
 }
 
 /* The game's end: back to the attract, or a new game from the first story for the players who joined
    meanwhile */
 void end_game(void)
 {
-	ram.mode_step = ATTRACT_OPENING_SCENE;
+	game.mode_step = ATTRACT_OPENING_SCENE;
 	game_mode_start_over();
-	ram.players_going_on = 0;
-	struct byte_variable *status = BYTE_VARIABLE(ADDRESS(&ram.marge_play_status));
-	struct player_values *values = PLAYER_VALUES_NUMBER(0);
+	uint8_t players_going_on = 0;
+	uint8_t *status = game.play_statuses;
+	struct player_values *values = &game.player_variables[0];
 	for (uint8_t players_left = 4; players_left != 0; players_left--)
 	{
-		if (status->value == PLAY_STATUS_PLAYING)
+		if (*status == PLAY_STATUS_PLAYING)
 		{
 			values->kept_life = 40;
-			ram.players_going_on++;
+			players_going_on++;
 		}
-		status = AFTER(status, 1);
-		values = AFTER(values, 1);
+		status = status + 1;
+		values = values + 1;
 	}
-	if (ram.players_going_on != 0)
+	if (players_going_on != 0)
 	{
 		reset_for_game();
-		ram.palette_request_kind = PALETTE_REQUEST_SETS;
-		palette_request(0xF00);
-		ram.game_mode = MODE_GAME;
-		ram.mode_phase = GAME_RUN_STEP;
-		ram.game_step = 1;
+		request_palette_sets(0xF, 0);
+		game.game_mode = MODE_GAME;
+		game.mode_phase = GAME_RUN_STEP;
+		game.game_step = 1;
 		return;
 	}
 	reset_for_play();
-	ram.game_mode = MODE_ATTRACT;
-	ram.marge_state = 0;
-	ram.homer_state = 0;
-	ram.bart_state = 0;
-	ram.lisa_state = 0;
+	game.game_mode = MODE_ATTRACT;
+	/* (what a skipped bonus left of its time: the original has the attract's waits in those two bytes) */
+	game.page_wait = game.scene_timer >> 8;
+	game.step_wait = game.scene_timer;
+	game.scene_timer = 0;
+	game.player_variables[0].state = 0;
+	game.player_variables[1].state = 0;
+	game.player_variables[2].state = 0;
+	game.player_variables[3].state = 0;
 }

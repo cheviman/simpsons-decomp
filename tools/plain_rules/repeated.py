@@ -44,8 +44,8 @@ NEW = {
     "direction_by_x_distance": {
         "in": ("direction_to", "direction_to_beside"),
         "names": {"x_difference": "x_distance", "y_difference": "y_distance"},
-        "comment": "The direction from the object to a point as deep as the other one and so many pixels away in x, in 256ths of "
-                   "a turn (0 is +x, 40 +y), from the arctangent of the shorter distance over the longer."},
+        "comment": "The direction from the object to a point as deep as the other one and so many pixels away in x, "
+                   "in 256ths of a turn (0 is +x, 64 +y), from the arctangent of the shorter distance over the longer."},
     "enemy_start_fighting": {
         "in": ("grabbing_zombie_setup", "lumberjack_setup", "gorilla_setup", "ninja_setup_common", "one_eared_rabbit_start"),
         "comment": "An enemy without a way of coming in of its own is ready to fight from the start. True if it is so."},
@@ -70,9 +70,9 @@ NEW = {
         "in": ("player_pick_up_item", "player_pick_up_weapon", "player_eat_food"),
         "comment": "The player bends down to pick something up, unless teamed with another one; the thing is taken and can not "
                    "be hit any more."},
-    "player_stop_held_and_move": {
+    "player_stop_held": {
         "in": ("player_pick_up_item", "player_pick_up_weapon", "player_eat_food"), "with": "held",
-        "comment": "What the player holds stays still in the hands, and the player moves as far as the walls let."},
+        "comment": "What the player holds stays still in the hands: its speeds are cleared."},
     "attract_run_scene": {
         "in": ("attract", "attract"), "most": 21,
         "comment": "Runs the scene the attract is at; a coin put in skips to the title it has for coins."},
@@ -89,8 +89,8 @@ NEW = {
         "comment": "While something is carried it has the priority of the one who carries it. True if it is so."},
     "thrown_object_take_floor": {
         "in": ("throwable_follow_floor", "carried_obstacle_check_floor", "robot_scrap_keep_on_floor"), "most": 6,
-        "comment": "Takes the height of the floor a thrown object is over and whether it is in the air. Gives the floor cell "
-                   "ahead of it."},
+        "comment": "Marks whether a thrown object is in the air over its floor and keeps the floor cell ahead of it; "
+                   "true when that cell is the one under it."},
     "thrown_object_over_next_floor": {
         "in": ("throwable_follow_floor", "carried_obstacle_check_floor", "robot_scrap_keep_on_floor"), "with": "height_ahead",
         "comment": "A thrown object that is higher than the floor ahead takes that floor's priority. True if it is so."},
@@ -122,8 +122,8 @@ NEW = {
         "comment": "Walks at the player to grab it; goes back to choosing when the player is down or its time is up."},
     "knight_waits_to_jump_in": {
         "in": ("knight_jump_in", "knight_jump_in_straight", "knight_leap_in"),
-        "comment": "Counts the knight's wait down; when it is over the knight appears in front, big, with a sound. True while it "
-                   "waits."},
+        "comment": "Counts the knight's wait down; when it is over the knight appears far back, small, with a sound. "
+                   "True while it waits."},
     "knight_fall_to_fight": {
         "in": ("knight_jump_land", "knight_leap_land"),
         "comment": "Pulls the knight down until it lands with a sound, then lets it be hit and fight."},
@@ -132,7 +132,7 @@ NEW = {
         "comment": "Stops the ball and turns it into sparks with a sound."},
     "stage_boss_next_x": {
         "in": ("wrestler_keep_in_area", "stage_7_boss_keep_in_x", "krusty_balloon_keep_in_arena_x"),
-        "comment": "Where the boss's x speed takes it next, on the screen and in the stage. Gives its x in the stage."},
+        "comment": "Gives the x in the stage the boss's x speed takes it to next."},
     "show_placement": {
         "in": ("ending_put_placement", "title_card_put_picture"),
         "comment": "Shows an object as its placement says: what it is, its animation and its place on the screen. Gives the "
@@ -149,8 +149,7 @@ NEW = {
         "comment": "Starts in a palette job the effect that was asked for: its colours a step, its delay and its first step."},
     "stage_boss_take_blow": {
         "in": ("stage_boss_check_hit", "stage_8_boss_take_hit"), "with": "blow_landed", "most": 7,
-        "comment": "A blow lands on the boss: it hits nothing meanwhile, and a player who gave the blow has it noted. Gives who "
-                   "struck."},
+        "comment": "A blow lands on the boss: it hits nothing meanwhile, and a player who gave the blow has it noted."},
     "player_turn_credits_into_lives": {
         "in": ("player_join", "player_playing"),
         "comment": "Turns all the credits of the player's coin slot into lives, up to 255."},
@@ -164,7 +163,7 @@ NEW = {
         "in": ("scene_clear", "stage_7_end_set_up", "stage_8_end_set_up"),
         "comment": "The end of a scene's setup: the scroll at its start, no objects and no sprites."},
     "goon_face_target_now_and_then": {
-        "in": ("goon_from_back_reach_floor", "goon_from_back_wait", "fat_goon_from_back_walk"),
+        "in": ("goon_from_front_reach_floor", "goon_from_front_wait", "fat_goon_from_front_walk"),
         "comment": "Turns to its target every 8 frames."},
     "dreamland_boss_stop_to_change": {
         "in": ("dreamland_boss_second_change_start", "dreamland_boss_third_change_land", "dreamland_boss_last_change_start"),
@@ -205,8 +204,8 @@ NEW = {
     "story_1_run_off": {
         "in": ("story_1_smithers_run_off", "story_1_goon_run_off"),
         "comment": "Turns the way it runs by 2 a frame; when the curve ends it runs straight right. True then."},
-    "goon_show_at_back": {
-        "in": ("goon_from_back_set_up", "fat_goon_from_back_start"),
+    "goon_show_at_front": {
+        "in": ("goon_from_front_set_up", "fat_goon_from_front_start"),
         "comment": "Shows a goon behind the layers' front, not to be hit yet, facing its nearest player."},
     "goon_run_over_cemetery": {
         "in": ("goon_jump_in_run", "fat_goon_jump_in_start"),
@@ -230,8 +229,8 @@ NEW = {
                    "shakes."},
     "enemy_react_to_heavy_hit": {
         "in": ("enemy_check_hit", "enemy_take_special_hit_or_fall"),
-        "comment": "Starts the reaction a hit of kind 11 to 14 calls for: a flinch or a fall, sent flying, or knocked down. "
-                   "True for one of these hits."},
+        "comment": "Starts the reaction a hit calls for by its kind: a flinch or a fall, sent flying, or knocked "
+                   "down. True for a hit of one of these kinds."},
     "clear_so_many_objects": {
         "in": ("clear_enemy_objects", "clear_list_1_objects"), "takes": ["count"], "most": 8, "names": {"object_place": "object"},
         "comment": "Clears so many objects in a row, all but the ones lending their sprites, keeping their sprite slots."},
@@ -249,7 +248,8 @@ NEW = {
         "comment": "Finds one of the map blocks (18 bytes each) of the scene's area, its bank switched in."},
     "enemy_thrown_by_hit": {
         "in": ("enemy_knocked_forward_start", "enemy_knocked_back_start"),
-        "comment": "The hit throws the enemy along the way it faces, and up when it is near its floor."},
+        "comment": "The hit throws the enemy by its x speed taken along the way it faces (backward for a negative "
+                   "one), and up when it is under 32 pixels above its floor."},
     "balloon_stop_blowing": {
         "in": ("bonus_1_blow_until_done", "bonus_1_top_up_balloons"),
         "comment": "Stops the one who blows a balloon up, and the balloon's middle, at rest."},
@@ -260,7 +260,7 @@ NEW = {
         "in": ("goon_rush_in_run", "goon_descent_land", "fat_goon_walk_in_end", "fat_goon_descent_land"),
         "comment": "Takes its nearest player for its target, walks at it and goes to choosing."},
     "goon_take_floor": {
-        "in": ("goon_reach_floor_level", "goon_walk_up_reach_floor", "fat_goon_reach_any_floor", "fat_goon_reach_ground"),
+        "in": ("goon_reach_floor_level", "goon_walk_forward_reach_floor", "fat_goon_reach_any_floor", "fat_goon_reach_ground"),
         "comment": "Takes the cell, the priority and the height of the floor it has reached and goes on."},
     "donut_roll_in": {
         "in": ("donut_drop_down", "donut_walk_in"),
@@ -272,7 +272,8 @@ NEW = {
                    "it flashes."},
     "player_fly_to_edge": {
         "in": ("player_knocked_flying", "player_knocked_up"),
-        "comment": "A knocked player falls through the air, and crashes into the screen's edge on reaching it."},
+        "comment": "A knocked player falls through the air; one with no life left crashes into the screen's edge on "
+                   "reaching it."},
     "player_wait_on_the_floor": {
         "in": ("player_knocked_down", "player_lying_down"),
         "comment": "Waits for the animation of a player on the floor to end; one with no life left dies then. True unless the "
@@ -282,7 +283,7 @@ NEW = {
         "comment": "Takes a scripted object's speeds and accelerations away."},
     "hurry_up_fly_to_player": {
         "in": ("hurry_up_go_to_player", "hurry_up_go_to_player"),
-        "comment": "Flies at its player, whose height counts as depth, and follows the scroll."},
+        "comment": "Flies at its player, whose height counts as depth, and vanishes if the camera has moved."},
     "boss_shade_lower": {
         "in": ("boss_shade_by_vitality", "boss_shade_by_vitality"), "with": "PALETTE_REQUEST_SHADE",
         "comment": "Turns the boss's colours to the new level if it is lower than the one they have."},
@@ -315,7 +316,7 @@ NEW = {
                    "player."},
     "fat_goon_get_ready_to_throw": {
         "in": ("fat_goon_thrower_carry", "fat_goon_thrower_carry"),
-        "comment": "Stops the fat goon for the 16 frames before it throws."},
+        "comment": "Stops the fat goon and starts its throw."},
     "fat_goon_wind_up": {
         "in": ("fat_goon_walk_up_to_target", "fat_goon_strike_wind_up"),
         "comment": "Winds up for a time by the players in the game, or strikes at once if the target is in the air."},
@@ -327,13 +328,13 @@ NEW = {
         "comment": "Pops an item up with its sound."},
     "clown_on_ball_put_out_hit_box": {
         "in": ("clown_on_ball_strike", "clown_on_ball_jump_fall"),
-        "comment": "The strike's hit box from the animation's mark on, the body's until then."},
+        "comment": "The strike's hit box while the animation is on a marked frame, the body's otherwise."},
     "bluebird_start_jump": {
         "in": ("bluebird_sit_for_time", "bluebird_sit_for_time"),
         "comment": "Starts the bluebird's jump."},
     "show_coming_down": {
-        "in": ("knight_shrink", "flying_saxophone_descend"),
-        "comment": "Shows an enemy that comes down from the front at its zoom, or plain once it is back to its size."},
+        "in": ("knight_grow", "flying_saxophone_descend"),
+        "comment": "Shows an enemy that comes in from the back at its zoom, or plain once it reaches its size."},
     "flying_saxophone_wait_to_throw": {
         "in": ("flying_saxophone_volley", "flying_saxophone_single_throw"), "with": "flying_saxophone_bob",
         "comment": "Flies on until it is time for the next shot. True until then."},
@@ -351,7 +352,7 @@ NEW = {
         "comment": "Knocks the boss away through the air."},
     "attract_draw_scene_layers": {
         "in": ("attract_homer_scene_start", "attract_marge_scene_start"), "least": 4, "most": 4,
-        "comment": "Draws a scene's first area on layer A and its second on layer B."},
+        "comment": "Draws the area set on layer A and the scene's first area on layer B, leaving the second area set."},
     "palette_effect_step": {
         "in": ("palette_job_effect", "palette_job_effect"),
         "comment": "Runs a step of a palette effect, forward or backward."},
@@ -367,8 +368,9 @@ NEW = {
                    "start of that script."},
     "thrown_object_stays_on_floor": {
         "in": ("throwable_follow_floor", "robot_scrap_keep_on_floor"), "with": "floor_at_offset",
-        "comment": "Keeps a thrown object on the floor under it, or with who carries it. False when it goes off its floor, where "
-                   "it stops."},
+        "comment": "Keeps a thrown object on the floor under it, or with who carries it. False, with its x speed "
+                   "stopped, where there is no floor under or ahead of it or the floor ahead is another cell that is "
+                   "not below it."},
     "sprite_zoom_offset": {
         "in": ("write_object_sprites", "write_object_sprites"), "most": 9, "with": "ram.zoom_offset_negative--",
         "comment": "Scales a sprite's offset by its object's zoom."},
@@ -381,14 +383,14 @@ NEW = {
     "name_entry_print_score_digit": {
         "in": ("name_entry_set_up", "name_entry_set_up", "name_entry_set_up"), "most": 5, "with": "name_entry_print_tall_letter",
         "comment": "Prints a digit of a score, a 0 before the first other digit as a blank. Gives where the next sprite goes."},
-    "goon_ride_until_floor": {
+    "goon_start_leap": {
         "in": ("goon_jump_in_leap", "fat_goon_jump_in_jump"),
-        "comment": "Rides the cemetery's ground until there is floor ahead, then takes its height. True while it rides."},
+        "comment": "Leaps up at 4 pixels a frame with the jump animation and goes on to its next step."},
     "player_stop_on_floor": {
         "in": ("player_attack_land", "player_jump_kick"),
         "comment": "Puts a player that comes down on its floor, stopped."},
     "enemy_strike_after_wait": {
-        "in": ("goon_wait_then_strike_swing", "goon_wait_then_strike_2_swing", "shovel_goon_close_swing", "shovel_goon_swing",
+        "in": ("goon_wait_then_strike_swing", "goon_wait_then_other_strike_swing", "shovel_goon_close_swing", "shovel_goon_swing",
                "fat_goon_reach_strike_swing", "ninja_crouch_strike_start"), "takes": ["animation"],
         "comment": "When its wait is over, strikes with an animation, facing its target."},
     "police_car_place_part": {
@@ -456,7 +458,7 @@ NEW = {
         "in": ("dreamland_boss_chase_rest", "dreamland_boss_charge_wind_up"), "takes": ["animation"],
         "comment": "Stops the boss with an animation for 64 frames."},
     "kid_in_sunglasses_go": {
-        "in": ("kid_in_sunglasses_run_in", "kid_in_sunglasses_walk_down"), "takes": ["speed", "frames"],
+        "in": ("kid_in_sunglasses_run_in", "kid_in_sunglasses_walk_back_right"), "takes": ["speed", "frames"],
         "comment": "Goes right at so much for so many frames."},
     "story_put_balloon": {
         "in": ("story_actor_player_speaks", "story_actor_player_speaks"), "takes": ["parameter"],
@@ -488,7 +490,7 @@ NEW = {
         "comment": "Takes the players' hits and, outside stage 1, hurts the enemies it runs into."},
     "enemy_end_action_with_time": {
         "in": ("goon_back_off_walk", "goon_jump_attack_run_end", "gorilla_back_off_end", "fat_goon_thrower_end",
-               "fat_goon_back_off_end", "fat_goon_body_slam_end", "one_eared_rabbit_step_back_end"),
+               "fat_goon_back_off_end", "fat_goon_body_slam_end", "one_eared_rabbit_step_forward_end"),
         "comment": "Ends the enemy's action when its time is up."},
     "player_get_free": {
         "in": ("player_struggle", "player_struggle"),
@@ -550,11 +552,11 @@ PARTS = {
         "comment": "A press of the player the actor is makes its count longer, by less each time."},
     "story_put_players_in": {
         "in": "story_actor_put_in", "part": ("ram.story_player_bits = ram.players_present;", "do"),
-        "comment": "Puts the players of the game in a scene, in the state the script says."},
+        "comment": "Puts the players of the game in a scene, each with the story script the actor's script says."},
     "player_stand_jump": {
         "in": "player_stand", "part": ("if (player->player.controls_pressed == BUTTONS_ATTACK_JUMP)", ""),
-        "comment": "The jump button of a player who stands: a jump, or with the attack button too an attack in the air, or what "
-                   "the weapon it carries does."},
+        "comment": "The jump button of a player who stands: a jump, or with the attack button too an attack in the "
+                   "air, or with a weapon in hand throwing it away."},
     "player_stand_attack": {
         "in": "player_stand", "part": ("player->x_speed = 0;\nplayer->player.attack_facing", ""),
         "comment": "The attack button of a player who stands: uses what it carries, takes hold of a heavy object it touches, "
@@ -569,7 +571,7 @@ PARTS = {
                    "team's direction and goes with its partner."},
     "player_stop_at_edges": {
         "in": "player_check_motion", "part": ("moved_y = (((uint16_t)player->y << 8)", "if (player->vitality == 0u)"),
-        "comment": "Stops the player before the back line and at the screen's edges."},
+        "comment": "Stops the player before the front line and at the screen's edges."},
     "player_take_team_offer": {
         "in": "player_take_touches", "part": ("if (hit > -0x7D)", ""),
         "comment": "Another player's offer of a team move: if it is for this one and neither is in a team, teams the two up with "
@@ -597,7 +599,7 @@ PARTS = {
     "stage_7_boss_start_charge": {
         "in": "stage_7_boss_approach",
         "part": ("object->x_speed = 0;\nobject->y_speed = 0;\nobject->stage_7_boss.walk_time = 0;", ""),
-        "comment": "Winds up to charge at the nearest player. Gives 1: it walks no more."},
+        "comment": "Starts a charge at the nearest player. Gives 1: it walks no more."},
     "wrestler_start_leap": {
         "in": "wrestler_approach", "part": ("object->state = WRESTLER_JUMP;", ""),
         "comment": "Leaps the way it faces. Gives 1: it walks no more."},
@@ -617,10 +619,10 @@ PARTS = {
     "bonus_1_take_press": {
         "in": "bonus_1_blow", "part": ("if ((bonus_player_presses_of(record)->value & 0x30u) == 0u)",
                                        "if ((bonus_player_presses_of(record)->value & 0x30u) == 0u)"),
-        "comment": "What a press does: the player blows and the balloon grows for 16 frames; without one, after them, it "
-                   "shrinks."},
+        "comment": "What a press does: the player blows and the balloon grows that frame and does not shrink for the "
+                   "next 16; after them, without a press, it shrinks."},
     "bonus_1_stretch": {
-        "in": "bonus_1_blow", "part": ("ram.balloon_growing = 0u;", "if (object->bonus_1.growth >= 0)"),
+        "in": "bonus_1_blow", "part": ("ram.balloon_shrinking = 0u;", "if (object->bonus_1.growth >= 0)"),
         "comment": "Stretches the balloon by its growth, or shrinks it: at random its height first or its width."},
     "clear_sprites_left_over": {
         "in": "write_object_sprites", "part": ("for (;;)", "for (;;)"),
@@ -658,8 +660,8 @@ PARTS = {
         "comment": "Shows a player's place: its sign hops in, and its box and text appear."},
     "spawn_set_up_object": {
         "in": "spawn_stage_objects", "part": ("spawned->type = record->kind;", "spawned->blocked = 0u;"),
-        "comment": "Sets a spawn's object up: its type, starting state, place (just off the right edge, or the left with bit 7 "
-                   "of the spawn's flags), height and floor."},
+        "comment": "Sets a spawn's object up: its type, parameter (the spawn's state), place (just off the right "
+                   "edge, or the left with bit 7 of the spawn's flags), height and floor."},
     "continue_shorten_countdowns": {
         "in": "continue_screen", "part": ("player_vars = PLAYER_VALUES_NUMBER(0);",
                                           "for (player_number = 0u;"),
@@ -707,7 +709,7 @@ PARTS = {
         "in": "move_objects", "part": ("ram.move_slots_left = 8u;\nsprite = sprites_of(object);\n"
                                        "while (sprite->flags != 0u)\n{\n\tsprite->x +=", "while"),
         "comment": "Moves all of an object's sprites to the side, the borrowed ones too."},
-    "shift_sprites_down": {
+    "shift_sprites_along_y": {
         "in": "move_objects", "part": ("ram.move_slots_left = 8u;\nsprite = sprites_of(object);\n"
                                        "while (sprite->flags != 0u)\n{\n\tsprite_step", "while"),
         "comment": "Moves all of an object's sprites up or down, the borrowed ones too; its shadow only with the floor."},

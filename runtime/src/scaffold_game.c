@@ -12,16 +12,18 @@
  *    The frame as kref makes it with frame timing (simpsons/frame.h): when the program waits for its next frame, the
  *    board's VBLANK ends (the frame is drawn) and begins (the board's events: the IRQ, the sprite DMA and its FIRQ), then
  *    the port's game_frame_done. The assets are in place of the ROM, the picture is the game's own screen's
- *    (simpsons/video.h), and the sound the game's own engine, which game_sound.c and scaffold_sound.c join here to the board's
+ *    (simpsons/video.h), and the sound the game's own, which game_sound.c and scaffold_sound.c join here to the board's
  *    sound ports.
  */
 #include "game/game.h"
 
 #include "game/assets.h"
 #include "game/data.h"
+#include "game/data_numbers.h"
 #include "game/native_sound.h"
 #include "game_sound.h"
 #include "scaffold_sound.h"
+#include "simpsons/data_places.h"
 #include "simpsons/frame.h"
 #include "simpsons/machine.h"
 #include "simpsons/program.h"
@@ -74,18 +76,29 @@ const char *game_load(const char *folder)
 {
 	/* (the programs' data and the samples as their pieces only, by the places they are known by: no image of the ROM) */
 	const game_assets_memory into[GAME_ASSETS_REGIONS] = {
-		{ NULL, NULL }, { NULL, NULL }, { game_tiles, NULL }, { game_sprites, NULL }, { NULL, NULL },
+		{ NULL, NULL }, { game_tiles, NULL }, { game_sprites, NULL }, { NULL, NULL },
 		{ game_eeprom, NULL } };
 	const char *problem = game_assets_load_into(folder, into);
 
-	return problem ? problem : native_sound_load();
+	if (problem)
+		return problem;
+	if (!data_places_load(DATA_PLACES_FILE))
+		return "the program's data by their places are not in " DATA_PLACES_FILE " (tools/extract_assets.py)";
+	return native_sound_load();
+}
+
+/* (the original's own program: its state has the original's numbers) */
+const char *data_numbers_load(const char *path)
+{
+	(void)path;
+	return NULL;
 }
 
 const char *game_reset(bool service, bool draw)
 {
 	simpsons_reset();
 	simpsons_board.frame_timing = true;
-	simpsons_board.program_at = game_assets_program_at;
+	simpsons_board.program_at = data_places_at;
 	if (service)
 		simpsons_board.controls.test &= (uint8_t)~CONTROL_TEST;
 	memcpy(&game_controls, &simpsons_board.controls, sizeof(game_controls));

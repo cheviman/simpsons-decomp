@@ -3,7 +3,7 @@
  *    Description: the stages' title cards
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -11,20 +11,19 @@
  */
 #include "game.h"
 
-/* A stage step's first substep: the title card of the scene's stage, or none for the stories' scenes,
-   the cemetery and the attract's demo. */
+/* A stage step's title card phase: the card of the scene's stage, or none for the stories' scenes, the
+   cemetery and the attract's demo. */
 void stage_title_card(void)
 {
-	ram.window_bank = STAGES_DATA;
-	ram.gauges_shown = false;
-	if (ram.in_attract)
+	game.gauges_shown = false;
+	if (game.in_attract)
 	{
 		start_player_colour_cycles();
-		ram.step_subphase = 0;
-		ram.step_phase++;
+		game.step_subphase = 0;
+		game.step_phase++;
 		return;
 	}
-	switch (ram.scene & 0x7F)
+	switch (game.scene)
 	{
 	case SCENE_STAGE_1:
 		stage_1_title_card();
@@ -59,31 +58,24 @@ void stage_title_card(void)
 	}
 }
 
-/* For the steps without a title card: starts the players' colour cycles. */
-void stage_start_colour_cycles(void)
-{
-	ram.window_bank = STAGES_DATA;
-	start_player_colour_cycles();
-}
-
 /* No title card: starts the players' colour cycles and ends the substep. */
 void title_card_none(void)
 {
 	start_player_colour_cycles();
-	ram.step_subphase = 0;
-	ram.step_phase++;
+	game.step_subphase = 0;
+	game.step_phase++;
 }
 
 /* Shows stage 1's title card for 192 frames, or until a player presses a button after 64, running the
    step given by title_card_step. */
 void stage_1_title_card(void)
 {
-	if (++ram.step_subphase == 192 || check_skip(64))
+	if (++game.step_subphase == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
 	}
-	switch (ram.title_card_step & 0x7F)
+	switch (game.title_card_step)
 	{
 	case STAGE_1_TITLE_SOUND:
 		stage_1_title_sound();
@@ -139,14 +131,14 @@ void title_card_ready_screen(void)
 	set_scroll_x(-16);
 	set_scroll_y(0);
 	queue_job(0, 1);
-	ram.title_card_step++;
+	game.title_card_step++;
 }
 
 /* Once the screen is cleared, sets up stage 1's card, prints "STAGE 1 / DOWNTOWN SPRINGFIELD" and puts
    in its picture, sliding left, and the card's own object. */
 void stage_1_title_show(void)
 {
-	if (ram.layer_clear_pending)
+	if (game.layer_clear_pending)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
@@ -155,14 +147,14 @@ void stage_1_title_show(void)
 	object->x_speed = -PIXELS(2);
 	object = title_card_put_picture(9);
 	object->attributes = 0;
-	ram.title_card_step++;
+	game.title_card_step++;
 }
 
 /* Queues stage 3's card sound at its picture's animation event, and counts the card's frames
    (title_card_count_frames). */
 void stage_3_title_picture_sound(void)
 {
-	if (OBJECT_NUMBER(8)->animation_flags & ANIMATION_MARK)
+	if (game.objects[8].animation_flags & ANIMATION_MARK)
 		queue_sound(SOUND_STAGE_3_CARD);
 	title_card_count_frames();
 }
@@ -171,7 +163,7 @@ void stage_3_title_picture_sound(void)
    (title_card_count_frames). */
 void stage_4_title_picture_sound(void)
 {
-	if (OBJECT_NUMBER(8)->animation_flags & ANIMATION_MARK)
+	if (game.objects[8].animation_flags & ANIMATION_MARK)
 		queue_sound(SOUND_STAGE_4_CARD);
 	title_card_count_frames();
 }
@@ -180,7 +172,7 @@ void stage_4_title_picture_sound(void)
    (title_card_count_frames). */
 void stage_2_title_picture_sound(void)
 {
-	if (OBJECT_NUMBER(8)->animation_flags & ANIMATION_MARK)
+	if (game.objects[8].animation_flags & ANIMATION_MARK)
 		queue_sound(SOUND_SAXOPHONE_VOLLEY);
 	title_card_count_frames();
 }
@@ -190,8 +182,8 @@ void stage_2_title_picture_sound(void)
 void title_card_count_frames(void)
 {
 	show_screen();
-	struct object *object = OBJECT_NUMBER(9);
-	uint8_t action = OBJECT_NUMBER(9)->action;
+	struct object *object = &game.objects[9];
+	uint8_t action = game.objects[9].action;
 	if (action <= 64)
 	{
 		object->action++;
@@ -213,12 +205,12 @@ void title_card_count_frames(void)
    current step. */
 void stage_2_title_card(void)
 {
-	if (++ram.step_subphase == 192 || check_skip(64))
+	if (++game.step_subphase == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
 	}
-	switch (ram.title_card_step & 0x7F)
+	switch (game.title_card_step)
 	{
 	case TITLE_CARD_READY_SCREEN:
 		title_card_ready_screen();
@@ -236,7 +228,7 @@ void stage_2_title_card(void)
    picture and the card's own object. */
 void stage_2_title_show(void)
 {
-	if (ram.layer_clear_pending)
+	if (game.layer_clear_pending)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
@@ -244,19 +236,19 @@ void stage_2_title_show(void)
 	title_card_put_picture(1);
 	struct object *object = title_card_put_picture(9);
 	object->attributes = 0;
-	ram.title_card_step++;
+	game.title_card_step++;
 }
 
 /* Shows stage 3's title card for 192 frames, or until a player presses a button after 64, running its
    current step. */
 void stage_3_title_card(void)
 {
-	if (++ram.step_subphase == 192 || check_skip(64))
+	if (++game.step_subphase == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
 	}
-	switch (ram.title_card_step & 0x7F)
+	switch (game.title_card_step)
 	{
 	case STAGE_3_TITLE_READY_SCREEN:
 		stage_3_title_ready_screen();
@@ -270,42 +262,42 @@ void stage_3_title_card(void)
 	}
 }
 
-/* Stage 3's card, step 0: readies the screen with layer A's y scroll at 20. */
+/* Stage 3's card, first step: readies the screen with layer A's y scroll at 32. */
 void stage_3_title_ready_screen(void)
 {
 	title_card_ready_screen();
-	ram.layer_a_scroll_y = 32;
+	game.layer_a_scroll_y = 32;
 }
 
 /* Sets up stage 3's card over the forest drawn on layer A, prints "STAGE 3 / SPRINGFIELD / DISCOUNT
    CEMETERY" and puts in its picture and the card's own object. */
 void stage_3_title_show(void)
 {
-	if (ram.layer_clear_pending)
+	if (game.layer_clear_pending)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	ram.map_scene = MAP_FOREST;
-	ram.map_area = 1;
+	game.map_scene = MAP_FOREST;
+	game.map_area = 1;
 	set_area_tile_banks();
 	draw_layer_columns(0, 44);
 	print_text(stage_3_title_text, 0);
 	title_card_put_picture(2);
 	struct object *object = title_card_put_picture(9);
 	object->attributes = 0;
-	ram.title_card_step++;
+	game.title_card_step++;
 }
 
 /* Shows stage 4's title card for 192 frames, or until a player presses a button after 64, running its
    current step. */
 void stage_4_title_card(void)
 {
-	if (++ram.step_subphase == 192 || check_skip(64))
+	if (++game.step_subphase == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
 	}
-	switch (ram.title_card_step & 0x7F)
+	switch (game.title_card_step)
 	{
 	case TITLE_CARD_READY_SCREEN:
 		title_card_ready_screen();
@@ -323,7 +315,7 @@ void stage_4_title_card(void)
    picture and the card's own object. */
 void stage_4_title_show(void)
 {
-	if (ram.layer_clear_pending)
+	if (game.layer_clear_pending)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
@@ -331,19 +323,19 @@ void stage_4_title_show(void)
 	title_card_put_picture(3);
 	struct object *object = title_card_put_picture(9);
 	object->attributes = 0;
-	ram.title_card_step++;
+	game.title_card_step++;
 }
 
 /* Shows stage 5's title card for 192 frames, or until a player presses a button after 64, running its
    current step. */
 void stage_5_title_card(void)
 {
-	if (++ram.step_subphase == 192 || check_skip(64))
+	if (++game.step_subphase == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
 	}
-	switch (ram.title_card_step & 0x7F)
+	switch (game.title_card_step)
 	{
 	case STAGE_5_TITLE_READY_SCREEN:
 		stage_5_title_ready_screen();
@@ -357,43 +349,43 @@ void stage_5_title_card(void)
 	}
 }
 
-/* Stage 5's card, step 0: queues its sound and readies the screen with layer A's y scroll at 28. */
+/* Stage 5's card, first step: queues its sound and readies the screen with layer A's y scroll at 40. */
 void stage_5_title_ready_screen(void)
 {
 	stage_5_title_sound();
-	ram.layer_a_scroll_y = 40;
+	game.layer_a_scroll_y = 40;
 }
 
 /* Sets up stage 5's card over the gorge drawn on layer A, prints "STAGE 5 / SPRINGFIELD BUTTE" and puts
    in its picture and the card's own object. */
 void stage_5_title_show(void)
 {
-	if (ram.layer_clear_pending)
+	if (game.layer_clear_pending)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	ram.map_scene = MAP_STAGE_5;
-	ram.map_area = 2;
+	game.map_scene = MAP_STAGE_5;
+	game.map_area = 2;
 	set_area_tile_banks();
-	ram.map_area = 4;
+	game.map_area = 4;
 	draw_layer_columns(0, 44);
 	print_text(stage_5_title_text, 0);
 	title_card_put_picture(4);
 	struct object *object = title_card_put_picture(9);
 	object->attributes = 0;
-	ram.title_card_step++;
+	game.title_card_step++;
 }
 
 /* Shows stage 6's title card for 192 frames, or until a player presses a button after 64, running its
    current step. */
 void stage_6_title_card(void)
 {
-	if (++ram.step_subphase == 192 || check_skip(64))
+	if (++game.step_subphase == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
 	}
-	switch (ram.title_card_step & 0x7F)
+	switch (game.title_card_step)
 	{
 	case STAGE_6_TITLE_SOUND:
 		stage_6_title_sound();
@@ -411,7 +403,7 @@ void stage_6_title_card(void)
    picture and the card's own object. */
 void stage_6_title_show(void)
 {
-	if (ram.layer_clear_pending)
+	if (game.layer_clear_pending)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
@@ -419,19 +411,19 @@ void stage_6_title_show(void)
 	title_card_put_picture(5);
 	struct object *object = title_card_put_picture(9);
 	object->attributes = 0;
-	ram.title_card_step++;
+	game.title_card_step++;
 }
 
 /* Shows stage 7's title card for 192 frames, or until a player presses a button after 64, running its
    current step. */
 void stage_7_title_card(void)
 {
-	if (++ram.step_subphase == 192 || check_skip(64))
+	if (++game.step_subphase == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
 	}
-	switch (ram.title_card_step & 0x7F)
+	switch (game.title_card_step)
 	{
 	case STAGE_7_TITLE_SOUND:
 		stage_7_title_sound();
@@ -461,27 +453,27 @@ void stage_7_title_show(void)
 	object->z_speed = PIXELS(1);
 	object = title_card_put_picture(9);
 	object->attributes = 0;
-	ram.step_countdown = 128;
-	ram.title_card_step++;
+	game.step_countdown = 128;
+	game.title_card_step++;
 }
 
 /* Stops stage 7's first card picture at x 224 and height 70 and, when the 128-frame wait ends, puts in
    the second picture. */
 void stage_7_title_second_picture(void)
 {
-	OBJECT_NUMBER(9)->animation_flags |= ANIMATION_HELD;
+	game.objects[9].animation_flags |= ANIMATION_HELD;
 	show_screen();
-	struct object *object = OBJECT_NUMBER(8);
-	if (OBJECT_NUMBER(8)->x == 224)
+	struct object *object = &game.objects[8];
+	if (game.objects[8].x == 224)
 		object->x_speed = 0;
 	if (object->z == 70)
 		object->z_speed = 0;
-	if (--ram.step_countdown == 0)
+	if (--game.step_countdown == 0)
 	{
 		struct object *picture = title_card_put_picture(7);
 
 		picture->y = 130;
-		ram.title_card_step++;
+		game.title_card_step++;
 	}
 	title_card_count_frames();
 }
@@ -490,12 +482,12 @@ void stage_7_title_second_picture(void)
    current step. */
 void stage_8_title_card(void)
 {
-	if (++ram.step_subphase == 192 || check_skip(64))
+	if (++game.step_subphase == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
 	}
-	switch (ram.title_card_step & 0x7F)
+	switch (game.title_card_step)
 	{
 	case STAGE_8_TITLE_SOUND:
 		stage_8_title_sound();
@@ -519,7 +511,7 @@ void stage_8_title_show(void)
 	title_card_put_picture(8);
 	struct object *object = title_card_put_picture(9);
 	object->attributes = 0;
-	ram.title_card_step++;
+	game.title_card_step++;
 }
 
 /* Ends a title card: stops the sound, loads the plain palettes, clears the text layer, layer A and all
@@ -527,13 +519,12 @@ void stage_8_title_show(void)
 void title_card_end(void)
 {
 	queue_sound(SOUND_STOP);
-	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request((8 << 8) | 128);
+	request_palette_sets(8, 128);
 	clear_text_layer();
 	clear_layer_a();
 	clear_objects();
-	ram.step_subphase = 0;
-	ram.step_phase++;
+	game.step_subphase = 0;
+	game.step_phase++;
 }
 
 /* Puts in entry record_number of stage_title_placements (0 to 8 a stage's picture, 9 the card's own
@@ -546,13 +537,13 @@ struct object *title_card_put_picture(uint8_t record_number)
 	return object;
 }
 
-/* Clears the text layer, takes scene 2's area 0 (its tile banks) and draws it on layer B, with the
-   card's layer priorities. */
+/* Clears the text layer, takes MAP_HIGH_SCORES's area 0 (its tile banks), blanks the screen and draws it
+   on layer B. */
 void title_card_set_up_screen(void)
 {
 	clear_text_layer();
-	ram.map_scene = MAP_HIGH_SCORES;
-	ram.map_area = 0;
+	game.map_scene = MAP_HIGH_SCORES;
+	game.map_area = 0;
 	set_area_tile_banks();
 	blank_screen();
 	draw_layer_columns(1, 44);
@@ -561,8 +552,7 @@ void title_card_set_up_screen(void)
 /* Loads the title card's palettes and starts the players' colour cycles. */
 void title_card_load_palettes(void)
 {
-	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request((0xF << 8) | 12);
+	request_palette_sets(0xF, 12);
 	start_player_colour_cycles();
 }
 
@@ -570,12 +560,8 @@ void title_card_load_palettes(void)
    white and pinks. */
 void start_player_colour_cycles(void)
 {
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(7);
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(8);
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(9);
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(10);
+	request_palette_effect(7);
+	request_palette_effect(8);
+	request_palette_effect(9);
+	request_palette_effect(10);
 }

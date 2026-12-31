@@ -1,9 +1,9 @@
 /**
  *    Name:        objects/bluebird.c
- *    Description: the small kind A0 creature that comes in or is launched from the shaking scenery
+ *    Description: the bluebird that comes in or is launched from the shaking scenery
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,7 @@
    off. */
 void bluebird_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case BLUEBIRD_START:
 		bluebird_start(object);
@@ -105,10 +105,10 @@ void bluebird_enter(struct object *object)
 /* Takes the height of the floor under it. */
 void bluebird_take_floor(struct object *object)
 {
-	uint8_t floor_value = floor_at_offset(object, 0);
+	uint8_t cell = floor_at_offset(object, 0);
 
-	if (!(floor_value & 0x80))
-		LOW_BYTE(object->floor_z) = (floor_value & 0xF) << 3;
+	if (!(cell & 0x80))
+		object->floor_z = FLOOR_HEIGHT(cell);
 }
 
 /* Falls and, on landing, sits. */
@@ -124,14 +124,14 @@ void bluebird_land(struct object *object)
 	}
 }
 
-/* Sits, looking round, until it is hit; then jumps. */
+/* Sits, looking round, until it is hit or comes left of x 224; then jumps. */
 void bluebird_sit(struct object *object)
 {
 	if (!(object->flags & OBJECT_WAS_HIT))
 	{
 		if (object->x >= 224)
 		{
-			if (!(ram.frame_count & 0x3F))
+			if (!(game.frame_count & 0x3F))
 			{
 				object->animation = (object->animation ^ 2) | ANIMATION_RESTART;
 				object->attributes ^= OBJECT_FACES_LEFT;
@@ -180,7 +180,7 @@ void bluebird_jump(struct object *object)
 	}
 }
 
-/* After 32 frames runs off to the right with a hop. */
+/* After 32 frames goes off to the right, rising at half a pixel a frame. */
 void bluebird_run_off(struct object *object)
 {
 	if (--object->timer != 0)
@@ -191,7 +191,8 @@ void bluebird_run_off(struct object *object)
 	face_movement(object);
 }
 
-/* The bluebird runs faster each frame, up to 2 pixels a frame, keeping to the floor. */
+/* The bluebird goes faster each frame, up to 2 pixels a frame, still rising, and takes the height of the
+   floor under it. */
 void bluebird_speed_up(struct object *object)
 {
 	uint16_t x_speed = object->x_speed + PIXELS(1) / 32;
@@ -205,7 +206,7 @@ void bluebird_speed_up(struct object *object)
    bluebird_launches gives for its parameter. */
 void bluebird_wait_launch(struct object *object)
 {
-	if (parent_of(object)->x >= 352)
+	if (object->parent->x >= 352)
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	const struct bluebird_launch *bluebird_launch = &bluebird_launches[object->parameter];
@@ -224,8 +225,8 @@ void bluebird_wait_launch(struct object *object)
 	face_movement(object);
 }
 
-/* Flies out of the scenery (the third growing as it comes out), then lands on it, setting it shaking
-   from above. */
+/* Flies out of the scenery (the third starting four times its size and shrinking to its own), then lands
+   on it, setting it shaking from above. */
 void bluebird_launch_fly(struct object *object)
 {
 	if (--object->timer == 0)
@@ -234,7 +235,7 @@ void bluebird_launch_fly(struct object *object)
 		object->y_speed = 0;
 		object->z_speed = 0;
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-		parent_of(object)->state = 0xFD;
+		object->parent->state = 0xFD;
 		if (object->parameter != 0)
 			object->animation = ANIMATION_RESTART | 3;
 		else
@@ -242,19 +243,19 @@ void bluebird_launch_fly(struct object *object)
 		object->state++;
 		return;
 	}
-	uint8_t parameter_or_timer = object->parameter;
-	if (parameter_or_timer == 2)
+	if (object->parameter != 2)
 	{
-		object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
-		parameter_or_timer = object->timer;
-		if (parameter_or_timer >= 48)
-		{
-			object->zoom_x += 3;
-			object->zoom_y = object->zoom_x;
-			return;
-		}
+		if (object->parameter == 8)
+			object->animation = ANIMATION_RESTART | 2;
+		return;
 	}
-	if (parameter_or_timer == 8)
+	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
+	if (object->timer >= 48)
+	{
+		object->zoom_x += 3;
+		object->zoom_y = object->zoom_x;
+	}
+	else if (object->timer == 8)
 		object->animation = ANIMATION_RESTART | 2;
 }
 
@@ -262,12 +263,12 @@ void bluebird_launch_fly(struct object *object)
    off. */
 void bluebird_sit_on_scenery(struct object *object)
 {
-	if (!((ram.random_number + object->parameter) & 0x3F))
+	if (!((random_byte() + object->parameter) & 0x3F))
 	{
 		object->animation = (object->animation ^ 2) | ANIMATION_RESTART;
 		object->attributes ^= OBJECT_FACES_LEFT;
 	}
-	struct object *scenery = parent_of(object);
+	struct object *scenery = object->parent;
 	if (scenery->flags & OBJECT_HITTABLE)
 	{
 		if (!(object->flags & OBJECT_WAS_HIT))

@@ -3,7 +3,7 @@
  *    Description: the EEPROM's test and reset: what only the arcade's board needs, not built
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -11,7 +11,8 @@
  */
 #include "board/board.h"
 
-/* Writes every EEPROM address with its own number and reads it back: 0 good, 1 bad */
+/* Writes every EEPROM address with its own number and reads it back: the result's high byte is 0 when
+   good, 1 when bad */
 uint16_t eeprom_test(void)
 {
 	uint8_t address = 0, data = 0;
@@ -55,7 +56,8 @@ void eeprom_reset_settings(void)
 	eeprom_write_defaults(&ignored16, &ignored16_2);
 }
 
-/* Checks the settings' sum against the one stored: B 0 good, 3 bad */
+/* Checks the settings' sum against the one stored: the low byte of its result is 0 when good, 3 when
+   bad. */
 uint16_t eeprom_verify(void)
 {
 	uint8_t address = 0, stored_high = 0, stored_low = 0;
@@ -68,7 +70,7 @@ uint16_t eeprom_verify(void)
 	address++;
 	cell_2 = eeprom_read(address);
 	stored_low = (uint8_t)cell_2;
-	if (((stored_high << 8) | stored_low) == ram.eeprom_total)
+	if (((stored_high << 8) | stored_low) == game.eeprom_total)
 	{
 		bad = stored_high << 8;
 		return bad;
@@ -77,13 +79,14 @@ uint16_t eeprom_verify(void)
 	return bad;
 }
 
-/* Writes byte B at EEPROM address A: unlock, write, address, data, end, wait, lock */
+/* Writes a byte to the EEPROM, the address in the high byte of the word given and the byte in the low
+   one: unlock, write, address, data, end, wait, lock. */
 uint16_t eeprom_write(uint16_t cell)
 {
 	uint16_t signals = 0;
 
-	ram.eeprom_address = cell >> 8;
-	ram.eeprom_data = (uint8_t)cell;
+	game.eeprom_address = cell >> 8;
+	game.eeprom_data = (uint8_t)cell;
 	eeprom_send_unlock();
 	eeprom_send_write();
 	eeprom_send_address();
@@ -95,18 +98,19 @@ uint16_t eeprom_write(uint16_t cell)
 	return signals;
 }
 
-/* Reads the EEPROM at address A into B */
+/* Reads the EEPROM at the address given; returns the address in the high byte and the byte read in the
+   low one. */
 uint16_t eeprom_read(uint8_t cell)
 {
 	uint8_t data = 0;
 	uint16_t cell_2 = 0;
 
-	ram.eeprom_address = cell;
+	game.eeprom_address = cell;
 	eeprom_send_read();
 	eeprom_send_address();
 	eeprom_receive_data();
 	eeprom_deselect();
-	data = ram.eeprom_read_data;
+	data = game.eeprom_read_data;
 	io_write8(board_control_register, board_control);
 	cell_2 = (cell << 8) | data;
 	return cell_2;
@@ -152,7 +156,7 @@ void eeprom_send_address(void)
 
 	signals = 0x7CA8u;
 	signal = eeprom_address_signals[0];
-	address_bits = ram.eeprom_address;
+	address_bits = game.eeprom_address;
 	do
 	{
 		if ((address_bits & 0x40u) != 0u)
@@ -176,7 +180,7 @@ void eeprom_send_data(void)
 
 	signals = 0x7CB7u;
 	signal = eeprom_data_signals[0];
-	data_bits = ram.eeprom_data;
+	data_bits = game.eeprom_data;
 	do
 	{
 		if ((data_bits & 0x80u) != 0u)
@@ -265,7 +269,7 @@ void eeprom_receive_data(void)
 	signals = eeprom_receive_bits_ADDRESS;
 	bits_left = 8u;
 	rotated_out = 0u;
-	ram.eeprom_read_data = 0u;
+	game.eeprom_read_data = 0u;
 	do
 	{
 		io_write8(board_control_register, EEPROM_SIGNAL(signals));
@@ -278,11 +282,11 @@ void eeprom_receive_data(void)
 		data_bit = status_port & 0x10u;
 		if (data_bit != 0u)
 			data_bit = 1u;
-		read_bits = ram.eeprom_read_data;
+		read_bits = game.eeprom_read_data;
 		read_bits_shifted = (read_bits << 1) | rotated_out;
 		rotated_out = read_bits >> 7;
-		ram.eeprom_read_data = read_bits_shifted;
-		ram.eeprom_read_data |= data_bit;
+		game.eeprom_read_data = read_bits_shifted;
+		game.eeprom_read_data |= data_bit;
 		bits_left--;
 	} while (bits_left != 0u);
 }

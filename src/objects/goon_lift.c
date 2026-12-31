@@ -1,9 +1,9 @@
 /**
  *    Name:        objects/goon_lift.c
- *    Description: stage 7's lift that brings goons down (5280 types 39 and 3A)
+ *    Description: stage 7's lift that brings goons down
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Runs stage 7's lift that brings two goons down by its step; removed off screen. */
 void goon_lift_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_LIFT_SETUP:
 		goon_lift_setup(object);
@@ -48,7 +48,7 @@ void goon_lift_update(struct object *object, uint8_t state)
    screen. */
 void goon_lift_part_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_LIFT_PART_SETUP:
 		goon_lift_part_setup(object);
@@ -152,13 +152,13 @@ void goon_lift_remove(struct object *object)
 }
 
 /* Sets the lift's part up with the lift's step it changes at, its wait and its height from
-   channel_6_scenery_parts. */
+   goon_lift_part_starts. */
 void goon_lift_part_setup(struct object *object)
 {
 	start_object_from_setup(object, goon_lift_part_object_setup);
 	object->flags = OBJECT_SHOWN;
 	object->attributes = OBJECT_PRIORITY_2;
-	const struct channel_6_scenery_part *part = &channel_6_scenery_parts[object->parameter];
+	const struct goon_lift_part_start *part = &goon_lift_part_starts[object->parameter];
 	object->goon_lift_part.lift_step = part->parent_step;
 	object->goon_lift_part.wait = part->wait;
 	object->z = part->height;
@@ -168,7 +168,7 @@ void goon_lift_part_setup(struct object *object)
 /* Waits for the lift to reach the part's step, then plays its next animation. */
 void goon_lift_part_wait_for_lift(struct object *object)
 {
-	if (parent_of(object)->state == object->goon_lift_part.lift_step)
+	if (object->parent->state == object->goon_lift_part.lift_step)
 	{
 		object->animation = ANIMATION_RESTART | 2;
 		object->state++;

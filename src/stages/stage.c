@@ -3,7 +3,7 @@
  *    Description: what every stage shares: its opening, its frame, its end
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -11,20 +11,20 @@
  */
 #include "game.h"
 
-/* A frame of a stage's opening: its scene's routine from scene_routines (a story script for the actor)
-   runs until it clears scene_running, then the stage plays; in the attract's demo it is skipped at once */
+/* A frame of a stage's opening: its scene's routine (a story script for the actor) runs until it clears
+   scene_running, then the stage plays; in the attract's demo it is skipped at once. */
 void stage_opening(void)
 {
-	if (ram.in_attract)
+	if (game.in_attract)
 	{
-		ram.step_phase++;
+		game.step_phase++;
 		check_collisions();
 		update_players();
 		return;
 	}
-	ram.scene_running = 1;
+	game.scene_running = 1;
 	run_child_objects();
-	switch (ram.scene)
+	switch (game.scene)
 	{
 	case SCENE_STAGE_1:
 		stage_1_events();
@@ -59,8 +59,8 @@ void stage_opening(void)
 		stage_8_events();
 		break;
 	}
-	if (!ram.scene_running)
-		ram.step_phase++;
+	if (!game.scene_running)
+		game.step_phase++;
 	check_collisions();
 	update_players();
 }
@@ -87,36 +87,36 @@ void stage_play_frame(void)
    x offsets */
 void set_scroll_x(uint16_t scroll_x)
 {
-	ram.layer_a_scroll_x = scroll_x;
-	ram.layer_b_scroll_x = scroll_x;
-	ram.layer_a_last_scroll_x = scroll_x;
-	ram.layer_b_last_scroll_x = scroll_x;
-	ram.camera_x = scroll_x;
-	ram.last_stage_scroll_x = scroll_x;
-	ram.layer_a_offset_x = 0;
-	ram.layer_b_offset_x = 0;
+	game.layer_a_scroll_x = scroll_x;
+	game.layer_b_scroll_x = scroll_x;
+	game.layer_a_last_scroll_x = scroll_x;
+	game.layer_b_last_scroll_x = scroll_x;
+	game.camera_x = scroll_x;
+	game.last_stage_scroll_x = scroll_x;
+	game.layer_a_offset_x = 0;
+	game.layer_b_offset_x = 0;
 }
 
 /* Sets the stage's and both tile layers' scroll y (and their last frame's copies) and clears the layers'
    y offsets */
 void set_scroll_y(uint16_t scroll_y)
 {
-	ram.layer_a_scroll_y = scroll_y;
-	ram.layer_b_scroll_y = scroll_y;
-	ram.layer_a_last_scroll_y = scroll_y;
-	ram.layer_b_last_scroll_y = scroll_y;
-	ram.camera_y = scroll_y;
-	ram.last_stage_scroll_y = scroll_y;
-	ram.layer_a_offset_y = 0;
-	ram.layer_b_offset_y = 0;
+	game.layer_a_scroll_y = scroll_y;
+	game.layer_b_scroll_y = scroll_y;
+	game.layer_a_last_scroll_y = scroll_y;
+	game.layer_b_last_scroll_y = scroll_y;
+	game.camera_y = scroll_y;
+	game.last_stage_scroll_y = scroll_y;
+	game.layer_a_offset_y = 0;
+	game.layer_b_offset_y = 0;
 }
 
 /* Marks the stage over for the players' objects, clears the enemies and moves to the next phase */
 void stage_over(void)
 {
-	ram.players_stop_request = 1;
+	game.players_stop_request = 1;
 	clear_enemy_objects();
-	ram.step_phase++;
+	game.step_phase++;
 	update_players();
 }
 
@@ -124,15 +124,15 @@ void stage_over(void)
    again and the next phase starts. */
 bool stage_players_exit(void)
 {
-	ram.scene_running = 1;
+	game.scene_running = 1;
 	run_list_1_objects();
 	run_child_objects();
 	player_run_all();
 	update_players();
-	if (!ram.players_all_idle)
+	if (!game.players_all_idle)
 		return scene_routine_nothing();
-	ram.players_present = ram.players_playing;
-	ram.step_phase++;
+	game.players_present = game.players_playing;
+	game.step_phase++;
 	return true;
 }
 
@@ -142,10 +142,10 @@ bool scene_routine_nothing(void)
 	return false;
 }
 
-/* Sets current_scene from step_scenes by game_step */
+/* Sets scene from step_scenes by game_step. */
 void set_step_scene(void)
 {
-	ram.scene = step_scenes[ram.game_step];
+	game.scene = step_scenes[game.game_step];
 }
 
 /* Plays the music of the scene's current part (stage_part) */
@@ -164,13 +164,13 @@ void resume_stage_music(void)
    boss_beaten */
 void play_scene_music(const uint16_t **music_by_scene)
 {
-	if (ram.boss_beaten)
+	if (game.boss_beaten)
 		return;
-	uint8_t part_offset = ram.stage_part << 1;
-	if (ram.scene == SCENE_STAGE_5)
+	uint8_t part_offset = game.stage_part * 2;
+	if (game.scene == SCENE_STAGE_5)
 		part_offset <<= 1;
-	const uint16_t *music_at = music_by_scene[ram.scene] + part_offset / 2;
+	const uint16_t *music_at = music_by_scene[game.scene] + part_offset / 2;
 	queue_sound_unless_attract(*music_at);
-	if (ram.scene == SCENE_STAGE_5)
+	if (game.scene == SCENE_STAGE_5)
 		queue_sound_unless_attract(music_at[1]);
 }

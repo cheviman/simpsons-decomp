@@ -3,7 +3,7 @@
  *    Description: the EEPROM's test and reset
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,25 +14,22 @@
 /* Copies the settings kept in the EEPROM into the game's setting variables. */
 void eeprom_load_settings(void)
 {
-	struct byte_variable *setting_place = BYTE_VARIABLE(ADDRESS(&ram.coin_setting) - 1);
-
-	for (uint8_t address = 0x68; address < 0x7E; address++)
-	{
-		uint16_t cell = eeprom_read(address);
-
-		address = cell >> 8;
-		setting_place->value = cell;
-		setting_place = AFTER(setting_place, 1);
-	}
+	for (uint8_t setting = 0; setting < 22; setting++)
+		game.settings[setting] = eeprom_read(0x68 + setting);
+	/* (the three bytes the EEPROM's routines work with are in the original the settings 16 to 18, which nobody goes by) */
+	game.eeprom_data = game.settings[17];
+	game.settings[16] = 0;
+	game.settings[17] = 0;
+	game.settings[18] = 0;
 }
 
-/* Reads EEPROM address A into B (for the fixed program) */
+/* Reads the EEPROM at the address given and returns the byte read. */
 uint8_t eeprom_read_byte(uint8_t cell)
 {
 	return eeprom_read(cell);
 }
 
-/* Writes the factory settings from 68 on, then the sum */
+/* Writes the factory settings from EEPROM cell 104 on, then the sum */
 void eeprom_write_defaults(void)
 {
 	const uint8_t *defaults = eeprom_factory_settings;
@@ -55,18 +52,18 @@ void eeprom_write_defaults(void)
 void eeprom_write_sum(void)
 {
 	eeprom_sum();
-	eeprom_write(0x7E00 | ram.eeprom_total_high);
-	eeprom_write((0x7F << 8) | ram.eeprom_total_low);
+	eeprom_write(0x7E00 | (game.eeprom_total >> 8));
+	eeprom_write((0x7F << 8) | (game.eeprom_total & 0xFF));
 }
 
 /* Adds up the EEPROM's first 126 cells into eeprom_total. */
 void eeprom_sum(void)
 {
-	ram.eeprom_total = 0;
-	for (ram.eeprom_sum_address = 0; ram.eeprom_sum_address < 0x7E; ram.eeprom_sum_address++)
+	game.eeprom_total = 0;
+	for (uint8_t eeprom_sum_address = 0; eeprom_sum_address < 0x7E; eeprom_sum_address++)
 	{
-		uint16_t cell = eeprom_read(ram.eeprom_sum_address);
+		uint16_t cell = eeprom_read(eeprom_sum_address);
 
-		ram.eeprom_total += cell & 0xFF;
+		game.eeprom_total += cell & 0xFF;
 	}
 }

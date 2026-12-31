@@ -3,7 +3,7 @@
  *    Description: an object's setup and hit box, gravity and landing, the screen's edges
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -40,12 +40,12 @@ void start_object_from_setup(struct object *object, const struct object_setup *s
 	object->kind = setup->kind;
 	object->animation = setup->animation | ANIMATION_RESTART;
 	object->hit_box = setup->box;
-	set_hit_box(object, DATA_BESIDE(setup, struct hit_box, object->hit_box));
+	take_hit_box(object, setup->box);
 	object->vitality = setup->life;
 	object->points = setup->points & 0x7F;
-	ram.setup_attributes = object->attributes & ~OBJECT_PRIORITY;
+	uint8_t setup_attributes = object->attributes & ~OBJECT_PRIORITY;
 	object->next_floor_cell = floor_at_offset(object, 0);
-	object->attributes = (object->next_floor_cell & OBJECT_PRIORITY) | ram.setup_attributes;
+	object->attributes = (object->next_floor_cell & OBJECT_PRIORITY) | setup_attributes;
 }
 
 /* Pulls the object's height speed down by gravity and, once it falls, caps its fall and lands it on its
@@ -66,8 +66,9 @@ bool cap_fall_and_land(struct object *object, uint8_t z_speed)
 {
 	if (z_speed < 248)
 		HIGH_BYTE(object->z_speed) = 0xF8;
-	ram.land_at_height = object->floor_z + 7;
-	if (ram.land_at_height < (uint16_t)object->z)
+	uint16_t land_at_height = object->floor_z + 7;
+	uint16_t height = object->z;
+	if (land_at_height < height)
 		return false;
 	object->z_speed = 0;
 	object->z = object->floor_z;
@@ -99,14 +100,8 @@ void take_hit_box(struct object *object, const struct hit_box *box)
 	object->box_dz = box->box_dz;
 }
 
-/* Copies a hit box record into the object: its power and kind of hit, its half sizes and its offsets. */
-void set_hit_box(struct object *object, const struct hit_box *box)
-{
-	take_hit_box(object, box);
-}
-
-/* Stops the object's x speed when it is more than 48 pixels off either side of the screen (objects' x
-   runs 40-17F across it). */
+/* Stops the object's x speed when it is more than 48 pixels off either side of the screen (an object's x
+   goes from 64 to 383 across it). */
 void stop_beyond_screen_edge(struct object *object)
 {
 	if (object->flags != OBJECT_FREE && !X_BETWEEN(object->x, PAST_LEFT(48), PAST_RIGHT(48)))

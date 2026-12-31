@@ -26,7 +26,7 @@ extern "C" {
 #define TILE_SIDE       8           /* a tile is 8 x 8 pixels */
 #define CELL_SIDE       16          /* a cell of a sprite, 16 x 16 */
 #define TILE_NUMBERS    0x8000u     /* the numbers the game's program can say */
-#define CELL_NUMBERS    0x8000u
+#define SPRITE_CELL_NUMBERS    0x8000u
 
 enum picture_kind
 {

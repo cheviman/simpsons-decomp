@@ -1,21 +1,27 @@
 /**
  *    Name:        sound_synth.c
- *    Description: the sound engine's synthesizer: voices of four operators that bend each other's phase
- *    Version:     0.1.0
+ *    Description: the sound layer's synthesizer: eight voices of four operators that bend each other's phase
+ *    Version:     0.2.0
  *    Created:     29-12-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
- *    The assets' synthesizer instruments (sound_data/patches.txt) are frequency modulation: an operator is a sine with
- *    an envelope, whose output either is heard or is added to another operator's phase. An envelope is an attenuation
+ *    What the sound program asks of its voices 0 to 7 (sound/layer.h). The assets' synthesizer instruments
+ *    (sound_data/patches.txt) are frequency modulation: an operator is a sine with an envelope, whose output either is
+ *    heard or is added to another operator's phase. An envelope is an attenuation
  *    in 3/32 dB: the attack goes to 0 by a part of what is left, the decay to the sustain's level, the fade on from
  *    there, the release from wherever it is when the key goes off, each at its rate, the faster the higher the note.
  *    The numbers are the ones the instruments were written for (what their rates, levels, detunes and multiples mean);
- *    how it is made is the engine's own: it runs at the output's rate, its phases have 32 bits, and its envelopes and
+ *    how it is made is this file's own: it runs at the output's rate, its phases have 32 bits, and its envelopes and
  *    vibrato move once a block (SOUND_BLOCK samples) with the gain in a straight line in between.
+ *    What the program never uses is not made: the noise, a tremolo (the shared wave on the level) and a wave of noise.
+ *    tools/check_native_sound.py looks at every value each song and effect gives these functions.
  */
-#include "sound_engine.h"
+#include "sound_voices.h"
+
+#include "sound.h"      /* (the assets' instruments: struct fm_patch) */
+#include "sound/layer.h"
 
 #include <string.h>
 
@@ -29,9 +35,9 @@
 #define CLOCKS_A_BLOCK      ((uint64_t)3579545u * SOUND_BLOCK * 65536u / 192u)
 /* A detune's unit: 3579545 / 64 / 2^20 Hz, as a phase step once divided by the rate */
 #define DETUNE_UNIT         (3579545u * 64u)
-/* The vibrato's clock: a unit of its rate is a 2^30th of a turn, 3579545 / 64 times a second; this many 2^-32 turns a
+/* The shared wave's clock: a unit of its rate is a 2^30th of a turn, 3579545 / 64 times a second; this many 2^-32 turns a
    block, once divided by the rate */
-#define VIBRATO_CLOCK       ((uint64_t)3579545u / 64u * 4u * SOUND_BLOCK)
+#define LFO_CLOCK           ((uint64_t)3579545u / 64u * 4u * SOUND_BLOCK)
 
 #define ATTENUATION_ONE     65536u
 #define ATTENUATION_LAST    (1023u * ATTENUATION_ONE)
@@ -39,11 +45,20 @@
 #define ATTENUATION_QUIET   (0x380u * ATTENUATION_ONE)
 /* the attack's steps are whole units and round up: it aims this far past the top */
 #define ATTACK_PAST         (17u * ATTENUATION_ONE / 2u)
-#define FASTEST_RELEASE     62u
 #define INSTANT_ATTACK      62u
-#define VOLUME_UNITS        8u          /* a volume's step (3/4 dB) in the attenuation's */
+#define LEVEL_UNITS         8u          /* a level's step (3/4 dB) in the attenuation's */
+
+/* A connection's bits, past the three of the routing */
+#define CONNECTION_FEEDBACK 3
+#define CONNECTION_HEARD    0x40u       /* the output that is wired */
 
 enum { ATTACK, DECAY, FADE, RELEASE };
+
+enum { M1, C1, M2, C2 };                /* the operators as an instrument has them, each bending the next */
+
+enum { WAVE_RAMP, WAVE_SQUARE, WAVE_TRIANGLE };
+
+synth_voice synth_voices[SYNTH_VOICES];
 
 /* Which operators bend operators 2, 3 and 4: 0 none, 1 to 3 that one, 5 the sum of 1 and 2, 6 of 1 and 3, 7 of 2
    and 3 */
@@ -59,7 +74,7 @@ static const uint8_t ROUTINGS[8][3] =
 	{ 0, 0, 0 }         /* 1, 2, 3, 4 */
 };
 
-/* and which are heard, operator 1 the lowest bit: they take the voice's volume */
+/* and which are heard, operator 1 the lowest bit */
 static const uint8_t CARRIERS[8] = { 0x8, 0x8, 0x8, 0x8, 0xA, 0xE, 0xE, 0xF };
 
 /* A detune of 1 to 3, by the note (a step every three semitones), in its unit */
@@ -154,9 +169,10 @@ static uint32_t g_detune_step;
 static uint32_t g_falls[64];            /* a block's */
 static uint32_t g_keeps[64];            /* what an attack leaves after a block, in 2^-30 */
 
-static const vibrato_shape *g_vibrato;
-static uint32_t g_vibrato_phase, g_vibrato_step;
-static int32_t g_vibrato_level;         /* -128 to 127 by the song's depth */
+/* the shared wave: -128 to 127 by its depth */
+static uint32_t g_lfo_phase, g_lfo_step;
+static uint8_t g_lfo_shape, g_vibrato_depth;
+static int32_t g_vibrato_level;
 
 /* 2^(units / 768) in 2^-30, for units under an octave */
 static uint32_t ratio(uint32_t units)
@@ -178,6 +194,33 @@ static uint32_t shrink(uint64_t units)
 	return kept - (uint32_t)(((uint64_t)kept * (((uint64_t)fraction * 3876390u) >> 16)) >> 32);
 }
 
+/* The sustain's level and the release, as an instrument has them in one byte */
+static void set_release(synth_operator *shape, uint8_t byte)
+{
+	const uint8_t sustain = byte >> 4;
+
+	shape->sustain = (uint16_t)((sustain == 15u ? 31u : sustain) * 32u);
+	shape->release = (uint8_t)((byte & 0x0Fu) * 4u + 2u);
+}
+
+static void set_operator(synth_operator *shape, uint8_t pitch, uint8_t attack, uint8_t decay, uint8_t decay_2,
+	uint8_t release)
+{
+	/* 0, 6, 7.8 and 9.5 semitones */
+	static const uint16_t ABOVE[4] = { 0, 384, 500, 608 };
+
+	shape->multiple = pitch & 0x0Fu;
+	shape->detune = (int8_t)(pitch >> 4 & 3u);
+	if (pitch & 0x40u)
+		shape->detune = (int8_t)-shape->detune;
+	shape->above = ABOVE[decay_2 >> 6];
+	shape->attack = (uint8_t)((attack & 0x1Fu) * 2u);
+	shape->decay = (uint8_t)((decay & 0x1Fu) * 2u);
+	shape->decay_2 = (uint8_t)((decay_2 & 0x1Fu) * 2u);
+	shape->key_shift = (uint8_t)(3u - (attack >> 6));
+	set_release(shape, release);
+}
+
 void synth_reset(uint32_t rate)
 {
 	const uint64_t clocks = CLOCKS_A_BLOCK / rate;
@@ -197,56 +240,83 @@ void synth_reset(uint32_t rate)
 		g_falls[index] = (uint32_t)((FALLS[index] * clocks) >> 16);
 		g_keeps[index] = shrink((RISES[index] * clocks) >> 16);
 	}
-	g_vibrato = NULL;
-	g_vibrato_phase = 0;
-	g_vibrato_step = 0;
+	g_lfo_phase = 0;
+	synth_lfo_frequency(0u);
+	g_lfo_shape = WAVE_RAMP;
+	g_vibrato_depth = 0;
 	g_vibrato_level = 0;
+	memset(synth_voices, 0, sizeof(synth_voices));
+	for (int voice = 0; voice < SYNTH_VOICES; voice++)
+		for (int index = 0; index < 4; index++)
+		{
+			set_operator(&synth_voices[voice].operators[index], 0u, 0u, 0u, 0u, 0u);
+			synth_voices[voice].waves[index].stage = RELEASE;
+			synth_voices[voice].waves[index].attenuation = ATTENUATION_LAST;
+		}
 }
 
-void synth_voice_reset(synth_voice *voice)
+/* ---- the wave the voices share: each takes its part of it ---- */
+
+void synth_lfo_frequency(uint8_t frequency)
 {
-	memset(voice, 0, sizeof(*voice));
-	for (int index = 0; index < 4; index++)
-	{
-		voice->waves[index].stage = RELEASE;
-		voice->waves[index].attenuation = ATTENUATION_LAST;
-	}
+	sound_takes(SOUND_COST_WRITE);
+	/* (the low half is 16 to 31 units, doubled by the high half) */
+	g_lfo_step = (uint32_t)((((uint64_t)(0x10u | (frequency & 0x0Fu)) << (frequency >> 4)) * LFO_CLOCK) / g_rate);
 }
 
-/* ---- the vibrato: one for the song, each voice with its part of it ---- */
-
-void synth_set_vibrato(const vibrato_shape *shape)
+void synth_lfo_waveform(uint8_t waveform)
 {
-	g_vibrato = shape;
-	g_vibrato_step = 0;
-	/* (the rate's low half is 16 to 31 units, doubled by its high half) */
-	if (shape)
-		g_vibrato_step = (uint32_t)((((uint64_t)(0x10u | (shape->rate & 0x0Fu)) << (shape->rate >> 4)) * VIBRATO_CLOCK)
-			/ g_rate);
+	sound_takes(SOUND_COST_WRITE);
+	g_lfo_shape = waveform & 3u;
 }
 
-void synth_vibrato_block(void)
+void synth_vibrato_depth(uint8_t depth)
+{
+	sound_takes(SOUND_COST_WRITE);
+	g_vibrato_depth = depth & 0x7Fu;
+}
+
+void synth_tremolo_depth(uint8_t depth)
+{
+	sound_takes(SOUND_COST_WRITE);
+	(void)depth;
+}
+
+void synth_lfo_sensitivity(uint8_t voice, uint8_t sensitivity)
+{
+	sound_takes(SOUND_COST_WRITE);
+	synth_voices[voice].vibrato = sensitivity >> 4 & 7u;
+}
+
+void synth_lfo_block(void)
 {
 	int32_t wave;
 
-	if (!g_vibrato)
+	g_lfo_phase += g_lfo_step;
+	wave = (int32_t)(g_lfo_phase >> 24);
+	switch (g_lfo_shape)
 	{
-		g_vibrato_level = 0;
-		return;
-	}
-	g_vibrato_phase += g_vibrato_step;
-	wave = (int32_t)(g_vibrato_phase >> 24);
-	if (g_vibrato->square)
+	case WAVE_RAMP:
+		wave = wave < 128 ? wave : wave - 256;
+		break;
+	case WAVE_SQUARE:
 		wave = wave < 128 ? 127 : -128;
-	else if (wave < 64)
-		wave = 2 * wave + 1;
-	else if (wave < 128)
-		wave = 254 - 2 * wave;
-	else if (wave < 192)
-		wave = 255 - 2 * wave;
-	else
-		wave = 2 * wave - 512;
-	g_vibrato_level = (wave * g_vibrato->depth) >> 7;
+		break;
+	case WAVE_TRIANGLE:
+		if (wave < 64)
+			wave = 2 * wave + 1;
+		else if (wave < 128)
+			wave = 254 - 2 * wave;
+		else if (wave < 192)
+			wave = 255 - 2 * wave;
+		else
+			wave = 2 * wave - 512;
+		break;
+	default:
+		wave = 0;
+		break;
+	}
+	g_vibrato_level = (wave * g_vibrato_depth) >> 7;
 }
 
 /* Where it takes a voice's pitch, in its units */
@@ -261,32 +331,55 @@ static int16_t swing_of(const synth_voice *voice)
 
 /* ---- a voice ---- */
 
-void synth_set_instrument(synth_voice *voice, const synth_instrument *instrument)
+static void connect(synth_voice *voice, uint8_t connection)
 {
-	synth_key_off(voice);
-	voice->instrument = instrument;
-	voice->heard = instrument->heard;
-	voice->routing = instrument->routing;
-	voice->cut = false;
+	voice->routing = connection & 7u;
+	voice->feedback = connection >> CONNECTION_FEEDBACK & 7u;
+	voice->heard = (connection & CONNECTION_HEARD) != 0;
+}
+
+void synth_instrument(uint8_t number, const struct fm_patch *patch)
+{
+	synth_voice *voice = &synth_voices[number];
+	synth_operator *operators = voice->operators;
+
+	sound_takes(SOUND_COST_INSTRUMENT);
+	connect(voice, patch->connection);
+	set_operator(&operators[M1], patch->m1_detune_multiple, patch->m1_attack, patch->m1_decay_1, patch->m1_decay_2,
+		patch->m1_release);
+	set_operator(&operators[C1], patch->c1_detune_multiple, patch->c1_attack, patch->c1_decay_1, patch->c1_decay_2,
+		patch->c1_release);
+	set_operator(&operators[M2], patch->m2_detune_multiple, patch->m2_attack, patch->m2_decay_1, patch->m2_decay_2,
+		patch->m2_release);
+	set_operator(&operators[C2], patch->c2_detune_multiple, patch->c2_attack, patch->c2_decay_1, patch->c2_decay_2,
+		patch->c2_release);
 	voice->retune = true;
 }
 
-void synth_set_pitch(synth_voice *voice, uint16_t pitch)
+void synth_level(uint8_t voice, uint8_t operator_number, uint8_t attenuation)
 {
-	voice->pitch = pitch;
-	voice->retune = true;
+	/* (the layer's numbers go M1, M2, C1, C2) */
+	static const uint8_t OPERATORS[4] = { M1, M2, C1, C2 };
+
+	sound_takes(SOUND_COST_LEVEL);
+	synth_voices[voice].operators[OPERATORS[operator_number & 3u]].level = (uint16_t)((attenuation & 0x7Fu) * LEVEL_UNITS);
 }
 
-void synth_set_pan(synth_voice *voice, uint8_t pan)
+void synth_pitch(uint8_t voice, uint8_t key_code, uint8_t fraction)
 {
-	/* 1 left, 2 right, 3 both: the left output is the one that is wired. A song's 5 and 6 go over into the routing, which
-	   stays so until the next instrument: it is how they have always sounded */
-	voice->heard = (pan & 1u) != 0;
-	voice->routing |= pan >> 2 & 7u;
+	const uint32_t note = key_code & 0x0Fu;
+
+	sound_takes(SOUND_COST_PITCH);
+	/* (a note's number skips one in four) */
+	synth_voices[voice].pitch = (uint16_t)((key_code >> 4 & 7u) * OCTAVE + (note - (note >> 2)) * 64u + (fraction >> 2));
+	synth_voices[voice].retune = true;
 }
 
-void synth_key_on(synth_voice *voice)
+void synth_key_on(uint8_t number)
 {
+	synth_voice *voice = &synth_voices[number];
+
+	sound_takes(SOUND_COST_WRITE);
 	if (voice->on)
 		return;
 	voice->on = true;
@@ -298,19 +391,48 @@ void synth_key_on(synth_voice *voice)
 	}
 }
 
-void synth_key_off(synth_voice *voice)
+void synth_key_off(uint8_t number)
 {
+	synth_voice *voice = &synth_voices[number];
+
+	sound_takes(SOUND_COST_WRITE);
 	voice->on = false;
 	voice->struck = false;
 	for (int index = 0; index < 4; index++)
 		voice->waves[index].stage = RELEASE;
 }
 
-void synth_cut(synth_voice *voice)
+void synth_release_rates(uint8_t number, uint8_t m1, uint8_t c1, uint8_t m2, uint8_t c2)
 {
-	synth_key_off(voice);
-	voice->cut = true;
+	synth_voice *voice = &synth_voices[number];
+
+	sound_takes(SOUND_COST_RELEASES);
+	set_release(&voice->operators[M1], m1);
+	set_release(&voice->operators[C1], c1);
+	set_release(&voice->operators[M2], m2);
+	set_release(&voice->operators[C2], c2);
 	voice->retune = true;
+}
+
+void synth_fast_release(uint8_t number)
+{
+	synth_release_rates(number, 0xFFu, 0xFFu, 0xFFu, 0xFFu);
+}
+
+void synth_connection(uint8_t voice, uint8_t connection)
+{
+	sound_takes(SOUND_COST_WRITE);
+	connect(&synth_voices[voice], connection);
+}
+
+void synth_noise_on(uint8_t frequency)
+{
+	(void)frequency;
+}
+
+void synth_noise_off(void)
+{
+	sound_takes(SOUND_COST_WRITE);
 }
 
 /* A pitch's phase step a sample */
@@ -332,14 +454,12 @@ static uint8_t rate_of(uint8_t rate, uint32_t key)
 /* The steps and the rates of the voice's note */
 static void tune(synth_voice *voice)
 {
-	/* (the eight octaves, over and over) */
-	const uint32_t place = voice->pitch & 0x1FFFu;
-	const uint32_t pitch = place < PITCHES ? place : place - PITCHES;
-	const uint32_t key = pitch / 192u;      /* a step every three semitones: 0 to 31 */
+	const uint32_t pitch = voice->pitch;
+	const uint32_t key = pitch < PITCHES ? pitch / 192u : 31u;      /* a step every three semitones: 0 to 31 */
 
 	for (int index = 0; index < 4; index++)
 	{
-		const synth_operator *shape = &voice->instrument->operators[index];
+		const synth_operator *shape = &voice->operators[index];
 		synth_wave *wave = &voice->waves[index];
 		const uint32_t faster = key >> shape->key_shift;
 		uint32_t step = step_of((int32_t)pitch + shape->above + voice->swing);
@@ -351,14 +471,14 @@ static void tune(synth_voice *voice)
 		wave->step = shape->multiple ? step * shape->multiple : step >> 1;
 		wave->rates[ATTACK] = rate_of(shape->attack, faster);
 		wave->rates[DECAY] = rate_of(shape->decay, faster);
-		wave->rates[FADE] = rate_of(shape->fade, faster);
-		wave->rates[RELEASE] = voice->cut ? FASTEST_RELEASE : rate_of(shape->release, faster);
+		wave->rates[FADE] = rate_of(shape->decay_2, faster);
+		wave->rates[RELEASE] = rate_of(shape->release, faster);
 	}
 	voice->retune = false;
 }
 
 /* An envelope a block on: the operator's gain at its end */
-static int32_t envelope_block(synth_wave *wave, const synth_operator *shape, uint8_t volume)
+static int32_t envelope_block(synth_wave *wave, const synth_operator *shape)
 {
 	const uint8_t rate = wave->rates[wave->stage];
 	uint32_t level;
@@ -388,10 +508,7 @@ static int32_t envelope_block(synth_wave *wave, const synth_operator *shape, uin
 	}
 	if (wave->attenuation > ATTENUATION_QUIET)
 		return 0;
-	level = shape->level + volume * VOLUME_UNITS;
-	if (level > SOUND_SILENT * VOLUME_UNITS)
-		level = SOUND_SILENT * VOLUME_UNITS;
-	level += wave->attenuation / ATTENUATION_ONE;
+	level = shape->level + wave->attenuation / ATTENUATION_ONE;
 	return level < 1023u ? (int32_t)(GAINS[level & 63u] >> (level >> 6)) : 0;
 }
 
@@ -407,15 +524,12 @@ static int32_t wave_sample(synth_wave *wave, uint32_t bend, int32_t *gain, int32
 
 void synth_block(synth_voice *voice, int32_t mix[SOUND_BLOCK])
 {
-	const synth_instrument *shape = voice->instrument;
 	synth_wave *waves = voice->waves;
 	const uint8_t carriers = CARRIERS[voice->routing];
 	const uint8_t *from;
 	int32_t gains[4], changes[4], outputs[8];
 	bool sounds = false;
 
-	if (!shape)
-		return;
 	if (voice->swing != swing_of(voice))
 	{
 		voice->swing = swing_of(voice);
@@ -435,8 +549,7 @@ void synth_block(synth_voice *voice, int32_t mix[SOUND_BLOCK])
 	{
 		const int32_t before = waves[index].gain;
 
-		waves[index].gain = envelope_block(&waves[index], &shape->operators[index],
-			carriers >> index & 1u ? voice->volume : 0u);
+		waves[index].gain = envelope_block(&waves[index], &voice->operators[index]);
 		gains[index] = before * SOUND_BLOCK;
 		changes[index] = waves[index].gain - before;
 		if ((carriers >> index & 1u) && (before || waves[index].gain))
@@ -452,8 +565,8 @@ void synth_block(synth_voice *voice, int32_t mix[SOUND_BLOCK])
 		int32_t heard = 0;
 
 		/* (an output of 2048 is a turn; operator 1 bends itself by up to two, from its last two samples) */
-		if (shape->feedback)
-			bend = (uint32_t)(voice->last[0] + voice->last[1]) << (12 + shape->feedback);
+		if (voice->feedback)
+			bend = (uint32_t)(voice->last[0] + voice->last[1]) << (12 + voice->feedback);
 		outputs[1] = wave_sample(&waves[0], bend, &gains[0], changes[0]);
 		voice->last[0] = voice->last[1];
 		voice->last[1] = (int16_t)outputs[1];

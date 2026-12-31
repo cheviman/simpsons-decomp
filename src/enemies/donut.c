@@ -1,9 +1,9 @@
 /**
  *    Name:        enemies/donut.c
- *    Description: stage 6's walking donut (type FD), its actions 3A and 3B and what it throws
+ *    Description: stage 6's walking donut, its roll, its throw and the small donut it throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,7 @@
    hits and removes it off screen. */
 void donut_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case DONUT_SETUP:
 		donut_setup(object);
@@ -43,7 +43,7 @@ void donut_update(struct object *object, uint8_t state)
 /* The walking donut rolls fast at the player for 32 frames, by the step of this action. */
 void donut_roll_action(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case DONUT_ROLL_START:
 		donut_roll_start(object);
@@ -61,7 +61,7 @@ void donut_roll_action(struct object *object, uint8_t step)
 /* The walking donut throws a small donut on the animation's marked frame, by the step of this action. */
 void donut_throw_action(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case DONUT_THROW_START:
 		donut_throw_start(object);
@@ -70,7 +70,7 @@ void donut_throw_action(struct object *object, uint8_t step)
 		donut_throw_release(object);
 		return;
 	case DONUT_THROW_END:
-		donut_throw_end(object);
+		enemy_end_action_with_animation(object);
 		return;
 	}
 	unreachable();
@@ -79,7 +79,7 @@ void donut_throw_action(struct object *object, uint8_t step)
 /* Runs what the donut throws by its step: it flies straight, fast; removed off screen. */
 void donut_shot_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case DONUT_SHOT_SETUP:
 		donut_shot_setup(object);
@@ -91,14 +91,14 @@ void donut_shot_update(struct object *object, uint8_t state)
 	remove_off_screen(object, false);
 }
 
-/* Sets the donut up with its behaviour donut_behaviour, turned to its player: with state bit 7 it stays
-   hidden for its way in, otherwise it fights at once. */
+/* Sets the donut up with its behaviour donut_behaviour, turned to its player: with 128 added to its
+   parameter it stays hidden for its way in, otherwise it fights at once. */
 void donut_setup(struct object *object)
 {
 	start_object_from_setup(object, donut_object_setup);
 	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	object->donut.vanishes = 1;
-	object->behaviour = data_place(donut_behaviour);
+	object->behaviour = donut_behaviour;
 	object->retarget_time = 16;
 	if (!(object->parameter & 0x80))
 	{
@@ -113,7 +113,7 @@ void donut_setup(struct object *object)
 /* The donut's way in, by its action_step (walking_donut_entrances gives where it starts). */
 void donut_come_in(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case DONUT_CHOOSE_ENTRANCE:
 		donut_choose_entrance(object);
@@ -124,8 +124,8 @@ void donut_come_in(struct object *object)
 	case DONUT_FLY_ACROSS:
 		donut_fly_across(object);
 		return;
-	case DONUT_FLY_INTO_DISTANCE:
-		donut_fly_into_distance(object);
+	case DONUT_FLY_UP_AND_GROW:
+		donut_fly_up_and_grow(object);
 		return;
 	case DONUT_DROP_DOWN:
 		donut_drop_down(object);
@@ -153,7 +153,7 @@ void donut_choose_entrance(struct object *object)
 	object->parameter = 0;
 }
 
-/* Places the donut, big, at x 224 for its way in. */
+/* Places the donut at x 224 for its way in, drawn at two thirds of its size. */
 void donut_fall_in_start(struct object *object)
 {
 	object->x = 224;
@@ -176,8 +176,8 @@ void donut_fly_across(struct object *object)
 	object->action_step++;
 }
 
-/* Shrinks the donut as it rises away, then puts it high over the middle of the screen. */
-void donut_fly_into_distance(struct object *object)
+/* Grows the donut as it rises, then puts it high up at the right edge of the screen. */
+void donut_fly_up_and_grow(struct object *object)
 {
 	object->z_speed += PIXELS(1) / 8;
 	uint8_t zoom = object->zoom_x - 1;
@@ -280,7 +280,7 @@ void donut_roll_go(struct object *object)
 		return;
 	object->timer = 32;
 	object->action_step++;
-	set_hit_box(object, donut_roll_go_box);
+	take_hit_box(object, donut_roll_go_box);
 }
 
 /* Counts the roll down, then stops the donut with its plain hit box and ends the action. */
@@ -289,7 +289,7 @@ void donut_roll_end(struct object *object)
 	if (--object->timer != 0)
 		return;
 	object->x_speed = 0;
-	set_hit_box(object, donut_body_box);
+	take_hit_box(object, donut_body_box);
 	object->state = ENEMY_THINK;
 	object->timer = 0;
 }
@@ -307,17 +307,11 @@ void donut_throw_release(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_MARK))
 	{
-		donut_throw_end(object);
+		enemy_end_action_with_animation(object);
 		return;
 	}
 	object->action_step++;
 	spawn_child_object(object, donut_throw_release_child);
-}
-
-/* Ends the action when the throw ends. */
-void donut_throw_end(struct object *object)
-{
-	enemy_end_action_with_animation(object);
 }
 
 /* Sets the thrown small donut up flying fast the way it faces, with a sound. */

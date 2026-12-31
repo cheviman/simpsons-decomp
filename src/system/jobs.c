@@ -3,7 +3,7 @@
  *    Description: the queues: the main loop's jobs and the sound commands, and the jobs themselves
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -11,129 +11,111 @@
  */
 #include "game.h"
 
-/* Puts the job A with its argument B in the main loop's queue (job 0, a screen clear, is counted until
-   done). */
+/* Puts the job and argument given in the main loop's queue (a screen clear, JOB_CLEAR_SCREEN, is counted
+   until done). */
 void queue_job(uint8_t job, uint8_t argument)
 {
 	if (job == 0)
-		ram.layer_clear_pending++;
-	struct queued_job *job_slot_place = job_queue_write();
-	struct queued_job *queue_place = AFTER(job_slot_place, 1);
-	job_slot_place->job = (job << 8) | argument;
-	if (queued_job_number(queue_place) >= 30)
-		queue_place = QUEUED_JOB_NUMBER(0);
-	set_job_queue_write(queue_place);
+		game.layer_clear_pending++;
+	struct queued_job *job_slot_place = game.job_queue_write;
+	struct queued_job *queue_place = job_slot_place + 1;
+	job_slot_place->kind = job;
+	job_slot_place->argument = argument;
+	if (queue_place == game.job_queue + 30)
+		queue_place = &game.job_queue[0];
+	game.job_queue_write = queue_place;
 }
 
-/* Queues the sound command D, unless it is FFFF or the attract runs with its sound off. */
+/* Queues the sound command given, unless it is SOUND_NONE or the attract runs with its sound off. */
 void queue_sound(uint16_t command)
 {
-	if (command == SOUND_NONE || (ram.in_attract && !ram.attract_sound))
+	if (command == SOUND_NONE || (game.in_attract && !game.attract_sound))
 		return;
 	queue_sound_always(command);
 }
 
-/* Queues the sound command D, unless it is FFFF or the attract runs. */
+/* Queues the sound command given, unless it is SOUND_NONE or the attract runs. */
 void queue_sound_unless_attract(uint16_t command)
 {
-	if (command == SOUND_NONE || ram.in_attract)
+	if (command == SOUND_NONE || game.in_attract)
 		return;
 	queue_sound_always(command);
 }
 
-/* Queues the sound command D unless it is FFFF. */
+/* Queues the sound command given unless it is SOUND_NONE. */
 void queue_sound_always(uint16_t command)
 {
 	if (command == SOUND_NONE)
 		return;
-	struct queued_sound *sound_slot_place = sound_queue_write();
-	struct queued_sound *queue_place = AFTER(sound_slot_place, 1);
+	struct queued_sound *sound_slot_place = game.sound_queue_write;
+	struct queued_sound *queue_place = sound_slot_place + 1;
 	sound_slot_place->command = command;
-	if (queued_sound_number(queue_place) >= 30)
-		queue_place = QUEUED_SOUND_NUMBER(0);
-	set_sound_queue_write(queue_place);
+	if (queue_place == game.sound_queue + 30)
+		queue_place = &game.sound_queue[0];
+	game.sound_queue_write = queue_place;
 }
 
-/* Job 0: clears the tile layers B names (0 all, 1 the text layer, 2 layer A, 3 layer B) and marks the
-   clears done. */
+/* Job 0: clears the tile layers its argument names (0 all, 1 the text layer, 2 layer A, 3 layer B) and
+   marks the clears done. */
 void job_clear_screen(uint8_t layers_to_clear)
 {
-	switch (layers_to_clear & 0x7F)
+	switch (layers_to_clear)
 	{
 	case JOB_CLEAR_ALL_LAYERS:
-		job_clear_all_layers();
+		clear_tile_layers();
 		break;
 	case JOB_CLEAR_TEXT_LAYER:
-		job_clear_text_layer();
+		clear_text_layer();
 		break;
 	case JOB_CLEAR_LAYER_A:
-		job_clear_layer_a();
+		clear_layer_a();
 		break;
 	case JOB_CLEAR_LAYER_B:
-		job_clear_layer_b();
+		clear_layer_b();
 		break;
 	}
-	ram.layer_clear_pending = 0;
+	game.layer_clear_pending = 0;
 }
 
-/* Clears the three tile layers (job 0 with B 0). */
-void job_clear_all_layers(void)
-{
-	clear_tile_layers();
-}
-
-/* Clears the text layer (job 0 with B 1). */
-void job_clear_text_layer(void)
-{
-	clear_text_layer();
-}
-
-/* Clears layer A (job 0 with B 2). */
-void job_clear_layer_a(void)
-{
-	clear_layer_a();
-}
-
-/* Clears layer B (job 0 with B 3). */
-void job_clear_layer_b(void)
-{
-	clear_layer_b();
-}
-
-/* Job 1: prints the game's text B in the colour job 2 set. */
+/* The job JOB_PRINT_GAME_TEXT: prints the game's text of the number given in the colour
+   JOB_SET_TEXT_COLOUR set. */
 void job_print_game_text(uint8_t game_text)
 {
-	print_game_text(ram.text_colour, game_text);
+	print_game_text(game.text_colour, game_text);
 }
 
 /* Job 2: sets the colour job 1 prints in. */
 void job_set_text_colour(uint8_t colour)
 {
-	ram.text_colour = colour;
+	game.text_colour = colour;
 }
 
-/* Job 3: adds score_additions' entry B to Marge's score (player 1). */
+/* The job JOB_ADD_MARGE_SCORE: adds score_additions' entry of the number given to Marge's score (player
+   1). */
 void job_add_marge_score(uint8_t addition)
 {
-	add_score(BCD_WORD(ADDRESS(&ram.marge_score)), addition);
+	add_score(&game.player_variables[0].score, addition);
 }
 
-/* Job 4: adds score_additions' entry B to Homer's score (player 2). */
+/* The job JOB_ADD_HOMER_SCORE: adds score_additions' entry of the number given to Homer's score (player
+   2). */
 void job_add_homer_score(uint8_t addition)
 {
-	add_score(BCD_WORD(ADDRESS(&ram.homer_score)), addition);
+	add_score(&game.player_variables[1].score, addition);
 }
 
-/* Job 5: adds score_additions' entry B to Bart's score (player 3). */
+/* The job JOB_ADD_BART_SCORE: adds score_additions' entry of the number given to Bart's score (player
+   3). */
 void job_add_bart_score(uint8_t addition)
 {
-	add_score(BCD_WORD(ADDRESS(&ram.bart_score)), addition);
+	add_score(&game.player_variables[2].score, addition);
 }
 
-/* Job 6: adds score_additions' entry B to Lisa's score (player 4). */
+/* The job JOB_ADD_LISA_SCORE: adds score_additions' entry of the number given to Lisa's score (player
+   4). */
 void job_add_lisa_score(uint8_t addition)
 {
-	add_score(BCD_WORD(ADDRESS(&ram.lisa_score)), addition);
+	add_score(&game.player_variables[3].score, addition);
 }
 
 /* Jobs 7 to 15: nothing. */

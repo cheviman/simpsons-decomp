@@ -3,7 +3,7 @@
  *    Description: the stage events: holding the scroll, the waves of enemies
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Runs the stage event that holds the scroll while there are more enemies than its count. */
 void scroll_lock_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case SCROLL_LOCK_START:
 		scroll_lock_start(object);
@@ -28,7 +28,7 @@ void scroll_lock_update(struct object *object, uint8_t state)
 /* Runs the stage event that holds the scroll and puts in waves of enemies, by its step. */
 void enemy_waves_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case ENEMY_WAVES_START:
 		enemy_waves_start(object);
@@ -43,13 +43,13 @@ void enemy_waves_update(struct object *object, uint8_t state)
 		enemy_waves_end(object);
 		break;
 	}
-	ram.camera_x_held--;
+	game.camera_x_held--;
 }
 
 /* Runs the stage event that puts in objects and, once no enemy is left, two more goons. */
 void cleared_wave_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case CLEARED_WAVE_START:
 		cleared_wave_start(object);
@@ -66,12 +66,12 @@ void cleared_wave_start(struct object *object)
 	object->x = 224;
 	struct object *child = spawn_child_object(object, cleared_wave_child_1);
 	if (child != NULL)
-		child->behaviour = ADDRESS(object);
-	if (ram.difficulty >= 3)
+		child->story_actor.awaited = object;
+	if (game.difficulty >= 3)
 	{
 		child = spawn_child_object(object, cleared_wave_child_2);
 		if (child != NULL)
-			child->behaviour = ADDRESS(object);
+			child->story_actor.awaited = object;
 	}
 	object->state++;
 	cleared_wave_wait(object);
@@ -81,12 +81,12 @@ void cleared_wave_start(struct object *object)
    and puts in two goons. */
 void cleared_wave_wait(struct object *object)
 {
-	if (ram.enemies_present != 0)
+	if (game.enemies_present != 0)
 	{
-		ram.camera_x_held--;
+		game.camera_x_held--;
 		return;
 	}
-	ram.stage_part = 2;
+	game.stage_part = 2;
 	queue_sound(SONG_STAGE_7);
 	object->flags = OBJECT_FREE;
 	spawn_child_object(object, cleared_wave_child_3);
@@ -103,9 +103,9 @@ void scroll_lock_start(struct object *object)
 /* Holds the scroll while there are more enemies than its count, then goes away. */
 void scroll_lock(struct object *object)
 {
-	if (object->scroll_lock.enemies_left < ram.enemies_present)
+	if (object->scroll_lock.enemies_left < game.enemies_present)
 	{
-		ram.camera_x_held--;
+		game.camera_x_held--;
 		return;
 	}
 	object->flags = OBJECT_FREE;
@@ -119,23 +119,23 @@ void enemy_waves_start(struct object *object)
 
 	object->enemy_waves.end_enemies = enemy_waves_end_enemies[wave];
 	object->enemy_waves.spawns = enemy_wave_spawn_lists[wave];
-	object->enemy_waves.next_wave_enemies = enemy_waves_next_wave_enemies[wave * 4 + ((ram.player_count - 1) & 3)];
+	object->enemy_waves.next_wave_enemies = enemy_waves_next_wave_enemies[wave * 4 + ((game.player_count - 1) & 3)];
 	object->state++;
 }
 
 /* Puts in the spawns of the current wave for which enough players are present. */
 void enemy_waves_spawn(struct object *object)
 {
-	const struct timed_spawn *spawn = LIST_OF(FAT_GOONS_DATA, struct timed_spawn, object->enemy_waves.spawns);
+	const struct timed_spawn *spawn = object->enemy_waves.spawns;
 
-	if (spawn->time == 0xFF)
+	if (spawn->wave == 0xFF)
 	{
 		object->state = ENEMY_WAVES_END;
 		return;
 	}
-	while (spawn->time == object->enemy_waves.wave)
+	while (spawn->wave == object->enemy_waves.wave)
 	{
-		if (spawn->players < ram.stage_player_count)
+		if (spawn->players < game.stage_player_count)
 		{
 			struct object *enemy = take_free_object_for_spawn(spawn->flags);
 
@@ -143,15 +143,15 @@ void enemy_waves_spawn(struct object *object)
 			{
 				enemy->parameter = spawn->state;
 				enemy->type = spawn->type;
-				enemy->x = spawn->x << 3;
-				enemy->y = (spawn->y << 3) + ram.camera_y;
+				enemy->x = spawn->x * 8;
+				enemy->y = spawn->y * 8 + game.camera_y;
 				uint8_t enemy_z = spawn->z;
 				enemy->z = enemy_z;
 				enemy->floor_z = enemy_z;
 			}
 		}
 		spawn++;
-		object->enemy_waves.spawns += 8;
+		object->enemy_waves.spawns = spawn;
 	}
 	object->state++;
 }
@@ -159,7 +159,7 @@ void enemy_waves_spawn(struct object *object)
 /* Waits until the enemies are down to the wave's count, then goes on to the next wave. */
 void enemy_waves_next(struct object *object)
 {
-	if (ram.enemies_present <= object->enemy_waves.next_wave_enemies)
+	if (game.enemies_present <= object->enemy_waves.next_wave_enemies)
 	{
 		object->enemy_waves.wave++;
 		object->state--;
@@ -169,6 +169,6 @@ void enemy_waves_next(struct object *object)
 /* Once the list has ended, waits until the enemies are down to its last count and goes away. */
 void enemy_waves_end(struct object *object)
 {
-	if (ram.enemies_present <= object->enemy_waves.end_enemies)
+	if (game.enemies_present <= object->enemy_waves.end_enemies)
 		object->flags = OBJECT_FREE;
 }

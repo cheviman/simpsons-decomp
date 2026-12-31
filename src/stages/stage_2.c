@@ -3,7 +3,7 @@
  *    Description: stage 2, Krustyland
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,22 +14,22 @@
 /* Step 4, stage 2 (Krustyland), by step_phase */
 void step_stage_2(void)
 {
-	switch (ram.step_phase & 0x7F)
+	switch (game.step_phase)
 	{
 	case STAGE_2_SETUP:
 		stage_2_setup();
 		return;
 	case STAGE_2_TITLE:
-		stage_2_title();
+		stage_title_card();
 		return;
 	case STAGE_2_BEGIN:
 		stage_2_begin();
 		return;
 	case STAGE_2_OPENING:
-		stage_2_opening();
+		stage_opening();
 		return;
 	case STAGE_2_PLAY:
-		stage_2_play();
+		stage_run();
 		return;
 	case STAGE_2_AFTER_BOSS:
 		stage_2_after_boss();
@@ -48,7 +48,7 @@ void step_stage_2(void)
    sound stopped. */
 void stage_clear_for_setup(void)
 {
-	ram.gauges_shown = false;
+	game.gauges_shown = false;
 	clear_sprites();
 	clear_tile_layers();
 	reset_for_stage();
@@ -60,45 +60,26 @@ void stage_clear_for_setup(void)
 void stage_2_setup(void)
 {
 	stage_clear_for_setup();
-	ram.stage_record_entry = stage_slots[1].record;
+	game.stage_record_entry = stage_slots[1].entries;
 	set_step_scene();
-	ram.step_phase++;
+	game.step_phase++;
 }
 
-/* Runs stage 2's title card. */
-void stage_2_title(void)
-{
-	stage_title_card();
-}
-
-/* Stage 2's start: its palettes, scroll and music, map scene 84 on both layers, its spawns and objects,
-   stage_players */
+/* Stage 2's start: its palettes, scroll and music, the MAP_STAGE_2 screen on both layers, its spawns and
+   objects, players_present. */
 void stage_2_begin(void)
 {
 	set_scroll_x(0);
 	set_scroll_y(0);
-	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0xF83);
+	request_palette_sets(0xF, 0x83);
 	stage_draw_and_start(MAP_STAGE_2);
-}
-
-/* Stage 2's opening, its scene's routine */
-void stage_2_opening(void)
-{
-	stage_opening();
-}
-
-/* A frame of stage 2's play; when boss_arrived is set the music moves to the stage's next part */
-void stage_2_play(void)
-{
-	stage_run();
 }
 
 /* Stage 2 after its boss: the background's area 1 drawn on the second layer, a sound, and the stage over */
 void stage_2_after_boss(void)
 {
-	ram.layer_b_offset_x = 1664 - ram.camera_x;
-	ram.map_area = 1;
+	game.layer_b_offset_x = 1664 - game.camera_x;
+	game.map_area = 1;
 	draw_layer_columns(1, 60);
 	queue_sound(SOUND_WALL_BREAKS);
 	stage_over();
@@ -108,12 +89,12 @@ void stage_2_after_boss(void)
    next phase. */
 void stage_2_closing_scene(void)
 {
-	ram.scene_running = 1;
+	game.scene_running = 1;
 	story_stage_2_end();
-	if (!ram.scene_running)
+	if (!game.scene_running)
 	{
-		ram.scene_running = 1;
-		ram.step_phase++;
+		game.scene_running = 1;
+		game.step_phase++;
 	}
 	update_players();
 }
@@ -124,16 +105,15 @@ void stage_2_end_phase(void)
 {
 	if (!check_skip(240))
 	{
-		ram.scene_running = 1;
-		ram.window_bank = SCENES_DATA;
+		game.scene_running = 1;
 		stage_2_end();
-		if (ram.scene_running)
+		if (game.scene_running)
 			return;
 	}
 	queue_sound_always(SOUND_STOP);
 	clear_sprites();
-	ram.game_step++;
-	ram.step_phase = 0;
-	ram.step_subphase = 0;
-	ram.step_countdown = 0;
+	game.game_step++;
+	game.step_phase = 0;
+	game.step_subphase = 0;
+	game.step_countdown = 0;
 }

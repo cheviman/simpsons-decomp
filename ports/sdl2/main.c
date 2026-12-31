@@ -21,7 +21,7 @@
  *
  *    --script plays a control script (runtime/include/simpsons/script.h) instead of the keyboard, to its end;
  *    --fast runs it without waiting for the frames' time. --hashes and --video-hashes write for each frame the hashes
- *    kref writes, so a run in the window compares with the reference frame by frame; --sound-hashes the sound engine's
+ *    kref writes, so a run in the window compares with the reference frame by frame; --sound-hashes the game's sound's
  *    own, which compare with the headless game's.
  *    --service holds the test switch all along (the game's options open).
  *
@@ -36,6 +36,7 @@
  *    Game controllers, players 1 to 4 in the order they are plugged: the pad or the left stick moves, A attacks,
  *    B jumps, Back is the coin, Start the start button.
  */
+#include "game/data_numbers.h"
 #include "game/game.h"
 #include "simpsons/script.h"
 
@@ -405,6 +406,8 @@ int main(int argc, char **argv)
 			snprintf(message, sizeof(message), "The game's assets in %s cannot be read: %s", assets, problem);
 			fail(message);
 		}
+		if (hashes && (problem = data_numbers_load(DATA_NUMBERS_FILE)) != NULL)
+			fail(problem);
 	}
 	if (script_path)
 	{

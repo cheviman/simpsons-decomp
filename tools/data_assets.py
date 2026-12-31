@@ -23,32 +23,44 @@ A piece is written as lines of typed items, which give its bytes back in order:
     colours #RRGGBB ...               palette entries, xBGR 555 (5 bits a component: the low 3 bits of each pair of
                                       hex digits are 0), '+' after one whose bit 15 is set
     text "..."                        characters 30-5A as they are ('@' a space), \\xNN any other byte
-    ref NAME[+N]                      the 16-bit address of a piece (or of code: code_PLACE), in the tables of
-                                      addresses (animation tables, set indexes, text tables, maps...): the CPU's
-                                      address of the place, in the piece's bank or the fixed program
-    u16 1234                          a word no piece or code starts at
-    area REF BANK BYTE                a scene's map or tile blocks: their address in the bank the next byte gives
+    ref NAME[+N]                      what an address leads to: a piece, or N bytes into it (or code: code_PLACE), in the
+                                      tables of addresses (animation tables, set indexes, text tables, maps...) and
+                                      wherever else the data hold one (tools/data_links.py)
+    set NAME[+N]                      the same for an address of two bytes that are a bank and a place in it: a kind's
+                                      animations
+    u16 1234                          a word that leads to nothing the data have
+    area REF BYTE                     a scene's map or tile blocks
     load REF PLACE COUNT              a palette set's load: palettes from bank 2D, where in the palette RAM, how many
-    setup KIND BOX 1B 27              an object's setup: its kind and animation, its hit box (in the setup's bank) and
+    setup KIND BOX 1B 27              an object's setup: its kind and animation, its hit box and
                                       the bytes for its fields 1B and 27
-    picture BANK PLACE REF            a tile picture's place: its bank, where in the tile RAM, the picture
+    picture PLACE REF                 a tile picture's place: where in the tile RAM, the picture
     demo PLAYERS FRAMES STEP REF...   a demo: its players and frames, the step it plays, each player's inputs (bank 2C)
     s8 -3 +12 ... / s16 -300          signed bytes / words, decimal
     step DX DY / loop BACK NEXT TIMES  an object path's step (2 bytes), and its end: FFFF, where it goes back to, the
                                       path after it, how many times
+    object N                          an object of the game's, by its number, or "callers": the one its function is given
+    name NAME                         a variable of the game's, by its name (tools/data_names.py, for both)
+    unread NAME                       the same where the game does not ask for it: the name is for who reads the file
     record STRUCT VALUE...            a record of one of symbols.txt's tables, its fields in order (the bytes no field
                                       names, u8): u8 and u16 in hex, s8 and s16 in decimal, a u16 that symbols.txt says
-                                      points at a structure as a ref
+                                      points at a structure as a ref,
+                                      and what names an object or a variable (object, name, unread) as in the lines above
 
 files: data/<family>.txt, one a family of kinds (code_read.txt: the fixed program's code the map engines read as
 tiles or as a map past a map's edges, tools/data_walk.py's code_read_as_data: data too, for the game has no code); data/structures.txt, the structures the record lines name (a
-structure a line: its name and its values' types in byte order, u8 s8 u16 s16), so that the files read back without
-symbols.txt; and data/layout.txt: each piece's name, place and length, by which the game (runtime/src/assets.c) and
-the decompiler (the names of the tables the C reads) find the pieces.
+structure a line: its name and its values' types in byte order, u8 s8 u16 s16 object name), so that the files read back without
+symbols.txt; and data/layout.txt: each piece's name, length and family, in their order, with an empty line where one does not
+follow the one before it or starts another set of data, and "- LENGTH" where the original has so many bytes of code between two
+pieces of the last set (runtime/src/assets.c; what is read past a set's end is of that one: runtime/src/past_data.c). No file says where a piece was in the program: only the tools need it, to
+check the assets against the ROM and to write the C by the pieces' names, and have it in build/data_places.txt.
 """
 import re
 from collections import defaultdict
 from pathlib import Path
+
+import data_names
+
+BANK, ALWAYS_THERE = 0x2000, 0x78000     # a set of the program's data, and the place of the last one, which is always there
 
 FAMILIES = {
     "animation": "animations", "unreached animation": "animations", "animation table": "animations",
@@ -72,8 +84,9 @@ FAMILIES = {
 COLOUR = re.compile(r"#([0-9A-Fa-f]{6})(\+?)")
 STRUCT_LINE = re.compile(r"struct\s+(\w+)\s+([0-9A-Fa-f]+)\b")
 FIELD_LINE = re.compile(r"field\s+(\w+)\s+([0-9A-Fa-f]+)\s+\w+\s+([us](?:8|16))(?:\[([0-9A-Fa-f]*)\])?(?:\s+(\w+))?")
-TABLE_LINE = re.compile(r"([0-9A-Fa-f]{6})\s+table\s+\w+\[(\d+)\]\s+(\w+)(?:\s+(\w+))?")
-TYPE_SIZES = {"u8": 1, "s8": 1, "u16": 2, "s16": 2}
+TABLE_LINE = re.compile(r"([0-9A-Fa-f]{6})\s+table\s+(\w+)\[(\d+)\]\s+(\w+)(?:\s+(\w+))?")
+TYPE_SIZES = {"u8": 1, "s8": 1, "u16": 2, "s16": 2, "object": 2, "unread": 2}
+NAMED = ("object", "name", "unread")    # (what says an object or a variable: data_names.py)
 TEXT = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 
@@ -141,18 +154,18 @@ POINTER_KINDS = {"animation table", "set index", "palette effects", "text table"
 
 # the records whose fields name places: {kind: (line, record size, fields)}, a field "u8" or "u16" (hex) or ("ref",
 # where): a CPU address, of a place in the piece's bank (None), in a bank (an int), or in the bank a byte of the record
-# gives (("byte", offset))
+# gives (("byte", offset)); "bank": the byte that says that bank, which the line leaves out: it goes with the name
 RECORD_LINES = {
-    "scene list": ("area", 4, (("ref", ("byte", 2)), "u8", "u8")),
+    "scene list": ("area", 4, (("ref", ("byte", 2)), "bank", "u8")),
     "palette sets": ("load", 5, (("ref", 0x2D), "u16", "u8")),
     "object setup": ("setup", 6, ("u16", ("ref", None), "u8", "u8")),
-    "tile picture place": ("picture", 5, ("u8", "u16", ("ref", ("byte", 0)))),
+    "tile picture place": ("picture", 5, ("bank", "u16", ("ref", ("byte", 0)))),
     "demo": ("demo", 12, ("u8", "u16", "u8") + (("ref", 0x2C),) * 4),
 }
 LINE_FIELDS = {line: fields for line, _, fields in RECORD_LINES.values()}
 LINE_FIELDS["loop"] = (("ref", None), ("ref", None), "u8")
 # the walked kinds whose records are one of symbols.txt's structures
-KIND_STRUCTS = {"spawn list": "spawn", "hit box": "hit_box"}
+KIND_STRUCTS = {"spawn list": "spawn", "hit box": "hit_box", "object start": "story_object_start"}
 # the kinds the walk gives what it reads without knowing its shape: one of symbols.txt's tables there is written by
 # its type
 GENERIC_KINDS = {"named table", "loaded table", "indexed table", "value", "record", "constant table"}
@@ -188,6 +201,10 @@ def record_lines(data, place, resolve, line, size, fields):
     for at in range(0, whole, size):
         record, items, offset = data[at:at + size], [], 0
         for field in fields:
+            if field == "bank":
+                bank = offset
+                offset += 1
+                continue
             if field == "u8":
                 items.append(f"{record[offset]:02X}")
                 offset += 1
@@ -204,6 +221,8 @@ def record_lines(data, place, resolve, line, size, fields):
                 else:
                     target = in_bank(word, record[where[1]] & 0x3F)
                 name = resolve(target) if target is not None else None
+            if name is None and isinstance(field, tuple) and isinstance(field[1], tuple):
+                raise SystemExit(f"data: {place + at:06X}: a {line} that leads to nothing, in bank {record[bank]:02X}")
             items.append(name or f"{word:04X}")
         lines.append(f"{line} " + " ".join(items))
     return lines + hex_lines(data[whole:])
@@ -214,13 +233,18 @@ FORMATS = {"sprite list": sprite_lines, "animation": animation_lines, "unreached
            "text": text_lines, "test mode text": text_lines, "profile text": text_lines, "test mode page": text_lines}
 
 
-def word_of(item, places):
-    """A word written as 4 hex digits, or as a ref (NAME[+N], code_PLACE): the CPU's address of the place"""
-    if re.fullmatch(r"[0-9A-Fa-f]{4}", item):
-        return int(item, 16)
+def place_named(item, places):
+    """The program's place of a ref: NAME[+N], or code_PLACE"""
     name, _, offset = item.partition("+")
     place = int(name[5:], 16) if name.startswith("code_") else places[name]
-    return cpu_of(place + (int(offset, 16) if offset else 0))
+    return place + (int(offset, 16) if offset else 0)
+
+
+def word_of(item, places):
+    """A word written as 4 hex digits, or as a ref: the CPU's address of the place"""
+    if re.fullmatch(r"[0-9A-Fa-f]{4}", item):
+        return int(item, 16)
+    return cpu_of(place_named(item, places))
 
 
 def parse_lines(lines, places=None, layouts=None):
@@ -244,10 +268,14 @@ def parse_lines(lines, places=None, layouts=None):
                 elif value == "s8":
                     out.append(int(item) & 0xFF)
                 else:
-                    word = int(item) & 0xFFFF if value == "s16" else word_of(item, places)
+                    word = data_names.word_of(value, item) if value in NAMED else \
+                        int(item) & 0xFFFF if value == "s16" else word_of(item, places)
                     out += bytes((word >> 8, word & 0xFF))
         elif kind == "u16":
             word = int(rest, 16)
+            out += bytes((word >> 8, word & 0xFF))
+        elif kind in NAMED:
+            word = data_names.word_of(kind, rest.strip())
             out += bytes((word >> 8, word & 0xFF))
         elif kind == "ref":
             word = word_of(rest.strip(), places)
@@ -261,10 +289,21 @@ def parse_lines(lines, places=None, layouts=None):
             out += bytes((int(flags, 16), int(argument, 16), word >> 8, word & 0xFF))
         elif kind == "step":
             out += bytes(int(item, 16) for item in rest.split())
+        elif kind == "set":
+            place = place_named(rest.strip(), places)
+            out += bytes((place // 0x2000, place % 0x2000))
         elif kind in LINE_FIELDS:
             if kind == "loop":
                 out += bytes((PATH_END >> 8, PATH_END & 0xFF))
-            for item, field in zip(rest.split(), LINE_FIELDS[kind]):
+            items = iter(rest.split())
+            for field in LINE_FIELDS[kind]:
+                if field == "bank":
+                    named = next(item for item in rest.split() if not re.fullmatch(r"[0-9A-Fa-f]{2}|[0-9A-Fa-f]{4}", item))
+                    out.append(place_named(named, places) // 0x2000)
+                    continue
+                item = next(items, None)
+                if item is None:
+                    break
                 if field == "u8":
                     out.append(int(item, 16))
                 else:
@@ -320,12 +359,18 @@ class Layouts:
                 at = offset + TYPE_SIZES[kind] * count
             if at > size:
                 continue    # (an array that goes on past the record's end: not one of these)
-            self.structs[struct] = values + [("u8", None)] * (size - at)
+            values, at = values + [("u8", None)] * (size - at), 0
+            for number, (kind, points) in enumerate(values):
+                named = data_names.FIELDS.get(struct, {}).get(at)       # (what says an object or a variable)
+                values[number] = (named, None) if named else (kind, points)
+                at += TYPE_SIZES[kind]
+            self.structs[struct] = values
         self.tables = {}
         for line in lines:
             match = TABLE_LINE.match(line)
             if match:
-                place, count, kind, points = match.groups()
+                place, name, count, kind, points = match.groups()
+                kind = data_names.TABLES.get(name, kind)
                 if kind in TYPE_SIZES or kind in self.structs:
                     self.tables[int(place, 16)] = (kind, int(count), points)
 
@@ -350,7 +395,8 @@ STRUCTURES = "structures.txt"
 def write_structures(folder, layouts, used):
     """data/structures.txt: the structures the record lines name"""
     lines = ["# The structures the record lines of these files name: a structure a line, its values' types in byte",
-             "# order (u8 and u16 hex, s8 and s16 decimal; a u16 may be a ref)"]
+             "# order (u8 and u16 hex, s8 and s16 decimal; a u16 may be a ref; object an object's number or callers;",
+             "# unread the name of a variable that the game finds by the record's number)"]
     lines += [" ".join([name] + [kind for kind, _ in layouts.structs[name]]) for name in sorted(used)]
     (folder / STRUCTURES).write_text("\n".join(lines) + "\n", encoding="ascii")
 
@@ -363,6 +409,8 @@ def value_text(kind, data, at, points, place, resolve):
     word = data[at] << 8 | data[at + 1]
     if kind == "s16":
         return f"{word - 0x10000 * (word >= 0x8000):+d}"
+    if kind in NAMED:
+        return data_names.text_of(kind, word)
     target = target_of(word, place) if points else None
     return (resolve(target) if target is not None else None) or f"{word:04X}"
 
@@ -408,6 +456,8 @@ def table_lines(data, place, resolve, layouts):
         return [f"{kind} " + " ".join(value_text(kind, data, at, None, place, resolve)
                                        for at in range(first, min(first + 16, len(data))))
                 for first in range(0, len(data), 16)]
+    if kind in NAMED:
+        return [f"{kind} {value_text(kind, data, at, None, place, resolve)}" for at in range(0, len(data), 2)]
     if kind in ("u16", "s16"):
         lines = []
         for at in range(0, len(data), 2):
@@ -439,9 +489,9 @@ def pieces(image, code, walked, described, fill, names):
         if place in walked:
             first, stop, kind = walked[place]
             stop = min(stop, len(image))
-            # (a walked span that code splits: its parts)
+            # (a walked span that code or a name in its middle splits: its parts)
             end = place
-            while end < stop and end not in code:
+            while end < stop and end not in code and (end == place or end not in names):
                 end += 1
         else:
             kind = "described" if place in described else "fill" if place in fill else "unknown"
@@ -534,8 +584,134 @@ def name_pieces(found, provisional, references, readers, taken, function_at):
     return names
 
 
+# ---- the addresses the data hold, by the name of what each leads to ----
+
+FIELD_LINES = {"sprite": ("u16",) + ("u8",) * 4, "frame": ("u8", "u8", "u16"), "end": ("u8", "u8", "u16"), "ref": ("u16",),
+               "u16": ("u16",)}
+
+
+def fields_of(line, layouts):
+    """[(offset, bytes, the item's place in the line)] of a line whose items are fields, or None"""
+    kind, *items = line.split()
+    first, at = 1, 0
+    if kind == "record":
+        first, fields = 2, [value for value, _ in layouts.structs[items[0]]]
+    elif kind in LINE_FIELDS:
+        fields = [field if field in ("u8", "bank") else "u16" for field in LINE_FIELDS[kind]]
+        at = 2 if kind == "loop" else 0
+    else:
+        fields = FIELD_LINES.get(kind)
+    if fields is None:
+        return None
+    found = []
+    for field in fields:
+        if field == "bank":
+            at += 1
+            continue
+        if first < len(items) + 1:
+            found.append((at, TYPE_SIZES[field], first))
+        first += 1
+        at += TYPE_SIZES[field]
+    return found
+
+
+def with_links(lines, place, links, resolve, layouts, places):
+    """The lines of a piece with the name of what each address in it leads to in its place ('links': {where it is: (the place
+    it leads to, whether it is a bank and a place in its window)})"""
+    out, at = [], place
+    pending = list(lines)
+    while pending:
+        line = pending.pop(0)
+        data = parse_lines([line], places, layouts)
+        while at + len(data) - 1 in links and pending and line.split()[0] == pending[0].split()[0] == "u8":
+            line += pending.pop(0)[2:]        # (an address with a byte at the end of a line and the other in the next one)
+            data = parse_lines([line], places, layouts)
+        here = [where for where in range(at, at + len(data)) if where in links]
+        fields = fields_of(line, layouts) if here else None
+        if fields and all(any(at + offset == where and size == 2 for offset, size, _ in fields) for where in here):
+            items = line.split()
+            for offset, _, number in fields:
+                if at + offset in links:
+                    items[number] = resolve(links[at + offset][0])
+            out.append(("ref " + items[1]) if items[0] == "u16" else " ".join(items))
+        elif here:
+            kind = line.split()[0]
+            if kind not in ("u8", "s8", "u16"):
+                raise SystemExit(f"data: an address in a line that has none: {line}")
+            cursor = 0
+
+            def plain(first, stop):
+                values = data[first:stop]
+                if values:
+                    out.append(f"{'u8' if kind == 'u16' else kind} "
+                               + " ".join(f"{byte - 256 * (byte >= 0x80):+d}" if kind == "s8" else f"{byte:02X}" for byte in values))
+            for where in here:
+                plain(cursor, where - at)
+                target, window = links[where]
+                out.append(f"{'set' if window else 'ref'} {resolve(target)}")
+                cursor = where - at + 2
+            plain(cursor, len(data))
+        else:
+            out.append(line)
+        at += len(data)
+    return out
+
+
+def layout_lines(found):
+    """layout.txt: "NAME LENGTH FAMILY" a piece, in the order the program has them; a line with nothing where what follows
+    is not right after what is before it, or is in another set of data (a bank); and "- LENGTH" for the code between two pieces
+    of the last set, which the original has after each of the others. (found: [(name, place, length, family)])"""
+    lines, end = [], None
+    for name, place, length, family in sorted(found, key=lambda one: one[1]):
+        if end is not None and end > ALWAYS_THERE and place != end:
+            lines.append(f"- {place - end}")
+        elif end is not None and starts_set(place, end):
+            lines.append("")
+        lines.append(f"{name} {length} {family}")
+        end = place + length
+    return lines
+
+
+def starts_set(place, end):
+    """True where a piece does not go on from the one that ends at 'end': it is not beside it, or another bank's"""
+    return place != end or place <= ALWAYS_THERE and place % BANK == 0
+
+
+def read_layout(folder):
+    """[(name, length, family, how many bytes after the one before it, None: it does not go on from it)] of a data folder's
+    layout.txt"""
+    found, after = [], None
+    for line in (folder / "layout.txt").read_text(encoding="ascii").splitlines():
+        if not line.strip():
+            after = None
+        elif line.startswith("- "):
+            after = int(line[2:])
+        else:
+            name, length, family = line.split()
+            found.append((name, int(length), family, after))
+            after = 0
+    return found
+
+
+def write_places(path, found):
+    """The place of each piece in the program, for the tools: neither the assets nor the game have any"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(f"{name} {place:06X}" for name, place, _, _ in sorted(found, key=lambda one: one[1])) + "\n",
+                    encoding="ascii")
+
+
+def write_program(path, given, size):
+    """The program's data at their places, as the assets give them back, and a 1 for each byte they give: what the tools that
+    run the original's own code read (runtime/src/data_places.c)"""
+    path.write_bytes(bytes(given.get(place, 0) for place in range(size)) + bytes(place in given for place in range(size)))
+
+
+def read_places(path):
+    return {name: int(place, 16) for name, place in map(str.split, path.read_text(encoding="ascii").splitlines())}
+
+
 def export(image, code, walk_spans, described, fill, names, folder, names_of_code=(), layouts=None, code_reads=None,
-           readers=None, taken=(), function_at=None):
+           readers=None, taken=(), function_at=None, places_file=None):
     folder.mkdir(parents=True, exist_ok=True)
     walked = {}
     for first, (stop, kind) in walk_spans.items():
@@ -547,6 +723,7 @@ def export(image, code, walk_spans, described, fill, names, folder, names_of_cod
     instruction_starts = set(names_of_code)
     references = []
     holder_now = [None, 0]    # (the piece whose lines are being written, how many pointers it has resolved)
+    naming = [True]           # (an address of code names what follows it, but it leads to no data: the assets keep the word)
 
     def resolver(starts):
         firsts = [place for place, _, _ in starts]
@@ -556,8 +733,10 @@ def export(image, code, walk_spans, described, fill, names, folder, names_of_cod
             if holder_now[0] is not None:
                 references.append((holder_now[0], holder_now[1], target))
                 holder_now[1] += 1
+            if target == len(image) - 1:       # (FFFF: "none" in the original's tables, not the address of its last byte)
+                return None
             if target in code:
-                return f"code_{target:06X}" if target in instruction_starts else None
+                return f"code_{target:06X}" if naming[0] and target in instruction_starts else None
             index = bisect_right(firsts, target) - 1
             if index < 0:
                 return None
@@ -583,7 +762,11 @@ def export(image, code, walk_spans, described, fill, names, folder, names_of_cod
             return record_lines(data, place, resolve, *RECORD_LINES[kind])
         if kind in ("animation", "unreached animation"):
             return animation_lines(data, place, resolve)
-        return FORMATS.get(kind, hex_lines)(data)
+        lines, at = [], 0
+        for where, variable in data_names.IN_PIECES[kind](data) if kind in data_names.IN_PIECES else ():
+            lines += FORMATS.get(kind, hex_lines)(data[at:where]) + [f"name {variable}"]
+            at = where + 2
+        return lines + FORMATS.get(kind, hex_lines)(data[at:])
 
     # (first the pointers between the pieces, under their provisional names; then the names; then the lines)
     resolve = resolver(sorted((place, name, length) for name, place, length, _ in found))
@@ -591,17 +774,25 @@ def export(image, code, walk_spans, described, fill, names, folder, names_of_cod
         holder_now[:] = [index, 0]
         piece_lines(index, name, place, length, kind, resolve)
     holder_now[:] = [None, 0]
+    naming[0] = False
     given = name_pieces(found, provisional, references, readers or {}, taken, function_at)
     found = [(given.get(index, name), place, length, kind) for index, (name, place, length, kind) in enumerate(found)]
     resolve = resolver(sorted((place, name, length) for name, place, length, _ in found))
+    # (what the names above come from is what the walk knows; the rest of the addresses, by data_records.py's kinds)
+    from data_links import Links
+    walk = Links(image, [(name, place, length) for name, place, length, _ in found],
+                 {struct: layouts.size(struct) for struct in layouts.structs} if layouts is not None else {})
+    walk.run()
+    links = {where: (target, where in walk.windows) for where, target in walk.found.items()}
+    places = {name: place for name, place, _, _ in found}
     by_family = defaultdict(list)
     layout = []
     used = set()
     for index, (name, place, length, kind) in enumerate(found):
-        lines = piece_lines(index, name, place, length, kind, resolve)
+        lines = with_links(piece_lines(index, name, place, length, kind, resolve), place, links, resolve, layouts, places)
         family = FAMILIES.get(kind, "fill" if kind == "fill" else "unknown" if kind == "unknown" else "tables")
         by_family[family].append(f"[{name}] {kind}\n" + "\n".join(lines))
-        layout.append(f"{name} {place:06X} {length} {family}")
+        layout.append((name, place, length, family))
         used.update(line.split()[1] for line in lines if line.startswith("record "))
     # the code the engines read as data (tools/data_walk.py's code_read_as_data): pieces of their own, over the code,
     # by the function whose code it is
@@ -615,23 +806,21 @@ def export(image, code, walk_spans, described, fill, names, folder, names_of_cod
             name = f"{base}_{count}"
         names_used.add(name)
         by_family["code_read"].append(f"[{name}] {kind}\n" + "\n".join(hex_lines(image[place:stop])))
-        layout.append(f"{name} {place:06X} {stop - place} code_read")
+        layout.append((name, place, stop - place, "code_read"))
     for family, sections in by_family.items():
         (folder / f"{family}.txt").write_text("\n\n".join(sections) + "\n", encoding="ascii")
-    (folder / "layout.txt").write_text("\n".join(layout) + "\n", encoding="ascii")
+    (folder / "layout.txt").write_text("\n".join(layout_lines(layout)) + "\n", encoding="ascii")
+    if places_file is not None:
+        write_places(places_file, layout)
     write_structures(folder, layouts, used)
     return len(found), {family: len(sections) for family, sections in by_family.items()}
 
 
-def build(folder, size, layouts=None):
-    """The program's data bytes the files give back: {place: byte} (the record lines by data/structures.txt unless
-    'layouts' is given)"""
+def build(folder, places, layouts=None):
+    """The program's data bytes the files give back: {place: byte} ('places': read_places; the record lines by
+    data/structures.txt unless 'layouts' is given)"""
     if layouts is None and (folder / STRUCTURES).exists():
         layouts = Layouts.written(folder)
-    places = {}
-    for line in (folder / "layout.txt").read_text(encoding="ascii").splitlines():
-        name, place, _, _ = line.split()
-        places[name] = int(place, 16)
     sections = {}
     for path in folder.glob("*.txt"):
         if path.name in ("layout.txt", STRUCTURES):
@@ -645,10 +834,12 @@ def build(folder, size, layouts=None):
             elif line.strip():
                 lines.append(line)
     found = {}
-    for line in (folder / "layout.txt").read_text(encoding="ascii").splitlines():
-        name, place, length, _ = line.split()
-        place, length = int(place, 16), int(length)
-        data = sections[name]
+    end = None
+    for name, length, _, after in read_layout(folder):
+        place, data = places[name], sections[name]
+        if end is not None and after != (place - end if end > ALWAYS_THERE else None if starts_set(place, end) else 0):
+            raise SystemExit(f"data: layout.txt does not say where {name} is after what is before it")
+        end = place + length
         if len(data) != length:
             raise SystemExit(f"data: {name} gives {len(data)} bytes, layout.txt says {length}")
         for offset, byte in enumerate(data):

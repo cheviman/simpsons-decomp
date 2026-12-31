@@ -3,7 +3,7 @@
  *    Description: the police car that drives into stage 1 and stage 2
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Runs the police car by its step: drives in, stops, then reacts to the players' hits. */
 void police_car_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case POLICE_CAR_START:
 		police_car_start(object);
@@ -32,10 +32,10 @@ void police_car_update(struct object *object, uint8_t state)
 		police_car_leave(object);
 		break;
 	case POLICE_CAR_DRIVING_OFF:
-		police_car_driving_off(object);
+		police_car_take_hits(object);
 		break;
-	case POLICE_CAR_HIT_STEPS & 0x7F:
-	case POLICE_CAR_HIT_STEPS_2 & 0x7F:
+	case POLICE_CAR_HIT_STEPS:
+	case POLICE_CAR_HIT_STEPS_2:
 		police_car_hit_steps(object);
 		break;
 	}
@@ -45,7 +45,7 @@ void police_car_update(struct object *object, uint8_t state)
 /* Runs the police car's reaction to a hit, by its substep. */
 void police_car_hit_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case POLICE_CAR_HIT:
 		police_car_hit(object);
@@ -102,12 +102,12 @@ void police_car_start(struct object *object)
    (police_car_stop_signal). */
 void police_car_drive_in(struct object *object)
 {
-	if (ram.scene == SCENE_STAGE_1)
-		ram.camera_x_held--;
+	if (game.scene == SCENE_STAGE_1)
+		game.camera_x_held--;
 	if (--object->timer == 0)
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-		ram.police_car_stop_signal = 0xC0;
+		game.police_car_stop_signal = 0xC0;
 		object->x_speed = 0;
 		object->animation = ANIMATION_RESTART | 9;
 		object->state++;
@@ -115,10 +115,10 @@ void police_car_drive_in(struct object *object)
 }
 
 /* Takes the players' hits and, outside stage 1, hurts the enemies it runs into. */
-static void police_car_take_hits(struct object *object)
+void police_car_take_hits(struct object *object)
 {
 	police_car_check_hit(object);
-	if (ram.scene == SCENE_STAGE_1)
+	if (game.scene == SCENE_STAGE_1)
 		return;
 	check_hits_with_enemies(object);
 	police_car_check_hit(object);
@@ -136,7 +136,8 @@ void police_car_stopped(struct object *object)
 	police_car_take_hits(object);
 }
 
-/* When a player's attack hits the car, counts it for that player and starts the car's hit reaction. */
+/* When a hit of HIT_BLOW or stronger lands on the car, counts it for the player if one dealt it and
+   starts the car's hit reaction. */
 void police_car_check_hit(struct object *object)
 {
 	if (!(object->flags & OBJECT_WAS_HIT))
@@ -145,11 +146,11 @@ void police_car_check_hit(struct object *object)
 		return;
 	if (object->state & 0x80)
 		return;
-	struct object *hitter = hitter_of(object);
+	struct object *hitter = object->hit_by;
 	if ((object->kind & 0x80) && hitter->kind <= KIND_LISA)
 	{
 		hitter->player.blow_landed++;
-		set_object_hit(hitter, object);
+		hitter->player.object_hit = object;
 	}
 	object->flags = OBJECT_SHOWN;
 	object->state = POLICE_CAR_HIT_STEPS_2;
@@ -170,7 +171,7 @@ void police_car_leave(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_ENDED))
 	{
-		police_car_driving_off(object);
+		police_car_take_hits(object);
 		return;
 	}
 	object->flags = OBJECT_SHOWN;
@@ -180,16 +181,10 @@ void police_car_leave(struct object *object)
 	face_movement(object);
 }
 
-/* Drives away, taking hits. */
-void police_car_driving_off(struct object *object)
-{
-	police_car_take_hits(object);
-}
-
 /* Runs a door of the police car, which lets goons out once the car has stopped. */
 void police_car_door_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case POLICE_CAR_DOOR_START:
 		police_car_door_start(object);
@@ -218,12 +213,12 @@ void police_car_door_start(struct object *object)
 	object->flags = OBJECT_SHOWN;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	const struct police_car_door *police_car_door = &police_car_doors[object->parameter];
-	if (ram.stage_player_count < police_car_door->players)
+	if (game.stage_player_count < police_car_door->players)
 	{
 		object->state = POLICE_CAR_DOOR_IDLE;
 		return;
 	}
-	object->police_car_door.trigger_x = police_car_door->trigger_x << 4;
+	object->police_car_door.unused_x = police_car_door->unused_x * 16;
 	object->timer = police_car_door->wait;
 	object->parameter = police_car_door->releases;
 	object->state++;
@@ -238,7 +233,7 @@ void police_car_door_idle(void)
 /* Waits until the police car has stopped. */
 void police_car_door_wait_car(struct object *object)
 {
-	if (ram.police_car_stop_signal)
+	if (game.police_car_stop_signal)
 		object->state++;
 }
 
@@ -249,17 +244,10 @@ void police_car_door_open(struct object *object)
 		return;
 	object->animation = ANIMATION_RESTART | 21;
 	object->state++;
-	const uint8_t *record = police_car_door_lists[object->parameter];
-	for (;;)
+	for (const struct let_out *let_out = police_car_door_lists[object->parameter]; let_out->players != 0x7F; let_out++)
 	{
-		uint8_t player_threshold = *record;
-
-		record++;
-		if (player_threshold == 0x7F)
-			break;
-		if (player_threshold < ram.stage_player_count)
-			spawn_child_object(object, DATA_AT(struct child_object, record));
-		record += 8;
+		if (let_out->players < game.stage_player_count)
+			spawn_child_object(object, &let_out->child);
 	}
 }
 

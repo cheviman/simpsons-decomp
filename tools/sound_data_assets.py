@@ -2,19 +2,22 @@
 Name:        sound_data_assets.py
 Description: the Z80 sound program's data as text by name, its banks' music as MIDI files, and back byte for
              byte
-Version:     0.1.0
+Version:     0.2.0
 Created:     06-11-2026
-Modified:    06-11-2026
+Modified:    31-12-2026
 Author:      Sebastian Toyos
 
 For tools/extract_assets.py, which writes them into assets/sound_data. Every byte of the sound region that is not
 code (the program at 0000-7FFF and the banks at 10000-27FFF: tools/sound_data_walk.py's places) is in a piece: the
 songs' headers and tracks and the patches tools/sound_data_walk.py walks, what sound_symbols.txt's data lines
-describe, and the rest (the 0xFF fill, what nothing plays). The music (the songs' headers and tracks, and the
+describe, and the rest (the 0xFF fill, what nothing plays). A patch has the name sound_symbols.txt gives it, which is the
+one the game asks for it by. Two pages of the code are there too, which the program reads as numbers (READ_CODE). The music (the songs' headers and tracks, and the
 tracks no song plays) is the songs' Standard MIDI Files (tools/sound_music.py: sound_data/music, a file a song,
 music/music.txt the files); every other piece is lines of bytes that give it back:
 
     u8 0A 00 ...                    bytes, hex
+    sample sample_008 EC0           a sample of the driver's table, by its number: its WAV and its pitch, hex; the rest of its
+                                    record (its length, its place, whether it is packed) is what sounds/samples.txt says of it
 
 files: sound_data/patches.txt, tables.txt, other.txt, music/, and layout.txt: each piece's name, place, length and
 file (music: the MIDI files'), which names the places the MIDI files point at, and which --check reads.
@@ -22,6 +25,7 @@ file (music: the MIDI files'), which names the places the MIDI files point at, a
 import re
 from collections import defaultdict
 
+import sound_assets
 import sound_data_walk
 import sound_music
 
@@ -29,11 +33,13 @@ DATA = re.compile(r"([0-9A-Fa-f]{4})\s+data\s+(\w+)\s+(\w+)\[(\d+)\]")
 STRUCT = re.compile(r"struct\s+(\w+)\s+([0-9A-Fa-f]+)\b")
 FAMILIES = {"music track": "music", "song header": "music", "fm patch": "patches", "pcm patch": "patches",
             "table": "tables", "fill": "other", "other": "other"}
+NAMED = re.compile(r"([0-9A-Fa-f]{4})\s+table\s+(\w+)\s+(?:fm|pcm)_patch\b")
+READ_CODE = (("program_bytes", 0x0100, 0x100), ("random_numbers", 0x0200, 0x100))
 MUSIC = "music"                 # the family the MIDI files give back
 
 
 def symbols_tables(path):
-    """[(name, address, bytes)] of sound_symbols.txt's data lines"""
+    """[(name, address, bytes, bytes of each record)] of sound_symbols.txt's data lines"""
     lines = [line.split("#", 1)[0].strip() for line in path.read_text(encoding="utf-8").splitlines()]
     sizes = {"u8": 1, "s8": 1, "u16": 2, "s16": 2}
     for line in lines:
@@ -44,12 +50,23 @@ def symbols_tables(path):
     for line in lines:
         match = DATA.match(line)
         if match:
-            found.append((match.group(2), int(match.group(1), 16), int(match.group(4)) * sizes.get(match.group(3), 1)))
+            size = sizes.get(match.group(3), 1)
+            found.append((match.group(2), int(match.group(1), 16), int(match.group(4)) * size, size))
     return found
 
 
-def hex_lines(data):
-    return ["u8 " + " ".join(f"{byte:02X}" for byte in data[at:at + 16]) for at in range(0, len(data), 16)]
+def symbols_patches(path):
+    """{address: name} of the patches sound_symbols.txt names"""
+    lines = (line.split("#", 1)[0].strip() for line in path.read_text(encoding="utf-8").splitlines())
+    return {int(match.group(1), 16): match.group(2) for match in map(NAMED.match, lines) if match}
+
+
+def hex_lines(data, wide=16):
+    return ["u8 " + " ".join(f"{byte:02X}" for byte in data[at:at + wide]) for at in range(0, len(data), wide)]
+
+
+def sample_lines(region):
+    return [f"sample {name} {pitch:03X}" for name, (_, _, pitch, _) in zip(sound_assets.names(region), sound_assets.table(region))]
 
 
 def export(region, code, symbols_path, folder):
@@ -58,11 +75,18 @@ def export(region, code, symbols_path, folder):
     folder.mkdir(parents=True, exist_ok=True)
     walk = sound_data_walk.Walk(region, code)
     walk.run()
+    patches = symbols_patches(symbols_path)
+    wide = {}                   # {a table's name: the bytes of a line}
     kinds = {}                  # {place: (first, stop, kind, name)}
     for first, (stop, kind) in walk.spans.items():
         for place in range(first, stop):
-            kinds[place] = (first, stop, kind, None)
-    for name, address, size in symbols_tables(symbols_path):
+            kinds[place] = (first, stop, kind, patches.get(first))
+    for name, address, size in READ_CODE:
+        code = code - set(range(address, address + size))
+        for place in range(address, address + size):
+            kinds[place] = (address, address + size, "table", name)
+    for name, address, size, record in symbols_tables(symbols_path):
+        wide[name] = record if record > 2 else 16
         for place in range(address, address + size):
             if place not in kinds and place not in code:
                 kinds[place] = (address, address + size, "table", name)
@@ -89,7 +113,8 @@ def export(region, code, symbols_path, folder):
         name = name if name and place == first else f"{kind.replace(' ', '_')}_{place:05X}"
         family = FAMILIES.get(kind, "other")
         if family != MUSIC:
-            by_family[family].append(f"[{name}] {kind}\n" + "\n".join(hex_lines(region[place:end])))
+            lines = sample_lines(region) if place == sound_assets.TABLE else hex_lines(region[place:end], wide.get(name, 16))
+            by_family[family].append(f"[{name}] {kind}\n" + "\n".join(lines))
         layout.append(f"{name} {place:05X} {end - place} {family}")
         pieces.append((name, kind, place, end))
         place = end
@@ -104,7 +129,7 @@ def export(region, code, symbols_path, folder):
 
 def build(folder):
     """{place: byte} the files give back: the text's pieces, and the music from the MIDI files"""
-    sections = {}
+    sections, samples = {}, sound_assets.listed(folder.parent / "sounds")
     for path in folder.glob("*.txt"):
         if path.name == "layout.txt":
             continue
@@ -114,6 +139,11 @@ def build(folder):
                 if name is not None:
                     sections[name] = bytes(data)
                 name, data = line[1:line.index("]")], bytearray()
+            elif line.startswith("sample "):
+                _, sample, pitch = line.split()
+                if sample not in samples:
+                    raise SystemExit(f"sound data: {name}: sounds/samples.txt has no {sample}")
+                data += sound_assets.record(int(pitch, 16), *samples[sample])
             elif line.strip():
                 data += bytes(int(item, 16) for item in line.split()[1:])
     found = {}

@@ -3,7 +3,7 @@
  *    Description: the attract mode: its scenes until a credit starts the game
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,13 +14,13 @@
 /* Runs the scene the attract is at; a coin put in skips to the title it has for coins. */
 static void attract_run_scene(void)
 {
-	if (ram.coins_inserted != 0)
+	if (game.coins_inserted != 0)
 	{
-		ram.mode_step++;
+		game.mode_step++;
 		game_mode_start_over();
-		ram.mode_step = ATTRACT_COIN_TITLE;
+		game.mode_step = ATTRACT_COIN_TITLE;
 	}
-	switch (ram.mode_step & 0x7F)
+	switch (game.mode_step)
 	{
 	case ATTRACT_OPENING_SCENE:
 		attract_opening_scene();
@@ -46,76 +46,62 @@ static void attract_run_scene(void)
 /* Leaves the attract for the game (state 2), with no player in it yet. */
 static void attract_start_game(void)
 {
-	ram.marge_lives = 0;
-	ram.homer_lives = 0;
-	ram.bart_lives = 0;
-	ram.lisa_lives = 0;
-	ram.marge_state = 0;
-	ram.homer_state = 0;
-	ram.bart_state = 0;
-	ram.lisa_state = 0;
-	ram.in_attract = false;
-	ram.players_playing = 0;
-	ram.game_mode++;
-	ram.mode_step = 0;
+	game.player_variables[0].lives = 0;
+	game.player_variables[1].lives = 0;
+	game.player_variables[2].lives = 0;
+	game.player_variables[3].lives = 0;
+	game.player_variables[0].state = 0;
+	game.player_variables[1].state = 0;
+	game.player_variables[2].state = 0;
+	game.player_variables[3].state = 0;
+	game.in_attract = false;
+	game.players_playing = 0;
+	game.game_mode++;
+	game.mode_step = 0;
 	game_mode_start_over();
-	ram.game_mode = MODE_GAME;
-	ram.unused_mode_word = 0;
-	ram.attract_timer = 0;
-	ram.scene_timer &= 0xFF;
-	ram.step_timer = 0;
-	ram.unused_mode_byte = 0;
+	game.game_mode = MODE_GAME;
+	game.unused_mode_word = 0;
+	game.attract_timer = 0;
+	game.page_wait = 0;
+	game.step_wait = 0;
+	game.scene_timer = 0;
+	game.step_timer = 0;
+	game.unused_mode_byte = 0;
 }
 
-/* The game's state 1, at each frame: with no credits runs the attract's scene (a coin skips to its scene
-   5), with credits starts the game (state 2). */
+/* The attract, at each frame: with no credits runs its scene (a coin skips to the title it has for
+   coins), with credits starts the game. */
 void attract(void)
 {
-	ram.in_attract = true;
-	ram.gauges_shown = false;
-	uint8_t credits_high;
-	if (ram.separate_coin_slots)
+	game.in_attract = true;
+	game.gauges_shown = false;
+	uint16_t credit_count;
+	if (game.separate_coin_slots)
 	{
-		uint16_t slot_1_credit_count = ram.slot_credits;
-
-		credits_high = slot_1_credit_count >> 8;
-		if (slot_1_credit_count == 0)
-		{
-			uint16_t slot_2_credit_count = ram.slot_2_credits;
-
-			credits_high = slot_2_credit_count >> 8;
-			if (slot_2_credit_count == 0)
-			{
-				uint16_t slot_3_credit_count = ram.slot_3_credits;
-
-				credits_high = slot_3_credit_count >> 8;
-				if (slot_3_credit_count == 0)
-				{
-					uint16_t slot_4_credit_count = ram.slot_4_credits;
-
-					credits_high = slot_4_credit_count >> 8;
-					if (slot_4_credit_count == 0)
-					{
-						attract_run_scene();
-						return;
-					}
-				}
-			}
-		}
-	}
-	else
-	{
-		uint16_t credit_count = ram.credits;
-
-		credits_high = credit_count >> 8;
+		credit_count = game.coin_slots[0].own_credits;
+		if (credit_count == 0)
+			credit_count = game.coin_slots[1].own_credits;
+		if (credit_count == 0)
+			credit_count = game.coin_slots[2].own_credits;
+		if (credit_count == 0)
+			credit_count = game.coin_slots[3].own_credits;
 		if (credit_count == 0)
 		{
 			attract_run_scene();
 			return;
 		}
-		ram.players_joined = 0;
 	}
-	ram.players_joined = credits_high;
+	else
+	{
+		credit_count = game.credits;
+		if (credit_count == 0)
+		{
+			attract_run_scene();
+			return;
+		}
+		game.players_joined = 0;
+	}
+	game.players_joined = credit_count >> 8;
 	attract_start_game();
 }
 
@@ -123,7 +109,7 @@ void attract(void)
    the next scene. */
 void attract_opening_scene(void)
 {
-	switch (ram.mode_phase & 0x7F)
+	switch (game.mode_phase)
 	{
 	case ATTRACT_CLEAR_SCREEN:
 		attract_clear_screen();
@@ -144,27 +130,26 @@ void attract_opening_scene(void)
 void attract_clear_screen(void)
 {
 	queue_job(0, 0);
-	ram.layer_a_scroll_x = -16;
-	ram.layer_b_scroll_x = -16;
-	ram.mode_phase++;
+	game.layer_a_scroll_x = -16;
+	game.layer_b_scroll_x = -16;
+	game.mode_phase++;
 }
 
 /* Waits until the screen is cleared, then sets the tile banks for the map's scene 0, area 0. */
 void attract_wait_clear(void)
 {
-	if (ram.layer_clear_pending)
+	if (game.layer_clear_pending)
 		return;
-	ram.map_scene = MAP_ATTRACT;
-	ram.map_area = 0;
+	game.map_scene = MAP_ATTRACT;
+	game.map_area = 0;
 	set_area_tile_banks();
-	ram.mode_phase++;
+	game.mode_phase++;
 }
 
 /* Runs the attract's opening for its current game step. */
 void attract_opening_run(void)
 {
-	ram.window_bank = GAUGES_DATA;
-	switch (ram.game_step & 0x7F)
+	switch (game.game_step)
 	{
 	case ATTRACT_OPENING:
 		attract_opening();
@@ -196,22 +181,22 @@ void attract_opening_run(void)
 /* Puts the layers back at 0, silences the sound and goes on to the attract's next scene. */
 void attract_next_scene(void)
 {
-	ram.layer_a_scroll_x = 0;
-	ram.layer_b_scroll_x = 0;
+	game.layer_a_scroll_x = 0;
+	game.layer_b_scroll_x = 0;
 	queue_sound(SOUND_STOP);
-	ram.mode_step++;
-	ram.mode_phase = DEMO_START;
-	ram.game_step = 0;
-	ram.step_phase = 0;
-	ram.step_subphase = 0;
-	ram.step_countdown = 0;
+	game.mode_step++;
+	game.mode_phase = DEMO_START;
+	game.game_step = 0;
+	game.step_phase = 0;
+	game.step_subphase = 0;
+	game.step_countdown = 0;
 }
 
 /* The attract's scene 2 by its step: the title screen with the copyright, then the Life in Hell
    characters' credits. */
 void attract_title(void)
 {
-	switch (ram.mode_phase & 0x7F)
+	switch (game.mode_phase)
 	{
 	case ATTRACT_TITLE_CLEAR:
 		attract_title_clear();
@@ -234,13 +219,13 @@ void attract_title_clear(void)
 	queue_sound(SOUND_STOP);
 	clear_objects();
 	queue_job(0, 0);
-	ram.mode_phase++;
+	game.mode_phase++;
 }
 
 /* Waits until the screen is cleared, then draws the title. */
 void attract_title_wait(void)
 {
-	if (ram.layer_clear_pending)
+	if (game.layer_clear_pending)
 		return;
 	attract_title_draw();
 }
@@ -248,7 +233,7 @@ void attract_title_wait(void)
 /* Draws the first area of the scene's map on both layers, a screen wide, with the screen blank. */
 void draw_map_screen(void)
 {
-	ram.map_area = 0;
+	game.map_area = 0;
 	set_area_tile_banks();
 	blank_screen();
 	draw_layer_columns(0, 38);
@@ -256,33 +241,30 @@ void draw_map_screen(void)
 }
 
 /* Draws the title screen: both layers' picture, the title object, the logo's tiles, MATT GROENING and
-   the copyright, and fades the colours in. */
+   the copyright, and darkens some of their colours over 64 frames. */
 void attract_title_draw(void)
 {
 	set_scroll_x(16);
 	set_scroll_y(0);
-	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	palette_request(0x7A53);
-	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0xF07);
-	ram.map_scene = MAP_ATTRACT;
+	request_background_colour(0x7A53);
+	request_palette_sets(0xF, 7);
+	game.map_scene = MAP_ATTRACT;
 	draw_map_screen();
-	ram.layer_a_scroll_y = 32;
-	ram.layer_b_scroll_y = 32;
+	game.layer_a_scroll_y = 32;
+	game.layer_b_scroll_y = 32;
 	show_screen();
-	OBJECT_NUMBER(14)->flags = OBJECT_SHOWN;
-	OBJECT_NUMBER(14)->animation_flags = ANIMATION_DRAW_NOW;
-	OBJECT_NUMBER(14)->kind = KIND_SCREEN_PIECES;
-	OBJECT_NUMBER(14)->animation = ANIMATION_RESTART | 31;
-	OBJECT_NUMBER(14)->x = 208;
-	OBJECT_NUMBER(14)->y = 296;
+	game.objects[14].flags = OBJECT_SHOWN;
+	game.objects[14].animation_flags = ANIMATION_DRAW_NOW;
+	game.objects[14].kind = KIND_SCREEN_PIECES;
+	game.objects[14].animation = ANIMATION_RESTART | 31;
+	game.objects[14].x = 208;
+	game.objects[14].y = 296;
 	print_game_text(0, 0);
 	print_game_text(0, 5);
 	print_game_text(0, 2);
 	print_game_text(1, 3);
 	print_game_text(0x73, 4);
-	ram.palette_request_kind = PALETTE_REQUEST_DARKEN;
-	palette_request(0x1640);
-	ram.attract_timer = 0;
-	ram.mode_phase++;
+	request_palette_fade(PALETTE_REQUEST_DARKEN, 0x16, 0x40);
+	game.attract_timer = 0;
+	game.mode_phase++;
 }

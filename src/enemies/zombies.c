@@ -1,9 +1,9 @@
 /**
  *    Name:        enemies/zombies.c
- *    Description: the zombies of stage 3 and their actions: kinds 91 and 97 (types 10, 14, 23, 5280 18)
+ *    Description: stage 3's zombie, with its swipe, its burrow and its leap, and the wandering zombie that rises, walks a while and sinks back
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,7 @@
    (choosing and running an action, the hit reaction); checks its hits and removes it off screen. */
 void zombie_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case ZOMBIE_SETUP:
 		zombie_setup(object);
@@ -43,7 +43,7 @@ void zombie_update(struct object *object, uint8_t state)
 /* The zombies' close attack by its step: a swipe at the player, then a step back. */
 void zombie_swipe_action(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ZOMBIE_SWIPE_START:
 		zombie_swipe_start(object);
@@ -60,12 +60,6 @@ void zombie_swipe_action(struct object *object, uint8_t step)
 	case ZOMBIE_SWIPE_END:
 		zombie_swipe_end(object);
 		return;
-	case GHOST_ON_ROPE_FALL:
-		ghost_on_rope_fall(object);
-		return;
-	case GHOST_ON_ROPE_HURT:
-		ghost_on_rope_hurt(object);
-		return;
 	}
 	unreachable();
 }
@@ -74,7 +68,7 @@ void zombie_swipe_action(struct object *object, uint8_t step)
    sinks at once. */
 void wandering_zombie_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case WANDERING_ZOMBIE_SETUP:
 		wandering_zombie_setup(object);
@@ -91,12 +85,12 @@ void wandering_zombie_update(struct object *object, uint8_t state)
 	case WANDERING_ZOMBIE_REMOVE_WHEN_GONE:
 		wandering_zombie_remove_when_gone(object);
 		break;
-	case OBJECT_BEATEN & 0x7F:
-	case OBJECT_HURT & 0x7F:
+	case OBJECT_BEATEN:
+	case OBJECT_HURT:
 		wandering_zombie_hit(object);
 		break;
 	}
-	object_take_special_hit(object);
+	object_take_flinching_hit(object);
 	enemy_remove_off_screen(object);
 }
 
@@ -104,7 +98,7 @@ void wandering_zombie_update(struct object *object, uint8_t state)
    elsewhere. */
 void zombie_burrow_action(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ZOMBIE_BURROW_START:
 		zombie_burrow_start(object);
@@ -122,10 +116,10 @@ void zombie_burrow_action(struct object *object, uint8_t step)
 	unreachable();
 }
 
-/* The zombies' far attack (action 21) by its step: a leap at the player. */
+/* The zombies' far attack, by its step: a leap at the player. */
 void zombie_leap_action(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ZOMBIE_LEAP_START:
 		zombie_leap_start(object);
@@ -152,7 +146,7 @@ void zombie_leap_action(struct object *object, uint8_t step)
 /* When a wandering zombie is hit: by its action it starts sinking, then goes when that ends. */
 void wandering_zombie_hit(struct object *object)
 {
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case WANDERING_ZOMBIE_START_SINKING:
 		wandering_zombie_start_sinking(object);
@@ -183,7 +177,7 @@ void wandering_zombie_setup(struct object *object)
 {
 	start_object_from_setup(object, wandering_zombie_object_setup);
 	object->flags = OBJECT_HIDDEN;
-	const struct timed_move *move = &wandering_zombie_moves[object->parameter];
+	const struct timed_move *move = &wandering_zombie_moves[(int8_t)(object->parameter * 4) / 4];
 	object->wandering_zombie.wait = move->delay;
 	object->timer = move->travel;
 	object->parameter = move->animation;
@@ -237,16 +231,16 @@ void wandering_zombie_remove_when_gone(struct object *object)
 		object->flags = OBJECT_FREE;
 }
 
-/* Sets a zombie up: with its parameter's bit 7 it comes in at once with the behaviour zombie_behaviour,
-   turned to its player; otherwise it stays hidden and takes its parameter, sprite attributes and
-   behaviour from zombie_behaviours by its parameter. */
+/* Sets a zombie up: with 128 added to its parameter it comes in at once with the behaviour
+   zombie_behaviour, turned to its player; otherwise it stays hidden and takes its parameter, sprite
+   attributes and behaviour from zombie_behaviours by its parameter. */
 void zombie_setup(struct object *object)
 {
 	start_object_from_setup(object, zombie_object_setup);
 	object->zombie.vanishes = 1;
 	if (object->parameter & 0x80)
 	{
-		object->behaviour = data_place(zombie_behaviour);
+		object->behaviour = zombie_behaviour;
 		enemy_look_at_target(object, enemy_target_nearest_player(object));
 		object->parameter = 0;
 		object->state = ENEMY_THINK;
@@ -255,8 +249,7 @@ void zombie_setup(struct object *object)
 	object->flags = OBJECT_HIDDEN;
 	const struct behaviour_choice *choice = &zombie_behaviours[object->parameter & 0x7F];
 	object->parameter = choice->state;
-	ram.priority_bits = object->attributes & OBJECT_PRIORITY;
-	object->attributes = choice->flags | ram.priority_bits;
+	object->attributes = choice->flags | (object->attributes & OBJECT_PRIORITY);
 	object->behaviour = choice->behaviour;
 	object->state++;
 }
@@ -265,7 +258,7 @@ void zombie_setup(struct object *object)
    until it joins the fight. */
 void zombie_come_out(struct object *object)
 {
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case ZOMBIE_START_COMING_OUT:
 		zombie_start_coming_out(object);
@@ -317,7 +310,7 @@ void unused_zombie_no_op(void)
 {
 }
 
-/* When the zombie's rising animation ends, makes it hittable and, for parameter 0-1, plays its
+/* When the zombie's rising animation ends, makes it hittable and, for a parameter of 0 or 1, plays its
    climbing-out animation; others join the fight at once. */
 void zombie_finish_rising(struct object *object)
 {
@@ -463,7 +456,7 @@ void zombie_leap_rise(struct object *object)
 		zombie_leap_land(object);
 		return;
 	}
-	set_hit_box(object, zombie_leap_rise_box);
+	take_hit_box(object, zombie_leap_fall_box);
 	object->action_step++;
 	zombie_leap_fall(object);
 }
@@ -481,7 +474,7 @@ void zombie_leap_land(struct object *object)
 {
 	if (!land_if_falling(object))
 		return;
-	set_hit_box(object, zombie_body_box);
+	take_hit_box(object, zombie_body_box);
 	object->x_speed = 0;
 	queue_sound(SOUND_THUD);
 	object->timer = 32;
@@ -525,13 +518,13 @@ void zombie_swipe_hit(struct object *object)
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
 	object->action_step++;
-	set_hit_box(object, zombie_swipe_hit_box);
+	take_hit_box(object, zombie_swipe_hit_box);
 }
 
 /* Gives the zombie back its plain hit box and goes on to its step back. */
 void zombie_swipe_recover(struct object *object)
 {
-	set_hit_box(object, zombie_body_box);
+	take_hit_box(object, zombie_body_box);
 	object->action_step++;
 	zombie_swipe_step_back(object);
 }
@@ -559,7 +552,7 @@ void zombie_swipe_end(struct object *object)
 	object->timer = 0;
 }
 
-/* Unused: when its animation ends, its timer at 1 and back to state 1. */
+/* Unused: when its animation ends, sets its timer to 1 and goes back to coming out. */
 void unused_zombie_restart_at_animation_end(struct object *object)
 {
 	if (object->animation_flags & ANIMATION_ENDED)

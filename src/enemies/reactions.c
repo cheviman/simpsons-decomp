@@ -3,7 +3,7 @@
  *    Description: the enemies' shared reactions: spun away, defeated and knocked into the distance, fallen into a pit
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -27,7 +27,7 @@ void enemy_spin_land(struct object *object)
    by the screen's edges. */
 void enemy_spin_backward(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_SPIN_BACKWARD_START:
 		enemy_spin_backward_start(object);
@@ -42,8 +42,8 @@ void enemy_spin_backward(struct object *object, uint8_t step)
 	stop_beyond_screen_edge(object);
 }
 
-/* Starts the backward spin: the hit's sound, the spin animation (97), x speed 2 backwards (kept to start
-   it again after a wall) and a time of 32 frames. */
+/* Starts the backward spin: the hit's sound, the spin animation, x speed 2 backwards (kept to start it
+   again after a wall) and a time of 32 frames. */
 void enemy_spin_backward_start(struct object *object)
 {
 	object->timer = 32;
@@ -60,7 +60,7 @@ void enemy_spin_backward_start(struct object *object)
 /* The enemy defeated from behind is knocked forwards and away, by its step. */
 bool enemy_defeated_forward(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case 0:
 		enemy_defeated_forward_start(object);
@@ -82,8 +82,9 @@ void enemy_defeated_forward_start(struct object *object)
 	enemy_defeated_launch(object);
 }
 
-/* Launches the defeated enemy, no longer hittable, with its hit sound: up at 2 pixels a frame and across
-   the floor at 1, the other way and for less time when it is within 160 pixels of the camera's y. */
+/* Launches the defeated enemy, no longer hittable, with its hit sound: up at 2 pixels a frame and toward
+   the back at 1, or toward the front and for less time when it is less than 160 pixels up from the
+   camera's y. */
 void enemy_defeated_launch(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
@@ -91,7 +92,7 @@ void enemy_defeated_launch(struct object *object)
 	object->z_speed = PIXELS(2);
 	object->y_speed = PIXELS(1);
 	object->timer = 104;
-	uint16_t screen_y = object->y - ram.camera_y;
+	uint16_t screen_y = object->y - game.camera_y;
 	if (screen_y < 160)
 	{
 		object->timer = 72;
@@ -103,8 +104,7 @@ void enemy_defeated_launch(struct object *object)
 }
 
 /* Flies the defeated enemy: when it lands it blinks out; when it is over a place with no floor it starts
-   going into the distance, without its shadow, at the sprites' priority 20 when its y speed is not
-   negative. */
+   going into the distance, without its shadow, drawn further back when its y speed is not negative. */
 void enemy_defeated_fly(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 8;
@@ -132,7 +132,7 @@ bool enemy_defeated_shrink(struct object *object)
 {
 	int16_t falling_z_speed = object->z_speed - PIXELS(1) / 8;
 
-	if (falling_z_speed >= 0 || (uint16_t)falling_z_speed >= 0xFC00)
+	if (falling_z_speed >= -PIXELS(4))
 		object->z_speed = falling_z_speed;
 	if (--object->timer == 0)
 	{
@@ -155,7 +155,7 @@ bool enemy_defeated_shrink(struct object *object)
 /* The enemy defeated from the front is knocked backwards and away, by its step. */
 bool enemy_defeated_backward(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case 0:
 		enemy_defeated_backward_start(object);
@@ -180,7 +180,7 @@ void enemy_defeated_backward_start(struct object *object)
 /* The enemy over a place with no floor falls into the pit, by its step. */
 bool enemy_pit(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case 0:
 		enemy_pit_start(object);
@@ -199,8 +199,8 @@ void enemy_pit_start(struct object *object)
 	object->action_step++;
 }
 
-/* Drops the enemy into the pit, with the falling sound, at the sprites' priority 20 once below the
-   floor; at the end it is gone and its points scored. */
+/* Drops the enemy into the pit, with the falling sound, drawn further back once below the floor; at the
+   end it is gone and its points scored. */
 bool enemy_pit_fall(struct object *object)
 {
 	if (--object->timer == 0)
@@ -212,7 +212,7 @@ bool enemy_pit_fall(struct object *object)
 	if (object->timer == 56)
 		queue_sound(SOUND_FALL);
 	int16_t falling_z_speed = object->z_speed - PIXELS(1) / 4;
-	if (falling_z_speed >= 0 || (uint16_t)falling_z_speed >= 0xFC00)
+	if (falling_z_speed >= -PIXELS(4))
 		object->z_speed = falling_z_speed;
 	if (object->z < 0)
 		object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;

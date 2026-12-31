@@ -3,7 +3,7 @@
  *    Description: stage 5's gorge: the falling boulders and the rocks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Runs a rock of stage 5's gorge that breaks when hit. */
 void gorge_rock_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GORGE_ROCK_START:
 		gorge_rock_start(object);
@@ -32,7 +32,7 @@ void gorge_rock_update(struct object *object, uint8_t state)
 /* Runs a boulder of stage 5's gorge that falls and bounces through the stage. */
 void boulder_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case BOULDER_START:
 		boulder_start(object);
@@ -46,34 +46,35 @@ void boulder_update(struct object *object, uint8_t state)
 	case BOULDER_BOUNCE:
 		boulder_bounce(object);
 		break;
-	case BOULDER_FALL_IN_FRONT:
-		boulder_fall_in_front(object);
+	case BOULDER_FALL_AWAY:
+		boulder_fall_away(object);
 		break;
 	}
 	remove_off_screen(object, false);
 }
 
-/* Sets a boulder up, hidden: whether it bounces away, its floor height and its wait, by its spawn's
-   state. */
+/* Sets a boulder up, hidden: whether it bounces toward the front, its floor height and its wait, by its
+   spawn's state. */
 void boulder_start(struct object *object)
 {
 	start_object_from_setup(object, boulder_setup);
 	object->flags = OBJECT_HIDDEN;
 	object->shadow_player = OF_NO_PLAYER;
 	object->boulder.wait_count = object->parameter;
-	const struct boulder_drop *boulder_drop = &boulder_drops[(uint8_t)object->boulder.wait_count];
+	const struct boulder_drop *boulder_drop = &boulder_drops[object->parameter];
 	object->parameter = boulder_drop->bounces;
-	LOW_BYTE(object->floor_z) = boulder_drop->floor;
+	object->floor_z = boulder_drop->floor;
 	object->timer = boulder_drop->wait;
 	object->zoom_x = NORMAL_SIZE;
 	object->zoom_y = NORMAL_SIZE;
 	uint8_t cell = floor_at_offset(object, 0);
 	if (!(cell & 0x80))
-		LOW_BYTE(object->floor_z) = (cell & 0xF) << 3;
+		object->floor_z = FLOOR_HEIGHT(cell);
 	object->state++;
 }
 
-/* Waits, showing the boulder 16 frames before it falls; a boulder with state bit 7 falls in front. */
+/* Waits, showing the boulder 16 frames before it falls; one with 128 added to its parameter is not shown
+   early and falls past the floor, drawn further back. */
 void boulder_wait(struct object *object)
 {
 	if (--object->timer != 0)
@@ -95,10 +96,10 @@ void boulder_wait(struct object *object)
 	object->timer = 96;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;
 	object->flags = OBJECT_SHOWN;
-	object->state = BOULDER_FALL_IN_FRONT;
+	object->state = BOULDER_FALL_AWAY;
 }
 
-/* The boulder falls; on landing, with a sound, it bounces, far into the distance or a little, by its
+/* The boulder falls; on landing, with a sound, it bounces toward the front, far or a little, by its
    parameter. */
 void boulder_fall(struct object *object)
 {
@@ -128,7 +129,7 @@ void boulder_fall(struct object *object)
 /* Hurts the players and the enemies it touches on alternate frames. */
 void boulder_hurt(struct object *object)
 {
-	if (!(ram.frame_count & 1))
+	if (!(game.frame_count & 1))
 	{
 		object->flags |= OBJECT_HITTABLE;
 		object->attack = HIT_KNOCK_UP;
@@ -139,7 +140,7 @@ void boulder_hurt(struct object *object)
 	check_hits_with_enemies(object);
 }
 
-/* Bounces along (shrinking into the distance for one that bounces away) until it falls off the floor. */
+/* Bounces along (one that bounces far grows as it comes toward the front) until it falls off the floor. */
 void boulder_bounce(struct object *object)
 {
 	object->flags = OBJECT_FREE;
@@ -156,17 +157,16 @@ void boulder_bounce(struct object *object)
 	uint8_t cell = floor_at_offset(object, 0);
 	if (cell & 0x80)
 	{
-		if (object->y < 64u)
+		if (object->y >= 0 && object->y < 64)
 			object->y_speed = 0;
-		object->floor_z &= 0xFF00;
+		object->floor_z = 0;
 		object->flags |= OBJECT_SHOWN;
 		if (--object->timer != 0)
 		{
 			int16_t dropping_z_speed = object->z_speed - PIXELS(1) / 8;
-			uint8_t z_speed_high = dropping_z_speed >> 8;
 
 			object->z_speed = dropping_z_speed;
-			if (dropping_z_speed >= 0 || z_speed_high >= 252)
+			if (dropping_z_speed >= -PIXELS(4))
 				return;
 			HIGH_BYTE(object->z_speed) = 0xFC;
 			return;
@@ -175,7 +175,7 @@ void boulder_bounce(struct object *object)
 		object->flags = OBJECT_FREE;
 		return;
 	}
-	LOW_BYTE(object->floor_z) = (cell & 0xF) << 3;
+	object->floor_z = FLOOR_HEIGHT(cell);
 	object->flags |= OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->z_speed -= PIXELS(1) / 8;
 	if (land_if_falling(object))
@@ -187,12 +187,11 @@ void boulder_bounce(struct object *object)
 	boulder_hurt(object);
 }
 
-/* The boulder falls past the floor, growing as if coming towards the screen, and goes away with a sound. */
-void boulder_fall_in_front(struct object *object)
+/* The boulder falls past the floor, shrinking to half its size as it goes down, and goes away with a
+   sound. */
+void boulder_fall_away(struct object *object)
 {
-	int16_t z = object->z;
-
-	if (z < 0 && (uint16_t)z < 0xFF80)
+	if (object->z < -128)
 	{
 		queue_sound(SOUND_CRASH);
 		object->flags = OBJECT_FREE;
@@ -210,7 +209,7 @@ void boulder_fall_in_front(struct object *object)
 	}
 	int16_t z_speed = object->z_speed - PIXELS(1) / 8;
 	object->z_speed = z_speed;
-	if (z_speed >= 0 || ((uint16_t)z_speed >> 8) >= 252)
+	if (z_speed >= -PIXELS(4))
 		return;
 	HIGH_BYTE(object->z_speed) = 0xFC;
 }
@@ -221,10 +220,10 @@ void gorge_rock_start(struct object *object)
 	start_object_from_setup(object, gorge_rock_setup);
 	if (object->parameter == 0)
 	{
-		OBJECT_NUMBER(0)->player.pose_animation = ANIMATION_RESTART | 23;
-		OBJECT_NUMBER(2)->player.pose_animation = ANIMATION_RESTART | 23;
-		OBJECT_NUMBER(4)->player.pose_animation = ANIMATION_RESTART | 23;
-		OBJECT_NUMBER(6)->player.pose_animation = ANIMATION_RESTART | 23;
+		game.objects[0].player.pose_animation = ANIMATION_RESTART | 23;
+		game.objects[2].player.pose_animation = ANIMATION_RESTART | 23;
+		game.objects[4].player.pose_animation = ANIMATION_RESTART | 23;
+		game.objects[6].player.pose_animation = ANIMATION_RESTART | 23;
 	}
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	object->state++;

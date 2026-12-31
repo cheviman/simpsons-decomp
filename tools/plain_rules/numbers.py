@@ -64,7 +64,7 @@ EFFECTS = {
     0x1800: "SOUND_PLAYER_JUMPS",          # player_stand, as it starts a jump
     0x1900: "SOUND_THROW",                 # player_throw_weapon_away, player_release_throw
     0x1A00: "SOUND_PLAYER_DIES",           # player_die
-    0x1B00: "SOUND_PLAYER_CRASHES",        # player_crash_into_edge, player_flung_back
+    0x1B00: "SOUND_PLAYER_CRASHES",        # player_crash_into_edge, player_flung_at_screen
     0x1C00: "SOUND_DROP",                  # shaking_scenery_drop_food, marge_cloud_windup
     0x1D00: "SOUND_SHOT",                  # burns_robot_fire_shot, boss_ball_setup
     0x1E00: "SOUND_PLAYER_SWINGS",         # player_hammer_swing
@@ -145,7 +145,7 @@ EFFECTS = {
 }
 # The sampled voices: command 3F and the voice's number. Those with one for each player are given by Marge's, the first
 VOICES = {
-    0x3F00: "VOICE_FLUNG",                 # player_flung_back, player_squash
+    0x3F00: "VOICE_FLUNG",                 # player_flung_at_screen, player_squash
     0x3F04: "VOICE_STUNNED_HARD",          # player_take_stun_blow_2
     0x3F08: "VOICE_MAGGIE_MARGE",          # story_actor_player_speaks: the family calls Maggie, one voice each
     0x3F09: "VOICE_MAGGIE_HOMER",          # story_1_end_sounds, stage_8_end_holding_maggie
@@ -176,7 +176,7 @@ VOICES = {
 }
 # The animation set an object is drawn with, by the names of the assets' animation tables
 KINDS = ("marge homer bart lisa hit_sparks obstacles broom hammer slingshot food marge_portrait homer_portrait bart_portrait "
-         "lisa_portrait screen_pieces police_car_and_doors moes_and_gorge_scenery maggie channel_6_scenery "
+         "lisa_portrait screen_pieces stage_scenery moes_and_gorge_scenery maggie channel_6_scenery "
          "boss_doors_and_rubble family").split()
 KINDS_80 = ("goon fat_goon goon_with_umbrella goon_with_shovel goon_with_hat fat_goon_with_mallet dog woman_in_apron "
             "fat_goon_in_teacup squirrel woman_in_green bird barney lumberjack belly_dancer robot "
@@ -293,9 +293,9 @@ FAMILIES = [
 ]
 
 SHARED = {
-    # object_take_special_hit: hit by what beats it or not, whatever it was doing
+    # object_take_flinching_hit: hit by what beats it or not, whatever it was doing
     "object.state": {"name": "the states a hit puts any object in",
-                     "set by": {"object_take_special_hit"},
+                     "set by": {"object_take_flinching_hit"},
                      "names": {0xFE: "OBJECT_BEATEN", 0xFF: "OBJECT_HURT"}},
 }
 
@@ -313,7 +313,7 @@ WORDS = [
     ("run_child_objects", r"^(\w+?)(?:_update|_run)?$", r"child_type_\1"),
     ("run_stage_event", r"^(?:stage_event_)?(\w+?)(?:_update)?$", r"stage_event_\1"),
     # the enemies' attacks
-    ("enemy_attack", r"^empty_action_\w+$", "nothing"),
+    ("enemy_attack", r"^enemy_attack_nothing$", "nothing"),
     ("enemy_attack", r"^(\w+?)(?:_update|_action)?$", r"attack_\1"),
     # the state in which an enemy takes a hit, whatever is near it
     ("object.state", r"^enemy_(?:react_with_(?:walls|pits)|hit_reaction)$", "enemy_react"),
@@ -329,7 +329,7 @@ ALIKE = {"object.dreamland_boss.resume_step": "object.state",   # dreamland_boss
          "player_values.state": "byte_variable.value"}          # the same byte, among the player's others
 
 OTHERS = [
-    ("object.state", r"stage_7_boss_\w+", r"(?:\w+_)?helper", "stage_7_boss_helper_update"),
+    ("object.state", r"stage_7_boss_\w+", r"(?:\w+_)?door", "stage_7_boss_door_update"),
     ("object.state", r"teacup_goon_\w+", r"arm", "teacup_goon_ride_arm_update"),
     ("object.state", r"teacup_goon_ride_arm_\w+", r"hub", "teacup_goon_ride_update"),
     ("object.state", r"dreamland_boss_\w+", r"chain_head", "dreamland_boss_chain_head_update"),

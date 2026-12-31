@@ -3,7 +3,7 @@
  *    Description: the dogs and squirrels running across the stages
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Runs an animal that runs across the stage, which a player can pick up and throw. */
 void running_animal_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case RUNNING_ANIMAL_START:
 		running_animal_start(object);
@@ -32,7 +32,7 @@ void running_animal_update(struct object *object, uint8_t state)
 		running_animal_thrown(object);
 		break;
 	case RUNNING_ANIMAL_HURT_ENEMIES:
-		running_animal_hurt_enemies(object);
+		check_hits_with_enemies(object);
 		break;
 	case RUNNING_ANIMAL_LAND:
 		running_animal_land(object);
@@ -40,8 +40,8 @@ void running_animal_update(struct object *object, uint8_t state)
 	case RUNNING_ANIMAL_IDLE:
 		running_animal_idle();
 		break;
-	case RUNNING_ANIMAL_HIT_STEPS & 0x7F:
-	case RUNNING_ANIMAL_HIT_STEPS_2 & 0x7F:
+	case RUNNING_ANIMAL_HIT_STEPS:
+	case RUNNING_ANIMAL_HIT_STEPS_2:
 		running_animal_hit_steps(object);
 		break;
 	}
@@ -56,7 +56,7 @@ void running_animal_update(struct object *object, uint8_t state)
 /* Runs the animal's knock-away by its substep. */
 void running_animal_hit_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case RUNNING_ANIMAL_KNOCKED:
 		running_animal_knocked(object);
@@ -74,11 +74,11 @@ void running_animal_hit_steps(struct object *object)
 	unreachable();
 }
 
-/* Knocked away: shows its knocked look and flies up the screen. */
+/* Knocked away: shows its knocked look and flies off toward the front of the screen. */
 void running_animal_knocked(struct object *object)
 {
 	object->kind = KIND_HIT_SPARKS;
-	object->animation = object->running_animal.look + 1;
+	object->animation = object->running_animal.look_animation + 1;
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	object->y_speed = -PIXELS(3);
 	object->z_speed = PIXELS(1) / 2;
@@ -88,7 +88,7 @@ void running_animal_knocked(struct object *object)
 	running_animal_knocked_away(object);
 }
 
-/* Flies away shrinking until there is no floor ahead, then drops. */
+/* Flies away growing until there is no floor ahead, then drops. */
 void running_animal_knocked_away(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
@@ -100,14 +100,14 @@ void running_animal_knocked_away(struct object *object)
 	}
 	if (!(floor_ahead_y(object) & 0x80))
 		return;
-	uint8_t floor_value = floor_at_offset(object, 0);
-	LOW_BYTE(object->floor_z) = (floor_value & 0xF) << 3;
+	uint8_t cell = floor_at_offset(object, 0);
+	object->floor_z = FLOOR_HEIGHT(cell);
 	object->y_speed = 0;
 	object->z_speed = -PIXELS(1) / 2;
 	object->action_step++;
 }
 
-/* Grows back and, on landing at full size, runs off again. */
+/* Shrinks back and, on landing at full size, runs off again. */
 void running_animal_knocked_back(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
@@ -123,7 +123,7 @@ void running_animal_knocked_back(struct object *object)
 		running_animal_gone();
 		return;
 	}
-	object->kind = object->running_animal.look >> 8;
+	object->kind = object->running_animal.look_kind;
 	object->animation = ANIMATION_RESTART;
 	object->x_speed = PIXELS(2);
 	if (object->x < 224)
@@ -144,7 +144,8 @@ void running_animal_start(struct object *object)
 	start_object_from_setup(object, running_animal_setup);
 	const struct running_animal *running_animal = &running_animals[object->parameter];
 	object->kind = running_animal->kind;
-	object->running_animal.look = (object->kind << 8) | running_animal->animation;
+	object->running_animal.look_kind = running_animal->kind;
+	object->running_animal.look_animation = running_animal->animation;
 	object->attributes = running_animal->attributes;
 	object->running_animal.quiet = running_animal->quiet;
 	object->running_animal.stop_frames = running_animal_timings[object->parameter].wait;
@@ -185,7 +186,7 @@ void running_animal_stop(struct object *object)
 	object->flags = OBJECT_SHOWN;
 	object->timer = 64;
 	object->attack = HIT_NONE;
-	object->kind = object->running_animal.look >> 8;
+	object->kind = object->running_animal.look_kind;
 	object->animation = ANIMATION_RESTART;
 	object->x_speed = object->running_animal.run_speed;
 	if (--object->running_animal.stops_left != 0)
@@ -208,7 +209,7 @@ void running_animal_picked_up(struct object *object)
 	object->carried = true;
 	object->flags = OBJECT_SHOWN;
 	object->kind = KIND_HIT_SPARKS;
-	object->animation = object->running_animal.look;
+	object->animation = object->running_animal.look_animation;
 	object->state--;
 }
 
@@ -218,25 +219,19 @@ void running_animal_thrown(struct object *object)
 	if (!object->running_animal.quiet)
 		queue_sound(SOUND_ANIMAL_THROWN);
 	if (!object->running_animal.fast)
-		object->x_speed = object->x_speed >> 1;
+		object->x_speed >>= 1;
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	object->carried = false;
-	object->animation = object->running_animal.look + 1;
-	set_hit_box(object, running_animal_thrown_box);
+	object->animation = object->running_animal.look_animation + 1;
+	take_hit_box(object, running_animal_thrown_box);
 	object->state++;
-	running_animal_hurt_enemies(object);
-}
-
-/* Hurts the enemies the thrown animal touches. */
-void running_animal_hurt_enemies(struct object *object)
-{
 	check_hits_with_enemies(object);
 }
 
 /* Lands from the throw back in its own look, and is knocked away. */
 void running_animal_land(struct object *object)
 {
-	object->kind = object->running_animal.look >> 8;
+	object->kind = object->running_animal.look_kind;
 	object->animation = ANIMATION_RESTART;
 	object->state = RUNNING_ANIMAL_HIT_STEPS;
 	object->y += 2;

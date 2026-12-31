@@ -213,7 +213,7 @@ PROFILE_LINE, PROFILE_END = 0xFE, 0xFF
 MENU_HEADER = 3
 # the paths of bank 1A's objects: the ones the code loads (0353BE "LDD ,U" from dreamland_boss_lash_paths, 03532B "LDY
 # #$79F3", 035434 "LDD #$7D72")
-PATHS = ("dreamland_boss_first_lash_path", "dreamland_boss_dive_path")
+PATHS = ("dreamland_boss_first_swing_path", "dreamland_boss_beaten_path")
 PATH_STARTS = ("dreamland_boss_lash_paths",)
 PATH_END = 0xFFFF
 PATH_STEP = 2

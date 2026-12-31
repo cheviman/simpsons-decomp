@@ -8,21 +8,11 @@
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
- *    The memory (game/memory.h) is known by its places, the 16-bit numbers the game's links are. The generated ram.h
- *    declares its variables as one structure, struct work_ram, whose fields the C reaches by name (ram.game_mode), and
- *    the records as pointers to structures. A little-endian computer keeps the memory the other way round, so that a
- *    value of the game's at any place is a plain value of the computer's; a big-endian one keeps it in the order of
- *    the places. The structures declare their fields in both orders (GAME_BIG_ENDIAN), and what else depends on the
- *    order has a name, so that the C is the same for both: ELEMENT an element of an array, AFTER the record so many
- *    places on, ADDRESS a pointer's place (the links in the memory stay places), ACROSS16 the 16 bits that go past a
- *    variable. The program's data, below, is in the computer's order too (data_record and the loader of the tables,
- *    game_program.c). The build turns strict aliasing off for this code.
+ *    The game's state is struct game (the generated ram.h), a plain C structure: its fields are where the compiler puts them,
+ *    so nothing depends on the computer's byte order but the two halves of a word where the game takes one by itself
+ *    (HIGH_BYTE, LOW_BYTE). The colours of the tiles are still by their places (game/memory.h).
  *
- *    The program's data is its assets' (game/assets.h). A table the C reads by name is NAME[i], a copy the loader makes of
- *    it with each element in the computer's byte order, or with a pointer to what each says the place of (src/table.c's
- *    registries give their places and what their elements are). What the program keeps the place of in its variables, or in
- *    another record, is read by that place, and the C says whose data it is of where that takes more than the place:
- *    LIST_OF(TEXT_DATA, uint8_t, place). No read depends on which bank the game's variables say is chosen.
+ *    The game's data is game/program_data.h's: tables and records by name, with pointers where one leads to another.
  *
  *    The screen is game/screen.h's: the game puts a tile, a colour, a scroll on it by the numbers it knows them by.
  */
@@ -30,7 +20,12 @@
 #define GAME_SUPPORT_H
 
 #include "game/cabinet.h"
+#include "game/data_names.h"
+#include "game/game_stop.h"
+#include "game/host.h"
 #include "game/memory.h"
+#include "game/past_data.h"
+#include "game/program_data.h"
 #include "game/screen.h"
 #include "konami/ops.h"
 
@@ -43,67 +38,9 @@
 extern "C" {
 #endif
 
-/* Functions that stop the game: the C compiler knows they do not come back */
-#if defined(_MSC_VER)
-#define GAME_NORETURN __declspec(noreturn)
-#else
-#define GAME_NORETURN _Noreturn
-#endif
-
 /* A function the runtime has its own for (runtime/replaced.txt): tools/decompile.py writes its definition as
    BOARD_ORIGINAL(name), which keeps the original, for reading, as original_name (src/board/) */
 #define BOARD_ORIGINAL(name) original_##name
-
-/* ---- the memory ---- */
-
-/* The structure of 'size' bytes at a place: ram.h declares its fields in both byte orders */
-#define ram_at(place, size) memory_at((uint16_t)(place), (uint32_t)(size))
-
-/* The place of the record or variable 'pointer' points at */
-#define ADDRESS(pointer) memory_place((pointer), (uint32_t)sizeof(*(pointer)))
-
-/* The record 'n' places after the one 'record' points at (n negative: before it). It goes by the place, so that it
-   may leave the variables */
-#define AFTER(record, n) \
-	((__typeof__(record))memory_at((uint16_t)(memory_place((record), (uint32_t)sizeof(*(record))) \
-		+ (uint32_t)(n) * (uint32_t)sizeof(*(record))), (uint32_t)sizeof(*(record))))
-
-/* Element 'i' of an array field of struct work_ram, as an lvalue. 'i' is a 16-bit distance with its sign, which may
-   leave the array for its neighbours in the memory: the place is worked out as a number, so that the compiler
-   takes it for no element of the array. A little-endian computer has the elements from the last */
-#if GAME_BIG_ENDIAN
-#define GAME_ELEMENT_AT(array, i) ((intptr_t)(int16_t)(i))
-#else
-#define GAME_ELEMENT_AT(array, i) ((intptr_t)(sizeof(array) / sizeof((array)[0])) - 1 - (intptr_t)(int16_t)(i))
-#endif
-#define GAME_ELEMENT_PLACE(array, i) \
-	((uintptr_t)&(array) + (uintptr_t)(GAME_ELEMENT_AT(array, i) * (intptr_t)sizeof((array)[0])))
-#if defined(__GNUC__)
-/* (the structure is packed: an element may be at any address, which the type says for a processor that minds) */
-#define ELEMENT(array, i) \
-	(*__extension__({ \
-		typedef __typeof__((array)[0]) game_element __attribute__((__aligned__(1))); \
-		(game_element *)GAME_ELEMENT_PLACE(array, i); \
-	}))
-#else
-#define ELEMENT(array, i) (*(__typeof__(&(array)[0]))GAME_ELEMENT_PLACE(array, i))
-#endif
-
-/* The 16 bits that start 'b' bytes into 'variable' in the order of the places (b may be negative, or run past its
-   end), as an lvalue. Through a packed structure: the place may be odd */
-#pragma pack(push, 1)
-struct game_across16
-{
-	uint16_t value;
-};
-#pragma pack(pop)
-#if GAME_BIG_ENDIAN
-#define GAME_ACROSS16_AT(variable, b) ((intptr_t)(b))
-#else
-#define GAME_ACROSS16_AT(variable, b) ((intptr_t)sizeof(variable) - (intptr_t)(b) - 2)
-#endif
-#define ACROSS16(variable, b) \
-	(((struct game_across16 *)((uintptr_t)&(variable) + (uintptr_t)GAME_ACROSS16_AT(variable, b)))->value)
 
 /* The high and the low byte of a 16-bit variable, as an lvalue */
 #if GAME_BIG_ENDIAN
@@ -114,127 +51,18 @@ struct game_across16
 #define LOW_BYTE(variable) (((uint8_t *)&(variable))[0])
 #endif
 
-/* Does not compile where 'field' of struct work_ram (ram.h: the memory from MEMORY_RAM_START to 5FFF, in the order of
-   the places) is not at its place on this computer */
-#if GAME_BIG_ENDIAN
-#define GAME_WORK_RAM_OFFSET(field, place) ((size_t)((place) - MEMORY_RAM_START))
-#else
-#define GAME_WORK_RAM_OFFSET(field, place) \
-	((size_t)(MEMORY_DATA - (place)) - sizeof(((struct work_ram *)0)->field))
-#endif
-#define WORK_RAM_PLACE(field, place) \
-	_Static_assert(offsetof(struct work_ram, field) == GAME_WORK_RAM_OFFSET(field, place), \
-		#field " is not at its place in the memory")
-
-/* ---- the program's data ---- */
-
-/* The data at a place the program holds: the assets' byte there, or the memory's where the place is one of the memory's.
-   The places of 6000-7FFF are of many data, those of each of the program's banks: a read of them says whose (DATA_OF,
-   LIST_OF), and what reads one without saying it stops the program, as where the assets have none (the program's code) */
-const uint8_t *data_at(uint32_t place);
-
-/* The same for a place from MEMORY_DATA on, NULL where the assets have none and at 6000-7FFF */
-const uint8_t *program_data(uint32_t place);
-
-static inline uint32_t data8(uint32_t place)
-{
-	return *data_at(place);
-}
-
-static inline uint32_t data16(uint32_t place)
-{
-	return (uint32_t)*data_at(place) << 8 | *data_at((place + 1u) & 0xFFFFu);
-}
-
-/* A record of the program's data that is always there (8000-FFFF), at a place the program holds: its 'size' bytes in the
-   computer's order, as the memory's structures. The pointer lasts, but to a word of the memory's */
-const void *data_record(uint32_t place, uint32_t size);
-
-/* The same where the C goes on from it to the ones after it, or before it: the program's data only */
-const void *data_list(uint32_t place, uint32_t size);
-#define DATA_LIST(type, place) ((const type *)data_list((place), (uint32_t)sizeof(type)))
-
-/* The same of a place that can be one of 6000-7FFF: 'data' says which of the program's data that has there, by its number
-   (ram.h names them), DATA_ALWAYS_THERE that it is of 8000-FFFF */
-#define DATA_ALWAYS_THERE 0xFFFFFFFFu
-const void *data_record_of(uint32_t data, uint32_t place, uint32_t size);
-const void *data_list_of(uint32_t data, uint32_t place, uint32_t size);
-#define DATA_OF(data, type, place) ((const type *)data_record_of((data), (place), (uint32_t)sizeof(type)))
-#define LIST_OF(data, type, place) ((const type *)data_list_of((data), (place), (uint32_t)sizeof(type)))
-
-/* ... of the same data a pointer the C has is into: a record that holds the place of another */
-const void *data_record_beside(const void *pointer, uint32_t place, uint32_t size);
-#define DATA_BESIDE(pointer, type, place) \
-	((const type *)data_record_beside((pointer), (place), (uint32_t)sizeof(type)))
-
-/* The place the program holds for the byte of its data a pointer is at, one data_list gave or one gone on from it: what
-   the game's state keeps of where it is in the data, as a story's script */
-uint16_t data_place(const void *pointer);
-
-/* A record where such a pointer is: a child's record in a story's script */
-const void *data_record_at(const void *pointer, uint32_t size);
-#define DATA_AT(type, pointer) ((const type *)data_record_at((pointer), (uint32_t)sizeof(type)))
-
-/* A word of the program's data in a list of bytes: its high byte is the first */
-static inline uint32_t data_word(const uint8_t *bytes)
-{
-	return (uint32_t)bytes[0] << 8 | bytes[1];
-}
-
-#define DATA8(place)   data8(place)
-#define DATA16(place)  data16(place)
-#define DATA8S(place)  ((int8_t)data8(place))
-#define DATA16S(place) ((int16_t)data16(place))
-
-/* A table the C reads by name (the registry, src/table.c): its name, its place in the program (the assets'), the
-   pointer the loader sets to its data, the bytes of its elements, which that has in the computer's order, and how many
-   bytes the C reads of it (0: it goes by an index, or on from it, to where the data ends) */
-typedef struct
-{
-	const char *name;
-	uint32_t place;
-	const void **data;
-	uint32_t element;
-	uint32_t length;
-} game_table;
-
-extern const game_table game_tables[];
-extern const size_t game_table_count;
-
-/* A table of the program's whose entries are places of its data, which the C has as pointers: its name, its place, the
-   pointer the loader sets to them, which data those of 6000-7FFF are of, the bytes of what each is at, and whether others
-   follow it there (data_list) */
-typedef struct
-{
-	const char *name;
-	uint32_t place;
-	const void **data;
-	uint32_t of;
-	uint32_t element;
-	bool list;
-} game_pointer_table;
-
-extern const game_pointer_table game_pointer_tables[];
-extern const size_t game_pointer_table_count;
-
-/* A table read with another width than its elements': 'offset' bytes into it, as the program has it */
-#define TABLE8(table, offset)  DATA8(table##_ADDRESS + (offset))
-#define TABLE16(table, offset) DATA16(table##_ADDRESS + (offset))
-
-/* The start of the banks' window (6000-7FFF): where it reads data each bank holds at the same place (an animation bank's
-   set index), of the bank a table gives */
-#define BANK_WINDOW 0x6000u
-
 /* A place in the 256-byte page 'base' points into, 'low' bytes from its start */
 #define IN_PAGE(base, low) (((base) & ~0xFFu) | (low))
 
-/* ---- the memory by places worked out as numbers ---- */
+/* ---- the tiles' colours, by a place worked out as a number ---- */
 
-/* (a byte may be one of the program's data; a value of 16 bits may be at an odd place) */
+/* (a value of 16 bits may be at an odd place) */
 static inline uint32_t byte_at(uint32_t place)
 {
 	place &= 0xFFFFu;
-	return place < MEMORY_DATA ? *memory_byte(place) : *data_at(place);
+	if (place >= MEMORY_SIZE)
+		game_stop("the game read past the tiles' colours, at", place);
+	return *memory_byte(place);
 }
 
 static inline uint32_t word_at(uint32_t place)
@@ -244,11 +72,11 @@ static inline uint32_t word_at(uint32_t place)
 	return high << 8 | byte_at(place + 1u);
 }
 
-/* (nothing is written over the program's data) */
+/* (past the colours there is nothing to write by its place) */
 static inline void put_byte(uint32_t place, uint32_t value)
 {
 	place &= 0xFFFFu;
-	if (place < MEMORY_DATA)
+	if (place < MEMORY_SIZE)
 		*memory_byte(place) = (uint8_t)value;
 }
 
@@ -258,67 +86,17 @@ static inline void put_word(uint32_t place, uint32_t value)
 	put_byte(place + 1u, value);
 }
 
-/* One after another, up: a copy over itself, one place on, spreads the first byte */
-static inline void copy_bytes(uint32_t to, uint32_t from, uint32_t count)
-{
-	for (; count != 0u; count--)
-		put_byte(to++, byte_at(from++));
-}
+/* ---- the fields of a record, from one to another ---- */
 
-static inline void fill_bytes(uint32_t place, uint32_t value, uint32_t count)
-{
-	for (; count != 0u; count--)
-		put_byte(place++, value);
-}
+/* How many bytes there are from a field of a record to another after it, both of them included */
+#define FIELDS_SIZE(record, first, last) \
+	((size_t)((const uint8_t *)(&(record)->last + 1) - (const uint8_t *)&(record)->first))
 
-static inline void fill_words(uint32_t place, uint32_t value, uint32_t count)
-{
-	for (; count != 0u; count--, place += 2u)
-		put_word(place, value);
-}
-
-/* The bytes from one field to another, both of them included, wherever the computer has the first one */
-static inline void clear_between(void *first, size_t first_size, void *last, size_t last_size)
-{
-	uint8_t *one = (uint8_t *)first, *other = (uint8_t *)last;
-
-	if (one < other)
-		memset(one, 0, (size_t)(other - one) + last_size);
-	else
-		memset(other, 0, (size_t)(one - other) + first_size);
-}
-
-/* A record's fields cleared, from one to another in the order of their places */
-#define CLEAR_FIELDS(record, first, last) \
-	clear_between(&(record)->first, sizeof((record)->first), &(record)->last, sizeof((record)->last))
+/* A record's fields to 0, from one to another in the order the structure has them */
+#define CLEAR_FIELDS(record, first, last) memset(&(record)->first, 0, FIELDS_SIZE(record, first, last))
 
 /* The same fields of a record, given to another of its kind */
-static inline void copy_between(void *to_first, void *to_last, const void *first, size_t first_size, const void *last,
-	size_t last_size)
-{
-	const uint8_t *one = (const uint8_t *)first, *other = (const uint8_t *)last;
-
-	if (one < other)
-		memmove(to_first, one, (size_t)(other - one) + last_size);
-	else
-		memmove(to_last, other, (size_t)(one - other) + first_size);
-}
-
-#define COPY_FIELDS(to, from, first, last) \
-	copy_between(&(to)->first, &(to)->last, &(from)->first, sizeof((from)->first), &(from)->last, sizeof((from)->last))
-
-/* a word of the sprites' list, by its place (MEMORY_SPRITES on) */
-static inline void put_sprite_word(uint32_t place, uint32_t word)
-{
-	put_word(place, word);
-}
-
-/* Bytes of the program's data, by the pointer to them, written from a place on */
-static inline void put_bytes(uint32_t place, const uint8_t *bytes, uint32_t count)
-{
-	for (; count != 0u; count--)
-		put_byte(place++, *bytes++);
-}
+#define COPY_FIELDS(to, from, first, last) memmove(&(to)->first, &(from)->first, FIELDS_SIZE(from, first, last))
 
 /* ---- the screen (game/screen.h) ---- */
 

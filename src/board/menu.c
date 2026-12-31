@@ -3,7 +3,7 @@
  *    Description: the test mode's page runner: what only the arcade's board needs, not built
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -17,7 +17,7 @@ void test_menu_page(uint16_t scroll_fraction_left)
 	uint32_t line_chosen = 0;
 	uint16_t ignored16 = 0, setting = 0;
 
-	switch ((uint16_t)(test_menu_page_steps_ADDRESS + (int8_t)(ram.test_page_step << 1)))
+	switch ((uint16_t)(test_menu_page_steps_ADDRESS + (int8_t)(game.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);
@@ -85,7 +85,7 @@ void test_menu_page(uint16_t scroll_fraction_left)
 		test_factory_setting_apply(test_menu_page_steps_ADDRESS, &ignored16, &line_chosen);
 		return;
 	case 0x646Fu:
-		test_factory_setting_wait(&ignored16, &line_chosen);
+		test_menu_update(&ignored16, &line_chosen);
 		return;
 	}
 }

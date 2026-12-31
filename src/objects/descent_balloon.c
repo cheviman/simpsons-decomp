@@ -3,7 +3,7 @@
  *    Description: the balloon a descending fat goon lets go of
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Runs the balloon a descending fat goon lets go of, by its step. */
 void descent_balloon_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case DESCENT_BALLOON_START:
 		descent_balloon_start(object);
@@ -50,9 +50,8 @@ void descent_balloon_wait(void)
 void descent_balloon_release(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
-	struct object *carrier = parent_of(object);
-	ram.priority_bits = carrier->attributes & OBJECT_PRIORITY;
-	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | ram.priority_bits;
+	struct object *carrier = object->parent;
+	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | (carrier->attributes & OBJECT_PRIORITY);
 	object->x = carrier->x;
 	object->y = carrier->y;
 	object->z = carrier->z + 60;
@@ -64,6 +63,6 @@ void descent_balloon_release(struct object *object)
 void descent_balloon_fly_away(struct object *object)
 {
 	object->z_speed += PIXELS(1) / 64;
-	if (object->z >= 240u)
+	if (object->z < 0 || object->z >= 240)
 		object->flags = OBJECT_FREE;
 }

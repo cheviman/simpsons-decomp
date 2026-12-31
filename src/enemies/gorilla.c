@@ -1,9 +1,9 @@
 /**
  *    Name:        enemies/gorilla.c
- *    Description: stage 5's gorilla (type 31) and its actions 26, 2C, 35
+ *    Description: stage 5's gorilla: its way in, its blow, its leap and its backing off
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,7 @@
    hits and removes it off screen. */
 void gorilla_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GORILLA_SETUP:
 		gorilla_setup(object);
@@ -40,10 +40,10 @@ void gorilla_update(struct object *object, uint8_t state)
 	enemy_remove_off_screen(object);
 }
 
-/* The gorilla's close attack (action 26) by its step: a blow on the animation's marked frame. */
+/* The gorilla's close attack, by its step: a blow on the animation's marked frame. */
 void gorilla_punch_action(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case GORILLA_PUNCH_START:
 		gorilla_punch_start(object);
@@ -65,7 +65,7 @@ void gorilla_punch_action(struct object *object, uint8_t step)
    difficulty. */
 void gorilla_leap_action(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case GORILLA_LEAP_TAKE_OFF:
 		gorilla_leap_take_off(object);
@@ -80,29 +80,29 @@ void gorilla_leap_action(struct object *object, uint8_t step)
 	unreachable();
 }
 
-/* The gorilla's action 35 by its step: it backs away from the player for 32 frames. */
+/* The gorilla backing off, by its step: it backs away from the player for 32 frames. */
 void gorilla_back_off_action(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case GORILLA_BACK_OFF_START:
 		gorilla_back_off_start(object);
 		return;
 	case GORILLA_BACK_OFF_END:
-		gorilla_back_off_end(object);
+		enemy_end_action_with_time(object);
 		return;
 	}
 	unreachable();
 }
 
-/* Sets the gorilla up with its behaviour gorilla_behaviour, turned to its player: state 0 joins the
-   fight at once, the others come in first, out of the enemy count. */
+/* Sets the gorilla up with its behaviour gorilla_behaviour, turned to its player: with a parameter of 0
+   it joins the fight at once, another comes in first, out of the enemy count. */
 void gorilla_setup(struct object *object)
 {
 	start_object_from_setup(object, gorilla_object_setup);
 	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	object->gorilla.vanishes = 1;
-	object->behaviour = data_place(gorilla_behaviour);
+	object->behaviour = gorilla_behaviour;
 	if (enemy_start_fighting(object))
 		return;
 	object->enemy_class = -1;
@@ -112,7 +112,7 @@ void gorilla_setup(struct object *object)
 /* The gorilla's way in, by its action_step: the steps its entrance (gorilla_entrances) starts it at. */
 void gorilla_come_in(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case GORILLA_ENTRANCE_SETUP:
 		gorilla_entrance_setup(object);
@@ -145,15 +145,15 @@ void gorilla_come_in(struct object *object)
 	}
 }
 
-/* Takes the gorilla's flags, the x it comes to, the step it starts at (hidden with bit 7) and its
-   animation from gorilla_entrances. */
+/* Takes the gorilla's sprite attributes, the x it comes to, the step it starts at (hidden when 128 is
+   added to it) and its animation from gorilla_entrances. */
 void gorilla_entrance_setup(struct object *object)
 {
 	object->flags = OBJECT_SHOWN;
 	object->entrance_pending = 0x80;
 	const struct gorilla_entrance *entrance = &gorilla_entrances[object->parameter];
 	object->attributes = entrance->flags;
-	object->gorilla.entrance_x = entrance->x << 4;
+	object->gorilla.entrance_x = entrance->x * 16;
 	object->action_step = entrance->step;
 	if (object->action_step & 0x80)
 	{
@@ -190,7 +190,7 @@ void gorilla_step_forward(struct object *object)
    counts it as an enemy and lets it fight. */
 void gorilla_reach_floor(struct object *object)
 {
-	if (((floor_at_offset(object, 0) & 0xF) << 3) == (uint8_t)object->floor_z)
+	if (FLOOR_HEIGHT(floor_at_offset(object, 0)) == object->floor_z)
 	{
 		object->parameter = 0;
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
@@ -265,13 +265,13 @@ void gorilla_punch_hit(struct object *object)
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
 	object->action_step++;
-	set_hit_box(object, gorilla_punch_hit_box);
+	take_hit_box(object, gorilla_punch_hit_box);
 }
 
 /* Gives the gorilla back its plain hit box and ends the action when the blow ends. */
 void gorilla_punch_end(struct object *object)
 {
-	set_hit_box(object, gorilla_body_box);
+	take_hit_box(object, gorilla_body_box);
 	object->action_step++;
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
@@ -286,7 +286,7 @@ void gorilla_leap_take_off(struct object *object)
 	object->animation = ANIMATION_RESTART | 17;
 	object->timer = 8;
 	object->x_speed = PIXELS(2);
-	object->z_speed = gorilla_leap_speeds[ram.difficulty];
+	object->z_speed = gorilla_leap_speeds[game.difficulty];
 	face_target(object);
 	if (object->attributes & OBJECT_FACES_LEFT)
 		object->x_speed = -object->x_speed;
@@ -305,7 +305,7 @@ void gorilla_leap_rise(struct object *object)
 	if (--object->timer != 0)
 		return;
 	object->action_step++;
-	set_hit_box(object, gorilla_leap_rise_box);
+	take_hit_box(object, gorilla_leap_box);
 }
 
 /* Pulls the gorilla down until it lands. */
@@ -321,7 +321,7 @@ void gorilla_leap_fall(struct object *object)
 void gorilla_leap_land(struct object *object)
 {
 	object->x_speed = 0;
-	set_hit_box(object, gorilla_body_box);
+	take_hit_box(object, gorilla_body_box);
 	object->state = ENEMY_THINK;
 	object->timer = 0;
 }
@@ -336,10 +336,4 @@ void gorilla_back_off_start(struct object *object)
 	if (object->attributes & OBJECT_FACES_LEFT)
 		object->x_speed = -object->x_speed;
 	object->action_step++;
-}
-
-/* Ends the action when the walk's time is up. */
-void gorilla_back_off_end(struct object *object)
-{
-	enemy_end_action_with_time(object);
 }

@@ -16,8 +16,10 @@
 
 #include "game/assets.h"
 #include "game/native_sound.h"
+#include "game/projection.h"
 #include "game/support.h"
 #include "game_sound.h"
+#include "ram.h"
 
 #include <string.h>
 
@@ -43,12 +45,15 @@ static void take_colours(void)
 static void take_sprites(void)
 {
 	game_screen.sprites = 0;
-	for (uint32_t place = MEMORY_SPRITES; place < MEMORY_SPRITES + MEMORY_SPRITES_SIZE; place += 2u * SPRITE_WORDS)
+	for (size_t number = 0; number < sizeof(game.sprites) / sizeof(game.sprites[0]); number++)
 	{
-		uint16_t words[SPRITE_WORDS];
+		const struct sprite_entry *sprite = &game.sprites[number];
+		const uint16_t words[SPRITE_WORDS] =
+		{
+			(uint16_t)(sprite->flags << 8 | sprite->depth), sprite->code, sprite->y, sprite->x,
+			sprite->zoom_y, sprite->zoom_x, sprite->priority_and_colour, 0
+		};
 
-		for (uint32_t word = 0; word < SPRITE_WORDS; word++)
-			words[word] = (uint16_t)word_at(place + 2u * word);
 		screen_take_sprite(&game_screen, words);
 	}
 }
@@ -80,6 +85,7 @@ const char *game_reset(bool service, bool draw)
 	if (problem)
 		return problem;
 	memset(game_memory, 0, sizeof(game_memory));
+	state_clear();
 	memset(&game_screen, 0, sizeof(game_screen));
 	memset(&g_picture, 0, sizeof(g_picture));
 	cabinet_reset(service);
@@ -101,8 +107,9 @@ const struct picture *game_picture(void)
 
 void game_state_now(struct game_state *state)
 {
-	for (uint32_t place = 0; place < STATE_MEMORY_SIZE; place++)
-		state->memory[place] = *memory_byte(place);
+	memset(state->memory, 0, sizeof(state->memory));
+	memcpy(state->memory, game_memory, sizeof(game_memory));
+	state_project(state->memory, sizeof(state->memory));
 	memcpy(state->settings, game_settings, sizeof(state->settings));
 	take_colours();
 	memcpy(&state->screen, &game_screen, sizeof(state->screen));
@@ -118,7 +125,10 @@ uint64_t game_state_hash_now(void)
 
 void game_poke(uint16_t place, uint8_t value)
 {
-	put_byte(place, value);
+	static uint8_t memory[STATE_MEMORY_SIZE];
+
+	if (place >= sizeof(memory) || !state_poke(memory, sizeof(memory), place, value))
+		put_byte(place, value);
 }
 
 const int16_t *game_audio(size_t *count)

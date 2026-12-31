@@ -1,9 +1,9 @@
 /**
  *    Name:        bosses/dreamland_boss.c
- *    Description: the stage 6 (Dreamland) boss (type F8): its forms, routines, hits and death
+ *    Description: stage 6's boss, the Dreamland's: its forms, routines, hits and death
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -11,32 +11,24 @@
  */
 #include "game.h"
 
-/* Runs the Dreamland boss (stage 6) by its step. */
-void dreamland_boss_update(struct object *object, uint8_t step)
-{
-	dreamland_boss_run_step(object, step);
-}
-
-/* Unused: prints in hex the first enemy's vitality, a scene variable, the camera's x and the cemetery's
-   scroll (a debug display). */
+/* Unused: prints in hex the first enemy's vitality, the Dreamland boss's vitality level for its form,
+   the camera's x plus 336 and the cemetery's scroll (a debug display). */
 void unused_show_debug_values(void)
 {
-	uint8_t colour = 0;
-
-	print_hex_byte(unused_debug_tile_places[0], OBJECT_NUMBER(14)->vitality, colour);
-	print_hex_byte(unused_debug_tile_places[1], ram.dreamland_boss_phase_vitality, colour);
-	ram.debug_value = ram.camera_x + 336;
-	print_hex_byte(unused_debug_tile_places[6], ram.debug_value_high, colour);
-	print_hex_byte(unused_debug_tile_places[7], ram.debug_value_low, colour);
-	ram.debug_value = ram.cemetery_scroll;
-	print_hex_byte(unused_debug_tile_places[8], ram.debug_value_high, colour);
-	print_hex_byte(unused_debug_tile_places[9], ram.debug_value_low, colour);
+	print_hex_byte(cell_column(unused_debug_tile_places[0]), cell_row(unused_debug_tile_places[0]), game.objects[14].vitality, 0);
+	print_hex_byte(cell_column(unused_debug_tile_places[1]), cell_row(unused_debug_tile_places[1]), game.dreamland_boss_phase_vitality, 0);
+	uint16_t debug_value = game.camera_x + 336;
+	print_hex_byte(cell_column(unused_debug_tile_places[6]), cell_row(unused_debug_tile_places[6]), debug_value >> 8, 0);
+	print_hex_byte(cell_column(unused_debug_tile_places[7]), cell_row(unused_debug_tile_places[7]), debug_value, 0);
+	debug_value = game.cemetery_scroll;
+	print_hex_byte(cell_column(unused_debug_tile_places[8]), cell_row(unused_debug_tile_places[8]), debug_value >> 8, 0);
+	print_hex_byte(cell_column(unused_debug_tile_places[9]), cell_row(unused_debug_tile_places[9]), debug_value, 0);
 }
 
 /* Runs the step routine given, then checks the boss's hits and turns it back at the stage's edges. */
 void dreamland_boss_run_step(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case DREAMLAND_BOSS_SETUP:
 		dreamland_boss_setup(object);
@@ -60,8 +52,8 @@ void dreamland_boss_run_step(struct object *object, uint8_t step)
 	case DREAMLAND_BOSS_CHANGE_TO_SECOND_FORM:
 		dreamland_boss_change_to_second_form(object);
 		break;
-	case DREAMLAND_BOSS_POSE_ROUND:
-		dreamland_boss_pose_round(object);
+	case DREAMLAND_BOSS_POSE:
+		dreamland_boss_pose(object);
 		break;
 	case DREAMLAND_BOSS_LEAP:
 		dreamland_boss_leap(object);
@@ -96,31 +88,31 @@ void dreamland_boss_run_step(struct object *object, uint8_t step)
 	case DREAMLAND_BOSS_DEFEAT:
 		dreamland_boss_defeat(object);
 		break;
-	case OBJECT_BEATEN & 0x7F:
+	case OBJECT_BEATEN:
 		dreamland_boss_beaten(object);
 		break;
-	case OBJECT_HURT & 0x7F:
+	case OBJECT_HURT:
 		dreamland_boss_hit(object);
 		break;
 	}
-	object_take_special_hit(object);
+	object_take_flinching_hit(object);
 	dreamland_boss_bounce_off_edges(object);
 }
 
 /* Its vitality gone, the boss takes its plain hit box and goes to the step that ends its current form. */
 void dreamland_boss_beaten(struct object *object)
 {
-	set_hit_box(object, DATA_OF(DREAMLAND_BOSS_DATA, struct hit_box, object->hit_box));
+	take_hit_box(object, object->hit_box);
 	object->state = dreamland_boss_next_states[object->dreamland_boss.phase];
 }
 
-/* When the boss is hit: below its form's level for the players in the game it goes to its form's end,
-   otherwise to its form's hit reaction. */
+/* When the boss is hit: at or below its form's level for the players in the game it goes to its form's
+   end, otherwise to its form's hit reaction. */
 void dreamland_boss_hit(struct object *object)
 {
-	set_hit_box(object, DATA_OF(DREAMLAND_BOSS_DATA, struct hit_box, object->hit_box));
-	ram.dreamland_boss_phase_vitality = dreamland_boss_vitality_level_rows[object->dreamland_boss.phase][ram.player_count];
-	if (object->vitality <= ram.dreamland_boss_phase_vitality)
+	take_hit_box(object, object->hit_box);
+	game.dreamland_boss_phase_vitality = dreamland_boss_vitality_level_rows[object->dreamland_boss.phase][game.player_count];
+	if (object->vitality <= game.dreamland_boss_phase_vitality)
 	{
 		object->state = dreamland_boss_next_states[object->dreamland_boss.phase];
 		return;
@@ -128,8 +120,8 @@ void dreamland_boss_hit(struct object *object)
 	object->state = dreamland_boss_states_after[object->dreamland_boss.phase];
 }
 
-/* Sets the boss up hidden, unbeatable (vitality FF) and out of the enemy count, with its sound, for its
-   entrance. */
+/* Sets the boss up hidden, with all the vitality there can be and out of the enemy count, with its
+   sound, for its entrance. */
 void dreamland_boss_setup(struct object *object)
 {
 	start_object_from_setup(object, dreamland_boss_object_setup);
@@ -153,7 +145,7 @@ void dreamland_boss_setup(struct object *object)
 /* The dreamland boss's entrance, by its routine step. */
 void dreamland_boss_entrance(struct object *object)
 {
-	switch (object->dreamland_boss.routine_step & 0x7F)
+	switch (object->dreamland_boss.routine_step)
 	{
 	case DREAMLAND_BOSS_APPEAR:
 		dreamland_boss_appear(object);
@@ -167,8 +159,8 @@ void dreamland_boss_entrance(struct object *object)
 	case DREAMLAND_BOSS_SETTLE:
 		dreamland_boss_settle(object);
 		return;
-	case DREAMLAND_BOSS_GROW:
-		dreamland_boss_grow(object);
+	case DREAMLAND_BOSS_SHRINK:
+		dreamland_boss_shrink(object);
 		return;
 	case DREAMLAND_BOSS_ENTRANCE_POSE:
 		dreamland_boss_entrance_pose(object);
@@ -182,10 +174,11 @@ void dreamland_boss_entrance(struct object *object)
 	}
 }
 
-/* Once the stage no longer scrolls on, shows the boss tiny, high over the stage, with a sound. */
+/* Once the stage no longer scrolls on, shows the boss at four times its size, high over the stage, with
+   a sound. */
 void dreamland_boss_appear(struct object *object)
 {
-	if (ram.stage_scrolls_on)
+	if (game.stage_scrolls_on)
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
 	object->enemy_class = ENEMY_CLASS_NONE;
@@ -197,7 +190,7 @@ void dreamland_boss_appear(struct object *object)
 	object->attributes |= OBJECT_FACES_LEFT;
 	object->x = 288;
 	object->z = 352;
-	ram.camera_x_held--;
+	game.camera_x_held--;
 	object->dreamland_boss.routine_step++;
 }
 
@@ -208,12 +201,12 @@ void dreamland_boss_drop_in(struct object *object)
 	if (dreamland_boss_fall(object))
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_ZOOMED | OBJECT_IN_AIR | OBJECT_INVULNERABLE;
-		set_hit_box(object, dreamland_boss_attack_box);
+		take_hit_box(object, dreamland_boss_attack_box);
 		object->z_speed = PIXELS(2);
 		queue_sound(SOUND_HEAVY_THUD);
 		object->dreamland_boss.routine_step++;
 	}
-	ram.camera_x_held--;
+	game.camera_x_held--;
 }
 
 /* Pulls the bouncing boss down; when it lands it takes its plain hit box and waits 64 frames. */
@@ -221,12 +214,12 @@ void dreamland_boss_bounce_in(struct object *object)
 {
 	if (apply_gravity(object))
 	{
-		set_hit_box(object, dreamland_boss_body_box);
+		take_hit_box(object, dreamland_boss_body_box);
 		object->timer = 64;
 		object->dreamland_boss.routine_step++;
 	}
 	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
-	ram.camera_x_held--;
+	game.camera_x_held--;
 }
 
 /* Counts the wait down, then waits 128 frames more. */
@@ -238,11 +231,11 @@ void dreamland_boss_settle(struct object *object)
 		object->timer = 128;
 		object->dreamland_boss.routine_step++;
 	}
-	ram.camera_x_held--;
+	game.camera_x_held--;
 }
 
-/* Grows the boss to its full size; after the wait makes it hittable and marks the boss as arrived. */
-void dreamland_boss_grow(struct object *object)
+/* Shrinks the boss to its own size; after the wait makes it hittable and marks the boss as arrived. */
+void dreamland_boss_shrink(struct object *object)
 {
 	uint8_t grown_zoom = object->zoom_x + 1;
 
@@ -256,10 +249,10 @@ void dreamland_boss_grow(struct object *object)
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 		object->animation = ANIMATION_RESTART | 1;
-		ram.boss_arrived = 1;
+		game.boss_arrived = 1;
 		object->dreamland_boss.routine_step++;
 	}
-	ram.camera_x_held--;
+	game.camera_x_held--;
 }
 
 /* When that animation ends, plays the entrance's next one for 64 frames. */
@@ -271,7 +264,7 @@ void dreamland_boss_entrance_pose(struct object *object)
 		object->timer = 64;
 		object->dreamland_boss.routine_step++;
 	}
-	ram.camera_x_held--;
+	game.camera_x_held--;
 }
 
 /* Counts down, then plays the entrance's next animation for 128 frames. */
@@ -283,10 +276,10 @@ void dreamland_boss_entrance_pose_end(struct object *object)
 		object->timer = 128;
 		object->dreamland_boss.routine_step++;
 	}
-	ram.camera_x_held--;
+	game.camera_x_held--;
 }
 
-/* Counts down, then starts the boss's first form: it chases the players (step 3). */
+/* Counts down, then starts the boss's first form: it chases the players. */
 void dreamland_boss_start_fight(struct object *object)
 {
 	if (--object->timer == 0)
@@ -324,7 +317,7 @@ void dreamland_boss_flash_toggle(struct object *object)
    meanwhile. */
 void dreamland_boss_flinch(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case DREAMLAND_BOSS_FLINCH_START:
 		dreamland_boss_flinch_start(object);
@@ -352,7 +345,7 @@ void dreamland_boss_flinch_end(struct object *object)
 	if (--object->dreamland_boss.flash_time != 0)
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
-	set_hit_box(object, dreamland_boss_body_box);
+	take_hit_box(object, dreamland_boss_body_box);
 	dreamland_boss_flash_off(object);
 	object->state = object->dreamland_boss.resume_step;
 }
@@ -361,7 +354,7 @@ void dreamland_boss_flinch_end(struct object *object)
    with its player. */
 void dreamland_boss_chase(struct object *object)
 {
-	switch (object->dreamland_boss.routine_step & 0x7F)
+	switch (object->dreamland_boss.routine_step)
 	{
 	case DREAMLAND_BOSS_CHASE_START:
 		dreamland_boss_chase_start(object);
@@ -390,13 +383,13 @@ void dreamland_boss_chase_start(struct object *object)
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	dreamland_boss_flash_off(object);
 	object->animation = ANIMATION_RESTART | 6;
-	object->dreamland_boss.legs_left = 8;
+	object->dreamland_boss.count = 8;
 	object->dreamland_boss.routine_step++;
 	dreamland_boss_chase_leg(object);
 }
 
-/* Turns the boss toward the nearest player and runs it at him for the leg's time
-   (dreamland_boss_chase_leg_times); after 8 legs it charges. */
+/* Sends the boss at the nearest player for the leg's time (dreamland_boss_chase_leg_times), standing if
+   already less than 4 apart in depth; at the eighth leg it goes to its rest. */
 void dreamland_boss_chase_leg(struct object *object)
 {
 	struct object *nearest_player = enemy_target_nearest_player(object);
@@ -409,13 +402,13 @@ void dreamland_boss_chase_leg(struct object *object)
 		object->y_speed = 0;
 	}
 	else
-		set_speeds_from_direction(object, direction_to(object, nearest_player), WALK_PIXELS(3));
-	if (--object->dreamland_boss.legs_left == 0)
+		set_speeds_from_direction(object, direction_to(object, nearest_player), WALK_HALF_PIXELS(3));
+	if (--object->dreamland_boss.count == 0)
 	{
 		object->dreamland_boss.routine_step = DREAMLAND_BOSS_CHASE_REST;
 		return;
 	}
-	object->timer = dreamland_boss_chase_leg_times[object->dreamland_boss.legs_left];
+	object->timer = dreamland_boss_chase_leg_times[object->dreamland_boss.count];
 	object->dreamland_boss.routine_step++;
 }
 
@@ -459,12 +452,13 @@ void dreamland_boss_chase_rest_end(struct object *object)
 	dreamland_boss_check_in_line(object);
 }
 
-/* When the boss is in line with its player (less than 4 apart in depth), sends it charging (step 4). */
+/* When the boss is in line with its player (less than 4 apart in depth), sends it charging. */
 void dreamland_boss_check_in_line(struct object *object)
 {
-	int16_t dy = target_of(object)->y - object->y;
+	int16_t dy = object->target->y - object->y;
+	uint16_t apart = dy < 0 ? -dy : dy;
 
-	if ((uint16_t)(dy < 0 ? -dy : dy) < 4)
+	if (apart < 4)
 	{
 		object->dreamland_boss.routine_step = DREAMLAND_BOSS_CHARGE_WIND_UP;
 		object->state = DREAMLAND_BOSS_CHARGE;
@@ -475,7 +469,7 @@ void dreamland_boss_check_in_line(struct object *object)
 /* The first form's charge across the screen, by its routine step. */
 void dreamland_boss_charge(struct object *object)
 {
-	switch (object->dreamland_boss.routine_step & 0x7F)
+	switch (object->dreamland_boss.routine_step)
 	{
 	case DREAMLAND_BOSS_CHARGE_WIND_UP:
 		dreamland_boss_charge_wind_up(object);
@@ -502,9 +496,9 @@ void dreamland_boss_charge_dash(struct object *object)
 	if (--object->timer != 0)
 		return;
 	object->x_speed = PIXELS(8);
-	if (target_of(object)->x < object->x)
+	if (object->target->x < object->x)
 		object->x_speed = -object->x_speed;
-	set_hit_box(object, dreamland_boss_attack_box);
+	take_hit_box(object, dreamland_boss_attack_box);
 	object->timer = 48;
 	object->dreamland_boss.routine_step++;
 }
@@ -514,7 +508,7 @@ void dreamland_boss_charge_end(struct object *object)
 {
 	if (--object->timer != 0)
 		return;
-	set_hit_box(object, dreamland_boss_body_box);
+	take_hit_box(object, dreamland_boss_body_box);
 	object->state = DREAMLAND_BOSS_CHASE;
 	object->dreamland_boss.resume_step = DREAMLAND_BOSS_CHASE;
 	object->dreamland_boss.routine_step = 0;
@@ -558,15 +552,14 @@ void dreamland_boss_bounce_off_edges(struct object *object)
 /* Pulls the boss down hard; returns true when it has landed on its floor. */
 bool dreamland_boss_fall(struct object *object)
 {
-	int16_t z_speed = object->z_speed - PIXELS(3) / 4;
-
-	object->z_speed = z_speed;
-	if (z_speed >= 0)
+	object->z_speed -= PIXELS(3) / 4;
+	if (object->z_speed >= 0)
 		return false;
-	if (((uint16_t)z_speed >> 8) < 240)
+	if (object->z_speed < -PIXELS(16))
 		HIGH_BYTE(object->z_speed) = 0xF0;
-	ram.land_at_height = object->floor_z + 16;
-	if (ram.land_at_height < (uint16_t)object->z)
+	uint16_t land_at_height = object->floor_z + 16;
+	uint16_t height = object->z;
+	if (land_at_height < height)
 		return false;
 	object->z_speed = 0;
 	object->z = object->floor_z;
@@ -577,7 +570,7 @@ bool dreamland_boss_fall(struct object *object)
 /* The end of the first form, by its change step: it changes into its second form. */
 void dreamland_boss_change_to_second_form(struct object *object)
 {
-	switch (object->dreamland_boss.change_step & 0x7F)
+	switch (object->dreamland_boss.change_step)
 	{
 	case DREAMLAND_BOSS_SECOND_CHANGE_START:
 		dreamland_boss_second_change_start(object);
@@ -636,7 +629,7 @@ static void dreamland_boss_start_form(struct object *object, uint8_t phase, uint
 	object->dreamland_boss.phase = phase;
 	object->vitality = 255;
 	object->flags = flags;
-	set_hit_box(object, dreamland_boss_body_box);
+	take_hit_box(object, dreamland_boss_body_box);
 	object->state = state;
 	object->dreamland_boss.resume_step = state;
 	object->dreamland_boss.routine_step = 0;
@@ -644,16 +637,16 @@ static void dreamland_boss_start_form(struct object *object, uint8_t phase, uint
 	object->dreamland_boss.keeps_acting = 0;
 }
 
-/* Flashes the boss; after the wait starts its second form (phase 2, step 7). */
+/* Flashes the boss; after the wait starts its second form with its round of poses. */
 void dreamland_boss_second_form_start(struct object *object)
 {
-	dreamland_boss_start_form(object, 2, OBJECT_SHOWN | OBJECT_HITTABLE, DREAMLAND_BOSS_POSE_ROUND);
+	dreamland_boss_start_form(object, 2, OBJECT_SHOWN | OBJECT_HITTABLE, DREAMLAND_BOSS_POSE);
 }
 
 /* The first form's hit reaction, by action_step; while it only flashes it goes on with its routine. */
 void dreamland_boss_first_form_hit(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case DREAMLAND_BOSS_FIRST_FORM_HIT_START:
 		dreamland_boss_first_form_hit_start(object);
@@ -673,10 +666,10 @@ void dreamland_boss_first_form_hit(struct object *object)
 	case DREAMLAND_BOSS_KNOCKED_GET_UP:
 		dreamland_boss_knocked_get_up(object);
 		break;
-	case DREAMLAND_BOSS_FIRST_FORM_FLASH_END & 0x7F:
+	case DREAMLAND_BOSS_FIRST_FORM_FLASH_END:
 		dreamland_boss_first_form_flash_end(object);
 		break;
-	case DREAMLAND_BOSS_FIRST_FORM_FLASH_END_CHARGE & 0x7F:
+	case DREAMLAND_BOSS_FIRST_FORM_FLASH_END_CHARGE:
 		dreamland_boss_first_form_flash_end_charge(object);
 		break;
 	}
@@ -706,7 +699,7 @@ void dreamland_boss_first_form_flash_end(struct object *object)
 	object->action_step = 0;
 }
 
-/* Counts the flash down and starts the charge again. */
+/* Counts the flash down and starts a charge from its wind-up. */
 void dreamland_boss_first_form_flash_end_charge(struct object *object)
 {
 	if (dreamland_boss_flash_down(object, DREAMLAND_BOSS_CHARGE))
@@ -715,7 +708,7 @@ void dreamland_boss_first_form_flash_end_charge(struct object *object)
 	object->action_step = 0;
 }
 
-/* Flashes the hit boss with the hit sound; every eighth hit knocks it high into the air away from its
+/* Flashes the hit boss with the hit sound; every eighth hit knocks it high into the air toward its
    player. */
 void dreamland_boss_first_form_hit_start(struct object *object)
 {
@@ -728,7 +721,7 @@ void dreamland_boss_first_form_hit_start(struct object *object)
 		object->animation = ANIMATION_RESTART | 5;
 		object->x_speed = PIXELS(1);
 		object->z_speed = PIXELS(13);
-		if (target_of(object)->x < object->x)
+		if (object->target->x < object->x)
 			object->x_speed = -object->x_speed;
 		object->timer = 32;
 		object->action_step++;
@@ -759,7 +752,7 @@ void dreamland_boss_knocked_rise(struct object *object)
 	{
 		object->action_step++;
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR | OBJECT_INVULNERABLE;
-		set_hit_box(object, dreamland_boss_attack_box);
+		take_hit_box(object, dreamland_boss_attack_box);
 		return;
 	}
 	if (apply_gravity(object))
@@ -785,7 +778,7 @@ void dreamland_boss_knocked_bounce(struct object *object)
 	object->z_speed = PIXELS(4);
 	queue_sound(SOUND_HEAVY_THUD);
 	object->action_step = DREAMLAND_BOSS_KNOCKED_LAND;
-	set_hit_box(object, dreamland_boss_body_box);
+	take_hit_box(object, dreamland_boss_body_box);
 }
 
 /* Pulls the boss down hard; when it lands, a thud and a 32 frames' wait. */
@@ -814,9 +807,9 @@ void dreamland_boss_knocked_get_up(struct object *object)
 
 /* The second form's round of poses, by its routine step, measuring its player and turning back at the
    edges. */
-void dreamland_boss_pose_round(struct object *object)
+void dreamland_boss_pose(struct object *object)
 {
-	switch (object->dreamland_boss.routine_step & 0x7F)
+	switch (object->dreamland_boss.routine_step)
 	{
 	case DREAMLAND_BOSS_NEXT_POSE:
 		dreamland_boss_next_pose(object);
@@ -825,16 +818,16 @@ void dreamland_boss_pose_round(struct object *object)
 		dreamland_boss_hold_pose(object);
 		break;
 	}
-	enemy_look_at_target(object, target_of(object));
+	enemy_look_at_target(object, object->target);
 	dreamland_boss_bounce_off_edges(object);
 }
 
-/* Takes the next pose of the round (dreamland_boss_pose_times, dreamland_boss_pose_animations); FF ends
-   the round. */
+/* Takes the next pose of the round (dreamland_boss_pose_times, dreamland_boss_pose_animations); the mark
+   after the last one ends the round. */
 void dreamland_boss_next_pose(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	set_hit_box(object, dreamland_boss_body_box);
+	take_hit_box(object, dreamland_boss_body_box);
 	dreamland_boss_flash_off(object);
 	object->dreamland_boss.keeps_acting = 0;
 	if (--object->dreamland_boss.hit_count & 3)
@@ -862,7 +855,7 @@ void dreamland_boss_hold_pose(struct object *object)
 	dreamland_boss_end_poses(object);
 }
 
-/* Ends the round of poses and sends the boss leaping (step 8), facing its player. */
+/* Ends the round of poses and sends the boss leaping, facing its player. */
 void dreamland_boss_end_poses(struct object *object)
 {
 	object->dreamland_boss.routine_step = DREAMLAND_BOSS_LEAP_CROUCH;
@@ -870,14 +863,14 @@ void dreamland_boss_end_poses(struct object *object)
 	object->dreamland_boss.resume_step = DREAMLAND_BOSS_LEAP;
 	dreamland_boss_flash_off(object);
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	set_hit_box(object, dreamland_boss_body_box);
+	take_hit_box(object, dreamland_boss_body_box);
 	enemy_face_target(object);
 }
 
 /* The second form's leap at its player, by its routine step, turning back at the edges. */
 void dreamland_boss_leap(struct object *object)
 {
-	switch (object->dreamland_boss.routine_step & 0x7F)
+	switch (object->dreamland_boss.routine_step)
 	{
 	case DREAMLAND_BOSS_LEAP_CROUCH:
 		dreamland_boss_leap_crouch(object);
@@ -906,7 +899,7 @@ void dreamland_boss_leap_crouch(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	dreamland_boss_flash_off(object);
-	set_hit_box(object, dreamland_boss_body_box);
+	take_hit_box(object, dreamland_boss_body_box);
 	object->dreamland_boss.keeps_acting = 1;
 	object->x_speed = 0;
 	object->y_speed = 0;
@@ -923,10 +916,10 @@ void dreamland_boss_leap_take_off(struct object *object)
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
 	queue_sound(SOUND_DREAMLAND_BOSS_LEAPS);
-	object->dreamland_boss.leap_distance = (object->target_dx >> 4) & 0xF;
-	uint8_t angle = direction_to(object, target_of(object));
-	set_speeds_from_direction(object, angle, dreamland_boss_leap_speeds[object->dreamland_boss.leap_distance]);
-	object->z_speed = dreamland_boss_leap_heights[object->dreamland_boss.leap_distance] << 8;
+	object->dreamland_boss.holder_attributes_seen = (object->target_dx >> 4) & 0xF;
+	uint8_t angle = direction_to(object, object->target);
+	set_speeds_from_direction(object, angle, dreamland_boss_leap_speeds[object->dreamland_boss.holder_attributes_seen]);
+	object->z_speed = PIXELS(dreamland_boss_leap_heights[object->dreamland_boss.holder_attributes_seen]);
 	object->flags = OBJECT_SHOWN;
 	object->dreamland_boss.routine_step++;
 	enemy_face_target(object);
@@ -954,7 +947,7 @@ void dreamland_boss_leap_fall(struct object *object)
 void dreamland_boss_leap_bounce(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_INVULNERABLE;
-	set_hit_box(object, dreamland_boss_attack_box);
+	take_hit_box(object, dreamland_boss_attack_box);
 	queue_sound(SOUND_HEAVY_THUD);
 	object->animation = ANIMATION_RESTART | 4;
 	object->z_speed = PIXELS(4);
@@ -976,18 +969,18 @@ void dreamland_boss_leap_land(struct object *object)
 		return;
 	object->x_speed = 0;
 	object->y_speed = 0;
-	object->state = DREAMLAND_BOSS_POSE_ROUND;
-	object->dreamland_boss.resume_step = DREAMLAND_BOSS_POSE_ROUND;
+	object->state = DREAMLAND_BOSS_POSE;
+	object->dreamland_boss.resume_step = DREAMLAND_BOSS_POSE;
 	object->dreamland_boss.routine_step = 0;
 	dreamland_boss_flash_off(object);
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	set_hit_box(object, dreamland_boss_body_box);
+	take_hit_box(object, dreamland_boss_body_box);
 }
 
 /* The second form's hit reaction, by action_step; while it only flashes it goes on with its routine. */
 void dreamland_boss_second_form_hit(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case DREAMLAND_BOSS_SECOND_FORM_HIT_START:
 		dreamland_boss_second_form_hit_start(object);
@@ -998,7 +991,7 @@ void dreamland_boss_second_form_hit(struct object *object)
 	case DREAMLAND_BOSS_SECOND_FORM_RECOVER:
 		dreamland_boss_second_form_recover(object);
 		break;
-	case DREAMLAND_BOSS_SECOND_FORM_FLASH_END & 0x7F:
+	case DREAMLAND_BOSS_SECOND_FORM_FLASH_END:
 		dreamland_boss_second_form_flash_end(object);
 		break;
 	}
@@ -1013,7 +1006,7 @@ void dreamland_boss_second_form_flash_end(struct object *object)
 	if (--object->dreamland_boss.flash_time != 0)
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	set_hit_box(object, dreamland_boss_body_box);
+	take_hit_box(object, dreamland_boss_body_box);
 	dreamland_boss_flash_off(object);
 	object->state = object->dreamland_boss.resume_step;
 }
@@ -1050,9 +1043,9 @@ void dreamland_boss_second_form_recover(struct object *object)
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	set_hit_box(object, dreamland_boss_body_box);
-	object->state = DREAMLAND_BOSS_POSE_ROUND;
-	object->dreamland_boss.resume_step = DREAMLAND_BOSS_POSE_ROUND;
+	take_hit_box(object, dreamland_boss_body_box);
+	object->state = DREAMLAND_BOSS_POSE;
+	object->dreamland_boss.resume_step = DREAMLAND_BOSS_POSE;
 	object->action_step = 0;
 	object->dreamland_boss.routine_step = 0;
 }
@@ -1060,7 +1053,7 @@ void dreamland_boss_second_form_recover(struct object *object)
 /* The end of the second form, by its change step: it falls and changes into its third form. */
 void dreamland_boss_change_to_third_form(struct object *object)
 {
-	switch (object->dreamland_boss.change_step & 0x7F)
+	switch (object->dreamland_boss.change_step)
 	{
 	case DREAMLAND_BOSS_THIRD_CHANGE_START:
 		dreamland_boss_third_change_start(object);
@@ -1148,7 +1141,7 @@ void dreamland_boss_check_spit(struct object *object)
 /* The third form's walk at its player, by its routine step, until it spits. */
 void dreamland_boss_third_form_walk(struct object *object)
 {
-	switch (object->dreamland_boss.routine_step & 0x7F)
+	switch (object->dreamland_boss.routine_step)
 	{
 	case DREAMLAND_BOSS_THIRD_FORM_WALK_START:
 		dreamland_boss_third_form_walk_start(object);
@@ -1161,7 +1154,7 @@ void dreamland_boss_third_form_walk(struct object *object)
 		break;
 	}
 	dreamland_boss_check_spit(object);
-	enemy_look_at_target(object, target_of(object));
+	enemy_look_at_target(object, object->target);
 	dreamland_boss_bounce_off_edges(object);
 }
 
@@ -1178,13 +1171,14 @@ void dreamland_boss_third_form_walk_start(struct object *object)
 	object->dreamland_boss.routine_step++;
 }
 
-/* Walks the boss toward its player across or in depth until it is in line with him, picking the nearest
-   player every 32 frames. */
+/* Walks the boss across, turning round at the edges and every 255 frames (in depth at a player far away
+   across), until it is less than 3 apart in depth from its player; picks the nearest player every 32
+   frames. */
 void dreamland_boss_third_form_approach(struct object *object)
 {
-	uint16_t target_dx = object->target_dx;
+	int8_t past_side = object->target_direction - TURN / 4 - object->dreamland_boss.side_flip;
 
-	if (target_dx < 256 || (int8_t)(object->target_direction - TURN / 4 - object->dreamland_boss.side_flip) < 0)
+	if (object->target_dx < 256 || past_side < 0)
 	{
 		object->y_speed = 0;
 		object->x_speed = PIXELS(1);
@@ -1207,8 +1201,8 @@ void dreamland_boss_third_form_approach(struct object *object)
 	enemy_face_target(object);
 }
 
-/* Walks the boss across toward its player while it stays in line with him; out of line it goes back to
-   approaching. */
+/* While in line with its player, faces that player and walks across only while 224 or more away; out of
+   line it goes back to approaching. */
 void dreamland_boss_third_form_close_in(struct object *object)
 {
 	if (object->target_dx >= 224)
@@ -1230,7 +1224,7 @@ void dreamland_boss_third_form_close_in(struct object *object)
 /* The third form's spit, by its routine step, turning back at the edges. */
 void dreamland_boss_spit(struct object *object)
 {
-	switch (object->dreamland_boss.routine_step & 0x7F)
+	switch (object->dreamland_boss.routine_step)
 	{
 	case DREAMLAND_BOSS_SPIT_START:
 		dreamland_boss_spit_start(object);
@@ -1288,7 +1282,7 @@ void dreamland_boss_spit_end(struct object *object)
 /* The third form's hit reaction, by action_step; while it only flashes it goes on with its routine. */
 void dreamland_boss_third_form_hit(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case DREAMLAND_BOSS_THIRD_FORM_HIT_START:
 		dreamland_boss_third_form_hit_start(object);
@@ -1305,10 +1299,10 @@ void dreamland_boss_third_form_hit(struct object *object)
 	case DREAMLAND_BOSS_THIRD_FORM_RECOVER:
 		dreamland_boss_third_form_recover(object);
 		break;
-	case DREAMLAND_BOSS_THIRD_FORM_FLASH_END & 0x7F:
+	case DREAMLAND_BOSS_THIRD_FORM_FLASH_END:
 		dreamland_boss_third_form_flash_end(object);
 		break;
-	case DREAMLAND_BOSS_THIRD_FORM_FLASH_END_SPIT & 0x7F:
+	case DREAMLAND_BOSS_THIRD_FORM_FLASH_END_SPIT:
 		dreamland_boss_third_form_flash_end_spit(object);
 		break;
 	}
@@ -1325,7 +1319,7 @@ void dreamland_boss_third_form_flash_end(struct object *object)
 	object->action_step = 0;
 }
 
-/* Counts the flash down and starts the spit again. */
+/* Counts the flash down and starts a spit from its beginning. */
 void dreamland_boss_third_form_flash_end_spit(struct object *object)
 {
 	if (dreamland_boss_flash_down(object, DREAMLAND_BOSS_SPIT))
@@ -1404,7 +1398,7 @@ void dreamland_boss_third_form_recover(struct object *object)
 /* The end of the third form: runs the step of the change into its last form. */
 void dreamland_boss_change_to_last_form(struct object *object)
 {
-	switch (object->dreamland_boss.change_step & 0x7F)
+	switch (object->dreamland_boss.change_step)
 	{
 	case DREAMLAND_BOSS_LAST_CHANGE_START:
 		dreamland_boss_last_change_start(object);
@@ -1413,7 +1407,7 @@ void dreamland_boss_change_to_last_form(struct object *object)
 		dreamland_boss_last_change_pose(object);
 		return;
 	case DREAMLAND_BOSS_LAST_CHANGE_KIND:
-		dreamland_boss_last_change_kind(object);
+		dreamland_boss_third_change_flash(object);
 		return;
 	case DREAMLAND_BOSS_LAST_FORM_START:
 		dreamland_boss_last_form_start(object);
@@ -1443,12 +1437,6 @@ void dreamland_boss_last_change_pose(struct object *object)
 	}
 }
 
-/* Flashes the boss; after the wait it turns back into the bubbles object. */
-void dreamland_boss_last_change_kind(struct object *object)
-{
-	dreamland_boss_third_change_flash(object);
-}
-
 /* Flashes the boss; after the wait it stops flashing and starts its wobble, unbeatable. */
 void dreamland_boss_last_form_start(struct object *object)
 {
@@ -1469,22 +1457,22 @@ void dreamland_boss_last_form_start(struct object *object)
 /* Runs the step of the boss's wobble before it puts out its chain. */
 void dreamland_boss_wobble(struct object *object)
 {
-	switch (object->dreamland_boss.routine_step & 0x7F)
+	switch (object->dreamland_boss.routine_step)
 	{
 	case DREAMLAND_BOSS_WOBBLE_START:
 		dreamland_boss_wobble_start(object);
 		return;
-	case DREAMLAND_BOSS_STRETCH_TALL:
-		dreamland_boss_stretch_tall(object);
-		return;
 	case DREAMLAND_BOSS_SQUASH_SHORT:
 		dreamland_boss_squash_short(object);
 		return;
-	case DREAMLAND_BOSS_STRETCH_WIDE:
-		dreamland_boss_stretch_wide(object);
+	case DREAMLAND_BOSS_STRETCH_BACK_UP:
+		dreamland_boss_stretch_back_up(object);
 		return;
-	case DREAMLAND_BOSS_SQUASH_NARROW:
-		dreamland_boss_squash_narrow(object);
+	case DREAMLAND_BOSS_SQUEEZE_NARROW:
+		dreamland_boss_squeeze_narrow(object);
+		return;
+	case DREAMLAND_BOSS_WIDEN_BACK:
+		dreamland_boss_widen_back(object);
 		return;
 	case DREAMLAND_BOSS_WOBBLE_WAIT:
 		dreamland_boss_wobble_wait(object);
@@ -1505,28 +1493,16 @@ void dreamland_boss_wobble_start(struct object *object)
 	object->zoom_x = NORMAL_SIZE;
 	object->zoom_y = NORMAL_SIZE;
 	object->timer = 2;
-	object->dreamland_boss.legs_left = 4;
+	object->dreamland_boss.count = 4;
 	object->retarget_time = 4;
 	object->dreamland_boss.routine_step++;
 }
 
-/* Stretches the boss taller for 2 frames. */
-void dreamland_boss_stretch_tall(struct object *object)
-{
-	object->flags |= OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_ZOOMED | OBJECT_IN_AIR;
-	object->zoom_y += object->dreamland_boss.legs_left;
-	if (--object->timer == 0)
-	{
-		object->timer = 2;
-		object->dreamland_boss.routine_step++;
-	}
-}
-
-/* Squashes the boss back down for 2 frames. */
+/* Squashes the boss shorter for 2 frames. */
 void dreamland_boss_squash_short(struct object *object)
 {
 	object->flags |= OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_ZOOMED | OBJECT_IN_AIR;
-	object->zoom_y -= object->dreamland_boss.legs_left;
+	object->zoom_y += object->dreamland_boss.count;
 	if (--object->timer == 0)
 	{
 		object->timer = 2;
@@ -1534,11 +1510,11 @@ void dreamland_boss_squash_short(struct object *object)
 	}
 }
 
-/* Stretches the boss wider for 2 frames. */
-void dreamland_boss_stretch_wide(struct object *object)
+/* Stretches the boss back up for 2 frames. */
+void dreamland_boss_stretch_back_up(struct object *object)
 {
 	object->flags |= OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_ZOOMED | OBJECT_IN_AIR;
-	object->zoom_x += object->dreamland_boss.legs_left;
+	object->zoom_y -= object->dreamland_boss.count;
 	if (--object->timer == 0)
 	{
 		object->timer = 2;
@@ -1546,15 +1522,27 @@ void dreamland_boss_stretch_wide(struct object *object)
 	}
 }
 
-/* Squashes the boss back narrower; after the squeezes and rounds, waits 128 frames. */
-void dreamland_boss_squash_narrow(struct object *object)
+/* Squeezes the boss narrower for 2 frames. */
+void dreamland_boss_squeeze_narrow(struct object *object)
 {
 	object->flags |= OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_ZOOMED | OBJECT_IN_AIR;
-	object->zoom_x -= object->dreamland_boss.legs_left;
+	object->zoom_x += object->dreamland_boss.count;
+	if (--object->timer == 0)
+	{
+		object->timer = 2;
+		object->dreamland_boss.routine_step++;
+	}
+}
+
+/* Widens the boss back for 2 frames; after the squeezes and rounds, waits 128 frames. */
+void dreamland_boss_widen_back(struct object *object)
+{
+	object->flags |= OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_ZOOMED | OBJECT_IN_AIR;
+	object->zoom_x -= object->dreamland_boss.count;
 	if (--object->timer != 0)
 		return;
 	object->timer = 2;
-	if (--object->dreamland_boss.legs_left == 0)
+	if (--object->dreamland_boss.count == 0)
 	{
 		if (--object->retarget_time == 0)
 		{
@@ -1562,9 +1550,9 @@ void dreamland_boss_squash_narrow(struct object *object)
 			object->dreamland_boss.routine_step++;
 			return;
 		}
-		object->dreamland_boss.legs_left = 4;
+		object->dreamland_boss.count = 4;
 	}
-	object->dreamland_boss.routine_step = DREAMLAND_BOSS_STRETCH_TALL;
+	object->dreamland_boss.routine_step = DREAMLAND_BOSS_SQUASH_SHORT;
 }
 
 /* Counts the wait down. */
@@ -1578,19 +1566,19 @@ void dreamland_boss_wobble_wait(struct object *object)
    frames. */
 void dreamland_boss_put_out_chain(struct object *object)
 {
-	struct object *object_2 = spawn_child_object(object, dreamland_boss_put_out_chain_child);
+	struct object *chain = spawn_child_object(object, dreamland_boss_put_out_chain_child);
 
-	if (object_2 != NULL)
+	if (chain != NULL)
 	{
-		set_target(object_2, object);
-		set_chain(object, object_2);
-		ram.player_balloons_off = true;
+		chain->target = object;
+		object->dreamland_boss.chain = chain;
+		game.player_balloons_off = true;
 		object->timer = 128;
 		object->dreamland_boss.routine_step++;
 	}
 }
 
-/* Counts down, then starts the last form (phase 4): it creeps at the players and lashes its chain. */
+/* Counts down, then starts the last form: it creeps at the players and lashes its chain. */
 void dreamland_boss_last_form_fight(struct object *object)
 {
 	if (--object->timer == 0)
@@ -1606,7 +1594,7 @@ void dreamland_boss_last_form_fight(struct object *object)
 /* Runs the step of the last form's creep at the players. */
 void dreamland_boss_creep(struct object *object)
 {
-	switch (object->dreamland_boss.routine_step & 0x7F)
+	switch (object->dreamland_boss.routine_step)
 	{
 	case DREAMLAND_BOSS_CREEP_START:
 		dreamland_boss_creep_start(object);
@@ -1622,13 +1610,13 @@ void dreamland_boss_creep_start(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	dreamland_boss_flash_off(object);
-	set_speeds_from_direction(object, direction_to(object, enemy_target_nearest_player(object)), WALK_PIXELS(2));
+	set_speeds_from_direction(object, direction_to(object, enemy_target_nearest_player(object)), WALK_HALF_PIXELS(2));
 	object->dreamland_boss.hit_count--;
 	object->timer = dreamland_boss_approach_times[object->dreamland_boss.hit_count & 0xF];
 	object->dreamland_boss.routine_step++;
 }
 
-/* Counts down, then stops the boss with a sound and sends it lashing (step 11). */
+/* Counts down, then stops the boss with a sound and sends it lashing. */
 void dreamland_boss_creep_end(struct object *object)
 {
 	if (--object->timer != 0)
@@ -1644,7 +1632,7 @@ void dreamland_boss_creep_end(struct object *object)
 /* Runs the step of the last form's lash. */
 void dreamland_boss_lash(struct object *object)
 {
-	switch (object->dreamland_boss.routine_step & 0x7F)
+	switch (object->dreamland_boss.routine_step)
 	{
 	case DREAMLAND_BOSS_LASH_START:
 		dreamland_boss_lash_start(object);
@@ -1655,11 +1643,11 @@ void dreamland_boss_lash(struct object *object)
 	}
 }
 
-/* Sends the chain's head out (its step 2) and turns the boss to the nearest player for 128 frames. */
+/* Has the chain's head go out on a lash and turns the boss to the nearest player for 128 frames. */
 void dreamland_boss_lash_start(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
-	chain_head_of(chain_of(object))->state = DREAMLAND_BOSS_CHAIN_HEAD_CHOOSE_LASH;
+	object->dreamland_boss.chain->dreamland_boss_chain.chain_head->state = DREAMLAND_BOSS_CHAIN_HEAD_CHOOSE_LASH;
 	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	enemy_face_target(object);
 	object->timer = 128;
@@ -1681,7 +1669,7 @@ void dreamland_boss_lash_end(struct object *object)
    ends the stage. The camera's held x counts down meanwhile. */
 void dreamland_boss_defeat(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case DREAMLAND_BOSS_DEFEAT_START:
 		dreamland_boss_defeat_start(object);
@@ -1705,18 +1693,17 @@ void dreamland_boss_defeat(struct object *object)
 		dreamland_boss_defeat_land(object);
 		break;
 	case DREAMLAND_BOSS_DEFEAT_VANISH:
-		dreamland_boss_defeat_vanish(object, object->action_step << 1);
+		dreamland_boss_defeat_vanish(object, object->action_step * 2);
 		break;
 	}
-	ram.camera_x_held--;
+	game.camera_x_held--;
 }
 
-/* Pulls the chain's head back (its step 5), with a sound, and walks the boss to the middle of the
-   screen. */
+/* Pulls the chain's head back, fades the sound out and walks the boss to the middle of the screen. */
 void dreamland_boss_defeat_start(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
-	chain_head_of(chain_of(object))->state = DREAMLAND_BOSS_CHAIN_HEAD_RETRACT;
+	object->dreamland_boss.chain->dreamland_boss_chain.chain_head->state = DREAMLAND_BOSS_CHAIN_HEAD_RETRACT;
 	dreamland_boss_flash_off(object);
 	queue_sound(SOUND_FADE_OUT);
 	object->x_speed = PIXELS(1);
@@ -1740,12 +1727,12 @@ void dreamland_boss_defeat_reach_middle(struct object *object)
 	}
 }
 
-/* Counts down, then bursts the chain from its head (its step FE) and waits 128 frames. */
+/* Counts down, then bursts the chain from its head, which is told it is beaten, and waits 128 frames. */
 void dreamland_boss_defeat_pop_chain(struct object *object)
 {
 	if (--object->timer == 0)
 	{
-		chain_head_of(chain_of(object))->state = DREAMLAND_BOSS_CHAIN_POP;
+		object->dreamland_boss.chain->dreamland_boss_chain.chain_head->state = DREAMLAND_BOSS_CHAIN_POP;
 		object->timer = 128;
 		object->action_step++;
 	}
@@ -1763,7 +1750,7 @@ void dreamland_boss_defeat_burst(struct object *object)
 	object->z = 64;
 	object->kind = KIND_DREAMLAND_BOSS_BALLS;
 	object->animation = ANIMATION_RESTART | 8;
-	set_hit_box(object, dreamland_boss_defeat_burst_box);
+	take_hit_box(object, dreamland_boss_defeat_burst_box);
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_INVULNERABLE;
 	object->timer = 128;
 	object->action_step++;
@@ -1777,8 +1764,8 @@ void dreamland_boss_defeat_release(struct object *object)
 	uint8_t time_left = object->timer;
 	if (time_left >= 64 && !(time_left & 0x1F))
 	{
-		object->dreamland_boss.legs_left--;
-		spawn_child_object(object, dreamland_boss_released_objects[object->dreamland_boss.legs_left & 3]);
+		object->dreamland_boss.count--;
+		spawn_child_object(object, dreamland_boss_released_objects[object->dreamland_boss.count & 3]);
 	}
 	if (--object->timer == 0)
 	{
@@ -1824,10 +1811,10 @@ void dreamland_boss_defeat_vanish(struct object *object, uint8_t step_offset)
 	if (--object->timer == 0)
 	{
 		object->flags = OBJECT_FREE;
-		ram.boss_beaten = true;
-		ram.step_phase++;
-		ram.step_subphase = 1;
-		ram.step_countdown = step_offset;
+		game.boss_beaten = true;
+		game.step_phase++;
+		game.step_subphase = 1;
+		game.step_countdown = step_offset;
 		return;
 	}
 	if (object->timer == 64)

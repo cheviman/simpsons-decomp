@@ -3,7 +3,7 @@
  *    Description: the random number
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,10 +14,10 @@
 /* Steps the random number on: five times its value plus a constant. */
 void next_random(void)
 {
-	int16_t old_random = ram.random_state;
+	int16_t old_random = game.random_state;
 	int16_t saved_random = old_random;
 
-	old_random += ram.random_state;
-	ram.random_state = old_random;
-	ram.random_state = old_random + ram.random_state + saved_random + 0x3711;
+	old_random += game.random_state;
+	game.random_state = old_random;
+	game.random_state = old_random + game.random_state + saved_random + 0x3711;
 }

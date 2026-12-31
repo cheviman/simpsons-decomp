@@ -3,7 +3,7 @@
  *    Description: the hat a goon with a hat throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Runs the hat a goon with a hat throws: it flies out and back, hurting what it touches. */
 void goon_hat_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_HAT_THROW_START:
 		goon_hat_throw_start(object);
@@ -28,14 +28,14 @@ void goon_hat_update(struct object *object, uint8_t state)
 	case GOON_HAT_DONE:
 		goon_hat_done();
 		break;
-	case OBJECT_BEATEN & 0x7F:
-	case OBJECT_HURT & 0x7F:
+	case OBJECT_BEATEN:
+	case OBJECT_HURT:
 		goon_hat_burst_steps(object);
 		break;
 	}
 	goon_hat_check_thrower(object);
 	goon_hat_floor_priority(object);
-	object_take_special_hit(object);
+	object_take_flinching_hit(object);
 	if (!X_BETWEEN(object->x, PAST_LEFT(64), PAST_RIGHT(64)))
 		object->flags = OBJECT_FREE;
 	if (object->state & 0x80)
@@ -60,7 +60,7 @@ void goon_hat_burst_end(struct object *object)
 /* Runs the hat's burst after a hit, by its substep. */
 void goon_hat_burst_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case GOON_HAT_BURST:
 		goon_hat_burst(object);
@@ -88,10 +88,11 @@ void goon_hat_floor_priority(struct object *object)
 
 	if (!(cell & 0x80))
 	{
-		ram.priority_bits = cell;
-		HIGH_BYTE(object->floor_z) = (cell & 0xF) << 3;
-		ram.priority_bits &= OBJECT_PRIORITY;
-		object->attributes = (object->attributes & ~OBJECT_PRIORITY) | ram.priority_bits;
+		uint8_t priority_bits = cell;
+
+		HIGH_BYTE(object->floor_z) = FLOOR_HEIGHT(cell);
+		priority_bits &= OBJECT_PRIORITY;
+		object->attributes = (object->attributes & ~OBJECT_PRIORITY) | priority_bits;
 	}
 }
 
@@ -102,7 +103,7 @@ void goon_hat_throw_start(struct object *object)
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->timer = 32;
 	object->goon_hat.flight = 32;
-	struct object *thrower = parent_of(object);
+	struct object *thrower = object->parent;
 	object->floor_z = thrower->floor_z;
 	object->x_speed = PIXELS(9) / 2;
 	if (thrower->attributes & OBJECT_FACES_LEFT)
@@ -132,7 +133,7 @@ void goon_hat_turn_back(struct object *object)
 	face_movement(object);
 }
 
-/* Flies back; when its time runs out it goes away unless its thrower still throws. */
+/* Flies back; when its time runs out it goes away, or flies on if its thrower has been hit. */
 void goon_hat_return(struct object *object)
 {
 	if (object->goon_hat.flight == 0)
@@ -142,7 +143,7 @@ void goon_hat_return(struct object *object)
 	}
 	if (--object->timer != 0)
 		return;
-	if (parent_of(object)->state != ENEMY_REACT)
+	if (object->parent->state != ENEMY_REACT)
 	{
 		object->flags = OBJECT_FREE;
 		return;
@@ -150,12 +151,12 @@ void goon_hat_return(struct object *object)
 	object->state++;
 }
 
-/* Ends the hat's flight once its thrower is back at its throwing step. */
+/* Ends the hat's flight once its thrower is hit. */
 void goon_hat_check_thrower(struct object *object)
 {
 	if (object->goon_hat.flight != 0)
 	{
-		if (parent_of(object)->state == ENEMY_REACT)
+		if (object->parent->state == ENEMY_REACT)
 			object->goon_hat.flight = 0;
 	}
 }

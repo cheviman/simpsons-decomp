@@ -3,7 +3,7 @@
  *    Description: the game's variables, tables and structures
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -16,620 +16,744 @@
 /* the program's data the code reads by name, which the game loads from its assets (src/table.c) */
 extern const void *bonus_intro_sounds_data;
 #define bonus_intro_sounds ((const uint16_t *)bonus_intro_sounds_data)
+/* bonus 1's record of each of the four players, by player number, whose bit tells the presses, controls and balloon
+   that are theirs */
 extern const void *bonus_1_player_records_data;
 #define bonus_1_player_records ((const struct bonus_player **)bonus_1_player_records_data)
-extern const void *unused_effect_78_commands_data;
-#define unused_effect_78_commands ((const uint16_t *)unused_effect_78_commands_data)
+/* what bonus 1 and 2 put on screen, by number: the balloons and their three parts, the absent players' looks, the
+   button hints, the backdrop and the titles */
 extern const void *bonus_placements_data;
 #define bonus_placements ((const struct placement **)bonus_placements_data)
+/* pixels across from a player's level meter to the sign beside it in bonus 2, by player */
 extern const void *bonus_2_side_object_x_offsets_data;
 #define bonus_2_side_object_x_offsets ((const int8_t *)bonus_2_side_object_x_offsets_data)
+/* pixels a player moves aside from its place as it shakes in bonus 2, by half the frames left of the shake */
 extern const void *bonus_2_shake_x_offsets_data;
 #define bonus_2_shake_x_offsets ((const int8_t *)bonus_2_shake_x_offsets_data)
+/* zoom across of a player and its meter as they squash and stretch in bonus 2, by half the frames left; 64 is normal
+   size */
 extern const void *bonus_2_squash_zooms_x_data;
 #define bonus_2_squash_zooms_x ((const uint8_t *)bonus_2_squash_zooms_x_data)
+/* zoom upward of a player and its meter as they squash and stretch in bonus 2, by half the frames left; 64 is normal
+   size */
 extern const void *bonus_2_squash_zooms_y_data;
 #define bonus_2_squash_zooms_y ((const uint8_t *)bonus_2_squash_zooms_y_data)
+/* pixels the level meter moves aside as it jumps in bonus 2, 8 for each player, by half the frames left of the jump */
 extern const void *bonus_2_level_object_x_moves_data;
 #define bonus_2_level_object_x_moves ((const int8_t *)bonus_2_level_object_x_moves_data)
+/* where across the screen each player stands in bonus 2, in pixels, by player */
 extern const void *bonus_2_player_x_data;
 #define bonus_2_player_x ((const uint16_t *)bonus_2_player_x_data)
+/* speeds upward, in pixels a frame, of the hop of a place's sign as it comes in, by the hop's frames left, 31 to 1;
+   the first is never read */
 extern const void *bonus_results_hop_speeds_data;
 #define bonus_results_hop_speeds ((const int8_t *)bonus_results_hop_speeds_data)
+/* health at or below which the wrestler, landing from a knockdown, is beaten, by the players in the game less one */
 extern const void *wrestler_beaten_health_by_players_data;
 #define wrestler_beaten_health_by_players ((const uint8_t *)wrestler_beaten_health_by_players_data)
-extern const void *wrestler_gauge_piece_health_by_players_data;
-#define wrestler_gauge_piece_health_by_players ((const uint8_t *)wrestler_gauge_piece_health_by_players_data)
+/* health each of the five shades of the wrestler's colours stands for as they change with what it has left, by the
+   players less one */
+extern const void *wrestler_shade_step_by_players_data;
+#define wrestler_shade_step_by_players ((const uint8_t *)wrestler_shade_step_by_players_data)
+/* chances in 256 that the wrestler, reaching its target, leaps at it instead of punching, by half the game's rank */
 extern const void *wrestler_jump_chances_by_rank_data;
 #define wrestler_jump_chances_by_rank ((const uint8_t *)wrestler_jump_chances_by_rank_data)
+/* chances in 256 that the wrestler, reaching its target, acts at once instead of punching 32 frames later, by the
+   players less one */
 extern const void *wrestler_quick_attack_chances_by_players_data;
 #define wrestler_quick_attack_chances_by_players ((const uint8_t *)wrestler_quick_attack_chances_by_players_data)
+/* chances in 256 that the wrestler guards as it acts, alone against one player or with two or more in reach, by the
+   players less one */
 extern const void *wrestler_guard_chances_by_players_data;
 #define wrestler_guard_chances_by_players ((const uint8_t *)wrestler_guard_chances_by_players_data)
+/* the wrestler's walking speed toward its target, in 1/32 of a pixel a frame, by half the game's rank */
 extern const void *wrestler_speeds_by_rank_data;
 #define wrestler_speeds_by_rank ((const uint8_t *)wrestler_speeds_by_rank_data)
-extern const void *player_score_addresses_data;
-#define player_score_addresses ((const uint16_t *)player_score_addresses_data)
+/* each player's record for the name entry, by number: where their place and score print and which colour, controls
+   and initials are theirs */
 extern const void *name_entry_player_records_data;
-#define name_entry_player_records ((const uint16_t *)name_entry_player_records_data)
+#define name_entry_player_records ((const struct name_entry_player **)name_entry_player_records_data)
+/* the height zoom of the initial being chosen, 16 steps of 2 frames by the frame count: name_entry_edit_initials
+   makes it pulse */
 extern const void *name_entry_cursor_zooms_data;
 #define name_entry_cursor_zooms ((const uint8_t *)name_entry_cursor_zooms_data)
+/* the name entry's pictures of tiles, in name_entry_block records: each player's box, 0 to 3, then each player's
+   face, 4 to 7 */
 extern const void *name_entry_pictures_data;
 #define name_entry_pictures ((const uint8_t **)name_entry_pictures_data)
-extern const void *name_entry_picture_blocks_data;
-#define name_entry_picture_blocks ((const uint8_t *)name_entry_picture_blocks_data)
+/* the upper 8 bits of the picture number of the sprite font, one value for every letter: print_sprite_letter */
 extern const void *sprite_font_code_high_data;
 #define sprite_font_code_high ((const uint8_t *)sprite_font_code_high_data)
+/* the lower 8 bits of each letter's picture in the sprite font, by its character less '0': print_sprite_letter */
 extern const void *sprite_font_codes_data;
 #define sprite_font_codes ((const uint8_t *)sprite_font_codes_data)
+/* the font character of the first of the 4 frames of each little face in the high score table, by the record's icon */
 extern const void *high_score_icons_data;
 #define high_score_icons ((const uint8_t *)high_score_icons_data)
+/* frames to wait before each of the family's next animations in the ending */
 extern const void *ending_family_waits_data;
 #define ending_family_waits ((const uint16_t *)ending_family_waits_data)
+/* the job titles of the ending's staff roll, in the order they show */
 extern const void *staff_roll_titles_data;
 #define staff_roll_titles ((const uint8_t **)staff_roll_titles_data)
+/* the names of the ending's staff roll, one under each title */
 extern const void *staff_roll_names_data;
 #define staff_roll_names ((const uint8_t **)staff_roll_names_data)
+/* health at or below which the boss of stage 7, landing from a knockdown, is beaten, by the players in the game less
+   one */
 extern const void *stage_7_boss_beaten_health_by_players_data;
 #define stage_7_boss_beaten_health_by_players ((const uint8_t *)stage_7_boss_beaten_health_by_players_data)
+/* health each of the five shades of the boss of stage 7's colours stands for as they change with what it has left,
+   by players less one */
 extern const void *stage_7_boss_gauge_piece_health_by_players_data;
 #define stage_7_boss_gauge_piece_health_by_players ((const uint8_t *)stage_7_boss_gauge_piece_health_by_players_data)
+/* frames of walking since its last charge before the boss of stage 7 charges a target over 64 pixels across, by the
+   players less one */
 extern const void *stage_7_boss_charge_waits_by_players_data;
 #define stage_7_boss_charge_waits_by_players ((const int16_t *)stage_7_boss_charge_waits_by_players_data)
+/* chances in 256 that the boss of stage 7, reaching its target, attacks at once instead of 32 frames later, by the
+   players less one */
 extern const void *stage_7_boss_quick_attack_chances_by_players_data;
 #define stage_7_boss_quick_attack_chances_by_players ((const uint8_t *)stage_7_boss_quick_attack_chances_by_players_data)
+/* chances in 256 that the boss of stage 7 leaps away from a heavy blow or a third one instead of being knocked down,
+   by players less one */
 extern const void *stage_7_boss_jump_away_chances_by_players_data;
 #define stage_7_boss_jump_away_chances_by_players ((const uint8_t *)stage_7_boss_jump_away_chances_by_players_data)
+/* the walking speed of the boss of stage 7 toward its target, in 1/32 of a pixel a frame, by half the game's rank */
 extern const void *stage_7_boss_speeds_by_rank_data;
 #define stage_7_boss_speeds_by_rank ((const uint8_t *)stage_7_boss_speeds_by_rank_data)
-extern const void *stage_7_boss_helper_attack_times_by_rank_data;
-#define stage_7_boss_helper_attack_times_by_rank ((const int16_t *)stage_7_boss_helper_attack_times_by_rank_data)
-extern const void *stage_7_boss_helper_speeds_data;
-#define stage_7_boss_helper_speeds ((const int16_t *)stage_7_boss_helper_speeds_data)
-extern const void *stage_7_boss_helper_distances_data;
-#define stage_7_boss_helper_distances ((const uint16_t *)stage_7_boss_helper_distances_data)
-extern const void *game_texts_address_data;
-#define game_texts_address ((const uint16_t *)game_texts_address_data)
+/* frames between the orders of stage 7's boss to let ninjas in, by half the game's rank */
+extern const void *stage_7_boss_door_open_times_by_rank_data;
+#define stage_7_boss_door_open_times_by_rank ((const int16_t *)stage_7_boss_door_open_times_by_rank_data)
+/* speed across of each of the six moves of the doors of stage 7's boss, in 1/256 of a pixel a frame, by the move's
+   state less one */
+extern const void *stage_7_boss_door_speeds_data;
+#define stage_7_boss_door_speeds ((const int16_t *)stage_7_boss_door_speeds_data)
+/* how far each of the six moves of the doors of stage 7's boss goes, in pixels, by the move's state less one */
+extern const void *stage_7_boss_door_distances_data;
+#define stage_7_boss_door_distances ((const uint16_t *)stage_7_boss_door_distances_data)
+/* frames each player waits before jumping in a stage's closing scene, by their order */
 extern const void *stage_end_exit_waits_data;
 #define stage_end_exit_waits ((const uint8_t *)stage_end_exit_waits_data)
+/* the blank tiles a scene puts over the place of a player who is not there: size, tile, colour and each one's cell */
 extern const void *absent_player_blanks_data;
 #define absent_player_blanks ((const uint8_t **)absent_player_blanks_data)
+/* a quarter of a cosine wave in 64 steps, 128 at its top, that wave_sine reads both ways for the dream's wave */
 extern const void *wave_cosines_data;
 #define wave_cosines ((const uint8_t *)wave_cosines_data)
+/* the game's texts by number (INSERT COIN, the copyright...): a cell, characters, '/' and a new cell, a number sign
+   ends: print_game_text */
 extern const void *game_texts_data;
 #define game_texts ((const uint8_t **)game_texts_data)
+/* steps a shake of the screen lasts, by its kind */
 extern const void *screen_shake_lengths_data;
 #define screen_shake_lengths ((const uint8_t *)screen_shake_lengths_data)
-extern const void *layer_scroll_records_data;
-#define layer_scroll_records ((const struct layer_scroll **)layer_scroll_records_data)
-extern const void *stage_records_data;
-#define stage_records ((const uint8_t *)stage_records_data)
+/* health at or below which a hit sends the Krusty balloon up to be beaten, by the players in the game less one */
 extern const void *krusty_balloon_beaten_health_by_players_data;
 #define krusty_balloon_beaten_health_by_players ((const uint8_t *)krusty_balloon_beaten_health_by_players_data)
+/* health each of the five shades of the Krusty balloon's colours stands for as they change with what it has left, by
+   players less one */
 extern const void *krusty_balloon_gauge_piece_health_by_players_data;
 #define krusty_balloon_gauge_piece_health_by_players ((const uint8_t *)krusty_balloon_gauge_piece_health_by_players_data)
+/* count of hits at which the Krusty balloon stops flinching and flies off or is knocked up, by the players in the
+   game less one */
 extern const void *krusty_balloon_hit_limits_by_players_data;
 #define krusty_balloon_hit_limits_by_players ((const uint8_t *)krusty_balloon_hit_limits_by_players_data)
+/* chances in 256 that the Krusty balloon, over its target, attacks at once instead of 32 frames later, by the
+   players less one */
 extern const void *krusty_balloon_quick_attack_chances_by_players_data;
 #define krusty_balloon_quick_attack_chances_by_players ((const uint8_t *)krusty_balloon_quick_attack_chances_by_players_data)
+/* chances in 256 that the Krusty balloon, after enough hits, flies off to throw shots instead of being knocked up,
+   by half the game's rank */
 extern const void *krusty_balloon_fly_off_chances_by_rank_data;
 #define krusty_balloon_fly_off_chances_by_rank ((const uint8_t *)krusty_balloon_fly_off_chances_by_rank_data)
+/* the Krusty balloon's flying speed toward its target, in 1/32 of a pixel a frame, by half the game's rank */
 extern const void *krusty_balloon_speeds_by_rank_data;
 #define krusty_balloon_speeds_by_rank ((const uint8_t *)krusty_balloon_speeds_by_rank_data)
-extern const void *krusty_balloon_throw_z_speeds_data;
-#define krusty_balloon_throw_z_speeds ((const uint16_t *)krusty_balloon_throw_z_speeds_data)
-extern const void *goon_from_back_xs_data;
-#define goon_from_back_xs ((const uint16_t *)goon_from_back_xs_data)
+/* speeds toward the front, in 1/256 of a pixel a frame, one of which a thrown shot takes at random, up to 255 added */
+extern const void *krusty_balloon_throw_y_speeds_data;
+#define krusty_balloon_throw_y_speeds ((const uint16_t *)krusty_balloon_throw_y_speeds_data)
+/* screen x in pixels where the goons that walk in from the front of the screen come in, by the spawn's parameter */
+extern const void *goon_from_front_xs_data;
+#define goon_from_front_xs ((const uint16_t *)goon_from_front_xs_data)
+/* x the scroll has to bring a waiting goon left of before it drops in, in pixels, by the spawn's parameter */
 extern const void *goon_drop_xs_data;
 #define goon_drop_xs ((const uint16_t *)goon_drop_xs_data)
+/* screen x in pixels where the umbrella goons float down, by the spawn's parameter */
 extern const void *umbrella_goon_xs_data;
 #define umbrella_goon_xs ((const uint16_t *)umbrella_goon_xs_data)
+/* frames a goon stands facing its target, by the game's rank; only an unused action step reads it */
 extern const void *unused_goon_waits_by_rank_data;
 #define unused_goon_waits_by_rank ((const uint8_t *)unused_goon_waits_by_rank_data)
+/* frames a goon stands facing its target before striking one on the floor, by the number of players */
 extern const void *goon_strike_waits_by_players_data;
 #define goon_strike_waits_by_players ((const uint8_t *)goon_strike_waits_by_players_data)
+/* chance out of 256 that a goon crouches for a jump attack instead of running, by the game's rank */
 extern const void *goon_jump_attack_chances_by_rank_data;
 #define goon_jump_attack_chances_by_rank ((const uint8_t *)goon_jump_attack_chances_by_rank_data)
+/* animation a goon takes as it grabs a player, by the character held; the next number is the one of the squeeze */
 extern const void *goon_hold_animations_data;
 #define goon_hold_animations ((const uint8_t *)goon_hold_animations_data)
-extern const void *shovel_goon_close_strike_waits_by_players_data;
-#define shovel_goon_close_strike_waits_by_players ((const uint8_t *)shovel_goon_close_strike_waits_by_players_data)
+/* frames a shovel goon faces a target on the floor before its close and middle strikes, by the number of players */
+extern const void *shovel_goon_near_strike_waits_by_players_data;
+#define shovel_goon_near_strike_waits_by_players ((const uint8_t *)shovel_goon_near_strike_waits_by_players_data)
+/* frames a shovel goon faces its target before its far strike, by the number of players */
 extern const void *shovel_goon_far_strike_waits_by_players_data;
 #define shovel_goon_far_strike_waits_by_players ((const uint8_t *)shovel_goon_far_strike_waits_by_players_data)
+/* screen x in pixels where the goons that run in over the cemetery's ground come in, by the parameter's low 7 bits */
 extern const void *goon_jump_in_xs_data;
 #define goon_jump_in_xs ((const uint16_t *)goon_jump_in_xs_data)
+/* screen x in pixels where the goons come up from under the cemetery's ground, by the spawn's parameter */
 extern const void *goon_from_below_xs_data;
 #define goon_from_below_xs ((const uint16_t *)goon_from_below_xs_data)
+/* screen x in pixels where the umbrella goons float into the cemetery, by the parameter's low 7 bits */
 extern const void *cemetery_umbrella_goon_xs_data;
 #define cemetery_umbrella_goon_xs ((const uint16_t *)cemetery_umbrella_goon_xs_data)
-extern const void *fat_goon_from_back_xs_data;
-#define fat_goon_from_back_xs ((const uint16_t *)fat_goon_from_back_xs_data)
+/* where along the screen, in pixels, the fat goon that walks in from the front of the screen appears, by its spawn's
+   state */
+extern const void *fat_goon_from_front_xs_data;
+#define fat_goon_from_front_xs ((const uint16_t *)fat_goon_from_front_xs_data)
+/* frames a fat goon winds up before it strikes, by the players in the game (entry 0 unused) */
 extern const void *fat_goon_strike_waits_by_players_data;
 #define fat_goon_strike_waits_by_players ((const uint8_t *)fat_goon_strike_waits_by_players_data)
+/* the animation a fat goon shows while it holds a player, by the held player's character */
 extern const void *fat_goon_hold_animations_data;
 #define fat_goon_hold_animations ((const uint8_t *)fat_goon_hold_animations_data)
+/* where along the screen the fat goon that jumps in from a side of the cemetery starts, by bits 0-6 of its spawn's
+   state */
 extern const void *fat_goon_jump_in_xs_data;
 #define fat_goon_jump_in_xs ((const uint16_t *)fat_goon_jump_in_xs_data)
+/* where along the screen the fat goon that comes up from under the cemetery's floor rises, by its spawn's state */
 extern const void *fat_goon_from_below_xs_data;
 #define fat_goon_from_below_xs ((const uint16_t *)fat_goon_from_below_xs_data)
+/* enemies about at or under which a list of waves is over, by the list's number */
 extern const void *enemy_waves_end_enemies_data;
 #define enemy_waves_end_enemies ((const uint8_t *)enemy_waves_end_enemies_data)
+/* the lists of enemies that come in waves, by number */
 extern const void *enemy_wave_spawn_lists_data;
-#define enemy_wave_spawn_lists ((const uint16_t *)enemy_wave_spawn_lists_data)
+#define enemy_wave_spawn_lists ((const struct timed_spawn **)enemy_wave_spawn_lists_data)
+/* enemies left at which the next wave comes: by the list's number, and in each by the number of players */
 extern const void *enemy_waves_next_wave_enemies_data;
 #define enemy_waves_next_wave_enemies ((const uint8_t *)enemy_waves_next_wave_enemies_data)
-extern const void *krustyland_door_releases_data;
-#define krustyland_door_releases ((const uint8_t *)krustyland_door_releases_data)
+/* the screen x of each cemetery obstacle, by its spawn's state */
 extern const void *cemetery_obstacle_xs_data;
 #define cemetery_obstacle_xs ((const uint16_t *)cemetery_obstacle_xs_data)
+/* whether a cemetery obstacle holds food (not 0): a row of 8 by the low 3 bits of the four scores added up, a column
+   by the obstacle */
 extern const void *cemetery_obstacle_food_data;
 #define cemetery_obstacle_food ((const uint8_t *)cemetery_obstacle_food_data)
+/* by the columns still to write, 32 down to 1: not 0 takes the edge cells for that column, 0 the plain ones */
 extern const void *moes_street_scenery_floor_edge_flags_data;
 #define moes_street_scenery_floor_edge_flags ((const uint8_t *)moes_street_scenery_floor_edge_flags_data)
+/* the goons each door of the police car lets out, lists ending at players 127, by the door's releases number */
 extern const void *police_car_door_lists_data;
-#define police_car_door_lists ((const uint8_t **)police_car_door_lists_data)
-extern const void *police_car_door_releases_data;
-#define police_car_door_releases ((const uint8_t *)police_car_door_releases_data)
-extern const void *player_objects_data;
-#define player_objects ((const uint16_t *)player_objects_data)
+#define police_car_door_lists ((const struct let_out **)police_car_door_lists_data)
+/* floor steps an obstacle raises the floor under it by, by its animation / 2 */
 extern const void *obstacle_heights_data;
 #define obstacle_heights ((const uint8_t *)obstacle_heights_data)
+/* the state given to the food of the shaking scenery when too few players are in the game for its pattern's one, by
+   the scenery's variant */
 extern const void *shaking_scenery_flags_data;
 #define shaking_scenery_flags ((const uint8_t *)shaking_scenery_flags_data)
-extern const void *shaking_scenery_patterns_data;
-#define shaking_scenery_patterns ((const uint8_t *)shaking_scenery_patterns_data)
+/* the camera x, in pixels, the rising scenery waits for before it comes out, by its spawn's state */
 extern const void *rising_scenery_camera_xs_data;
 #define rising_scenery_camera_xs ((const uint16_t *)rising_scenery_camera_xs_data)
+/* how each item lying in a stage is set up, by its spawn's state */
 extern const void *item_setups_data;
 #define item_setups ((const struct object_setup **)item_setups_data)
+/* the four ways food jumps out of the scenery (animation, hit kind, gravity, speeds), by bits 0-1 of its state */
 extern const void *food_move_choices_data;
 #define food_move_choices ((const struct food_move **)food_move_choices_data)
+/* what touching food does (its kind of hit, a touch of food), by its animation / 2 (0 does nothing) */
 extern const void *food_hit_kinds_data;
 #define food_hit_kinds ((const uint8_t *)food_hit_kinds_data)
+/* the second girl who walks in when more than 2 players are present, by bits 0-1 of the first one's state */
 extern const void *girl_with_food_partners_data;
 #define girl_with_food_partners ((const struct child_object **)girl_with_food_partners_data)
+/* the food each girl drops, by bits 0-6 of her state */
 extern const void *girl_with_food_food_drops_data;
 #define girl_with_food_food_drops ((const struct child_object **)girl_with_food_food_drops_data)
+/* how each character who brings an item is set up, by its spawn's state */
 extern const void *item_carrier_setups_data;
 #define item_carrier_setups ((const struct object_setup **)item_carrier_setups_data)
+/* the item each carrier puts down (its list, type, state and offset from the carrier), by its spawn's state */
 extern const void *item_carrier_items_data;
 #define item_carrier_items ((const struct child_object **)item_carrier_items_data)
+/* the kind of object a carrier's item becomes (broom, hammer or slingshot), by its state */
 extern const void *carried_item_kinds_data;
 #define carried_item_kinds ((const uint8_t *)carried_item_kinds_data)
+/* the animation Kent Brockman takes on a hit, by the hits he has left (entry 0 is not used) */
 extern const void *kent_brockman_damage_animations_data;
 #define kent_brockman_damage_animations ((const uint8_t *)kent_brockman_damage_animations_data)
+/* a goon leaps off the teacup ride only while no more than this many are off it, by the number of players */
 extern const void *krustyland_child_limits_by_players_data;
 #define krustyland_child_limits_by_players ((const uint8_t *)krustyland_child_limits_by_players_data)
+/* the sprite attributes of a teacup goon: the first with less than 7 life, the second with more */
 extern const void *teacup_goon_attributes_by_health_data;
 #define teacup_goon_attributes_by_health ((const uint8_t *)teacup_goon_attributes_by_health_data)
+/* frames a clown on a ball pauses, by the game's rank in steps of 8 */
 extern const void *clown_on_ball_pause_waits_by_rank_data;
 #define clown_on_ball_pause_waits_by_rank ((const uint8_t *)clown_on_ball_pause_waits_by_rank_data)
+/* a quarter of a cosine wave in 64 steps, from 128 down to 0, for going round the teacup ride */
 extern const void *orbit_cosines_data;
 #define orbit_cosines ((const uint8_t *)orbit_cosines_data)
+/* the two animations the caged gorilla switches between */
 extern const void *caged_gorilla_idle_animations_data;
 #define caged_gorilla_idle_animations ((const uint8_t *)caged_gorilla_idle_animations_data)
-extern const void *random_figure_poses_data;
-#define random_figure_poses ((const uint8_t *)random_figure_poses_data)
+/* animation the grabbing zombie takes as it holds a player, by the character held */
 extern const void *grabbing_zombie_hold_animations_data;
 #define grabbing_zombie_hold_animations ((const uint8_t *)grabbing_zombie_hold_animations_data)
+/* times the lumberjack's pause animation plays after every two swings, by the number of players */
 extern const void *lumberjack_pause_loops_by_players_data;
 #define lumberjack_pause_loops_by_players ((const uint8_t *)lumberjack_pause_loops_by_players_data)
+/* up speed of the gorilla's leap, in 1/256 of a pixel a frame, by the game's difficulty (players and setting) */
 extern const void *gorilla_leap_speeds_data;
 #define gorilla_leap_speeds ((const int16_t *)gorilla_leap_speeds_data)
+/* which way a cloud devil's heading first turns, by its parameter: 0 adds to the heading, else takes from it */
 extern const void *cloud_devil_sweep_ways_data;
 #define cloud_devil_sweep_ways ((const uint8_t *)cloud_devil_sweep_ways_data)
+/* heading a cloud devil starts with, in 16ths of a turn, by its parameter */
 extern const void *cloud_devil_headings_data;
 #define cloud_devil_headings ((const uint8_t *)cloud_devil_headings_data)
+/* how much a cloud devil's heading turns each frame, in 1/256 of a 16th of a turn, by its parameter */
 extern const void *cloud_devil_sweep_rates_data;
 #define cloud_devil_sweep_rates ((const uint8_t *)cloud_devil_sweep_rates_data)
+/* screen x in pixels where a cloud devil appears, by its parameter */
 extern const void *cloud_devil_start_x_data;
 #define cloud_devil_start_x ((const uint16_t *)cloud_devil_start_x_data)
+/* four offsets in pixels added in turn to a hit cloud devil's height, to make it shake */
 extern const void *cloud_devil_hurt_shakes_data;
 #define cloud_devil_hurt_shakes ((const uint8_t *)cloud_devil_hurt_shakes_data)
+/* 32 heights in pixels, taken from 64 up, a cloud devil bobs through as it appears and for most of its flight */
 extern const void *cloud_devil_bob_up_data;
 #define cloud_devil_bob_up ((const int8_t *)cloud_devil_bob_up_data)
+/* 32 heights in pixels, taken from 64 up, a cloud devil goes through instead in the first 32 frames of every 256 */
 extern const void *cloud_devil_bob_down_data;
 #define cloud_devil_bob_down ((const int8_t *)cloud_devil_bob_down_data)
+/* four waits in frames before a cloud devil's next bolt, one taken at random */
 extern const void *cloud_devil_shot_waits_data;
 #define cloud_devil_shot_waits ((const uint8_t *)cloud_devil_shot_waits_data)
+/* the four animations Barney standing by takes in turn */
 extern const void *barney_animations_data;
 #define barney_animations ((const uint8_t *)barney_animations_data)
+/* step of the ninja's way in it starts at, by the spawn's parameter */
 extern const void *ninja_entrance_steps_data;
 #define ninja_entrance_steps ((const uint8_t *)ninja_entrance_steps_data)
+/* frames a ninja crouches before its low strike, by the number of players */
 extern const void *ninja_attack_delays_by_players_data;
 #define ninja_attack_delays_by_players ((const uint8_t *)ninja_attack_delays_by_players_data)
+/* frames each spark of the robot's shock lasts, by the spark's parameter */
 extern const void *hit_spark_times_data;
 #define hit_spark_times ((const uint8_t *)hit_spark_times_data)
+/* spark put out at each animation frame of the robot's shock as it advances, NULL for none */
 extern const void *robot_advance_shock_sparks_by_frame_data;
-#define robot_advance_shock_sparks_by_frame ((const uint16_t *)robot_advance_shock_sparks_by_frame_data)
+#define robot_advance_shock_sparks_by_frame ((const struct child_object **)robot_advance_shock_sparks_by_frame_data)
+/* spark put out at each animation frame of the robot's near shock, NULL for none */
 extern const void *robot_near_shock_sparks_by_frame_data;
-#define robot_near_shock_sparks_by_frame ((const uint16_t *)robot_near_shock_sparks_by_frame_data)
+#define robot_near_shock_sparks_by_frame ((const struct child_object **)robot_near_shock_sparks_by_frame_data)
+/* spark put out at each animation frame of the robot's far shock, NULL for none */
 extern const void *robot_far_shock_sparks_by_frame_data;
-#define robot_far_shock_sparks_by_frame ((const uint16_t *)robot_far_shock_sparks_by_frame_data)
+#define robot_far_shock_sparks_by_frame ((const struct child_object **)robot_far_shock_sparks_by_frame_data)
+/* action the robot takes after striking back from a hit, by the low 3 bits of a count taken down at each strike
+   back, so from the last entry to the first */
 extern const void *robot_actions_after_hit_data;
 #define robot_actions_after_hit ((const uint8_t *)robot_actions_after_hit_data)
+/* object flags the robot takes with its action after a hit, by the low 3 bits of the same count, taken down at each
+   strike back */
 extern const void *robot_status_after_hit_data;
 #define robot_status_after_hit ((const uint8_t *)robot_status_after_hit_data)
+/* zoom of a part the robot launches as it flies toward the front, by the frames it has left */
 extern const void *robot_part_zooms_data;
 #define robot_part_zooms ((const uint8_t *)robot_part_zooms_data)
+/* which way the flying saxophone's heading first turns, by its parameter: 0 adds to the heading, else takes from it */
 extern const void *flying_saxophone_sweep_ways_data;
 #define flying_saxophone_sweep_ways ((const uint8_t *)flying_saxophone_sweep_ways_data)
+/* heading the flying saxophone starts with, in 16ths of a turn, by its parameter */
 extern const void *flying_saxophone_headings_data;
 #define flying_saxophone_headings ((const uint8_t *)flying_saxophone_headings_data)
+/* how much the flying saxophone's heading turns each frame, in 1/256 of a 16th of a turn, by its parameter */
 extern const void *flying_saxophone_sweep_rates_data;
 #define flying_saxophone_sweep_rates ((const uint8_t *)flying_saxophone_sweep_rates_data)
+/* taken off the flying saxophone's x speed each frame as it comes down after its leap in, by its parameter */
 extern const void *flying_saxophone_descent_slowdowns_data;
 #define flying_saxophone_descent_slowdowns ((const uint16_t *)flying_saxophone_descent_slowdowns_data)
+/* y speed the flying saxophone gets once it falls from its leap in, in 1/256 of a pixel, by its parameter */
 extern const void *flying_saxophone_descent_y_speeds_data;
 #define flying_saxophone_descent_y_speeds ((const int16_t *)flying_saxophone_descent_y_speeds_data)
+/* what each shot of the flying saxophone's volley puts out, by the shots left */
 extern const void *flying_saxophone_volley_shots_data;
 #define flying_saxophone_volley_shots ((const struct child_object **)flying_saxophone_volley_shots_data)
+/* what each of the flying saxophone's single throws puts out, by the shots left, even or odd */
 extern const void *flying_saxophone_single_shots_data;
 #define flying_saxophone_single_shots ((const struct child_object **)flying_saxophone_single_shots_data)
+/* four offsets in pixels added in turn to the hit flying saxophone's height, to make it shake */
 extern const void *flying_saxophone_hurt_shakes_data;
 #define flying_saxophone_hurt_shakes ((const uint8_t *)flying_saxophone_hurt_shakes_data)
+/* 32 heights in pixels, taken from 64 up, the saxophone bobs through as it arrives and for most of its flight */
 extern const void *flying_saxophone_bob_up_data;
 #define flying_saxophone_bob_up ((const int8_t *)flying_saxophone_bob_up_data)
+/* 32 heights in pixels, taken from 64 up, the saxophone goes through instead in the first 32 frames of every 256 */
 extern const void *flying_saxophone_bob_down_data;
 #define flying_saxophone_bob_down ((const int8_t *)flying_saxophone_bob_down_data)
+/* four waits in frames before the flying saxophone's next throw, one taken at random */
 extern const void *flying_saxophone_shot_waits_data;
 #define flying_saxophone_shot_waits ((const uint8_t *)flying_saxophone_shot_waits_data)
+/* animation of a thing the flying saxophone throws, by its parameter */
 extern const void *flying_saxophone_shot_animations_data;
 #define flying_saxophone_shot_animations ((const uint8_t *)flying_saxophone_shot_animations_data)
+/* four x speeds, in 1/256 of a pixel a frame, one taken at random for a thing the flying saxophone throws */
 extern const void *flying_saxophone_shot_speeds_data;
 #define flying_saxophone_shot_speeds ((const int16_t *)flying_saxophone_shot_speeds_data)
-extern const void *unused_spawn_tail_data;
-#define unused_spawn_tail ((const uint8_t *)unused_spawn_tail_data)
+/* places of the text layer where a debug display nothing calls prints its values in hex */
 extern const void *unused_debug_tile_places_data;
 #define unused_debug_tile_places ((const uint16_t *)unused_debug_tile_places_data)
-extern const void *unused_blank_lines_text_data;
-#define unused_blank_lines_text ((const uint8_t *)unused_blank_lines_text_data)
-extern const void *unused_tfvo_text_data;
-#define unused_tfvo_text ((const uint8_t *)unused_tfvo_text_data)
-extern const void *dreamland_boss_vitality_levels_data;
-#define dreamland_boss_vitality_levels ((const uint8_t *)dreamland_boss_vitality_levels_data)
+/* the state that ends each form of stage 6's boss, by the form's number: the change to the next form, or its defeat */
 extern const void *dreamland_boss_next_states_data;
 #define dreamland_boss_next_states ((const uint8_t *)dreamland_boss_next_states_data)
+/* the state stage 6's boss takes for a hit that leaves it above its form's level, by the form's number */
 extern const void *dreamland_boss_states_after_data;
 #define dreamland_boss_states_after ((const uint8_t *)dreamland_boss_states_after_data)
+/* by the form of stage 6's boss, the vitality at or below which a hit ends the form, a row by the players in the
+   game */
 extern const void *dreamland_boss_vitality_level_rows_data;
 #define dreamland_boss_vitality_level_rows ((const uint8_t **)dreamland_boss_vitality_level_rows_data)
+/* frames each leg of the first form's chase lasts, by the legs left after it */
 extern const void *dreamland_boss_chase_leg_times_data;
 #define dreamland_boss_chase_leg_times ((const uint8_t *)dreamland_boss_chase_leg_times_data)
+/* the four animations the knocked first form of stage 6's boss takes in turn as it bounces */
 extern const void *dreamland_boss_bounce_animations_data;
 #define dreamland_boss_bounce_animations ((const uint8_t *)dreamland_boss_bounce_animations_data)
+/* frames of each of the eight poses of the second form's round, taken in turn; below 0 ends the round */
 extern const void *dreamland_boss_pose_times_data;
 #define dreamland_boss_pose_times ((const int8_t *)dreamland_boss_pose_times_data)
+/* the animation of the pose the second form holds before each leap, 8 taken in turn; where the pose's time is
+   negative it leaps at once */
 extern const void *dreamland_boss_pose_animations_data;
 #define dreamland_boss_pose_animations ((const uint8_t *)dreamland_boss_pose_animations_data)
+/* speed of the second form's leap, in 1/32 of a pixel a frame, by how far across its player is, in steps of 16
+   pixels */
 extern const void *dreamland_boss_leap_speeds_data;
 #define dreamland_boss_leap_speeds ((const uint8_t *)dreamland_boss_leap_speeds_data)
+/* speed upward of the second form's leap, in pixels a frame, by how far across its player is, in steps of 16 pixels */
 extern const void *dreamland_boss_leap_heights_data;
 #define dreamland_boss_leap_heights ((const uint8_t *)dreamland_boss_leap_heights_data)
+/* the four animations the reeling third form takes in turn, one a time, before it recovers */
 extern const void *dreamland_boss_repeat_animations_data;
 #define dreamland_boss_repeat_animations ((const uint8_t *)dreamland_boss_repeat_animations_data)
+/* frames the last form creeps at the players before it lashes, 16 of them taken in turn */
 extern const void *dreamland_boss_approach_times_data;
 #define dreamland_boss_approach_times ((const uint8_t *)dreamland_boss_approach_times_data)
+/* what the beaten boss of stage 6 lets out, one every 32 frames: three objects, taken in turn from these four */
 extern const void *dreamland_boss_released_objects_data;
 #define dreamland_boss_released_objects ((const struct child_object **)dreamland_boss_released_objects_data)
-extern const void *unused_speed_words_data;
-#define unused_speed_words ((const uint16_t *)unused_speed_words_data)
+/* which of the lash paths each lash of the chain's head takes, 8 taken in turn */
 extern const void *dreamland_boss_lash_choices_data;
 #define dreamland_boss_lash_choices ((const uint8_t *)dreamland_boss_lash_choices_data)
+/* by the lash path, the frames left of the lash when its swing is heard */
 extern const void *dreamland_boss_lash_sound_times_data;
 #define dreamland_boss_lash_sound_times ((const uint8_t *)dreamland_boss_lash_sound_times_data)
+/* a quarter of a sine wave, by 0 to 63, that gives how far across and how far up each piece of the chain is from the
+   one before */
 extern const void *dreamland_boss_sines_data;
 #define dreamland_boss_sines ((const uint8_t *)dreamland_boss_sines_data)
-extern const void *spawn_lists_data;
-#define spawn_lists ((const uint16_t *)spawn_lists_data)
+/* who comes out of the doors of the cars, one list for each spawn's state */
 extern const void *door_spawn_lists_data;
-#define door_spawn_lists ((const uint8_t **)door_spawn_lists_data)
-extern const void *door_spawns_end_data;
-#define door_spawns_end ((const uint8_t *)door_spawns_end_data)
+#define door_spawn_lists ((const struct let_out **)door_spawn_lists_data)
+/* player state the team's attack takes, by the number of the team move under way */
 extern const void *team_move_attack_states_data;
 #define team_move_attack_states ((const uint8_t *)team_move_attack_states_data)
+/* move of player_combo_moves that follows each step of a player's combo; bit 7 goes back to the first */
 extern const void *player_combo_next_moves_data;
 #define player_combo_next_moves ((const uint8_t *)player_combo_next_moves_data)
+/* added to a team move's animation, by the move and the character; a negative one leaves the animation */
 extern const void *team_move_animation_offsets_data;
 #define team_move_animation_offsets ((const int8_t *)team_move_animation_offsets_data)
+/* health that food gives back, by its hit number from 249 on; a player's health stops at 40 */
 extern const void *pickup_vitality_data;
 #define pickup_vitality ((const uint8_t *)pickup_vitality_data)
+/* half the width of the box the two players take as they team up, by the number of the player's last team move, read
+   before the new one is set */
 extern const void *team_move_box_widths_data;
 #define team_move_box_widths ((const uint8_t *)team_move_box_widths_data)
-extern const void *zoom_steps_address_data;
-#define zoom_steps_address ((const uint16_t *)zoom_steps_address_data)
+/* by the players in the game, what a random byte, read as signed, must be above after a throw for stage 8's first
+   boss to throw again at once */
 extern const void *stage_8_boss_stop_throwing_chances_by_players_data;
 #define stage_8_boss_stop_throwing_chances_by_players ((const int8_t *)stage_8_boss_stop_throwing_chances_by_players_data)
+/* bombs stage 8's first boss throws at once, by the players in the game */
 extern const void *stage_8_boss_bombs_by_players_data;
 #define stage_8_boss_bombs_by_players ((const uint8_t *)stage_8_boss_bombs_by_players_data)
+/* speed across of the run of stage 8's first boss in its second phase, in pixels a frame, by the players in the game */
 extern const void *stage_8_boss_run_speeds_by_players_data;
 #define stage_8_boss_run_speeds_by_players ((const uint8_t *)stage_8_boss_run_speeds_by_players_data)
+/* the tile cell from which stage 8's first boss reads, past it by the players, how many blows it takes before it can
+   not be hurt */
 extern const void *stage_8_boss_hit_limits_address_data;
 #define stage_8_boss_hit_limits_address ((const uint16_t *)stage_8_boss_hit_limits_address_data)
+/* frames stage 8's first boss can not be hurt after too many blows in its second phase, by the players in the game */
 extern const void *stage_8_boss_invulnerable_times_by_players_data;
 #define stage_8_boss_invulnerable_times_by_players ((const uint8_t *)stage_8_boss_invulnerable_times_by_players_data)
+/* chances in 256 that stage 8's first boss, running, does not look for a player to hit that frame, by the players in
+   the game */
 extern const void *stage_8_boss_run_skip_attack_chances_by_players_data;
 #define stage_8_boss_run_skip_attack_chances_by_players ((const uint8_t *)stage_8_boss_run_skip_attack_chances_by_players_data)
+/* the health at or below which a blow beats stage 8's first boss, by the players in the game */
 extern const void *stage_8_boss_beaten_healths_by_players_data;
 #define stage_8_boss_beaten_healths_by_players ((const uint8_t *)stage_8_boss_beaten_healths_by_players_data)
+/* speed stage 8's first boss backs away from its player at in its last phase, in 1/32 of a pixel a frame, by the
+   players */
 extern const void *stage_8_boss_retreat_speeds_by_players_data;
 #define stage_8_boss_retreat_speeds_by_players ((const uint8_t *)stage_8_boss_retreat_speeds_by_players_data)
+/* walking speed of stage 8's first boss, in 1/32 of a pixel a frame, by the players; across is doubled in its first
+   phase */
 extern const void *stage_8_boss_walk_speeds_by_players_data;
 #define stage_8_boss_walk_speeds_by_players ((const uint8_t *)stage_8_boss_walk_speeds_by_players_data)
+/* speed of the jumps of stage 8's first boss at a player, in 1/32 of a pixel a frame, by the players in the game */
 extern const void *stage_8_boss_jump_speeds_by_players_data;
 #define stage_8_boss_jump_speeds_by_players ((const uint8_t *)stage_8_boss_jump_speeds_by_players_data)
+/* speed of the dash of stage 8's first boss at a player, in 1/32 of a pixel a frame, by the players in the game */
 extern const void *stage_8_boss_dash_speeds_by_players_data;
 #define stage_8_boss_dash_speeds_by_players ((const uint8_t *)stage_8_boss_dash_speeds_by_players_data)
+/* by the frames of a jump since its last bomb: stage 8's first boss drops one when the players in the game are more
+   than this */
 extern const void *stage_8_boss_jump_bomb_player_limits_data;
 #define stage_8_boss_jump_bomb_player_limits ((const int8_t *)stage_8_boss_jump_bomb_player_limits_data)
+/* shots in a volley of Mr. Burns' robot, by the players in the game less one */
 extern const void *burns_robot_volleys_by_players_data;
 #define burns_robot_volleys_by_players ((const uint8_t *)burns_robot_volleys_by_players_data)
+/* speed in depth of each bomb the robot lobs, by the bombs already lobbed this time, in 1/256 of a pixel a frame */
 extern const void *burns_robot_shot_y_speeds_data;
 #define burns_robot_shot_y_speeds ((const int16_t *)burns_robot_shot_y_speeds_data)
+/* the health each of the robot's five forms begins with */
 extern const void *burns_robot_healths_data;
 #define burns_robot_healths ((const uint8_t *)burns_robot_healths_data)
+/* for each form of the robot, by the players less one, the health at or below which a blow breaks it */
 extern const void *burns_robot_beaten_healths_data;
-#define burns_robot_beaten_healths ((const uint16_t *)burns_robot_beaten_healths_data)
-extern const void *burns_robot_form_0_beaten_healths_data;
-#define burns_robot_form_0_beaten_healths ((const uint8_t *)burns_robot_form_0_beaten_healths_data)
-extern const void *burns_robot_form_1_beaten_healths_data;
-#define burns_robot_form_1_beaten_healths ((const uint8_t *)burns_robot_form_1_beaten_healths_data)
-extern const void *burns_robot_form_2_beaten_healths_data;
-#define burns_robot_form_2_beaten_healths ((const uint8_t *)burns_robot_form_2_beaten_healths_data)
-extern const void *burns_robot_form_3_beaten_healths_data;
-#define burns_robot_form_3_beaten_healths ((const uint8_t *)burns_robot_form_3_beaten_healths_data)
-extern const void *burns_robot_form_4_beaten_healths_data;
-#define burns_robot_form_4_beaten_healths ((const uint8_t *)burns_robot_form_4_beaten_healths_data)
+#define burns_robot_beaten_healths ((const uint8_t **)burns_robot_beaten_healths_data)
+/* chances in 256 that the robot's first form, its target in reach, takes its second attack, by the players less one */
 extern const void *burns_robot_second_attack_chances_by_players_data;
 #define burns_robot_second_attack_chances_by_players ((const uint8_t *)burns_robot_second_attack_chances_by_players_data)
+/* frames that must pass before the robot lobs bombs again, by half the sum of the game's rank and the form */
 extern const void *burns_robot_shot_times_data;
 #define burns_robot_shot_times ((const int16_t *)burns_robot_shot_times_data)
+/* frames that must pass before the third or fourth form holds out its part again, by half the game's rank, two
+   entries further for the fourth */
 extern const void *burns_robot_held_part_times_data;
 #define burns_robot_held_part_times ((const int16_t *)burns_robot_held_part_times_data)
+/* for each form of the robot, by the players less one, chances in 256 that an attack comes at once instead of 32
+   frames later */
 extern const void *burns_robot_quick_attack_chances_data;
-#define burns_robot_quick_attack_chances ((const uint16_t *)burns_robot_quick_attack_chances_data)
-extern const void *burns_robot_quick_attack_chances_forms_0_to_3_data;
-#define burns_robot_quick_attack_chances_forms_0_to_3 ((const uint8_t *)burns_robot_quick_attack_chances_forms_0_to_3_data)
-extern const void *burns_robot_quick_attack_chances_form_4_data;
-#define burns_robot_quick_attack_chances_form_4 ((const uint8_t *)burns_robot_quick_attack_chances_form_4_data)
+#define burns_robot_quick_attack_chances ((const uint8_t **)burns_robot_quick_attack_chances_data)
+/* hit boxes by number: its body 0 to 2, two attacks for each form 3 to 12, Mr. Burns 13, a bomb's blast 14, a shot
+   15, the held part 16 */
 extern const void *burns_robot_hit_boxes_data;
 #define burns_robot_hit_boxes ((const struct hit_box **)burns_robot_hit_boxes_data)
+/* for each form of the robot, its walking speed by half the game's rank, in 1/32 of a pixel a frame */
 extern const void *burns_robot_walk_speeds_data;
 #define burns_robot_walk_speeds ((const uint8_t **)burns_robot_walk_speeds_data)
-extern const void *burns_robot_walk_speeds_form_0_data;
-#define burns_robot_walk_speeds_form_0 ((const uint8_t *)burns_robot_walk_speeds_form_0_data)
-extern const void *burns_robot_walk_speeds_form_1_data;
-#define burns_robot_walk_speeds_form_1 ((const uint8_t *)burns_robot_walk_speeds_form_1_data)
-extern const void *burns_robot_walk_speeds_forms_2_3_data;
-#define burns_robot_walk_speeds_forms_2_3 ((const uint8_t *)burns_robot_walk_speeds_forms_2_3_data)
-extern const void *burns_robot_walk_speeds_form_4_data;
-#define burns_robot_walk_speeds_form_4 ((const uint8_t *)burns_robot_walk_speeds_form_4_data)
+/* what a zoomed sprite's offset from its object is scaled by, in 1/256, for each zoom from 16 on (64 is its own
+   size, less is bigger): sprite_zoom_offset */
 extern const void *zoom_steps_data;
 #define zoom_steps ((const uint16_t *)zoom_steps_data)
+/* the scripts of the objects that act by a script, by number */
 extern const void *scripted_object_scripts_data;
-#define scripted_object_scripts ((const uint16_t *)scripted_object_scripts_data)
-extern const void *scripted_object_script_bytes_data;
-#define scripted_object_script_bytes ((const uint8_t *)scripted_object_script_bytes_data)
+#define scripted_object_scripts ((const uint8_t **)scripted_object_scripts_data)
+/* frames between a player coming within reach and the tackle of stage 4's boss, by the players less one */
 extern const void *football_player_attack_delays_by_players_data;
 #define football_player_attack_delays_by_players ((const uint8_t *)football_player_attack_delays_by_players_data)
+/* how much above its least the running speed of stage 4's boss is drawn, by half the game's rank; lost health adds
+   to it */
 extern const void *football_player_speed_ranges_by_rank_data;
 #define football_player_speed_ranges_by_rank ((const int8_t *)football_player_speed_ranges_by_rank_data)
+/* frames between a player coming within reach and the swipe of stage 5's bear, by the players less one */
 extern const void *bear_attack_delays_by_players_data;
 #define bear_attack_delays_by_players ((const uint8_t *)bear_attack_delays_by_players_data)
+/* speed across of the bear's charge, in 1/256 of a pixel a frame, by a quarter of the game's rank */
 extern const void *bear_charge_speeds_by_rank_data;
 #define bear_charge_speeds_by_rank ((const uint16_t *)bear_charge_speeds_by_rank_data)
+/* the most a random 0 to 15 may be for a stage 3 boss to wait 14 frames before its attack, by the players less one */
 extern const void *stage_3_boss_slow_attack_chances_by_players_data;
 #define stage_3_boss_slow_attack_chances_by_players ((const uint8_t *)stage_3_boss_slow_attack_chances_by_players_data)
+/* the most a random byte may be for the first stage 3 boss to follow a strike with another, by the players in the
+   game */
 extern const void *stage_3_boss_follow_up_chances_by_players_data;
 #define stage_3_boss_follow_up_chances_by_players ((const uint8_t *)stage_3_boss_follow_up_chances_by_players_data)
+/* the scripts the story's actors run, by number */
 extern const void *story_scripts_data;
-#define story_scripts ((const uint16_t *)story_scripts_data)
+#define story_scripts ((const uint8_t **)story_scripts_data)
+/* height over the player of what it holds overhead on its second sprite, in pixels, by character, plus 127 */
 extern const void *player_overhead_heights_data;
 #define player_overhead_heights ((const int8_t *)player_overhead_heights_data)
+/* height in pixels at which what a player throws starts, by character */
 extern const void *player_throw_heights_data;
 #define player_throw_heights ((const int8_t *)player_throw_heights_data)
+/* animation of the balloon on a player's second sprite, by the kind of balloon, plus the character */
 extern const void *player_balloon_animations_data;
 #define player_balloon_animations ((const uint8_t *)player_balloon_animations_data)
+/* the player a shared balloon is of, by the partner's and the player's characters (partner times 4, plus player) */
 extern const void *pair_balloon_players_data;
 #define pair_balloon_players ((const uint8_t *)pair_balloon_players_data)
+/* value a player object's state takes for each player_state */
 extern const void *player_state_classes_data;
 #define player_state_classes ((const int8_t *)player_state_classes_data)
+/* how each profile's picture moves after its wait, by the move's number: Bart, Homer, Lisa, Marge and Maggie */
 extern const void *profile_moves_data;
 #define profile_moves ((const struct profile_move **)profile_moves_data)
+/* the profiles' texts typed out letter by letter: which count, the letters, 254 and a cell to go on from, 255 ends:
+   attract_type_profile_text */
 extern const void *profile_texts_data;
 #define profile_texts ((const uint8_t **)profile_texts_data)
+/* each player's record for drawing the top line: its number and the screen places of its counters, by player */
 extern const void *gauge_player_records_data;
 #define gauge_player_records ((const struct gauge_player **)gauge_player_records_data)
+/* tile pictures of a player's quarter of the top line: playing, continue countdown, game over, join, the player's
+   own and others */
 extern const void *gauge_pictures_data;
 #define gauge_pictures ((const uint8_t **)gauge_pictures_data)
+/* big pictures of the digits of the continue countdown, by digit */
 extern const void *continue_digit_pictures_data;
 #define continue_digit_pictures ((const uint8_t **)continue_digit_pictures_data)
+/* the rank the game starts from, by the difficulty setting */
 extern const void *rank_base_data;
 #define rank_base ((const uint8_t *)rank_base_data)
+/* what the number of players adds to the rank */
 extern const void *rank_by_players_data;
 #define rank_by_players ((const uint8_t *)rank_by_players_data)
+/* what each scene adds to the rank */
 extern const void *rank_by_scene_data;
 #define rank_by_scene ((const uint8_t *)rank_by_scene_data)
+/* frames of play after which each scene raises the rank's time step */
 extern const void *rank_step_times_data;
 #define rank_step_times ((const uint16_t *)rank_step_times_data)
-extern const void *rank_frame_limits_data;
-#define rank_frame_limits ((const uint16_t *)rank_frame_limits_data)
+/* the script of each palette effect by the number asked for: request_palette_effect */
 extern const void *palette_effects_data;
-#define palette_effects ((const uint16_t *)palette_effects_data)
+#define palette_effects ((const struct palette_effect **)palette_effects_data)
+/* how far the test menu's cursor moves by the up and down bits of the 1P switches as read (0 is pressed); a line is
+   3 */
 extern const void *test_menu_cursor_steps_data;
 #define test_menu_cursor_steps ((const int8_t *)test_menu_cursor_steps_data)
-extern const void *sound_test_effects_data;
-#define sound_test_effects ((const uint16_t *)sound_test_effects_data)
-extern const void *sound_test_music_data;
-#define sound_test_music ((const uint16_t *)sound_test_music_data)
+/* the tile of each hex digit, 0 to F, in the test mode: test_print_hex */
 extern const void *test_mode_hex_digit_tiles_data;
 #define test_mode_hex_digit_tiles ((const uint8_t *)test_mode_hex_digit_tiles_data)
+/* the test mode's pages of text by number, each followed by its menu's length, cursor and lines: test_open_page */
 extern const void *test_mode_texts_data;
-#define test_mode_texts ((const uint16_t *)test_mode_texts_data)
+#define test_mode_texts ((const uint8_t **)test_mode_texts_data)
+/* the words the test mode's texts put in by their code less 199, the difficulties' names from 31 on: test_print */
 extern const void *test_mode_words_data;
 #define test_mode_words ((const uint8_t **)test_mode_words_data)
+/* the digit of the coins each coin setting takes, by the setting plus 1: test_print_coinage */
 extern const void *coin_setting_coin_digits_data;
 #define coin_setting_coin_digits ((const uint8_t *)coin_setting_coin_digits_data)
+/* the digit of the credits each coin setting gives, by the setting plus 1: test_print_coinage */
 extern const void *coin_setting_credit_digits_data;
 #define coin_setting_credit_digits ((const uint8_t *)coin_setting_credit_digits_data)
-extern const void *eeprom_address_signals_data;
-#define eeprom_address_signals ((const uint8_t *)eeprom_address_signals_data)
-extern const void *eeprom_data_signals_data;
-#define eeprom_data_signals ((const uint8_t *)eeprom_data_signals_data)
-extern const void *eeprom_wait_signal_data;
-#define eeprom_wait_signal ((const uint8_t *)eeprom_wait_signal_data)
-#define graphics_rom_sums_ADDRESS 0x7D5Cu    /* 05FD5C: bank 2F */
-extern const void *graphics_rom_sums_data;
-#define graphics_rom_sums ((const uint16_t *)graphics_rom_sums_data)
-#define graphics_rom_result_places_ADDRESS 0x7D68u    /* 05FD68: bank 2F */
-extern const void *graphics_rom_result_places_data;
-#define graphics_rom_result_places ((const uint16_t *)graphics_rom_result_places_data)
-extern const void *sprite_rom_read_banks_data;
-#define sprite_rom_read_banks ((const uint8_t *)sprite_rom_read_banks_data)
-extern const void *test_player_records_data;
-#define test_player_records ((const struct test_player **)test_player_records_data)
-extern const void *palette_request_handlers_data;
-#define palette_request_handlers ((const uint16_t *)palette_request_handlers_data)
-extern const void *rom_07E000_data;
-#define rom_07E000 ((const uint8_t *)rom_07E000_data)
-extern const void *rom_07E001_data;
-#define rom_07E001 ((const uint8_t *)rom_07E001_data)
-extern const void *rom_07E026_data;
-#define rom_07E026 ((const uint16_t *)rom_07E026_data)
-extern const void *rom_07E040_data;
-#define rom_07E040 ((const uint8_t *)rom_07E040_data)
-extern const void *rom_07E041_data;
-#define rom_07E041 ((const uint8_t *)rom_07E041_data)
+/* the four players' portraits on the screen of the start of a game */
+extern const void *portrait_records_data;
+#define portrait_records ((const struct portrait_record **)portrait_records_data)
+/* what each coin setting is worth: the coins it takes in the high 4 bits, the credits they give in the low 4:
+   apply_settings */
 extern const void *coinages_data;
 #define coinages ((const uint8_t *)coinages_data)
-extern const void *rom_13c_sum_data;
-#define rom_13c_sum ((const uint16_t *)rom_13c_sum_data)
-extern const void *rom_15c_sum_data;
-#define rom_15c_sum ((const uint16_t *)rom_15c_sum_data)
-extern const void *rom_16c_sum_data;
-#define rom_16c_sum ((const uint16_t *)rom_16c_sum_data)
-extern const void *rom_17c_sum_data;
-#define rom_17c_sum ((const uint16_t *)rom_17c_sum_data)
+/* the tile of each hex digit, 0 to F, of the text layer: print_hex_byte */
 extern const void *hex_digit_tiles_data;
 #define hex_digit_tiles ((const uint8_t *)hex_digit_tiles_data)
-extern const void *player_presses_data;
-#define player_presses ((const uint16_t *)player_presses_data)
+/* the colour effects of each boss as it is worn down: the wrestler, the Krusty balloon, the football player, the
+   bear and stage 7's boss */
 extern const void *hurt_effect_rows_data;
 #define hurt_effect_rows ((const uint16_t **)hurt_effect_rows_data)
+/* by game_step, the priority against the tile layers of the sprites of the objects that have none of their own */
 extern const void *step_sprite_priorities_data;
 #define step_sprite_priorities ((const uint8_t *)step_sprite_priorities_data)
+/* the attract's three demos by demo_number: who plays, how long, which game_step and each player's recorded inputs */
 extern const void *demos_data;
-#define demos ((const uint16_t *)demos_data)
+#define demos ((const struct demo **)demos_data)
+/* each player's record by number: which of the game's variables are theirs, their bit and their initials */
 extern const void *player_records_data;
 #define player_records ((const struct player **)player_records_data)
+/* the scene of each step of the game */
 extern const void *step_scenes_data;
 #define step_scenes ((const uint8_t *)step_scenes_data)
+/* the loads of palettes of each set below 128, four a set: a request's bits pick which of them palette_job_load_sets
+   does */
 extern const void *palette_sets_data;
 #define palette_sets ((const struct palette_load **)palette_sets_data)
+/* the loads of palettes of the sets from 128 on, by the number less 128, four a set */
 extern const void *palette_sets_high_data;
 #define palette_sets_high ((const struct palette_load **)palette_sets_high_data)
+/* the maps of the two scrolling tile layers, A then B: each one's lists of map areas by scene */
 extern const void *layer_maps_data;
 #define layer_maps ((const struct layer_map **)layer_maps_data)
+/* layer A's map blocks of each area of the scenes below 128: by scene, then by area */
 extern const void *block_scenes_a_data;
-#define block_scenes_a ((const struct scene_area **)block_scenes_a_data)
+#define block_scenes_a ((const struct block_area **)block_scenes_a_data)
+/* layer B's map blocks of each area of the scenes below 128: by scene, then by area */
 extern const void *block_scenes_b_data;
-#define block_scenes_b ((const struct scene_area **)block_scenes_b_data)
-extern const void *map_scenes_a_data;
-#define map_scenes_a ((const uint16_t *)map_scenes_a_data)
-extern const void *map_scenes_b_data;
-#define map_scenes_b ((const uint16_t *)map_scenes_b_data)
+#define block_scenes_b ((const struct block_area **)block_scenes_b_data)
+/* layer A's map blocks of each area of the scenes from 128 on, by the scene less 128, then by area */
 extern const void *block_scenes_a_high_data;
-#define block_scenes_a_high ((const struct scene_area **)block_scenes_a_high_data)
+#define block_scenes_a_high ((const struct block_area **)block_scenes_a_high_data)
+/* layer B's map blocks of each area of the scenes from 128 on, by the scene less 128, then by area */
 extern const void *block_scenes_b_high_data;
-#define block_scenes_b_high ((const struct scene_area **)block_scenes_b_high_data)
-extern const void *map_scenes_a_high_data;
-#define map_scenes_a_high ((const uint16_t *)map_scenes_a_high_data)
-extern const void *map_scenes_b_high_data;
-#define map_scenes_b_high ((const uint16_t *)map_scenes_b_high_data)
+#define block_scenes_b_high ((const struct block_area **)block_scenes_b_high_data)
+/* which tile pictures the layers' tiles show in each area of the scenes below 128: by scene, then by area */
 extern const void *layer_modes_data;
 #define layer_modes ((const struct layer_mode **)layer_modes_data)
+/* which tile pictures the layers' tiles show in each area of the scenes from 128 on, by the scene less 128, then by
+   area */
 extern const void *layer_modes_high_data;
 #define layer_modes_high ((const struct layer_mode **)layer_modes_high_data)
+/* the pictures of tiles draw_tile_picture puts in the text layer, by number: where they go, their size and their
+   tiles */
 extern const void *tile_pictures_data;
 #define tile_pictures ((const struct tile_picture_place **)tile_pictures_data)
+/* where each scene's list of spawns begins */
 extern const void *spawn_list_places_data;
-#define spawn_list_places ((const uint16_t **)spawn_list_places_data)
+#define spawn_list_places ((const struct spawn ***)spawn_list_places_data)
+/* half the speed, in 1/256 of a pixel a frame, at which enemies line up with their target, in depth or across, by
+   the rank */
 extern const void *enemy_speeds_by_rank_data;
 #define enemy_speeds_by_rank ((const uint8_t *)enemy_speeds_by_rank_data)
+/* objects in each of the four lists: enemies, list 1, child objects and stage event */
 extern const void *object_list_sizes_data;
 #define object_list_sizes ((const uint8_t *)object_list_sizes_data)
+/* the number of the first object of each of the four lists */
 extern const void *object_lists_data;
 #define object_lists ((const uint16_t *)object_lists_data)
+/* most enemies at once, by the level of the spawns: the players less one plus the difficulty */
 extern const void *enemy_limits_by_difficulty_data;
 #define enemy_limits_by_difficulty ((const uint8_t *)enemy_limits_by_difficulty_data)
+/* what each scene adds to the most enemies at once */
 extern const void *extra_enemies_by_scene_data;
 #define extra_enemies_by_scene ((const uint8_t *)extra_enemies_by_scene_data)
+/* most enemies at once in the cemetery, by the number of players */
 extern const void *cemetery_enemy_limits_by_players_data;
 #define cemetery_enemy_limits_by_players ((const uint8_t *)cemetery_enemy_limits_by_players_data)
+/* most enemies that go after one player: 16 for each count of 2 to 4 players, by the enemies about */
 extern const void *attackers_per_player_data;
 #define attackers_per_player ((const uint8_t *)attackers_per_player_data)
+/* a quarter of a sine wave in 64 steps, 128 at its top, that speeds are taken from by a direction: scaled_sine */
 extern const void *sines_data;
 #define sines ((const uint8_t *)sines_data)
+/* a quarter of a sine wave in 64 steps, 20 at its top: walk_sine gives it times 16, 1.25 pixels a frame at most */
 extern const void *walk_sines_data;
 #define walk_sines ((const uint8_t *)walk_sines_data)
+/* the angle in 256ths of a turn of each slope from 0 to 64 sixty-fourths, up to an eighth of a turn: direction_to */
 extern const void *arctangents_data;
 #define arctangents ((const uint8_t *)arctangents_data)
+/* the speed up, in 1/16 of a pixel a frame, to jump onto a floor by how many steps of 8 pixels it is above:
+   set_climb_speed */
 extern const void *climb_speeds_data;
 #define climb_speeds ((const uint8_t *)climb_speeds_data)
+/* animation of an enemy's reaction to a blow, by the object's action: the first two are flinches, the rest knock it
+   up */
 extern const void *hit_animations_data;
 #define hit_animations ((const uint8_t *)hit_animations_data)
-extern const void *enemy_banks_data;
-#define enemy_banks ((const uint8_t *)enemy_banks_data)
-extern const void *object_list_1_banks_data;
-#define object_list_1_banks ((const uint8_t *)object_list_1_banks_data)
-extern const void *child_object_banks_data;
-#define child_object_banks ((const uint8_t *)child_object_banks_data)
-extern const void *stage_event_banks_data;
-#define stage_event_banks ((const uint8_t *)stage_event_banks_data)
-extern const void *action_banks_data;
-#define action_banks ((const uint8_t *)action_banks_data)
-extern const void *unused_object_banks_data;
-#define unused_object_banks ((const uint8_t *)unused_object_banks_data)
+/* the floor under a map block's 4 x 4 tiles, 16 bytes a pattern: height in steps of 8, sprite priority in bits 4-5,
+   bit 7 none */
 extern const void *block_tile_flags_data;
 #define block_tile_flags ((const uint8_t *)block_tile_flags_data)
-extern const void *rom_07FAC1_data;
-#define rom_07FAC1 ((const uint8_t *)rom_07FAC1_data)
-extern const void *rom_07FFA0_data;
-#define rom_07FFA0 ((const uint8_t *)rom_07FFA0_data)
-extern const void *rom_07FFA4_data;
-#define rom_07FFA4 ((const uint8_t *)rom_07FFA4_data)
-extern const void *rom_07FFC0_data;
-#define rom_07FFC0 ((const uint8_t *)rom_07FFC0_data)
-extern const void *rom_07FFF8_data;
-#define rom_07FFF8 ((const uint16_t *)rom_07FFF8_data)
-extern const void *rom_07FFFD_data;
-#define rom_07FFFD ((const uint8_t *)rom_07FFFD_data)
-extern const void *reset_vector_data;
-#define reset_vector ((const uint16_t *)reset_vector_data)
 
-/* a place of the game's memory that is no variable of its own */
-#define palette_jobs 0x3C00u
 
 /* data of the program symbols.txt and the assets label (their CPU addresses) */
-#define test_menu_page_steps_ADDRESS 0x6047u    /* 05E047 */
-#define test_rom_check_page_steps_ADDRESS 0x60A1u    /* 05E0A1 */
-#define test_screen_check_page_steps_ADDRESS 0x60C9u    /* 05E0C9 */
-#define test_color_check_page_steps_ADDRESS 0x60F2u    /* 05E0F2 */
-#define test_io_check_page_steps_ADDRESS 0x617Du    /* 05E17D */
-#define test_music_page_steps_ADDRESS 0x621Bu    /* 05E21B */
-#define test_sound_page_steps_ADDRESS 0x6277u    /* 05E277 */
-#define test_options_page_steps_ADDRESS 0x62C9u    /* 05E2C9 */
-#define test_choose_setting_steps_ADDRESS 0x642Bu    /* 05E42B */
-#define test_factory_setting_page_steps_ADDRESS 0x646Du    /* 05E46D */
-#define eeprom_unlock_bits_ADDRESS 0x7C7Cu    /* 05FC7C */
-#define eeprom_write_bits_ADDRESS 0x7C9Au    /* 05FC9A */
-#define eeprom_deselect_bits_ADDRESS 0x7CC7u    /* 05FCC7 */
-#define eeprom_lock_bits_ADDRESS 0x7CCCu    /* 05FCCC */
-#define eeprom_ones_bits_ADDRESS 0x7CF7u    /* 05FCF7 */
-#define eeprom_read_bits_ADDRESS 0x7D08u    /* 05FD08 */
-#define eeprom_receive_bits_ADDRESS 0x7D23u    /* 05FD23 */
-#define fixed_program_start_ADDRESS 0x8000u    /* 078000 */
-#define check_result_texts_ADDRESS 0xE41Bu    /* 07E41B */
 
 /* numbers the code uses, by name (symbols.txt constant lines) */
 #define JOYSTICK_LEFT 0x1
@@ -643,58 +767,20 @@ extern const void *reset_vector_data;
 #define BUTTONS_START_JUMP 0xA0
 #define BUTTONS_START_ATTACK_JUMP 0xB0
 #define ALL_BUT_ATTACK 0xEF
-/* A tile's place, by its column and its row, in each of the three layers */
-#define TEXT_AT(column, row)    (TILE_PLACES + (row) * LAYER_COLUMNS + (column))
-#define LAYER_A_AT(column, row) (TEXT_AT(column, row) + LAYER_TILES)
-#define LAYER_B_AT(column, row) (TEXT_AT(column, row) + 2 * LAYER_TILES)
-#define FLOOR_AT(column, row)   (ADDRESS(&ram.floor_map) + (row) * LAYER_COLUMNS + (column))    /* a cell of the floor's map */
-/* The place of a palette's first colour: two places a colour, 16 colours a palette */
-#define PALETTE_AT(palette) ((palette) * 2 * 16)
-/* The places an object's 8 sprites take */
-#define OBJECT_SPRITES 0x80
-/* The test mode knows a setting the EEPROM keeps by its cell, counted from here (another is a variable, by its place) */
-#define SETTING_CELLS 0x59F0
-#define FIRST_SETTING_CELL (SETTING_CELLS + 0x68)
-#define LAST_SETTING_CELL (SETTING_CELLS + 0x77)
-/* What a player's second sprite (its effects') is left with as its kind and its animation, a byte each, when it goes off:
-   the original left there the place of its program it was at, by the way the player came. Where that is a record just
-   read, data_place() says it; these are the others (LOOK_LEFT_BY_HELD is the hit of a throw in the air too) */
-#define LOOK_LEFT_BY_STATE 0x7D51
-#define LOOK_LEFT_BY_STATE 0x7D51
-#define LOOK_LEFT_BY_HELD 0x7DE1
-#define LOOK_LEFT_BY_HIT 0x7E3B
-#define LOOK_LEFT_BY_TEAM 0x7E3D
-#define COIN_SETTING_CELL (SETTING_CELLS + 0x69)
-#define DIFFICULTY_SETTING_CELL (SETTING_CELLS + 0x6C)
-#define LIVES_SETTING_CELL (SETTING_CELLS + 0x6D)
-#define ATTRACT_SOUND_SETTING_CELL (SETTING_CELLS + 0x6E)
-#define SCREEN_FLIP_SETTING_CELL (SETTING_CELLS + 0x6F)
-#define COIN_SLOTS_SETTING_CELL (SETTING_CELLS + 0x70)
-#define SOUND_OUTPUT_SETTING_CELL (SETTING_CELLS + 0x71)
-#define FIRST_CREDIT_COINS_SETTING_CELL (SETTING_CELLS + 0x72)
-/* the program's data by the bank they are in (DATA_OF, LIST_OF) */
-#define BONUS_DATA 0x10    /* the two bonus stages, the wrestler */
-#define ENDING_DATA 0x11    /* the ending, the name entry and the high scores, stage 7's boss */
-#define SCENES_DATA 0x12    /* the scenes that end the stages, the game's texts */
-#define STAGES_DATA 0x13    /* the stages' camera and title cards, the first story, Krusty's balloon */
-#define FAT_GOONS_DATA 0x15    /* the fat goons, the stages' props */
-#define OBSTACLES_DATA 0x16    /* the obstacles and the scenery that moves */
-#define ITEMS_DATA 0x17    /* the items, the people around */
-#define ROBOTS_DATA 0x19    /* the robots and the ninjas */
-#define DREAMLAND_BOSS_DATA 0x1A    /* Dreamland's boss */
-#define SPAWNS_DATA 0x1B    /* the lists of what each stage puts in, the doors */
-#define PLAYERS_DATA 0x1C    /* the players */
-#define STAGE_8_BOSSES_DATA 0x1D    /* stage 8's bosses, the steps of a zoomed sprite */
-#define STAGE_BOSSES_DATA 0x1E    /* the other stages' bosses */
-#define STORIES_DATA 0x1F    /* the stories, the players' second sprites */
-#define GAUGES_DATA 0x20    /* the players' gauges, the opening */
-#define DEMO_DATA 0x2C    /* the demos' controls */
-#define PALETTES_DATA 0x2D    /* the palettes */
-#define PALETTE_EFFECTS_DATA 0x2E    /* the palettes' effects */
-#define TEST_MODE_DATA 0x2F    /* the test mode */
-/* the data of an enemy's kind: its behaviour, its hit boxes */
-#define ENEMY_DATA(enemy) enemy_banks[(int8_t)(enemy)->type]
-
+/* The test mode knows a setting the EEPROM keeps by its cell there: from the first to the last of them */
+#define FIRST_SETTING_CELL 0x68
+#define LAST_SETTING_CELL 0x77
+/* The damage and the hit, a byte each, that a throw or a shot in the air leaves as its move's. Nobody reads them: it is the thing
+   thrown that hits */
+#define THROW_HIT_IN_AIR 0x7DE1
+#define COIN_SETTING_CELL 0x69
+#define DIFFICULTY_SETTING_CELL 0x6C
+#define LIVES_SETTING_CELL 0x6D
+#define ATTRACT_SOUND_SETTING_CELL 0x6E
+#define SCREEN_FLIP_SETTING_CELL 0x6F
+#define COIN_SLOTS_SETTING_CELL 0x70
+#define SOUND_OUTPUT_SETTING_CELL 0x71
+#define FIRST_CREDIT_COINS_SETTING_CELL 0x72
 /* the sounds: a song, a sound or a sampled voice, as queue_sound takes them */
 enum
 {
@@ -865,7 +951,6 @@ enum
 	SOUND_FADE_OUT = 0xFD00,
 	SOUND_NONE = 0xFFFF,
 };
-
 /* an object's flags */
 #define OBJECT_ATTACKING 0x2
 #define OBJECT_INVULNERABLE 0x4
@@ -880,16 +965,13 @@ enum
 	OBJECT_LENDS_SPRITES = 1,
 	OBJECT_HIDDEN = 4,
 };
-
 /* how an object's animation goes */
 #define ANIMATION_ENDED 0x1
 #define ANIMATION_MARK 0x2
 #define ANIMATION_HELD 0x40
 #define ANIMATION_DRAW_NOW 0x80
-
 /* an object's animation: its number, and whether it starts again */
 #define ANIMATION_RESTART 0x80
-
 /* an object's sprite attributes */
 #define OBJECT_PRIORITY_1 0x10
 #define OBJECT_PRIORITY_2 0x20
@@ -897,27 +979,22 @@ enum
 #define OBJECT_PRIORITY_3 0x30
 #define OBJECT_FACES_LEFT 0x40
 #define OBJECT_OWN_COLOUR 0x80
-
 /* an object's priority, alone */
 #define OBJECT_PRIORITY 0x30
-
 /* an enemy's points, and the player who gets them */
 #define POINTS_PLAYER 0x30
 #define POINTS_FOR_NO_ONE 0x40
 #define POINTS_DUE 0x80
-
 /* the shadow of an object, and the player it is of */
 #define SHADOW 0xF
 #define OF_PLAYER 0x30
 #define OF_NO_PLAYER 0x40
-
 /* what is in the way of an enemy */
 #define BLOCKED_EVERYWHERE 0x8
 #define BLOCKED_BEFORE 0x10
 #define BLOCKED_BY_FLOOR 0x20
 #define BLOCKED_IN_AIR 0x40
 #define BLOCKED_BY_WALL 0x80
-
 /* whose fight an enemy has */
 enum
 {
@@ -925,7 +1002,6 @@ enum
 	ENEMY_CLASS_GOON = 1,
 	ENEMY_CLASS_FAT_GOON = 2,
 };
-
 /* what an attack does to whom it hits; the touches of what is picked up are negative */
 enum
 {
@@ -956,7 +1032,6 @@ enum
 	HIT_SEND_FLYING = 0x13,
 	HIT_KNOCK_BACK = 0x14,
 };
-
 /* the kinds of objects: the set of animations each is drawn with */
 enum
 {
@@ -975,7 +1050,7 @@ enum
 	KIND_BART_PORTRAIT = 0xC,
 	KIND_LISA_PORTRAIT = 0xD,
 	KIND_SCREEN_PIECES = 0xE,
-	KIND_POLICE_CAR_AND_DOORS = 0xF,
+	KIND_STAGE_SCENERY = 0xF,
 	KIND_MOES_AND_GORGE_SCENERY = 0x10,
 	KIND_MAGGIE = 0x11,
 	KIND_CHANNEL_6_SCENERY = 0x12,
@@ -1068,10 +1143,8 @@ enum
 	KIND_CRAWLING_MAN = 0xD6,
 	KIND_ITCHY_AND_SCRATCHY_HEADS = 0xD7,
 };
-
 /* the controls */
 #define JOYSTICK_RIGHT 0x2
-
 /* the modes of the program */
 enum
 {
@@ -1079,7 +1152,6 @@ enum
 	MODE_ATTRACT = 1,
 	MODE_GAME = 2,
 };
-
 /* whether a player is in the game */
 enum
 {
@@ -1087,7 +1159,6 @@ enum
 	PLAY_STATUS_CONTINUING = 1,
 	PLAY_STATUS_PLAYING = 2,
 };
-
 /* the stages' scenes */
 enum
 {
@@ -1101,7 +1172,6 @@ enum
 	SCENE_STAGE_7 = 9,
 	SCENE_STAGE_8 = 0xB,
 };
-
 /* the maps the tile layers are drawn from */
 enum
 {
@@ -1123,7 +1193,6 @@ enum
 	MAP_STAGE_8 = 0x8D,
 	MAP_ENDING = 0x8E,
 };
-
 /* what is asked of the palettes */
 enum
 {
@@ -1137,23 +1206,20 @@ enum
 	PALETTE_REQUEST_CLEAR = 7,
 	PALETTE_REQUEST_SHADE = 8,
 };
-
 /* the states a hit puts any object in */
 enum
 {
 	OBJECT_BEATEN = 0xFE,
 	OBJECT_HURT = 0xFF,
 };
-
-/* bonus_1_contest: ram.scene_state */
+/* bonus_1_contest: game.scene_state */
 enum
 {
 	BONUS_1_CONTEST_START = 0,
 	BONUS_1_CONTEST_PLAY = 1,
 	BONUS_1_FINISH = 2,
 };
-
-/* bonus_2_contest: ram.bonus_2_state */
+/* bonus_2_contest: game.bonus_2_state */
 enum
 {
 	BONUS_2_START_MUSIC = 0,
@@ -1165,7 +1231,6 @@ enum
 	BONUS_2_RESULTS = 6,
 	BONUS_2_END = 7,
 };
-
 /* wrestler_update: object.state */
 enum
 {
@@ -1181,37 +1246,32 @@ enum
 	WRESTLER_KNOCKED_DOWN = 254,
 	WRESTLER_FLINCH = 255,
 };
-
-/* bonus_1_intro: ram.scene_state */
+/* bonus_1_intro: game.scene_state */
 enum
 {
 	BONUS_1_INTRO_PAN = 0,
 	BONUS_1_INTRO_SET_UP = 1,
 	BONUS_1_INTRO_SHOW_HOW = 2,
 };
-
 /* speech_balloon_update: object.state */
 enum
 {
 	SPEECH_BALLOON_START = 0,
 	SPEECH_BALLOON_FOLLOW = 1,
 };
-
-/* bonus_1_contest_start: ram.scene_substate */
+/* bonus_1_contest_start: game.scene_substate */
 enum
 {
 	BONUS_1_CONTEST_SET_UP = 0,
 	BONUS_1_CONTEST_READY = 1,
 };
-
-/* bonus_1_contest_play: ram.scene_substate */
+/* bonus_1_contest_play: game.scene_substate */
 enum
 {
 	BONUS_1_START_MUSIC = 0,
 	BONUS_1_BLOW_UNTIL_DONE = 1,
 };
-
-/* bonus_1_finish: ram.scene_substate */
+/* bonus_1_finish: game.scene_substate */
 enum
 {
 	BONUS_1_FINISH_MUSIC = 0,
@@ -1220,14 +1280,12 @@ enum
 	BONUS_1_FLY_AWAY = 3,
 	BONUS_1_END = 4,
 };
-
 /* bonus_1_flight: object.bonus_1.flight */
 enum
 {
 	BONUS_1_FLY = 0,
 	BONUS_1_POPPED = 1,
 };
-
 /* bonus_1_fly: object.bonus_1.flight_step */
 enum
 {
@@ -1236,7 +1294,6 @@ enum
 	BONUS_1_SPEED_UP = 2,
 	BONUS_1_RISE = 3,
 };
-
 /* bonus_1_popped: object.bonus_1.flight_step */
 enum
 {
@@ -1245,14 +1302,12 @@ enum
 	BONUS_1_LIE = 2,
 	BONUS_1_FALL_DONE = 3,
 };
-
-/* bonus_pan: ram.step_subphase */
+/* bonus_pan: game.step_subphase */
 enum
 {
 	BONUS_PAN_START = 0,
 	BONUS_PAN_UP = 1,
 };
-
 /* bonus_blink_hints: what it is asked for */
 enum
 {
@@ -1261,15 +1316,13 @@ enum
 	BONUS_HIDE_HINTS_2 = 2,
 	BONUS_SHOW_HINTS_2 = 3,
 };
-
-/* bonus_title: ram.bonus_title_step */
+/* bonus_title: game.bonus_title_step */
 enum
 {
 	BONUS_TITLE_WAIT = 0,
 	BONUS_TITLE_SHOW = 1,
 	BONUS_TITLE_DONE = 2,
 };
-
 /* bonus_2_player: object.bonus_2.reaction */
 enum
 {
@@ -1286,8 +1339,7 @@ enum
 	BONUS_2_METER_JUMPS = 10,
 	BONUS_2_BOUNCE = 11,
 };
-
-/* bonus_results: ram.bonus_results_state */
+/* bonus_results: game.bonus_results_state */
 enum
 {
 	BONUS_RESULTS_START = 0,
@@ -1299,14 +1351,12 @@ enum
 	BONUS_RESULTS_WAIT_COUNT = 6,
 	BONUS_RESULTS_COUNT_POINTS = 7,
 };
-
 /* wrestler_beaten: object.action */
 enum
 {
 	WRESTLER_BEATEN_WAIT = 0,
 	WRESTLER_BLINK_OUT = 1,
 };
-
 /* wrestler_knocked_down: object.action */
 enum
 {
@@ -1314,14 +1364,12 @@ enum
 	WRESTLER_LIE = 1,
 	WRESTLER_GET_UP = 2,
 };
-
 /* wrestler_flinch: object.action */
 enum
 {
 	WRESTLER_FLINCH_WAIT = 0,
 	WRESTLER_FLINCH_LAND = 1,
 };
-
 /* wrestler_entrance: object.action */
 enum
 {
@@ -1334,7 +1382,6 @@ enum
 	WRESTLER_ENTRANCE_SHOUT = 6,
 	WRESTLER_ENTRANCE_END = 7,
 };
-
 /* wrestler_punch: object.action */
 enum
 {
@@ -1342,7 +1389,6 @@ enum
 	WRESTLER_PUNCH_STRIKE = 1,
 	WRESTLER_PUNCH_RECOVER = 2,
 };
-
 /* wrestler_jump: object.action */
 enum
 {
@@ -1351,23 +1397,20 @@ enum
 	WRESTLER_JUMP_RECOVER = 2,
 	WRESTLER_JUMP_END = 3,
 };
-
 /* wrestler_idle: object.action */
 enum
 {
 	WRESTLER_IDLE_LOOK = 0,
 	WRESTLER_IDLE_END = 1,
 };
-
-/* name_entry: ram.name_entry_state */
+/* name_entry: game.name_entry_state */
 enum
 {
 	NAME_ENTRY_SET_UP = 0,
 	NAME_ENTRY_TYPE_INITIALS = 1,
 	NAME_ENTRY_LINGER = 2,
 };
-
-/* ending: ram.scene_state */
+/* ending: game.scene_state */
 enum
 {
 	ENDING_SET_UP = 0,
@@ -1378,7 +1421,6 @@ enum
 	ENDING_FADE_START = 5,
 	ENDING_FADE = 6,
 };
-
 /* stage_7_boss_update: object.state */
 enum
 {
@@ -1393,27 +1435,24 @@ enum
 	STAGE_7_BOSS_KNOCKED_DOWN = 254,
 	STAGE_7_BOSS_FLINCH = 255,
 };
-
-/* stage_7_boss_helper_update: object.state */
+/* stage_7_boss_door_update: object.state */
 enum
 {
-	STAGE_7_BOSS_HELPER_IDLE = 0,
-	STAGE_7_BOSS_HELPER_MOVE = 1,
-	STAGE_7_BOSS_HELPER_MOVE_2 = 2,
-	STAGE_7_BOSS_HELPER_MOVE_3 = 3,
-	STAGE_7_BOSS_HELPER_MOVE_4 = 4,
-	STAGE_7_BOSS_HELPER_MOVE_5 = 5,
-	STAGE_7_BOSS_HELPER_MOVE_6 = 6,
-	STAGE_7_BOSS_HELPER_ATTACK = 7,
+	STAGE_7_BOSS_DOOR_IDLE = 0,
+	STAGE_7_BOSS_DOOR_MOVE = 1,
+	STAGE_7_BOSS_DOOR_MOVE_2 = 2,
+	STAGE_7_BOSS_DOOR_MOVE_3 = 3,
+	STAGE_7_BOSS_DOOR_MOVE_4 = 4,
+	STAGE_7_BOSS_DOOR_MOVE_5 = 5,
+	STAGE_7_BOSS_DOOR_MOVE_6 = 6,
+	STAGE_7_BOSS_DOOR_LET_IN = 7,
 };
-
 /* stage_7_boss_beaten: object.action */
 enum
 {
 	STAGE_7_BOSS_BEATEN_WAIT = 0,
 	STAGE_7_BOSS_BLINK_OUT = 1,
 };
-
 /* stage_7_boss_knocked_down: object.action */
 enum
 {
@@ -1421,26 +1460,23 @@ enum
 	STAGE_7_BOSS_LIE = 1,
 	STAGE_7_BOSS_GET_UP = 2,
 };
-
 /* stage_7_boss_flinch: object.action */
 enum
 {
 	STAGE_7_BOSS_FLINCH_WAIT = 0,
 	STAGE_7_BOSS_FLINCH_LAND = 1,
 };
-
 /* stage_7_boss_entrance: object.action */
 enum
 {
 	STAGE_7_BOSS_PUT_IN = 0,
 	STAGE_7_BOSS_START_ENTRANCE = 1,
-	STAGE_7_BOSS_MOVE_HELPERS = 2,
+	STAGE_7_BOSS_MOVE_DOORS = 2,
 	STAGE_7_BOSS_STEP_FORWARD = 3,
 	STAGE_7_BOSS_ARRIVE = 4,
 	STAGE_7_BOSS_ENTRANCE_POSE = 5,
 	STAGE_7_BOSS_ENTRANCE_END = 6,
 };
-
 /* stage_7_boss_attack: object.action */
 enum
 {
@@ -1448,14 +1484,12 @@ enum
 	STAGE_7_BOSS_STRIKE = 1,
 	STAGE_7_BOSS_RECOVER = 2,
 };
-
 /* stage_7_boss_charge: object.action */
 enum
 {
 	STAGE_7_BOSS_CHARGING = 0,
 	STAGE_7_BOSS_CHARGE_END = 1,
 };
-
 /* stage_7_boss_jump_away: object.action */
 enum
 {
@@ -1463,22 +1497,19 @@ enum
 	STAGE_7_BOSS_JUMP_LAND = 1,
 	STAGE_7_BOSS_JUMP_END = 2,
 };
-
-/* stage_7_boss_helper_move: object.action */
+/* stage_7_boss_door_move: object.action */
 enum
 {
-	STAGE_7_BOSS_HELPER_START_MOVE = 0,
-	STAGE_7_BOSS_HELPER_MOVING = 1,
+	STAGE_7_BOSS_DOOR_START_MOVE = 0,
+	STAGE_7_BOSS_DOOR_MOVING = 1,
 };
-
-/* stage_7_boss_helper_attack: object.action */
+/* stage_7_boss_door_let_in: object.action */
 enum
 {
-	STAGE_7_BOSS_HELPER_THROW_START = 0,
-	STAGE_7_BOSS_HELPER_THROW_END = 1,
+	STAGE_7_BOSS_DOOR_OPEN = 0,
+	STAGE_7_BOSS_DOOR_WAIT_SHUT = 1,
 };
-
-/* stage_1_end: ram.scene_state */
+/* stage_1_end: game.scene_state */
 enum
 {
 	STAGE_1_END_START = 0,
@@ -1487,8 +1518,7 @@ enum
 	STAGE_1_END_WAIT = 3,
 	STAGE_1_END_CAR_SOUND = 4,
 };
-
-/* stage_2_end: ram.scene_state */
+/* stage_2_end: game.scene_state */
 enum
 {
 	SCENE_CLEAR = 0,
@@ -1496,12 +1526,11 @@ enum
 	STAGE_END_JUMP_AWAY = 2,
 	STAGE_2_END_SHOW_AREA_3 = 3,
 	STAGE_2_END_PUT_PLAYERS = 4,
-	STAGE_2_END_PLAYERS_LOOK_AROUND = 5,
-	STAGE_2_END_PLAYERS_LOOK_AROUND_2 = 6,
+	STAGE_2_END_PLAYERS_SWAY = 5,
+	STAGE_2_END_PLAYERS_SWAY_2 = 6,
 	SCENE_END = 7,
 };
-
-/* stage_5_end: ram.scene_state */
+/* stage_5_end: game.scene_state */
 enum
 {
 	STAGE_5_END_SET_UP = 1,
@@ -1509,8 +1538,7 @@ enum
 	STAGE_5_END_FADE = 4,
 	STAGE_5_END_FINISH = 5,
 };
-
-/* post_bonus_2_scene: ram.scene_state */
+/* post_bonus_2_scene: game.scene_state */
 enum
 {
 	POST_BONUS_2_SCENE_SET_UP = 0,
@@ -1519,8 +1547,7 @@ enum
 	POST_BONUS_2_SCENE_PAN = 3,
 	POST_BONUS_2_SCENE_FINISH = 4,
 };
-
-/* stage_7_scene: ram.scene_state */
+/* stage_7_scene: game.scene_state */
 enum
 {
 	STAGE_7_SCENE_SET_UP = 0,
@@ -1528,8 +1555,7 @@ enum
 	STAGE_7_SCENE_WAIT_SIGNAL = 2,
 	STAGE_7_SCENE_LIFT = 3,
 };
-
-/* stage_7_scene: ram.scene_substate */
+/* stage_7_scene: game.scene_substate */
 enum
 {
 	STAGE_7_SCENE_WAIT_TRAIN = 0,
@@ -1537,8 +1563,7 @@ enum
 	STAGE_7_SCENE_MOVE_CHAIN = 2,
 	STAGE_7_SCENE_CHAIN_DONE = 3,
 };
-
-/* stage_7_end: ram.scene_state */
+/* stage_7_end: game.scene_state */
 enum
 {
 	STAGE_7_END_SET_UP = 0,
@@ -1548,8 +1573,7 @@ enum
 	STAGE_7_END_SLOW_DOWN = 4,
 	STAGE_7_END_FINISH = 5,
 };
-
-/* stage_8_end: ram.scene_state */
+/* stage_8_end: game.scene_state */
 enum
 {
 	STAGE_8_END_SET_UP = 0,
@@ -1561,8 +1585,7 @@ enum
 	STAGE_8_END_RUN_FAMILY = 6,
 	STAGE_8_END_FINISH = 7,
 };
-
-/* stage_8_start: ram.scene_state */
+/* stage_8_start: game.scene_state */
 enum
 {
 	STAGE_8_START_SET_UP = 0,
@@ -1573,16 +1596,14 @@ enum
 	STAGE_8_START_RUN_OFF = 5,
 	STAGE_8_START_WAIT_END = 6,
 };
-
-/* stage_6_end: ram.scene_state */
+/* stage_6_end: game.scene_state */
 enum
 {
 	STAGE_6_END_START = 0,
 	STAGE_6_END_EFFECT = 1,
 	STAGE_6_END_FINISH = 2,
 };
-
-/* stage_6_wake: ram.scene_state */
+/* stage_6_wake: game.scene_state */
 enum
 {
 	STAGE_6_WAKE_SET_UP = 0,
@@ -1590,14 +1611,12 @@ enum
 	STAGE_6_WAKE_START = 2,
 	STAGE_6_WAKE_WAVE = 3,
 };
-
-/* stage_end_jump_away: ram.scene_substate */
+/* stage_end_jump_away: game.scene_substate */
 enum
 {
 	STAGE_END_PUT_JUMPERS = 0,
 	STAGE_END_RUN_JUMPERS = 1,
 };
-
 /* stage_end_run_jumpers: object.type */
 enum
 {
@@ -1606,15 +1625,13 @@ enum
 	STAGE_END_JUMPER_LAST_LEG = 2,
 	STAGE_END_JUMPER_VANISH = 3,
 };
-
-/* stage_5_end_finish: ram.dream_wave_step */
+/* stage_5_end_finish: game.dream_wave_step */
 enum
 {
 	DREAM_WAVE_START = 0,
 	DREAM_WAVE_GROW = 1,
 	DREAM_WAVE_KEEP = 2,
 };
-
 /* stage_8_start_run_players: object.state */
 enum
 {
@@ -1625,7 +1642,6 @@ enum
 	STAGE_8_START_PLAYER_RUN = 4,
 	STAGE_8_START_PLAYER_GONE = 5,
 };
-
 /* stage_8_end_run_family: object.state */
 enum
 {
@@ -1635,7 +1651,6 @@ enum
 	STAGE_8_END_EXTRA = 3,
 	STAGE_8_END_SLOW_EXTRA = 4,
 };
-
 /* stage_8_end_walker: object.action */
 enum
 {
@@ -1644,20 +1659,17 @@ enum
 	STAGE_8_END_WALKER_ARRIVE = 2,
 	STAGE_8_END_ACTOR_DONE = 3,
 };
-
 /* stage_8_end_extra: object.action */
 enum
 {
 	STAGE_8_END_EXTRA_GO = 1,
 	STAGE_8_END_EXTRA_ARRIVE = 2,
 };
-
 /* stage_8_end_slow_extra: object.action */
 enum
 {
 	STAGE_8_END_SLOW_EXTRA_GO = 1,
 };
-
 /* stage_8_end_maggie_taker: object.action */
 enum
 {
@@ -1666,8 +1678,7 @@ enum
 	STAGE_8_END_HOLDING_MAGGIE = 2,
 	STAGE_8_END_TAKER_DONE = 3,
 };
-
-/* dream_wave_fade_out: ram.dream_wave_step */
+/* dream_wave_fade_out: game.dream_wave_step */
 enum
 {
 	DREAM_WAVE_START_FULL = 0,
@@ -1675,7 +1686,6 @@ enum
 	DREAM_WAVE_SHRINK = 2,
 	DREAM_WAVE_DONE = 3,
 };
-
 /* krusty_balloon: object.state */
 enum
 {
@@ -1689,7 +1699,6 @@ enum
 	KRUSTY_BALLOON_KNOCKED_UP = 254,
 	KRUSTY_BALLOON_FLINCH = 255,
 };
-
 /* krusty_balloon_shot: object.state */
 enum
 {
@@ -1699,8 +1708,7 @@ enum
 	KRUSTY_BALLOON_SHOT_FALL = 3,
 	KRUSTY_BALLOON_SHOT_VANISH = 255,
 };
-
-/* story_1: ram.scene_state */
+/* story_1: game.scene_state */
 enum
 {
 	STORY_1_SET_UP_STREET = 0,
@@ -1710,7 +1718,6 @@ enum
 	STORY_1_PAN = 4,
 	STORY_1_END = 5,
 };
-
 /* boss_door: object.state */
 enum
 {
@@ -1718,14 +1725,12 @@ enum
 	BOSS_DOOR_CLOSED = 1,
 	BOSS_DOOR_OPEN = 2,
 };
-
 /* boss_door_stage_8: object.state */
 enum
 {
 	BOSS_DOOR_STAGE_8_SET_UP = 0,
 };
-
-/* cemetery_scroll_update: ram.stage_scroll_step */
+/* cemetery_scroll_update: game.stage_scroll_step */
 enum
 {
 	CEMETERY_SCROLL_START = 0,
@@ -1735,8 +1740,7 @@ enum
 	CEMETERY_PUT_IN_BOSS = 4,
 	CEMETERY_FOLLOW_CAMERA = 5,
 };
-
-/* stage_5_scroll: ram.stage_scroll_step */
+/* stage_5_scroll: game.stage_scroll_step */
 enum
 {
 	STAGE_5_NEXT_PART = 0,
@@ -1749,14 +1753,12 @@ enum
 	STAGE_5_NEXT_PART_8 = 7,
 	STAGE_5_SCROLL_END = 8,
 };
-
-/* screen_shake: ram.screen_shake_on */
+/* screen_shake: game.screen_shake_on */
 enum
 {
 	SCREEN_SHAKE_NONE = 0,
 	SCREEN_SHAKE_BY_KIND = 1,
 };
-
 /* camera_check_x: camera_check.kind */
 enum
 {
@@ -1766,14 +1768,12 @@ enum
 	CAMERA_X_FOLLOWS_Y_DOWN = 3,
 	CAMERA_X_FOLLOWS_Y_UP = 4,
 };
-
 /* camera_check_x: camera_check.kind */
 enum
 {
 	CAMERA_STOP_AT_X = 0,
 	CAMERA_NEXT_ENTRY_AT_X = 2,
 };
-
 /* camera_check_y: camera_check.kind */
 enum
 {
@@ -1782,14 +1782,12 @@ enum
 	CAMERA_DROP_PUSH_Y = 2,
 	CAMERA_Y_FREE = 3,
 };
-
 /* camera_check_y: camera_check.kind */
 enum
 {
 	CAMERA_Y_FREE_DOWN = 0,
 	CAMERA_STOP_AT_Y = 1,
 };
-
 /* camera_next_entry: camera_check.kind */
 enum
 {
@@ -1799,7 +1797,6 @@ enum
 	CAMERA_ENTRY_START_GOING_UP = 3,
 	CAMERA_ENTRY_START_GOING_DOWN = 4,
 };
-
 /* camera_scale_move: what it is asked for */
 enum
 {
@@ -1809,23 +1806,20 @@ enum
 	CAMERA_SCALE_QUARTER = 253,
 	CAMERA_SCALE_HALF = 254,
 };
-
 /* krusty_balloon_beaten: object.krusty_balloon.step */
 enum
 {
-	KRUSTY_BALLOON_DEFLATE = 0,
+	KRUSTY_BALLOON_SWELL = 0,
 	KRUSTY_BALLOON_BEATEN_WAIT = 1,
 	KRUSTY_BALLOON_WAIT_FOR_PLAYERS = 2,
 	KRUSTY_BALLOON_FALL_AND_LAND = 3,
 };
-
 /* krusty_balloon_knocked_up: object.krusty_balloon.step */
 enum
 {
 	KRUSTY_BALLOON_FLY_UP = 0,
 	KRUSTY_BALLOON_KNOCKED_UP_STOMP = 1,
 };
-
 /* krusty_balloon_come_in: object.krusty_balloon.step */
 enum
 {
@@ -1836,14 +1830,12 @@ enum
 	KRUSTY_BALLOON_LAND = 4,
 	KRUSTY_BALLOON_BOUNCE_UP = 5,
 };
-
 /* krusty_balloon_bounce_up: object.krusty_balloon.squash_step */
 enum
 {
 	KRUSTY_BALLOON_REBOUND = 0,
 	KRUSTY_BALLOON_REBOUND_END = 1,
 };
-
 /* krusty_balloon_attack: object.krusty_balloon.step */
 enum
 {
@@ -1851,7 +1843,6 @@ enum
 	KRUSTY_BALLOON_ATTACK_HIT = 1,
 	KRUSTY_BALLOON_ATTACK_END = 2,
 };
-
 /* krusty_balloon_volley: object.krusty_balloon.step */
 enum
 {
@@ -1861,14 +1852,12 @@ enum
 	KRUSTY_BALLOON_VOLLEY_WAIT = 3,
 	KRUSTY_BALLOON_VOLLEY_SHRINK = 4,
 };
-
 /* krusty_balloon_stomping: object.krusty_balloon.step */
 enum
 {
 	KRUSTY_BALLOON_STOMP_LAND = 0,
 	KRUSTY_BALLOON_STOMP_BOUNCE = 1,
 };
-
 /* krusty_balloon_throw: object.krusty_balloon.throw_side */
 enum
 {
@@ -1876,62 +1865,54 @@ enum
 	KRUSTY_BALLOON_THROW_SPREAD = 1,
 	KRUSTY_BALLOON_THROW_LEFT = 2,
 };
-
 /* krusty_balloon_wobble: object.krusty_balloon.squash_step */
 enum
 {
-	KRUSTY_BALLOON_WOBBLE_WIDEN = 0,
-	KRUSTY_BALLOON_WOBBLE_NARROW = 1,
-	KRUSTY_BALLOON_WOBBLE_STRETCH = 2,
-	KRUSTY_BALLOON_WOBBLE_RESTORE = 3,
+	KRUSTY_BALLOON_WOBBLE_NARROW = 0,
+	KRUSTY_BALLOON_WOBBLE_WIDEN_BACK = 1,
+	KRUSTY_BALLOON_WOBBLE_WIDEN = 2,
+	KRUSTY_BALLOON_WOBBLE_NARROW_BACK = 3,
 };
-
-/* stage_1_title_card: ram.title_card_step */
+/* stage_1_title_card: game.title_card_step */
 enum
 {
 	STAGE_1_TITLE_SOUND = 0,
 	STAGE_1_TITLE_SHOW = 1,
 	TITLE_CARD_COUNT_FRAMES = 2,
 };
-
-/* stage_2_title_card: ram.title_card_step */
+/* stage_2_title_card: game.title_card_step */
 enum
 {
 	TITLE_CARD_READY_SCREEN = 0,
 	STAGE_2_TITLE_SHOW = 1,
 	STAGE_2_TITLE_PICTURE_SOUND = 2,
 };
-
-/* stage_3_title_card: ram.title_card_step */
+/* stage_3_title_card: game.title_card_step */
 enum
 {
 	STAGE_3_TITLE_READY_SCREEN = 0,
 	STAGE_3_TITLE_SHOW = 1,
 	STAGE_3_TITLE_PICTURE_SOUND = 2,
 };
-
-/* stage_4_title_card: ram.title_card_step */
+/* stage_4_title_card: game.title_card_step */
 enum
 {
 	STAGE_4_TITLE_SHOW = 1,
 	STAGE_4_TITLE_PICTURE_SOUND = 2,
 };
-
-/* stage_5_title_card: ram.title_card_step */
+/* stage_5_title_card: game.title_card_step */
 enum
 {
 	STAGE_5_TITLE_READY_SCREEN = 0,
 	STAGE_5_TITLE_SHOW = 1,
 };
-
-/* stage_6_title_card: ram.title_card_step */
+/* stage_6_title_card: game.title_card_step */
 enum
 {
 	STAGE_6_TITLE_SOUND = 0,
 	STAGE_6_TITLE_SHOW = 1,
 };
-
-/* stage_7_title_card: ram.title_card_step */
+/* stage_7_title_card: game.title_card_step */
 enum
 {
 	STAGE_7_TITLE_SOUND = 0,
@@ -1939,30 +1920,26 @@ enum
 	STAGE_7_TITLE_SECOND_PICTURE = 2,
 	STAGE_7_TITLE_CARD_COUNT_FRAMES = 3,
 };
-
-/* stage_8_title_card: ram.title_card_step */
+/* stage_8_title_card: game.title_card_step */
 enum
 {
 	STAGE_8_TITLE_SOUND = 0,
 	STAGE_8_TITLE_SHOW = 1,
 };
-
-/* story_1_rise: ram.scene_substate */
+/* story_1_rise: game.scene_substate */
 enum
 {
 	STORY_1_RISE_START = 0,
 	STORY_1_RISE_SLOW_DOWN = 1,
 	STORY_1_RISE_COAST = 2,
 };
-
-/* story_1_pan: ram.scene_substate */
+/* story_1_pan: game.scene_substate */
 enum
 {
 	STORY_1_PAN_RIGHT = 0,
 	STORY_1_PAN_WAIT = 1,
 };
-
-/* story_1_end: ram.scene_substate */
+/* story_1_end: game.scene_substate */
 enum
 {
 	STORY_1_END_START = 0,
@@ -1977,7 +1954,6 @@ enum
 	STORY_1_SHOW_TEXT_4 = 9,
 	STORY_1_FINISH = 10,
 };
-
 /* story_1_family: what it is asked for */
 enum
 {
@@ -1986,31 +1962,26 @@ enum
 	STORY_1_BART = 2,
 	STORY_1_LISA = 3,
 };
-
 /* story_1_marge: object.type */
 enum
 {
 	STORY_1_MARGE_WALKS_IN = 0,
 };
-
 /* story_1_homer: object.type */
 enum
 {
 	STORY_1_HOMER_WALKS_IN = 0,
 };
-
 /* story_1_bart: object.type */
 enum
 {
 	STORY_1_BART_WALKS_IN = 0,
 };
-
 /* story_1_lisa: object.type */
 enum
 {
 	STORY_1_LISA_WALKS_IN = 0,
 };
-
 /* story_1_runners: what it is asked for */
 enum
 {
@@ -2018,25 +1989,21 @@ enum
 	STORY_1_FIRST_GOON = 1,
 	STORY_1_SECOND_GOON = 2,
 };
-
 /* story_1_smithers: object.type */
 enum
 {
 	STORY_1_SMITHERS_RUNS_IN = 0,
 };
-
 /* story_1_first_goon: object.type */
 enum
 {
 	STORY_1_FIRST_GOON_APPEARS = 0,
 };
-
 /* story_1_second_goon: object.type */
 enum
 {
 	STORY_1_SECOND_GOON_APPEARS = 0,
 };
-
 /* story_1_text: object.type */
 enum
 {
@@ -2045,21 +2012,18 @@ enum
 	STORY_1_TEXT_GOES = 2,
 	STORY_1_TEXT_GONE = 3,
 };
-
 /* story_1_dropped_object: object.type */
 enum
 {
 	STORY_1_DROPPED_OBJECT_FALL = 0,
 	STORY_1_DROPPED_OBJECT_GONE = 1,
 };
-
-/* stage_7_scroll: ram.stage_scroll_step */
+/* stage_7_scroll: game.stage_scroll_step */
 enum
 {
 	STAGE_7_NEXT_PART = 0,
 	STAGE_7_SCROLL_END = 1,
 };
-
 /* bomb_goon: object.state */
 enum
 {
@@ -2069,7 +2033,6 @@ enum
 	ENEMY_REACT = 4,
 	ENEMY_CLIMB = 5,
 };
-
 /* goon_wait_then_strike: object.action_step */
 enum
 {
@@ -2079,13 +2042,11 @@ enum
 	GOON_STRIKE_RECOVER = 3,
 	GOON_ACTION_END = 4,
 };
-
-/* goon_wait_then_strike_2: object.action_step */
+/* goon_wait_then_other_strike: object.action_step */
 enum
 {
-	GOON_WAIT_THEN_STRIKE_2_SWING = 1,
+	GOON_WAIT_THEN_OTHER_STRIKE_SWING = 1,
 };
-
 /* goon_quick_strike: object.action_step */
 enum
 {
@@ -2094,16 +2055,14 @@ enum
 	GOON_QUICK_STRIKE_RECOVER = 2,
 	GOON_QUICK_STRIKE_ACTION_END = 3,
 };
-
-/* goon_quick_strike_2: object.action_step */
+/* goon_other_quick_strike: object.action_step */
 enum
 {
-	GOON_QUICK_STRIKE_2_SWING = 0,
-	GOON_QUICK_STRIKE_2_HIT = 1,
-	GOON_QUICK_STRIKE_2_STRIKE_RECOVER = 2,
-	GOON_QUICK_STRIKE_2_ACTION_END = 3,
+	GOON_OTHER_QUICK_STRIKE_SWING = 0,
+	GOON_OTHER_QUICK_STRIKE_HIT = 1,
+	GOON_OTHER_QUICK_STRIKE_RECOVER = 2,
+	GOON_OTHER_QUICK_STRIKE_ACTION_END = 3,
 };
-
 /* goon_jump_attack: object.action_step */
 enum
 {
@@ -2113,20 +2072,21 @@ enum
 	GOON_JUMP_ATTACK_LAND = 3,
 	GOON_JUMP_ATTACK_RUN_END = 4,
 };
-
 /* goon_jump_up_or_grab: object.action_step */
 enum
 {
 	GOON_JUMP_UP_LEAP = 1,
+	GOON_JUMP_UP_OR_GRAB_APPROACH = 4,
+	GOON_JUMP_UP_OR_GRAB_TRY = 5,
+	GOON_JUMP_UP_OR_GRAB_HOLD = 6,
+	GOON_JUMP_UP_OR_GRAB_SQUEEZE = 7,
 };
-
 /* goon_bomb_run_in: object.state */
 enum
 {
 	GOON_BOMB_RUN_IN_SET_UP = 0,
 	GOON_BOMB_RUN_IN_STEP = 1,
 };
-
 /* goon_bomb: object.state */
 enum
 {
@@ -2135,53 +2095,45 @@ enum
 	GOON_BOMB_EXPLODE = 2,
 	GOON_BOMB_EXPLOSION_END = 3,
 };
-
 /* goon_close_grabber: object.state */
 enum
 {
 	GOON_CLOSE_GRABBER_START = 0,
 };
-
 /* goon_striker: object.state */
 enum
 {
 	GOON_STRIKER_START = 0,
 };
-
 /* goon_from_timed_list: object.state */
 enum
 {
 	GOON_START = 0,
 };
-
 /* goon_descent: object.state */
 enum
 {
 	GOON_DESCENT_SET_UP = 0,
 	GOON_DESCENT_STEP = 1,
 };
-
 /* goon_rush_in: object.state */
 enum
 {
 	GOON_RUSH_IN_SET_UP = 0,
 	GOON_RUSH_IN_STEP = 1,
 };
-
-/* goon_from_back: object.state */
+/* goon_from_front: object.state */
 enum
 {
-	GOON_FROM_BACK_SET_UP = 0,
-	GOON_FROM_BACK_STEP = 1,
+	GOON_FROM_FRONT_SET_UP = 0,
+	GOON_FROM_FRONT_STEP = 1,
 };
-
 /* hat_goon_step_out: object.state */
 enum
 {
 	HAT_GOON_STEP_OUT_SET_UP = 0,
 	GOON_STEP_OUT_STEP = 1,
 };
-
 /* bomb_goon_throw: object.action_step */
 enum
 {
@@ -2189,7 +2141,6 @@ enum
 	BOMB_GOON_THROW_RELEASE = 1,
 	BOMB_GOON_THROW_ARMED_GOON_ACTION_END = 2,
 };
-
 /* shovel_goon_close_strike: object.action_step */
 enum
 {
@@ -2199,34 +2150,29 @@ enum
 	ARMED_GOON_STRIKE_RECOVER = 3,
 	ARMED_GOON_ACTION_END = 4,
 };
-
 /* goon_jump_in: object.state */
 enum
 {
 	GOON_JUMP_IN_SET_UP = 0,
 	GOON_JUMP_IN_STEP = 1,
 };
-
 /* goon_from_below: object.state */
 enum
 {
 	GOON_FROM_BELOW_SET_UP = 0,
 	GOON_FROM_BELOW_STEP = 1,
 };
-
 /* goon_striker_jump_in: object.state */
 enum
 {
 	GOON_STRIKER_JUMP_IN_SET_UP = 0,
 };
-
-/* goon_walk_up: object.state */
+/* goon_walk_forward: object.state */
 enum
 {
 	GOON_STEP_OUT_SET_UP = 0,
-	GOON_WALK_UP_STEP = 1,
+	GOON_WALK_FORWARD_STEP = 1,
 };
-
 /* goon_grab: object.action_step */
 enum
 {
@@ -2235,14 +2181,12 @@ enum
 	GOON_GRAB_HOLD = 2,
 	GOON_GRAB_SQUEEZE = 3,
 };
-
 /* goon_walk_in: object.state */
 enum
 {
 	GOON_WALK_IN_SET_UP = 0,
 	GOON_WALK_IN_STEP = 1,
 };
-
 /* goon_balloon: object.state */
 enum
 {
@@ -2251,42 +2195,36 @@ enum
 	GOON_BALLOON_LET_GO = 2,
 	GOON_BALLOON_RISE = 3,
 };
-
 /* goon_run_in: object.state */
 enum
 {
 	GOON_RUN_IN_SET_UP = 0,
 	GOON_RUN_IN_STEP = 1,
 };
-
 /* hat_goon_jump_in: object.state */
 enum
 {
 	HAT_GOON_JUMP_IN_SET_UP = 0,
 	HAT_GOON_JUMP_IN_STEP = 1,
 };
-
 /* hat_goon_waiting: object.state */
 enum
 {
 	HAT_GOON_WAITING_SET_UP = 0,
 	HAT_GOON_WAITING_STEP = 1,
 };
-
 /* goon_delayed: object.state */
 enum
 {
 	GOON_DELAYED_SET_UP = 0,
 	GOON_DELAYED_STEP = 1,
 };
-
 /* goon_drop: object.state */
 enum
 {
 	GOON_DROP_SET_UP = 0,
 	GOON_DROP_STEP = 1,
 };
-
 /* goon_keep_distance: object.action_step */
 enum
 {
@@ -2295,71 +2233,60 @@ enum
 	GOON_KEEP_DISTANCE_CLOSING = 2,
 	GOON_KEEP_DISTANCE_BACKING = 3,
 };
-
 /* cemetery_umbrella_goon: object.state */
 enum
 {
 	CEMETERY_UMBRELLA_GOON_SET_UP = 0,
 	CEMETERY_UMBRELLA_GOON_FLOAT_DOWN = 1,
 };
-
 /* goon_keeps_away: object.state */
 enum
 {
 	GOON_KEEPS_AWAY_START = 0,
 };
-
 /* umbrella_goon_float_down: object.state */
 enum
 {
 	UMBRELLA_GOON_FLOAT_DOWN_SET_UP = 0,
 	UMBRELLA_GOON_FLOAT_DOWN_STEP = 1,
 };
-
 /* hat_goon_run_across: object.state */
 enum
 {
 	HAT_GOON_RUN_ACROSS_SET_UP = 0,
 	HAT_GOON_RUN_ACROSS_STEP = 1,
 };
-
 /* shovel_goon_step_out: object.state */
 enum
 {
 	SHOVEL_GOON_STEP_OUT_SET_UP = 0,
 	SHOVEL_GOON_STEP_OUT_STEP = 1,
 };
-
 /* goon_striker_rush_in: object.state */
 enum
 {
 	GOON_STRIKER_RUSH_IN_SET_UP = 0,
 };
-
 /* hat_goon: object.state */
 enum
 {
 	HAT_GOON_START = 0,
 };
-
 /* umbrella_goon: object.state */
 enum
 {
 	UMBRELLA_GOON_START = 0,
 };
-
 /* shovel_goon: object.state */
 enum
 {
 	SHOVEL_GOON_START = 0,
 };
-
 /* hat_goon_brawler: object.state */
 enum
 {
 	HAT_GOON_BRAWLER_START = 0,
 };
-
 /* hat_goon_throw_hat: object.action_step */
 enum
 {
@@ -2368,7 +2295,6 @@ enum
 	HAT_GOON_THROW_WAIT = 2,
 	HAT_GOON_THROW_END = 3,
 };
-
 /* umbrella_goon_strike: object.action_step */
 enum
 {
@@ -2377,7 +2303,6 @@ enum
 	UMBRELLA_GOON_STRIKE_ARMED_GOON_STRIKE_RECOVER = 2,
 	UMBRELLA_GOON_STRIKE_ARMED_GOON_ACTION_END = 3,
 };
-
 /* umbrella_goon_charge: object.action_step */
 enum
 {
@@ -2385,7 +2310,6 @@ enum
 	UMBRELLA_GOON_CHARGE_HIT = 1,
 	GOON_RUN_THROUGH_END = 2,
 };
-
 /* umbrella_goon_long_strike: object.action_step */
 enum
 {
@@ -2394,14 +2318,12 @@ enum
 	UMBRELLA_GOON_LONG_RECOVER = 2,
 	UMBRELLA_GOON_LONG_END = 3,
 };
-
 /* shovel_goon_strike: object.action_step */
 enum
 {
 	SHOVEL_GOON_SWING = 1,
 	SHOVEL_GOON_HIT = 2,
 };
-
 /* shovel_goon_far_strike: object.action_step */
 enum
 {
@@ -2409,47 +2331,40 @@ enum
 	SHOVEL_GOON_FAR_SWING = 1,
 	SHOVEL_GOON_FAR_HIT = 2,
 };
-
 /* goon_from_side: object.state */
 enum
 {
 	GOON_FROM_SIDE_SET_UP = 0,
 	GOON_FROM_SIDE_STEP = 1,
 };
-
 /* shovel_goon_rush_in: object.state */
 enum
 {
 	SHOVEL_GOON_RUSH_IN_SET_UP = 0,
 	SHOVEL_GOON_RUSH_IN_STEP = 1,
 };
-
 /* umbrella_goon_rush_in: object.state */
 enum
 {
 	UMBRELLA_GOON_RUSH_IN_SET_UP = 0,
 };
-
 /* goon_striker_from_side: object.state */
 enum
 {
 	GOON_STRIKER_FROM_SIDE_SET_UP = 0,
 };
-
 /* goon_back_off: object.action_step */
 enum
 {
 	GOON_BACK_OFF_START = 0,
 	GOON_BACK_OFF_WALK = 1,
 };
-
 /* goon_strike_and_run: object.action_step */
 enum
 {
 	GOON_STRIKE_AND_RUN_SWING = 0,
 	GOON_STRIKE_AND_RUN_HIT = 1,
 };
-
 /* umbrella_goon_quick_strike: object.action_step */
 enum
 {
@@ -2458,7 +2373,6 @@ enum
 	UMBRELLA_GOON_QUICK_STRIKE_ARMED_GOON_STRIKE_RECOVER = 2,
 	UMBRELLA_GOON_QUICK_STRIKE_ARMED_GOON_ACTION_END = 3,
 };
-
 /* goon_dash_strike: object.action_step */
 enum
 {
@@ -2466,7 +2380,6 @@ enum
 	GOON_DASH_UNTIL_CLOSE = 1,
 	GOON_DASH_STRIKE_HIT = 2,
 };
-
 /* goon_approach_strike: object.action_step */
 enum
 {
@@ -2476,14 +2389,12 @@ enum
 	GOON_APPROACH_STRIKE_RECOVER_2 = 4,
 	GOON_APPROACH_STRIKE_ACTION_END = 5,
 };
-
 /* goon_descent_step: object.action_step */
 enum
 {
 	GOON_DESCENT_FLOAT = 0,
 	GOON_DESCENT_LAND = 1,
 };
-
 /* hat_goon_run_across_step: object.action_step */
 enum
 {
@@ -2492,29 +2403,25 @@ enum
 	HAT_GOON_RUN_ACROSS_RUN = 2,
 	HAT_GOON_RUN_ACROSS_RUNNING = 3,
 };
-
 /* shovel_goon_rush_in_step: object.action_step */
 enum
 {
 	SHOVEL_GOON_RUSH_IN_START = 0,
 	SHOVEL_GOON_RUSH_IN_SWING = 1,
 };
-
 /* goon_rush_in_step: object.action_step */
 enum
 {
 	GOON_RUSH_IN_START = 0,
 	GOON_RUSH_IN_RUN = 1,
 };
-
-/* goon_from_back_step: object.action_step */
+/* goon_from_front_step: object.action_step */
 enum
 {
-	GOON_FROM_BACK_PLACE = 0,
-	GOON_FROM_BACK_REACH_FLOOR = 1,
-	GOON_FROM_BACK_WAIT = 2,
+	GOON_FROM_FRONT_PLACE = 0,
+	GOON_FROM_FRONT_REACH_FLOOR = 1,
+	GOON_FROM_FRONT_WAIT = 2,
 };
-
 /* hat_goon_waiting_step: object.action_step */
 enum
 {
@@ -2524,7 +2431,6 @@ enum
 	HAT_GOON_WAITING_GOON_REACH_FLOOR_LEVEL = 3,
 	HAT_GOON_WAITING_GOON_ENTRANCE_END = 4,
 };
-
 /* goon_walk_in_step: object.action_step */
 enum
 {
@@ -2533,7 +2439,6 @@ enum
 	GOON_REACH_FLOOR_LEVEL = 2,
 	GOON_ENTRANCE_END = 3,
 };
-
 /* goon_delayed_step: object.action_step */
 enum
 {
@@ -2541,7 +2446,6 @@ enum
 	GOON_DELAYED_REACH_FLOOR_LEVEL = 1,
 	GOON_DELAYED_ENTRANCE_END = 2,
 };
-
 /* shovel_goon_step_out_step: object.action_step */
 enum
 {
@@ -2550,26 +2454,23 @@ enum
 	SHOVEL_GOON_STEP_OUT_PAUSE = 3,
 	SHOVEL_GOON_STEP_OUT_ARM = 4,
 };
-
 /* goon_step_out_step: object.action_step */
 enum
 {
 	GOON_STEP_OUT_CHECK = 0,
 	GOON_STEP_OUT_POSE = 1,
 	GOON_STEP_OUT_POSE_END = 2,
-	GOON_STEP_OUT_WALK_UP_START = 3,
+	GOON_STEP_OUT_WALK_FORWARD_START = 3,
 	GOON_STEP_OUT_REACH_FLOOR_LEVEL = 4,
 	GOON_STEP_OUT_ENTRANCE_END = 5,
 };
-
-/* goon_walk_up_step: object.action_step */
+/* goon_walk_forward_step: object.action_step */
 enum
 {
-	GOON_WALK_UP_SHOW = 0,
-	GOON_WALK_UP_START = 1,
-	GOON_WALK_UP_REACH_FLOOR = 2,
+	GOON_WALK_FORWARD_SHOW = 0,
+	GOON_WALK_FORWARD_START = 1,
+	GOON_WALK_FORWARD_REACH_FLOOR = 2,
 };
-
 /* goon_from_side_step: object.action_step */
 enum
 {
@@ -2577,13 +2478,11 @@ enum
 	GOON_REACH_FLOOR = 1,
 	GOON_WAIT_ON_FLOOR = 2,
 };
-
 /* goon_run_in_step: object.action_step */
 enum
 {
 	GOON_RUN_IN_GO = 0,
 };
-
 /* hat_goon_jump_in_step: object.action_step */
 enum
 {
@@ -2594,7 +2493,6 @@ enum
 	HAT_GOON_JUMP_IN_GOON_STOP_AND_FALL = 4,
 	HAT_GOON_JUMP_IN_GOON_FALL_TO_FLOOR = 5,
 };
-
 /* goon_drop_step: object.action_step */
 enum
 {
@@ -2602,7 +2500,6 @@ enum
 	GOON_DROP_STOP_AND_FALL = 2,
 	GOON_DROP_FALL_TO_FLOOR = 3,
 };
-
 /* umbrella_goon_float_down_step: object.action_step */
 enum
 {
@@ -2610,14 +2507,12 @@ enum
 	UMBRELLA_GOON_FLOAT_DOWN_FALL = 1,
 	UMBRELLA_GOON_FLOAT_DOWN_LAND = 2,
 };
-
 /* goon_bomb_broken: object.action_step */
 enum
 {
 	GOON_BOMB_BREAK = 0,
 	GOON_BOMB_BREAK_END = 1,
 };
-
 /* goon_bomb_run_in_step: object.action_step */
 enum
 {
@@ -2625,33 +2520,28 @@ enum
 	GOON_BOMB_RUN_IN_THROW = 1,
 	GOON_BOMB_RUN_IN_END = 2,
 };
-
 /* goon_jump_in_step: object.action_step */
 enum
 {
 	GOON_JUMP_IN_LEAP = 0,
 	GOON_JUMP_IN_LAND = 1,
 };
-
 /* goon_from_below_step: object.action_step */
 enum
 {
 	GOON_FROM_BELOW_LEAP = 0,
 	GOON_FROM_BELOW_LAND = 1,
 };
-
 /* fat_goon_grabber_update: object.state */
 enum
 {
 	FAT_GOON_GRABBER_START = 0,
 };
-
 /* mallet_goon_update: object.state */
 enum
 {
 	MALLET_GOON_START = 0,
 };
-
 /* police_car_update: object.state */
 enum
 {
@@ -2664,7 +2554,6 @@ enum
 	POLICE_CAR_HIT_STEPS = 254,
 	POLICE_CAR_HIT_STEPS_2 = 255,
 };
-
 /* fat_goon_walk_up_strike_update: object.action_step */
 enum
 {
@@ -2675,7 +2564,6 @@ enum
 	FAT_GOON_WALK_UP_STRIKE_RECOVER = 4,
 	FAT_GOON_WALK_UP_STRIKE_END = 5,
 };
-
 /* fat_goon_body_slam_update: object.action_step */
 enum
 {
@@ -2685,7 +2573,6 @@ enum
 	FAT_GOON_BODY_SLAM_BOUNCE = 3,
 	FAT_GOON_BODY_SLAM_END = 4,
 };
-
 /* fat_goon_strike_update: object.action_step */
 enum
 {
@@ -2695,28 +2582,24 @@ enum
 	FAT_GOON_STRIKE_RECOVER = 3,
 	FAT_GOON_STRIKE_END = 4,
 };
-
 /* fat_goon_reach_strike_update: object.action_step */
 enum
 {
 	FAT_GOON_REACH_STRIKE_SWING = 1,
 	FAT_GOON_REACH_STRIKE_HIT = 2,
 };
-
 /* fat_goon_thrower_update: object.state */
 enum
 {
 	FAT_GOON_THROWER_START = 0,
 	FAT_GOON_THROWER_STEPS = 1,
 };
-
 /* fat_goon_descent_update: object.state */
 enum
 {
 	FAT_GOON_DESCENT_START = 0,
 	FAT_GOON_DESCENT_STEPS = 1,
 };
-
 /* descent_balloon_update: object.state */
 enum
 {
@@ -2725,28 +2608,24 @@ enum
 	DESCENT_BALLOON_RELEASE = 2,
 	DESCENT_BALLOON_FLY_AWAY = 3,
 };
-
 /* fat_goon_walk_in_update: object.state */
 enum
 {
 	FAT_GOON_WALK_IN_START = 0,
 	FAT_GOON_WALK_IN_STEPS = 1,
 };
-
 /* fat_goon_delayed_update: object.state */
 enum
 {
 	FAT_GOON_DELAYED_START = 0,
 	FAT_GOON_DELAYED_STEPS = 1,
 };
-
-/* fat_goon_from_back_update: object.state */
+/* fat_goon_from_front_update: object.state */
 enum
 {
-	FAT_GOON_FROM_BACK_START = 0,
-	FAT_GOON_FROM_BACK_STEPS = 1,
+	FAT_GOON_FROM_FRONT_START = 0,
+	FAT_GOON_FROM_FRONT_STEPS = 1,
 };
-
 /* fat_goon_bump_update: object.action_step */
 enum
 {
@@ -2755,7 +2634,6 @@ enum
 	FAT_GOON_BUMP_STOP = 2,
 	FAT_GOON_BUMP_END = 3,
 };
-
 /* fat_goon_heavy_strike_update: object.action_step */
 enum
 {
@@ -2764,28 +2642,24 @@ enum
 	FAT_GOON_HEAVY_STRIKE_RECOVER = 2,
 	FAT_GOON_HEAVY_STRIKE_END = 3,
 };
-
 /* fat_goon_entrance_update: object.state */
 enum
 {
 	FAT_GOON_ENTRANCE_START = 0,
 	FAT_GOON_ENTRANCE_STEPS = 1,
 };
-
 /* fat_goon_drop_update: object.state */
 enum
 {
 	FAT_GOON_DROP_START = 0,
 	FAT_GOON_DROP_ROUTE_UPDATE = 1,
 };
-
 /* prop_update: object.state */
 enum
 {
 	PROP_START = 0,
 	PROP_LEAVE = 1,
 };
-
 /* caged_gorilla_leaper_update: object.state */
 enum
 {
@@ -2797,7 +2671,6 @@ enum
 	CAGED_GORILLA_LEAPER_VANISH = 5,
 	CAGED_GORILLA_LEAPER_IDLE = 6,
 };
-
 /* krustyland_door_update: object.state */
 enum
 {
@@ -2808,13 +2681,11 @@ enum
 	KRUSTYLAND_DOOR_CLOSE = 4,
 	KRUSTYLAND_DOOR_CLOSED = 5,
 };
-
 /* fat_goon_entrance_to_floor_update: object.state */
 enum
 {
 	FAT_GOON_ENTRANCE_TO_FLOOR_STEPS = 1,
 };
-
 /* drink_vendor_update: object.state */
 enum
 {
@@ -2825,7 +2696,6 @@ enum
 	DRINK_VENDOR_REST = 4,
 	DRINK_VENDOR_DONE = 5,
 };
-
 /* burger_eater_update: object.state */
 enum
 {
@@ -2834,14 +2704,12 @@ enum
 	BURGER_EATER_DROP_FOOD = 2,
 	BURGER_EATER_DONE = 3,
 };
-
 /* fat_goon_waiting_update: object.state */
 enum
 {
 	FAT_GOON_WAITING_START = 0,
 	FAT_GOON_WAITING = 1,
 };
-
 /* fat_goon_grab_update: object.action_step */
 enum
 {
@@ -2850,40 +2718,34 @@ enum
 	FAT_GOON_SQUEEZE = 2,
 	FAT_GOON_SQUEEZE_AGAIN = 3,
 };
-
 /* fat_goon_puncher_update: object.state */
 enum
 {
 	FAT_GOON_PUNCHER_START = 0,
 };
-
 /* fat_goon_update: object.state */
 enum
 {
 	FAT_GOON_START = 0,
 };
-
 /* fat_goon_jump_in_update: object.state */
 enum
 {
 	FAT_GOON_JUMP_IN_START = 0,
 	FAT_GOON_JUMP_IN_STEPS = 1,
 };
-
 /* fat_goon_from_below_update: object.state */
 enum
 {
 	FAT_GOON_FROM_BELOW_START = 0,
 	FAT_GOON_FROM_BELOW_STEPS = 1,
 };
-
 /* scroll_lock_update: object.state */
 enum
 {
 	SCROLL_LOCK_START = 0,
 	SCROLL_LOCK = 1,
 };
-
 /* enemy_waves_update: object.state */
 enum
 {
@@ -2892,35 +2754,30 @@ enum
 	ENEMY_WAVES_NEXT = 2,
 	ENEMY_WAVES_END = 3,
 };
-
 /* cleared_wave_update: object.state */
 enum
 {
 	CLEARED_WAVE_START = 0,
 	CLEARED_WAVE_WAIT = 1,
 };
-
 /* cemetery_piece_update: object.state */
 enum
 {
 	CEMETERY_PIECE_START = 0,
-	CEMETERY_PIECE_BOB = 1,
+	CEMETERY_PIECE_FOLLOW_SCROLL = 1,
 };
-
 /* poster_update: object.state */
 enum
 {
 	POSTER_START = 0,
 	POSTER_IDLE = 1,
 };
-
 /* poster_pair_update: object.state */
 enum
 {
 	POSTER_PAIR_START = 0,
 	POSTER_PAIR_LEAVE = 1,
 };
-
 /* bleeding_gums_murphy_update: object.state */
 enum
 {
@@ -2930,14 +2787,12 @@ enum
 	BLEEDING_GUMS_MURPHY_REST = 3,
 	BLEEDING_GUMS_MURPHY_DONE = 4,
 };
-
 /* dream_ball_fling_update: object.state */
 enum
 {
 	DREAM_BALL_FLING_START = 0,
-	DREAM_BALL_FLING_SHRINK = 1,
+	DREAM_BALL_FLING_GROW = 1,
 };
-
 /* floor_blocker_update: object.state */
 enum
 {
@@ -2945,7 +2800,6 @@ enum
 	FLOOR_BLOCKER_STEPS = 1,
 	FLOOR_BLOCKER_WAIT = 2,
 };
-
 /* goon_hat_update: object.state */
 enum
 {
@@ -2954,20 +2808,17 @@ enum
 	GOON_HAT_RETURN = 2,
 	GOON_HAT_DONE = 3,
 };
-
 /* fat_goon_jumper_update: object.state */
 enum
 {
 	FAT_GOON_JUMPER_START = 0,
 };
-
 /* fat_goon_back_off_update: object.action_step */
 enum
 {
 	FAT_GOON_BACK_OFF = 0,
 	FAT_GOON_BACK_OFF_END = 1,
 };
-
 /* moe_spawner_update: object.state */
 enum
 {
@@ -2975,21 +2826,19 @@ enum
 	MOE_SPAWNER_PUT_IN_OBJECT = 1,
 	MOE_SPAWNER_WAIT = 2,
 };
-
 /* fat_goon_drop_route_update: object.action_step */
 enum
 {
 	FAT_GOON_DROP_FALL = 0,
 	FAT_GOON_DROP_TAKE_ROUTE = 1,
-	FAT_GOON_DROP_WALK_UP_LEFT = 2,
+	FAT_GOON_DROP_WALK_FRONT_LEFT = 2,
 	FAT_GOON_DROP_WALK_TO_FLOOR = 3,
 	FAT_GOON_DROP_WALK_RIGHT = 4,
 	FAT_GOON_DROP_STOP = 5,
 	FAT_GOON_DROP_FALL_AGAIN = 6,
-	FAT_GOON_DROP_WALK_UP = 7,
+	FAT_GOON_DROP_WALK_FRONT = 7,
 	FAT_GOON_DROP_WALK_TO_FLOOR_2 = 8,
 };
-
 /* fat_goon_entrance_to_floor_steps: object.action_step */
 enum
 {
@@ -2998,7 +2847,6 @@ enum
 	FAT_GOON_REACH_ANY_FLOOR = 2,
 	FAT_GOON_ENTRANCE_TO_FLOOR_END = 3,
 };
-
 /* fat_goon_entrance_steps: object.action_step */
 enum
 {
@@ -3009,22 +2857,19 @@ enum
 	FAT_GOON_ENTRANCE_REACH_GROUND = 4,
 	FAT_GOON_ENTRANCE_END = 5,
 };
-
 /* fat_goon_walk_in_steps: object.action_step */
 enum
 {
 	FAT_GOON_WALK_IN_GO = 0,
 	FAT_GOON_WALK_IN_END = 1,
 };
-
-/* fat_goon_from_back_steps: object.action_step */
+/* fat_goon_from_front_steps: object.action_step */
 enum
 {
-	FAT_GOON_FROM_BACK_PLACE = 0,
-	FAT_GOON_FROM_BACK_WALK = 1,
-	FAT_GOON_FROM_BACK_WAIT = 2,
+	FAT_GOON_FROM_FRONT_PLACE = 0,
+	FAT_GOON_FROM_FRONT_WALK = 1,
+	FAT_GOON_FROM_FRONT_WAIT = 2,
 };
-
 /* fat_goon_thrower_steps: object.action_step */
 enum
 {
@@ -3033,7 +2878,6 @@ enum
 	FAT_GOON_THROWER_THROW = 2,
 	FAT_GOON_THROWER_END = 3,
 };
-
 /* fat_goon_delayed_steps: object.action_step */
 enum
 {
@@ -3041,28 +2885,24 @@ enum
 	FAT_GOON_DELAYED_REACH_GROUND = 1,
 	FAT_GOON_DELAYED_ENTRANCE_END = 2,
 };
-
 /* fat_goon_descent_steps: object.action_step */
 enum
 {
 	FAT_GOON_DESCENT_FALL = 0,
 	FAT_GOON_DESCENT_LAND = 1,
 };
-
 /* fat_goon_jump_in_steps: object.action_step */
 enum
 {
 	FAT_GOON_JUMP_IN_JUMP = 0,
 	FAT_GOON_JUMP_IN_LAND = 1,
 };
-
 /* fat_goon_from_below_steps: object.action_step */
 enum
 {
 	FAT_GOON_FROM_BELOW_RISE = 0,
 	FAT_GOON_FROM_BELOW_LAND = 1,
 };
-
 /* floor_blocker_steps: object.floor_blocker.part */
 enum
 {
@@ -3071,14 +2911,12 @@ enum
 	FLOOR_BLOCKER_LAST_PART = 2,
 	FLOOR_BLOCKER_PART_WAIT = 3,
 };
-
 /* goon_hat_burst_steps: object.action_step */
 enum
 {
 	GOON_HAT_BURST = 0,
 	GOON_HAT_BURST_END = 1,
 };
-
 /* police_car_hit_steps: object.action_step */
 enum
 {
@@ -3086,14 +2924,12 @@ enum
 	POLICE_CAR_DRIVE_OFF = 1,
 	POLICE_CAR_HIT_WAIT = 2,
 };
-
 /* solid_scenery_update: object.state */
 enum
 {
 	SOLID_SCENERY_START = 0,
 	SOLID_SCENERY_IDLE = 1,
 };
-
 /* police_car_door_update: object.state */
 enum
 {
@@ -3103,7 +2939,6 @@ enum
 	POLICE_CAR_DOOR_VANISH = 3,
 	POLICE_CAR_DOOR_IDLE = 4,
 };
-
 /* carried_obstacle_update: object.state */
 enum
 {
@@ -3117,7 +2952,6 @@ enum
 	CARRIED_OBSTACLE_BREAK_STEPS = 7,
 	CARRIED_OBSTACLE_DROP_STEPS = 8,
 };
-
 /* charging_scenery_update: object.state */
 enum
 {
@@ -3126,7 +2960,6 @@ enum
 	CHARGING_SCENERY_WAIT_TARGET = 2,
 	CHARGING_SCENERY_CHARGE = 3,
 };
-
 /* charging_scenery_update: object.charging_scenery.part */
 enum
 {
@@ -3135,7 +2968,6 @@ enum
 	CHARGING_SCENERY_LAST_PART = 2,
 	CHARGING_SCENERY_PART_WAIT = 3,
 };
-
 /* scenery_debris_update: object.state */
 enum
 {
@@ -3144,7 +2976,6 @@ enum
 	SCENERY_DEBRIS_LAND = 2,
 	SCENERY_DEBRIS_IDLE = 3,
 };
-
 /* obstacle_update: object.state */
 enum
 {
@@ -3158,7 +2989,6 @@ enum
 	OBSTACLE_REBOUND_RISE = 7,
 	OBSTACLE_REBOUND_FALL = 8,
 };
-
 /* throwable_update: object.state */
 enum
 {
@@ -3171,7 +3001,6 @@ enum
 	THROWABLE_REBOUND = 6,
 	THROWABLE_FALL = 7,
 };
-
 /* platform_scenery_update: object.state */
 enum
 {
@@ -3184,7 +3013,6 @@ enum
 	PLATFORM_SCENERY_CRASH_WAIT = 6,
 	PLATFORM_SCENERY_VANISH = 7,
 };
-
 /* platform_scenery_update: object.platform_scenery.part */
 enum
 {
@@ -3195,14 +3023,12 @@ enum
 	PLATFORM_SCENERY_PART_WAIT = 4,
 	PLATFORM_SCENERY_FIRST_PART = 255,
 };
-
 /* shaken_bit_update: object.state */
 enum
 {
 	SHAKEN_BIT_START = 0,
 	SHAKEN_BIT_FALL = 1,
 };
-
 /* shaking_scenery_update: object.state */
 enum
 {
@@ -3210,7 +3036,6 @@ enum
 	SHAKING_SCENERY_IDLE = 1,
 	SHAKING_SCENERY_HIT_FROM_ABOVE_STEPS = 253,
 };
-
 /* heavy_obstacle_update: object.state */
 enum
 {
@@ -3219,7 +3044,6 @@ enum
 	HEAVY_OBSTACLE_HIT_STEPS = 2,
 	HEAVY_OBSTACLE_HIT_STEPS_2 = 3,
 };
-
 /* woman_in_apron_update: object.state */
 enum
 {
@@ -3228,11 +3052,10 @@ enum
 	WOMAN_IN_APRON_WANDER = 2,
 	WOMAN_IN_APRON_RUN_TO_DEVICE = 3,
 	WOMAN_IN_APRON_REACH_DEVICE = 4,
-	WOMAN_IN_APRON_BEHIND_DEVICE = 5,
+	WOMAN_IN_APRON_IN_FRONT_OF_DEVICE = 5,
 	WOMAN_IN_APRON_COME_BACK = 6,
 	WOMAN_IN_APRON_BACK = 7,
 };
-
 /* rabbit_update: object.state */
 enum
 {
@@ -3240,7 +3063,6 @@ enum
 	RABBIT_STAND = 1,
 	RABBIT_WAIT = 253,
 };
-
 /* woman_in_apron_device_update: object.state */
 enum
 {
@@ -3253,7 +3075,6 @@ enum
 	WOMAN_IN_APRON_DEVICE_RESET_END = 6,
 	WOMAN_IN_APRON_DEVICE_REST = 7,
 };
-
 /* timed_throwable_update: object.state */
 enum
 {
@@ -3263,7 +3084,6 @@ enum
 	TIMED_THROWABLE_FALL = 7,
 	TIMED_THROWABLE_SMASH_END = 8,
 };
-
 /* cemetery_obstacle_update: object.state */
 enum
 {
@@ -3272,7 +3092,6 @@ enum
 	CEMETERY_OBSTACLE_WAIT_BOSS = 2,
 	CEMETERY_OBSTACLE_IDLE = 3,
 };
-
 /* bird_item_update: object.state */
 enum
 {
@@ -3281,7 +3100,6 @@ enum
 	BIRD_ITEM_FLUTTER = 2,
 	BIRD_ITEM_LAND = 3,
 };
-
 /* rising_scenery_update: object.state */
 enum
 {
@@ -3289,14 +3107,12 @@ enum
 	RISING_SCENERY_WAIT_CAMERA = 1,
 	RISING_SCENERY_RISE = 2,
 };
-
 /* tossed_obstacle_update: object.state */
 enum
 {
 	TOSSED_OBSTACLE_HELD = 1,
 	TOSSED_OBSTACLE_TOSS = 2,
 };
-
 /* moes_street_scenery_dropper_update: object.state */
 enum
 {
@@ -3306,7 +3122,6 @@ enum
 	MOES_STREET_SCENERY_DROPPER_LAND = 3,
 	MOES_STREET_SCENERY_DROPPER_IDLE = 4,
 };
-
 /* moes_street_scenery_riser_update: object.state */
 enum
 {
@@ -3317,7 +3132,6 @@ enum
 	MOES_STREET_SCENERY_RISER_STOP = 4,
 	MOES_STREET_SCENERY_RISER_IDLE = 5,
 };
-
 /* running_animal_update: object.state */
 enum
 {
@@ -3332,7 +3146,6 @@ enum
 	RUNNING_ANIMAL_HIT_STEPS = 254,
 	RUNNING_ANIMAL_HIT_STEPS_2 = 255,
 };
-
 /* gorge_rock_update: object.state */
 enum
 {
@@ -3340,7 +3153,6 @@ enum
 	GORGE_ROCK_WAIT_HIT = 1,
 	GORGE_ROCK_BREAK_END = 2,
 };
-
 /* boulder_update: object.state */
 enum
 {
@@ -3348,9 +3160,8 @@ enum
 	BOULDER_WAIT = 1,
 	BOULDER_FALL = 2,
 	BOULDER_BOUNCE = 3,
-	BOULDER_FALL_IN_FRONT = 4,
+	BOULDER_FALL_AWAY = 4,
 };
-
 /* bouncing_throwable_update: object.state */
 enum
 {
@@ -3361,7 +3172,6 @@ enum
 	BOUNCING_THROWABLE_THROW = 4,
 	BOUNCING_THROWABLE_FLY = 5,
 };
-
 /* shaken_object_update: object.state */
 enum
 {
@@ -3370,7 +3180,6 @@ enum
 	SHAKEN_OBJECT_FALL = 2,
 	SHAKEN_OBJECT_LAND = 3,
 };
-
 /* dreamland_obstacle_update: object.state */
 enum
 {
@@ -3379,7 +3188,6 @@ enum
 	DREAMLAND_OBSTACLE_IDLE = 2,
 	DREAMLAND_OBSTACLE_PICK_UP = 3,
 };
-
 /* cemetery_obstacle_broken_steps: object.action_step */
 enum
 {
@@ -3387,38 +3195,31 @@ enum
 	CEMETERY_OBSTACLE_VANISH = 1,
 	CEMETERY_OBSTACLE_FOOD_FALL = 2,
 };
-
 /* heavy_obstacle_hit_steps: object.action */
 enum
 {
 	OBSTACLE_SMASH = 0,
 	OBSTACLE_SMASH_END = 1,
 };
-
 /* carried_obstacle_break_steps: object.action */
 enum
 {
 	CARRIED_OBSTACLE_BREAK = 0,
 	CARRIED_OBSTACLE_BREAK_END = 1,
 };
-
 /* carried_obstacle_drop_steps: object.action */
 enum
 {
 	OBSTACLE_FALL_AND_BREAK = 0,
 	CARRIED_OBSTACLE_DROP_OBSTACLE_BREAK = 1,
 	CARRIED_OBSTACLE_DROP_OBSTACLE_BREAK_END = 2,
-	THROWABLE_STOP_STEPS = 3,
-	THROWABLE_STOP_STEPS_2 = 4,
 };
-
 /* throwable_stop_steps: object.action */
 enum
 {
 	THROWABLE_STOP = 0,
 	THROWABLE_STOP_END = 1,
 };
-
 /* platform_scenery_react_steps: object.action */
 enum
 {
@@ -3426,21 +3227,18 @@ enum
 	PLATFORM_SCENERY_SETTLE = 1,
 	PLATFORM_SCENERY_PRESS = 2,
 };
-
 /* obstacle_smashed_steps: object.action_step */
 enum
 {
 	OBSTACLE_SMASHED = 0,
 	OBSTACLE_SMASHED_END = 1,
 };
-
 /* obstacle_knocked_steps: object.action */
 enum
 {
 	OBSTACLE_KNOCKED = 0,
 	OBSTACLE_KNOCKED_FALL = 1,
 };
-
 /* shaking_scenery_shake_steps: object.action_step */
 enum
 {
@@ -3450,20 +3248,17 @@ enum
 	SHAKING_SCENERY_SHAKE_FOURTH = 3,
 	SHAKING_SCENERY_SHAKE_END = 4,
 };
-
 /* shaking_scenery_hit_from_above_steps: object.action */
 enum
 {
 	SHAKING_SCENERY_DROP_BIT = 0,
 	SHAKING_SCENERY_RECOVER = 1,
 };
-
 /* shaking_scenery_hit_steps: object.action */
 enum
 {
 	SHAKING_SCENERY_DROP_FOOD = 0,
 };
-
 /* running_animal_hit_steps: object.action_step */
 enum
 {
@@ -3472,7 +3267,6 @@ enum
 	RUNNING_ANIMAL_KNOCKED_BACK = 2,
 	RUNNING_ANIMAL_GONE = 3,
 };
-
 /* dreamland_obstacle_drop_steps: object.action_step */
 enum
 {
@@ -3480,42 +3274,37 @@ enum
 	DREAMLAND_OBSTACLE_LAND = 1,
 	DREAMLAND_OBSTACLE_SETTLE = 2,
 };
-
 /* rabbit_hit_steps: object.action_step */
 enum
 {
 	RABBIT_HIT = 0,
 	RABBIT_HIT_END = 1,
 };
-
 /* looping_scenery_update: object.state */
 enum
 {
 	LOOPING_SCENERY_START = 0,
 	LOOPING_SCENERY_WRAP = 1,
 };
-
 /* food_update: object.state */
 enum
 {
 	FOOD_START = 0,
 	FOOD_LIE = 1,
 	FOOD_EATEN = 2,
-	FOOD_EATEN_SHRINK = 3,
+	FOOD_EATEN_GROW = 3,
 	FOOD_EATEN_VANISH = 4,
 };
-
 /* food_jump_out_update: object.state */
 enum
 {
 	FOOD_JUMP_OUT_START = 0,
 	FOOD_JUMP_OUT_BOUNCE = 1,
-	FOOD_JUMP_OUT_EATEN_SHRINK = 3,
+	FOOD_JUMP_OUT_EATEN_GROW = 3,
 	FOOD_JUMP_OUT_EATEN_VANISH = 4,
 	FOOD_JUMP_OUT_EXPIRE = 5,
 	FOOD_JUMP_OUT_VANISH = 6,
 };
-
 /* fireman_goon_update: object.state */
 enum
 {
@@ -3523,7 +3312,6 @@ enum
 	FIREMAN_GOON_ENTRANCE_STEPS = 1,
 	ENEMY_HURT = 4,
 };
-
 /* fireman_goon_throw_update: object.action_step */
 enum
 {
@@ -3531,7 +3319,6 @@ enum
 	FIREMAN_GOON_THROW = 1,
 	FIREMAN_GOON_THROW_END = 2,
 };
-
 /* fireman_goon_missile_update: object.state */
 enum
 {
@@ -3540,14 +3327,12 @@ enum
 	FIREMAN_GOON_MISSILE_SPENT = 2,
 	FIREMAN_GOON_MISSILE_END = 3,
 };
-
 /* one_eared_rabbit_update: object.state */
 enum
 {
 	ONE_EARED_RABBIT_START = 0,
 	ONE_EARED_RABBIT_ENTRANCE_STEPS = 1,
 };
-
 /* bystander_update: object.state */
 enum
 {
@@ -3556,7 +3341,6 @@ enum
 	BYSTANDER_FLEE = 2,
 	BYSTANDER_GONE = 3,
 };
-
 /* one_eared_rabbit_strike_update: object.action_step */
 enum
 {
@@ -3565,21 +3349,18 @@ enum
 	ONE_EARED_RABBIT_STRIKE_RECOVER = 2,
 	ONE_EARED_RABBIT_STRIKE_END = 3,
 };
-
 /* clown_on_ball_update: object.state */
 enum
 {
 	CLOWN_ON_BALL_START = 0,
 	CLOWN_ON_BALL_POSE = 1,
 };
-
 /* clown_on_ball_strike_update: object.action_step */
 enum
 {
 	CLOWN_ON_BALL_STRIKE_SWING = 0,
 	CLOWN_ON_BALL_STRIKE = 1,
 };
-
 /* clown_ball_update: object.state */
 enum
 {
@@ -3588,7 +3369,6 @@ enum
 	CLOWN_BALL_FALL_2 = 2,
 	CLOWN_BALL_VANISH = 3,
 };
-
 /* unused_homer_object_update: object.state */
 enum
 {
@@ -3599,21 +3379,18 @@ enum
 	UNUSED_HOMER_OBJECT_REST = 4,
 	UNUSED_HOMER_OBJECT_HOLD = 5,
 };
-
 /* clown_on_ball_jump_update: object.action_step */
 enum
 {
 	CLOWN_ON_BALL_JUMP = 0,
 	CLOWN_ON_BALL_JUMP_FALL = 1,
 };
-
 /* random_pose_figure_update: object.state */
 enum
 {
 	RANDOM_POSE_FIGURE_START = 0,
 	RANDOM_POSE_FIGURE_POSE = 1,
 };
-
 /* teacup_goon_update: object.state */
 enum
 {
@@ -3629,7 +3406,6 @@ enum
 	TEACUP_GOON_HOP_LAND = 9,
 	TEACUP_GOON_HOP_WAIT = 10,
 };
-
 /* teacup_goon_ride_update: object.state */
 enum
 {
@@ -3640,7 +3416,6 @@ enum
 	TEACUP_GOON_RIDE_WAIT_ENEMIES = 4,
 	TEACUP_GOON_RIDE_END = 5,
 };
-
 /* teacup_goon_ride_arm_update: object.state */
 enum
 {
@@ -3650,7 +3425,6 @@ enum
 	TEACUP_GOON_RIDE_ARM_TURN_FOR_TIME = 3,
 	TEACUP_GOON_RIDE_ARM_TURN_UNTIL_EMPTY = 4,
 };
-
 /* clown_on_ball_charge_update: object.action_step */
 enum
 {
@@ -3659,14 +3433,12 @@ enum
 	CLOWN_ON_BALL_CHARGE_TURN = 2,
 	CLOWN_ON_BALL_CHARGE_END = 3,
 };
-
 /* clown_on_ball_pause_update: object.action_step */
 enum
 {
 	CLOWN_ON_BALL_PAUSE = 0,
 	CLOWN_ON_BALL_PAUSE_END = 1,
 };
-
 /* teacup_goon_piece_update: object.state */
 enum
 {
@@ -3674,7 +3446,6 @@ enum
 	TEACUP_GOON_PIECE_FALL = 1,
 	TEACUP_GOON_PIECE_BLINK = 2,
 };
-
 /* bluebird_update: object.state */
 enum
 {
@@ -3690,7 +3461,6 @@ enum
 	BLUEBIRD_LAUNCH_FLY = 9,
 	BLUEBIRD_SIT_ON_SCENERY = 10,
 };
-
 /* buzzing_chaser_update: object.state */
 enum
 {
@@ -3701,16 +3471,14 @@ enum
 	BUZZING_CHASER_FLY_OFF = 4,
 	BUZZING_CHASER_IDLE = 5,
 };
-
 /* dropped_food_update: object.state */
 enum
 {
 	DROPPED_FOOD_START = 0,
 	DROPPED_FOOD_EATEN = 1,
-	DROPPED_FOOD_EATEN_SHRINK = 2,
+	DROPPED_FOOD_EATEN_GROW = 2,
 	DROPPED_FOOD_EATEN_VANISH = 3,
 };
-
 /* girl_with_food_update: object.state */
 enum
 {
@@ -3722,7 +3490,6 @@ enum
 	GIRL_WITH_FOOD_TURN = 5,
 	GIRL_WITH_FOOD_WAIT = 6,
 };
-
 /* caged_gorilla_update: object.state */
 enum
 {
@@ -3733,7 +3500,6 @@ enum
 	CAGED_GORILLA_RECOVER = 4,
 	CAGED_GORILLA_RECOVER_END = 5,
 };
-
 /* krustyland_bear_update: object.state */
 enum
 {
@@ -3744,7 +3510,6 @@ enum
 	KRUSTYLAND_BEAR_RIDE = 4,
 	KRUSTYLAND_BEAR_IDLE = 5,
 };
-
 /* item_update: object.state */
 enum
 {
@@ -3753,7 +3518,6 @@ enum
 	ITEM_LIE_2 = 2,
 	ITEM_TAKEN = 3,
 };
-
 /* sideshow_bob_update: object.state */
 enum
 {
@@ -3765,7 +3529,6 @@ enum
 	SIDESHOW_BOB_PAUSE = 5,
 	SIDESHOW_BOB_PAUSE_END = 6,
 };
-
 /* item_carrier_update: object.state */
 enum
 {
@@ -3777,37 +3540,32 @@ enum
 	ITEM_CARRIER_PAUSE = 5,
 	ITEM_CARRIER_PAUSE_END = 6,
 };
-
 /* carried_item_update: object.state */
 enum
 {
 	CARRIED_ITEM_START = 0,
 	CARRIED_ITEM_POP = 1,
-	CARRIED_ITEM_FOOD_EATEN_SHRINK = 2,
+	CARRIED_ITEM_FOOD_EATEN_GROW = 2,
 	CARRIED_ITEM_FOOD_EATEN_VANISH = 3,
 };
-
 /* clown_on_ball_hop_update: object.action_step */
 enum
 {
 	CLOWN_ON_BALL_HOP_AWAY = 0,
 	CLOWN_ON_BALL_HOP = 1,
 };
-
-/* one_eared_rabbit_step_back_update: object.action_step */
+/* one_eared_rabbit_step_forward_update: object.action_step */
 enum
 {
-	ONE_EARED_RABBIT_STEP_BACK = 0,
-	ONE_EARED_RABBIT_STEP_BACK_END = 1,
+	ONE_EARED_RABBIT_STEP_FORWARD = 0,
+	ONE_EARED_RABBIT_STEP_FORWARD_END = 1,
 };
-
 /* looping_scenery_leaving_update: object.state */
 enum
 {
 	LOOPING_SCENERY_WRAP_UNTIL_CAMERA = 1,
 	LOOPING_SCENERY_LEAVE = 2,
 };
-
 /* unused_walking_donut_update: object.state */
 enum
 {
@@ -3816,7 +3574,6 @@ enum
 	UNUSED_WALKING_DONUT_LAND = 2,
 	UNUSED_WALKING_DONUT_SPEED_UP = 3,
 };
-
 /* kent_brockman_update: object.state */
 enum
 {
@@ -3826,7 +3583,6 @@ enum
 	KENT_BROCKMAN_REST = 3,
 	KENT_BROCKMAN_BROKEN = 4,
 };
-
 /* unused_obstacle_update: what it is asked for */
 enum
 {
@@ -3835,14 +3591,12 @@ enum
 	UNUSED_OBSTACLE_BREAK_STEPS = 254,
 	UNUSED_OBSTACLE_BREAK_STEPS_2 = 255,
 };
-
 /* unused_obstacle_break_steps: object.action_step */
 enum
 {
 	UNUSED_OBSTACLE_BREAK = 0,
 	UNUSED_OBSTACLE_BREAK_END = 1,
 };
-
 /* fireman_goon_entrance_steps: object.action_step */
 enum
 {
@@ -3851,7 +3605,6 @@ enum
 	FIREMAN_GOON_FIND_FLOOR = 2,
 	FIREMAN_GOON_LAND = 3,
 };
-
 /* teacup_goon_hit_steps: object.action_step */
 enum
 {
@@ -3859,7 +3612,6 @@ enum
 	TEACUP_GOON_KNOCKED_FALL = 1,
 	TEACUP_GOON_KNOCKED_WAIT = 2,
 };
-
 /* teacup_goon_fight_steps: object.action_step */
 enum
 {
@@ -3868,7 +3620,6 @@ enum
 	TEACUP_GOON_CHARGE = 2,
 	TEACUP_GOON_CHARGE_HIT = 3,
 };
-
 /* one_eared_rabbit_entrance_steps: object.action_step */
 enum
 {
@@ -3878,14 +3629,12 @@ enum
 	ONE_EARED_RABBIT_ENTRANCE_WALK = 3,
 	ONE_EARED_RABBIT_ENTRANCE_REACH_FLOOR = 4,
 };
-
 /* clown_ball_burst_steps: object.action */
 enum
 {
 	CLOWN_BALL_BURST = 0,
 	CLOWN_BALL_BURST_END = 1,
 };
-
 /* barney_bystander_update: object.state */
 enum
 {
@@ -3893,7 +3642,6 @@ enum
 	BARNEY_BYSTANDER_POSE = 1,
 	BARNEY_BYSTANDER_LEAVE = 253,
 };
-
 /* woman_in_green_carrier_update: object.state */
 enum
 {
@@ -3904,14 +3652,12 @@ enum
 	WOMAN_IN_GREEN_CARRIER_STRAIGHTEN = 4,
 	WOMAN_IN_GREEN_CARRIER_DONE = 5,
 };
-
 /* zombie_update: object.state */
 enum
 {
 	ZOMBIE_SETUP = 0,
 	ZOMBIE_COME_OUT = 1,
 };
-
 /* ghost_on_rope_update: object.state */
 enum
 {
@@ -3922,7 +3668,6 @@ enum
 	GHOST_ON_ROPE_HANG = 4,
 	GHOST_ON_ROPE_CLIMB = 5,
 };
-
 /* rising_zombie_update: object.state */
 enum
 {
@@ -3942,7 +3687,6 @@ enum
 	RISING_ZOMBIE_STAND_AGAIN = 13,
 	RISING_ZOMBIE_WALK_OFF = 14,
 };
-
 /* zombie_swipe_action: object.action_step */
 enum
 {
@@ -3951,10 +3695,7 @@ enum
 	ZOMBIE_SWIPE_RECOVER = 2,
 	ZOMBIE_SWIPE_STEP_BACK = 3,
 	ZOMBIE_SWIPE_END = 4,
-	GHOST_ON_ROPE_FALL = 5,
-	GHOST_ON_ROPE_HURT = 6,
 };
-
 /* walking_woman_in_apron_update: object.state */
 enum
 {
@@ -3966,7 +3707,6 @@ enum
 	WALKING_WOMAN_IN_APRON_RUN_OFF = 5,
 	WALKING_WOMAN_IN_APRON_RUNNING = 6,
 };
-
 /* belly_dancer_watcher_update: object.state */
 enum
 {
@@ -3975,7 +3715,6 @@ enum
 	BELLY_DANCER_WATCHER_WAIT_SIGNAL = 2,
 	BELLY_DANCER_WATCHER_WAIT_HIT = 3,
 };
-
 /* moe_update: object.state */
 enum
 {
@@ -3990,7 +3729,6 @@ enum
 	MOE_LEAVE = 8,
 	MOE_REMOVE_AT_EDGE = 9,
 };
-
 /* wandering_zombie_update: object.state */
 enum
 {
@@ -4000,7 +3738,6 @@ enum
 	WANDERING_ZOMBIE_WALK = 3,
 	WANDERING_ZOMBIE_REMOVE_WHEN_GONE = 4,
 };
-
 /* zombie_burrow_action: object.action_step */
 enum
 {
@@ -4009,7 +3746,6 @@ enum
 	ZOMBIE_BURROW_SURFACE = 2,
 	ZOMBIE_BURROW_END = 3,
 };
-
 /* belly_dancer_thrower_update: object.state */
 enum
 {
@@ -4021,7 +3757,6 @@ enum
 	BELLY_DANCER_THROWER_REPEAT = 5,
 	BELLY_DANCER_THROWER_HURT = 255,
 };
-
 /* spark_shot_update: object.state */
 enum
 {
@@ -4030,7 +3765,6 @@ enum
 	SPARK_SHOT_BURST = 254,
 	SPARK_SHOT_BURST_2 = 255,
 };
-
 /* zombie_leap_action: object.action_step */
 enum
 {
@@ -4041,14 +3775,12 @@ enum
 	ZOMBIE_LEAP_TURN = 4,
 	ZOMBIE_LEAP_END = 5,
 };
-
 /* lumberjack_update: object.state */
 enum
 {
 	LUMBERJACK_SETUP = 0,
 	LUMBERJACK_JUMP_IN = 1,
 };
-
 /* lumberjack_axe_action: object.action_step */
 enum
 {
@@ -4060,14 +3792,12 @@ enum
 	LUMBERJACK_AXE_PAUSE = 5,
 	LUMBERJACK_AXE_WAIT = 6,
 };
-
 /* gorilla_update: object.state */
 enum
 {
 	GORILLA_SETUP = 0,
 	GORILLA_COME_IN = 1,
 };
-
 /* gorilla_punch_action: object.action_step */
 enum
 {
@@ -4075,14 +3805,12 @@ enum
 	GORILLA_PUNCH_HIT = 1,
 	GORILLA_PUNCH_END = 2,
 };
-
 /* grabbing_zombie_update: object.state */
 enum
 {
 	GRABBING_ZOMBIE_SETUP = 0,
 	GRABBING_ZOMBIE_COME_OUT = 1,
 };
-
 /* zombie_grab_action: object.action_step */
 enum
 {
@@ -4091,7 +3819,6 @@ enum
 	ZOMBIE_GRAB_HOLD = 2,
 	ZOMBIE_GRAB_HOLD_LOOP = 3,
 };
-
 /* gorilla_leap_action: object.action_step */
 enum
 {
@@ -4099,14 +3826,12 @@ enum
 	GORILLA_LEAP_RISE = 1,
 	GORILLA_LEAP_FALL = 2,
 };
-
 /* gorilla_back_off_action: object.action_step */
 enum
 {
 	GORILLA_BACK_OFF_START = 0,
 	GORILLA_BACK_OFF_END = 1,
 };
-
 /* knight_update: object.state */
 enum
 {
@@ -4114,7 +3839,6 @@ enum
 	KNIGHT_COME_IN = 1,
 	KNIGHT_LOSE_FIRST_FORM = 255,
 };
-
 /* knight_strike_action: object.action_step */
 enum
 {
@@ -4122,7 +3846,6 @@ enum
 	KNIGHT_STRIKE_HIT = 1,
 	KNIGHT_STRIKE_END = 2,
 };
-
 /* cloud_devil_update: object.state */
 enum
 {
@@ -4133,21 +3856,18 @@ enum
 	CLOUD_DEVIL_DROP_BOLT = 4,
 	CLOUD_DEVIL_RESUME = 5,
 };
-
 /* lightning_bolt_update: object.state */
 enum
 {
 	LIGHTNING_BOLT_SETUP = 0,
 	LIGHTNING_BOLT_END = 1,
 };
-
 /* wandering_zombie_hit: object.action */
 enum
 {
 	WANDERING_ZOMBIE_START_SINKING = 0,
 	WANDERING_ZOMBIE_REMOVE_WHEN_SUNK = 1,
 };
-
 /* zombie_come_out: object.action */
 enum
 {
@@ -4157,14 +3877,12 @@ enum
 	ZOMBIE_REMOVE_WHEN_SUNK = 3,
 	ZOMBIE_WALK_IN = 4,
 };
-
 /* ghost_on_rope_hurt: object.action_step */
 enum
 {
 	GHOST_ON_ROPE_HURT_START = 0,
 	GHOST_ON_ROPE_HURT_FLASH = 1,
 };
-
 /* grabbing_zombie_come_out: object.action_step */
 enum
 {
@@ -4172,7 +3890,6 @@ enum
 	GRABBING_ZOMBIE_RISE = 1,
 	GRABBING_ZOMBIE_JOIN_FIGHT = 2,
 };
-
 /* lumberjack_jump_in: object.action_step */
 enum
 {
@@ -4180,7 +3897,6 @@ enum
 	LUMBERJACK_JUMP_DOWN = 1,
 	LUMBERJACK_LAND = 2,
 };
-
 /* gorilla_come_in: object.action_step */
 enum
 {
@@ -4197,14 +3913,12 @@ enum
 	GORILLA_TURN_TO_FRONT_2 = 10,
 	GORILLA_REACH_FLOOR_3 = 11,
 };
-
 /* knight_lose_first_form: object.action_step */
 enum
 {
 	KNIGHT_FALL = 0,
 	KNIGHT_GET_UP = 1,
 };
-
 /* knight_come_in: object.action_step */
 enum
 {
@@ -4222,7 +3936,6 @@ enum
 	KNIGHT_LEAP_RISE = 11,
 	KNIGHT_LEAP_LAND = 12,
 };
-
 /* cloud_devil_come_in: object.action_step */
 enum
 {
@@ -4230,14 +3943,12 @@ enum
 	CLOUD_DEVIL_START_FLYING = 1,
 	CLOUD_DEVIL_WAIT_TO_FLY = 2,
 };
-
 /* cloud_devil_hurt: object.action_step */
 enum
 {
 	CLOUD_DEVIL_HURT_START = 0,
 	CLOUD_DEVIL_HURT_SHAKE = 1,
 };
-
 /* cloud_devil_die: object.action_step */
 enum
 {
@@ -4245,28 +3956,24 @@ enum
 	CLOUD_DEVIL_DIE_FALL = 1,
 	CLOUD_DEVIL_DIE_END = 2,
 };
-
 /* spark_shot_burst: object.action_step */
 enum
 {
 	SPARK_SHOT_BURST_START = 0,
 	SPARK_SHOT_REMOVE = 1,
 };
-
 /* belly_dancer_thrower_hurt: object.action_step */
 enum
 {
 	BELLY_DANCER_THROWER_RUN_OFF = 0,
 	BELLY_DANCER_THROWER_RUNNING = 1,
 };
-
 /* unused_belly_dancer_thrower_run_step: object.action_step */
 enum
 {
 	BELLY_DANCER_THROWER_STAGGER = 0,
 	BELLY_DANCER_THROWER_RECOVER = 1,
 };
-
 /* barney_bystander_leave: object.action */
 enum
 {
@@ -4274,27 +3981,23 @@ enum
 	BARNEY_BYSTANDER_WALK_OFF = 1,
 	BARNEY_BYSTANDER_WALKING = 2,
 };
-
 /* barney_bystander_hurt: object.action */
 enum
 {
 	BARNEY_BYSTANDER_REEL = 0,
 };
-
 /* woman_in_green_carrier_hurt: object.action */
 enum
 {
 	WOMAN_IN_GREEN_CARRIER_RUN_OFF = 0,
 	WOMAN_IN_GREEN_CARRIER_RUNNING = 1,
 };
-
 /* robot_update: object.state */
 enum
 {
 	ROBOT_SETUP = 0,
 	ROBOT_HIT_REACTION = 4,
 };
-
 /* robot_near_shock_action: object.action_step */
 enum
 {
@@ -4302,14 +4005,12 @@ enum
 	ROBOT_NEAR_SHOCK_SPARKS = 1,
 	ROBOT_ATTACK_END = 2,
 };
-
 /* robot_far_shock_action: object.action_step */
 enum
 {
 	ROBOT_FAR_SHOCK_START = 0,
 	ROBOT_FAR_SHOCK_SPARKS = 1,
 };
-
 /* robot_punch_action: object.action_step */
 enum
 {
@@ -4320,7 +4021,6 @@ enum
 	ROBOT_PUNCH_RECOVER_AGAIN = 4,
 	ROBOT_PUNCH_ATTACK_END_WITH_ANIMATION = 5,
 };
-
 /* robot_combo_action: object.action_step */
 enum
 {
@@ -4339,7 +4039,6 @@ enum
 	ROBOT_COMBO_FAR_SHOCK_SPARKS_2 = 12,
 	ROBOT_COMBO_ATTACK_END_WITH_ANIMATION = 13,
 };
-
 /* robot_launch_part_action: object.action_step */
 enum
 {
@@ -4348,7 +4047,6 @@ enum
 	ROBOT_LAUNCH_PART_WAIT = 2,
 	ROBOT_LAUNCH_PART_ATTACK_END_WITH_ANIMATION = 3,
 };
-
 /* ninja_update: object.state */
 enum
 {
@@ -4356,7 +4054,6 @@ enum
 	NINJA_COME_IN = 1,
 	NINJA_LEAVE = 6,
 };
-
 /* ninja_crouch_strike_action: object.action_step */
 enum
 {
@@ -4366,7 +4063,6 @@ enum
 	NINJA_CROUCH_STRIKE_ATTACK_RECOVER = 3,
 	NINJA_CROUCH_STRIKE_ATTACK_END = 4,
 };
-
 /* robot_part_update: object.state */
 enum
 {
@@ -4374,7 +4070,6 @@ enum
 	ROBOT_PART_LAUNCH = 1,
 	ROBOT_PART_FLY_AWAY = 2,
 };
-
 /* ninja_slash_action: object.action_step */
 enum
 {
@@ -4383,7 +4078,6 @@ enum
 	NINJA_ATTACK_RECOVER = 2,
 	NINJA_ATTACK_END = 3,
 };
-
 /* ninja_throw_action: object.action_step */
 enum
 {
@@ -4391,14 +4085,12 @@ enum
 	NINJA_THROW_RELEASE = 1,
 	NINJA_THROW_ATTACK_END = 2,
 };
-
 /* ninja_star_update: object.state */
 enum
 {
 	NINJA_STAR_SETUP = 0,
 	NINJA_STAR_FLY = 1,
 };
-
 /* robot_piece_update: object.state */
 enum
 {
@@ -4408,7 +4100,6 @@ enum
 	ROBOT_PIECE_BOUNCE = 3,
 	ROBOT_PIECE_BURST = 4,
 };
-
 /* ninja_jump_attack_action: object.action_step */
 enum
 {
@@ -4418,7 +4109,6 @@ enum
 	NINJA_JUMP_ATTACK_DIVE = 3,
 	NINJA_JUMP_ATTACK_FALL = 4,
 };
-
 /* ninja_rush_action: object.action_step */
 enum
 {
@@ -4427,20 +4117,17 @@ enum
 	NINJA_RUSH_LEAP = 2,
 	NINJA_RUSH_END = 3,
 };
-
 /* ninja_hop_strike_action: object.action_step */
 enum
 {
 	NINJA_HOP_STRIKE_START = 0,
 	NINJA_HOP_STRIKE_HIT = 1,
 };
-
 /* ninja_fighter_update: object.state */
 enum
 {
 	NINJA_FIGHTER_SETUP = 0,
 };
-
 /* goon_lift_update: object.state */
 enum
 {
@@ -4453,7 +4140,6 @@ enum
 	GOON_LIFT_RISE = 6,
 	GOON_LIFT_REMOVE = 7,
 };
-
 /* goon_lift_part_update: object.state */
 enum
 {
@@ -4462,7 +4148,6 @@ enum
 	GOON_LIFT_PART_CHANGE = 2,
 	GOON_LIFT_PART_IDLE = 3,
 };
-
 /* ninja_vanish_action: object.action_step */
 enum
 {
@@ -4473,7 +4158,6 @@ enum
 	NINJA_VANISH_SOLID = 4,
 	NINJA_VANISH_END = 5,
 };
-
 /* bouncing_prop_update: object.state */
 enum
 {
@@ -4487,14 +4171,12 @@ enum
 	BOUNCING_PROP_LEAVE = 254,
 	BOUNCING_PROP_FALL_IN = 255,
 };
-
 /* robot_spark_update: object.state */
 enum
 {
 	ROBOT_SPARK_SETUP = 0,
 	ROBOT_SPARK_FADE = 1,
 };
-
 /* robot_scrap_update: object.state */
 enum
 {
@@ -4507,20 +4189,17 @@ enum
 	ROBOT_SCRAP_DROP = 6,
 	ROBOT_SCRAP_DROP_LAND = 7,
 };
-
 /* ninja_thrower_update: object.state */
 enum
 {
 	NINJA_THROWER_SETUP = 0,
 };
-
 /* donut_update: object.state */
 enum
 {
 	DONUT_SETUP = 0,
 	DONUT_COME_IN = 1,
 };
-
 /* flying_saxophone_update: object.state */
 enum
 {
@@ -4530,14 +4209,12 @@ enum
 	FLYING_SAXOPHONE_VOLLEY = 3,
 	FLYING_SAXOPHONE_SINGLE_THROW = 4,
 };
-
 /* robot_advance_shock_action: object.action_step */
 enum
 {
 	ROBOT_ADVANCE_SHOCK_START = 0,
 	ROBOT_ADVANCE_SHOCK_SPARKS = 1,
 };
-
 /* donut_roll_action: object.action_step */
 enum
 {
@@ -4545,7 +4222,6 @@ enum
 	DONUT_ROLL_GO = 1,
 	DONUT_ROLL_END = 2,
 };
-
 /* donut_throw_action: object.action_step */
 enum
 {
@@ -4553,14 +4229,12 @@ enum
 	DONUT_THROW_RELEASE = 1,
 	DONUT_THROW_END = 2,
 };
-
 /* donut_shot_update: object.state */
 enum
 {
 	DONUT_SHOT_SETUP = 0,
 	DONUT_SHOT_FLY = 1,
 };
-
 /* flying_saxophone_shot_update: object.state */
 enum
 {
@@ -4569,7 +4243,6 @@ enum
 	FLYING_SAXOPHONE_SHOT_BURST = 2,
 	FLYING_SAXOPHONE_SHOT_REMOVE = 3,
 };
-
 /* bouncing_prop_leave: object.action_step */
 enum
 {
@@ -4578,21 +4251,18 @@ enum
 	BOUNCING_PROP_SHRINK_AWAY = 2,
 	BOUNCING_PROP_RISE_OUT = 3,
 };
-
 /* bouncing_prop_bounce: object.action_step */
 enum
 {
 	BOUNCING_PROP_BOUNCE_OFF_EDGE = 0,
 	BOUNCING_PROP_LAND = 1,
 };
-
 /* ninja_leave: object.action_step */
 enum
 {
 	NINJA_LEAVE_START = 0,
 	NINJA_LEAVE_END = 1,
 };
-
 /* ninja_come_in: object.action_step */
 enum
 {
@@ -4601,7 +4271,7 @@ enum
 	NINJA_RUN_IN_END = 2,
 	NINJA_APPEAR = 3,
 	NINJA_APPEAR_END = 4,
-	NINJA_DROP_IN = 5,
+	NINJA_RISE_IN = 5,
 	NINJA_DROP_FORWARD = 6,
 	NINJA_DROP_LAND = 7,
 	NINJA_LEAP_IN = 8,
@@ -4626,14 +4296,12 @@ enum
 	NINJA_FALL_IN = 27,
 	NINJA_FALL_IN_LAND = 28,
 };
-
 /* robot_scrap_burst: object.action */
 enum
 {
 	ROBOT_SCRAP_BURST_START = 0,
 	ROBOT_SCRAP_REMOVE = 1,
 };
-
 /* robot_hit_reaction: object.action_step */
 enum
 {
@@ -4645,21 +4313,19 @@ enum
 	ROBOT_BREAK_DOWN = 5,
 	ROBOT_EXPLODE = 6,
 };
-
 /* donut_come_in: object.action_step */
 enum
 {
 	DONUT_CHOOSE_ENTRANCE = 0,
 	DONUT_FALL_IN_START = 1,
 	DONUT_FLY_ACROSS = 2,
-	DONUT_FLY_INTO_DISTANCE = 3,
+	DONUT_FLY_UP_AND_GROW = 3,
 	DONUT_DROP_DOWN = 4,
 	DONUT_DROP_SLOW = 5,
 	DONUT_LAND = 6,
 	DONUT_WALK_IN = 7,
 	DONUT_WALK_IN_END = 8,
 };
-
 /* flying_saxophone_come_in: object.action_step */
 enum
 {
@@ -4669,14 +4335,12 @@ enum
 	FLYING_SAXOPHONE_RISE = 3,
 	FLYING_SAXOPHONE_TAKE_OFF = 4,
 };
-
 /* flying_saxophone_hurt: object.action_step */
 enum
 {
 	FLYING_SAXOPHONE_HURT_START = 0,
 	FLYING_SAXOPHONE_HURT_SHAKE = 1,
 };
-
 /* flying_saxophone_die: object.action_step */
 enum
 {
@@ -4684,26 +4348,23 @@ enum
 	FLYING_SAXOPHONE_DIE_FALL = 1,
 	FLYING_SAXOPHONE_DIE_END = 2,
 };
-
 /* dreamland_boss_shadow_update: object.state */
 enum
 {
 	DREAMLAND_BOSS_SHADOW_SETUP = 0,
 	DREAMLAND_BOSS_SHADOW_FOLLOW = 1,
 };
-
 /* dreamland_boss_chain_update: object.state */
 enum
 {
 	DREAMLAND_BOSS_CHAIN_SETUP = 0,
 	DREAMLAND_BOSS_CHAIN_LEAD = 1,
 	DREAMLAND_BOSS_CHAIN_LINK_SETUP = 2,
-	DREAMLAND_BOSS_CHAIN_LINK_ORDER = 3,
+	DREAMLAND_BOSS_CHAIN_LINK_STAGGER = 3,
 	DREAMLAND_BOSS_CHAIN_LINK_FOLLOW = 4,
 	DREAMLAND_BOSS_CHAIN_POP = 254,
 	DREAMLAND_BOSS_CHAIN_POP_2 = 255,
 };
-
 /* dreamland_boss_chain_head_update: object.state */
 enum
 {
@@ -4714,7 +4375,6 @@ enum
 	DREAMLAND_BOSS_CHAIN_HEAD_WITHDRAW = 4,
 	DREAMLAND_BOSS_CHAIN_HEAD_RETRACT = 5,
 };
-
 /* chain_holder_update: object.state */
 enum
 {
@@ -4722,7 +4382,6 @@ enum
 	CHAIN_HOLDER_PUT_OUT_CHAIN = 1,
 	CHAIN_HOLDER_WATCH = 2,
 };
-
 /* boss_ball_update: object.state */
 enum
 {
@@ -4736,14 +4395,12 @@ enum
 	BOSS_BALL_BURST_OUT_2 = 7,
 	BOSS_BALL_REMOVE_2 = 8,
 };
-
 /* boss_ball_trail_update: object.state */
 enum
 {
 	BOSS_BALL_TRAIL_SETUP = 0,
 	BOSS_BALL_TRAIL_FADE = 1,
 };
-
 /* dreamland_boss_run_step: object.state */
 enum
 {
@@ -4754,7 +4411,7 @@ enum
 	DREAMLAND_BOSS_CHARGE = 4,
 	DREAMLAND_BOSS_FIRST_FORM_HIT = 5,
 	DREAMLAND_BOSS_CHANGE_TO_SECOND_FORM = 6,
-	DREAMLAND_BOSS_POSE_ROUND = 7,
+	DREAMLAND_BOSS_POSE = 7,
 	DREAMLAND_BOSS_LEAP = 8,
 	DREAMLAND_BOSS_SECOND_FORM_HIT = 9,
 	DREAMLAND_BOSS_CHANGE_TO_THIRD_FORM = 10,
@@ -4768,7 +4425,6 @@ enum
 	DREAMLAND_BOSS_FLINCH_2 = 18,
 	DREAMLAND_BOSS_DEFEAT = 19,
 };
-
 /* dreamland_boss_entrance: object.dreamland_boss.routine_step */
 enum
 {
@@ -4776,19 +4432,17 @@ enum
 	DREAMLAND_BOSS_DROP_IN = 1,
 	DREAMLAND_BOSS_BOUNCE_IN = 2,
 	DREAMLAND_BOSS_SETTLE = 3,
-	DREAMLAND_BOSS_GROW = 4,
+	DREAMLAND_BOSS_SHRINK = 4,
 	DREAMLAND_BOSS_ENTRANCE_POSE = 5,
 	DREAMLAND_BOSS_ENTRANCE_POSE_END = 6,
 	DREAMLAND_BOSS_START_FIGHT = 7,
 };
-
 /* dreamland_boss_flinch: object.action_step */
 enum
 {
 	DREAMLAND_BOSS_FLINCH_START = 0,
 	DREAMLAND_BOSS_FLINCH_END = 1,
 };
-
 /* dreamland_boss_chase: object.dreamland_boss.routine_step */
 enum
 {
@@ -4799,7 +4453,6 @@ enum
 	DREAMLAND_BOSS_CHASE_REST = 4,
 	DREAMLAND_BOSS_CHASE_REST_END = 5,
 };
-
 /* dreamland_boss_charge: object.dreamland_boss.routine_step */
 enum
 {
@@ -4807,7 +4460,6 @@ enum
 	DREAMLAND_BOSS_CHARGE_DASH = 1,
 	DREAMLAND_BOSS_CHARGE_END = 2,
 };
-
 /* dreamland_boss_change_to_second_form: object.dreamland_boss.change_step */
 enum
 {
@@ -4815,7 +4467,6 @@ enum
 	DREAMLAND_BOSS_SECOND_CHANGE_FLASH = 1,
 	DREAMLAND_BOSS_SECOND_FORM_START = 2,
 };
-
 /* dreamland_boss_first_form_hit: object.action_step */
 enum
 {
@@ -4828,14 +4479,12 @@ enum
 	DREAMLAND_BOSS_FIRST_FORM_FLASH_END = 254,
 	DREAMLAND_BOSS_FIRST_FORM_FLASH_END_CHARGE = 255,
 };
-
-/* dreamland_boss_pose_round: object.dreamland_boss.routine_step */
+/* dreamland_boss_pose: object.dreamland_boss.routine_step */
 enum
 {
 	DREAMLAND_BOSS_NEXT_POSE = 0,
 	DREAMLAND_BOSS_HOLD_POSE = 1,
 };
-
 /* dreamland_boss_leap: object.dreamland_boss.routine_step */
 enum
 {
@@ -4846,7 +4495,6 @@ enum
 	DREAMLAND_BOSS_LEAP_REBOUND = 4,
 	DREAMLAND_BOSS_LEAP_LAND = 5,
 };
-
 /* dreamland_boss_second_form_hit: object.action_step */
 enum
 {
@@ -4855,7 +4503,6 @@ enum
 	DREAMLAND_BOSS_SECOND_FORM_RECOVER = 2,
 	DREAMLAND_BOSS_SECOND_FORM_FLASH_END = 255,
 };
-
 /* dreamland_boss_change_to_third_form: object.dreamland_boss.change_step */
 enum
 {
@@ -4865,7 +4512,6 @@ enum
 	DREAMLAND_BOSS_THIRD_CHANGE_KIND = 3,
 	DREAMLAND_BOSS_THIRD_FORM_START = 4,
 };
-
 /* dreamland_boss_third_form_walk: object.dreamland_boss.routine_step */
 enum
 {
@@ -4873,7 +4519,6 @@ enum
 	DREAMLAND_BOSS_THIRD_FORM_APPROACH = 1,
 	DREAMLAND_BOSS_THIRD_FORM_CLOSE_IN = 2,
 };
-
 /* dreamland_boss_spit: object.dreamland_boss.routine_step */
 enum
 {
@@ -4881,7 +4526,6 @@ enum
 	DREAMLAND_BOSS_SPIT_BALL = 1,
 	DREAMLAND_BOSS_SPIT_END = 2,
 };
-
 /* dreamland_boss_third_form_hit: object.action_step */
 enum
 {
@@ -4893,7 +4537,6 @@ enum
 	DREAMLAND_BOSS_THIRD_FORM_FLASH_END = 254,
 	DREAMLAND_BOSS_THIRD_FORM_FLASH_END_SPIT = 255,
 };
-
 /* dreamland_boss_change_to_last_form: object.dreamland_boss.change_step */
 enum
 {
@@ -4902,34 +4545,30 @@ enum
 	DREAMLAND_BOSS_LAST_CHANGE_KIND = 2,
 	DREAMLAND_BOSS_LAST_FORM_START = 3,
 };
-
 /* dreamland_boss_wobble: object.dreamland_boss.routine_step */
 enum
 {
 	DREAMLAND_BOSS_WOBBLE_START = 0,
-	DREAMLAND_BOSS_STRETCH_TALL = 1,
-	DREAMLAND_BOSS_SQUASH_SHORT = 2,
-	DREAMLAND_BOSS_STRETCH_WIDE = 3,
-	DREAMLAND_BOSS_SQUASH_NARROW = 4,
+	DREAMLAND_BOSS_SQUASH_SHORT = 1,
+	DREAMLAND_BOSS_STRETCH_BACK_UP = 2,
+	DREAMLAND_BOSS_SQUEEZE_NARROW = 3,
+	DREAMLAND_BOSS_WIDEN_BACK = 4,
 	DREAMLAND_BOSS_WOBBLE_WAIT = 5,
 	DREAMLAND_BOSS_PUT_OUT_CHAIN = 6,
 	DREAMLAND_BOSS_LAST_FORM_FIGHT = 7,
 };
-
 /* dreamland_boss_creep: object.dreamland_boss.routine_step */
 enum
 {
 	DREAMLAND_BOSS_CREEP_START = 0,
 	DREAMLAND_BOSS_CREEP_END = 1,
 };
-
 /* dreamland_boss_lash: object.dreamland_boss.routine_step */
 enum
 {
 	DREAMLAND_BOSS_LASH_START = 0,
 	DREAMLAND_BOSS_LASH_END = 1,
 };
-
 /* dreamland_boss_defeat: object.action_step */
 enum
 {
@@ -4942,7 +4581,6 @@ enum
 	DREAMLAND_BOSS_DEFEAT_LAND = 6,
 	DREAMLAND_BOSS_DEFEAT_VANISH = 7,
 };
-
 /* dreamland_boss_chain_pop: object.action_step */
 enum
 {
@@ -4950,7 +4588,6 @@ enum
 	DREAMLAND_BOSS_CHAIN_POP_NEXT = 1,
 	DREAMLAND_BOSS_CHAIN_POP_END = 2,
 };
-
 /* door_street_run: object.state */
 enum
 {
@@ -4962,7 +4599,6 @@ enum
 	STREET_DOOR_CLOSE = 5,
 	DOOR_IDLE = 6,
 };
-
 /* door_shop_run: object.state */
 enum
 {
@@ -4972,7 +4608,6 @@ enum
 	SHOP_DOOR_FINISH = 4,
 	SHOP_DOOR_IDLE = 5,
 };
-
 /* door_glass_run: object.state */
 enum
 {
@@ -4981,7 +4616,6 @@ enum
 	GLASS_DOOR_LET_OUT_ENEMIES = 3,
 	GLASS_DOOR_CLOSE = 5,
 };
-
 /* kid_in_sunglasses_run: object.state */
 enum
 {
@@ -4990,7 +4624,7 @@ enum
 	KID_IN_SUNGLASSES_RUN_IN = 2,
 	KID_IN_SUNGLASSES_TURN_AWAY = 3,
 	KID_IN_SUNGLASSES_WAIT_FOR_FLOOR = 4,
-	KID_IN_SUNGLASSES_WALK_DOWN = 5,
+	KID_IN_SUNGLASSES_WALK_BACK_RIGHT = 5,
 	KID_IN_SUNGLASSES_STOP = 6,
 	KID_IN_SUNGLASSES_WALK_LEFT = 7,
 	KID_IN_SUNGLASSES_DASH_LEFT = 8,
@@ -4998,7 +4632,6 @@ enum
 	KID_IN_SUNGLASSES_WALK_LEFT_2 = 10,
 	KID_IN_SUNGLASSES_IDLE = 11,
 };
-
 /* car_doors_run: object.state */
 enum
 {
@@ -5015,7 +4648,6 @@ enum
 	CAR_DOORS_SHAKE = 10,
 	CAR_DOORS_IDLE = 11,
 };
-
 /* player_run_state: object.player.player_state */
 enum
 {
@@ -5034,7 +4666,7 @@ enum
 	PLAYER_ATTACK_FINISH = 12,
 	PLAYER_JUMP_KICK = 13,
 	PLAYER_DROP_AFTER_CRASH = 14,
-	PLAYER_FLUNG_BACK = 15,
+	PLAYER_FLUNG_AT_SCREEN = 15,
 	PLAYER_WAIT_FOR_ANIMATION = 16,
 	PLAYER_SQUASHED = 17,
 	PLAYER_WAIT_FOR_ANIMATION_2 = 18,
@@ -5079,14 +4711,13 @@ enum
 	PLAYER_KEEP_LIFE_2 = 57,
 	PLAYER_GRABBED_AND_HIT = 58,
 	PLAYER_ESCAPE = 59,
-	PLAYER_STUCK_ON_BACK = 60,
-	PLAYER_SLIDE_DOWN_BACK = 61,
-	PLAYER_PEEL_OFF_BACK = 62,
+	PLAYER_STUCK_ON_SCREEN = 60,
+	PLAYER_SLIDE_DOWN_SCREEN = 61,
+	PLAYER_PEEL_OFF_SCREEN = 62,
 	PLAYER_KEEP_LIFE_3 = 63,
 	PLAYER_NEXT_STATE_AT_ANIMATION_END = 64,
 	PLAYER_LAND_AT_ANIMATION_END = 65,
 };
-
 /* player_use_held: what it is asked for */
 enum
 {
@@ -5096,7 +4727,6 @@ enum
 	PLAYER_START_SWING = 3,
 	PLAYER_START_SLINGSHOT_SHOT = 4,
 };
-
 /* stage_8_boss_run: object.stage_8_boss.phase */
 enum
 {
@@ -5130,8 +4760,8 @@ enum
 	STAGE_8_BOSS_DEFEAT_WAIT = 27,
 	STAGE_8_BOSS_VANISH = 28,
 	STAGE_8_BOSS_ATTACK_WIND_UP = 29,
+	STAGE_8_BOSS_REEL_2 = 30,
 };
-
 /* stage_8_boss_bomb_run: object.stage_8_boss_bomb.phase */
 enum
 {
@@ -5140,7 +4770,6 @@ enum
 	STAGE_8_BOSS_BOMB_BLAST = 2,
 	STAGE_8_BOSS_BOMB_BOUNCE = 3,
 };
-
 /* burns_robot_run: object.state */
 enum
 {
@@ -5165,7 +4794,6 @@ enum
 	BURNS_ROBOT_FORM_0_BROKEN = 254,
 	BURNS_ROBOT_HURT = 255,
 };
-
 /* burns_breakout_run: object.state */
 enum
 {
@@ -5174,14 +4802,12 @@ enum
 	BURNS_BREAKOUT_BREAK_WALL = 2,
 	BURNS_BREAKOUT_END = 3,
 };
-
 /* burns_tossed_part_run: object.state */
 enum
 {
 	BURNS_TOSSED_PART_LAUNCH = 0,
 	BURNS_TOSSED_PART_FLY = 1,
 };
-
 /* burns_debris_run: object.state */
 enum
 {
@@ -5190,7 +4816,6 @@ enum
 	BURNS_DEBRIS_BOUNCE_3 = 2,
 	BURNS_DEBRIS_BLINK = 3,
 };
-
 /* rescued_maggie_run: object.state */
 enum
 {
@@ -5212,24 +4837,20 @@ enum
 	RESCUED_MAGGIE_CRAWL_TO_BURNS = 15,
 	RESCUED_MAGGIE_FINISH = 16,
 };
-
 /* burns_bomb_run: object.state */
 enum
 {
 	BURNS_BOMB_FALL = 0,
 	BURNS_BOMB_FUSE = 1,
 	BURNS_BOMB_BLAST = 2,
-	BURNS_BOMB_PART_VANISH = 3,
 };
-
 /* burns_shot_run: object.state */
 enum
 {
 	BURNS_SHOT_ARM = 0,
 	BURNS_SHOT_FLY = 1,
-	BURNS_SHOT_PART_VANISH = 255,
+	BURNS_PART_VANISH = 255,
 };
-
 /* mr_burns_run: object.state */
 enum
 {
@@ -5240,7 +4861,6 @@ enum
 	MR_BURNS_SEE_MAGGIE = 4,
 	MR_BURNS_DONE = 5,
 };
-
 /* stage_8_boss_fight: object.stage_8_boss.phases_left */
 enum
 {
@@ -5248,7 +4868,6 @@ enum
 	STAGE_8_BOSS_PHASE_2 = 1,
 	STAGE_8_BOSS_PHASE_1 = 2,
 };
-
 /* burns_robot_final_defeat: object.burns_robot.step */
 enum
 {
@@ -5258,20 +4877,17 @@ enum
 	BURNS_ROBOT_LET_BURNS_OUT = 3,
 	BURNS_ROBOT_LEAVE = 4,
 };
-
 /* burns_robot_form_3_broken: object.burns_robot.step */
 enum
 {
 	BURNS_ROBOT_START_BREAKING = 0,
 	BURNS_ROBOT_SHED_FORM_3 = 1,
 };
-
 /* burns_robot_form_2_broken: object.burns_robot.step */
 enum
 {
 	BURNS_ROBOT_SHED_FORM_2 = 1,
 };
-
 /* burns_robot_form_1_broken: object.burns_robot.step */
 enum
 {
@@ -5283,33 +4899,29 @@ enum
 	BURNS_ROBOT_RISE_AS_NEXT_FORM = 5,
 	BURNS_ROBOT_START_FORM = 6,
 };
-
 /* burns_robot_form_0_broken: object.burns_robot.step */
 enum
 {
 	BURNS_ROBOT_SHED_FORM_0 = 2,
 };
-
 /* burns_robot_hurt: object.burns_robot.step */
 enum
 {
 	BURNS_ROBOT_HURT_FLASH = 0,
 	BURNS_ROBOT_HURT_END = 1,
 };
-
 /* burns_robot_entrance: object.burns_robot.step */
 enum
 {
 	BURNS_ROBOT_PLACE = 0,
 	BURNS_ROBOT_WAIT_FOR_STORY = 1,
 	BURNS_ROBOT_APPEAR = 2,
-	BURNS_ROBOT_STEP_UP = 3,
+	BURNS_ROBOT_STEP_FORWARD = 3,
 	BURNS_ROBOT_SPEAK = 4,
 	BURNS_ROBOT_TOSS_PART = 5,
 	BURNS_ROBOT_START_FIGHT = 6,
 	BURNS_ROBOT_READY = 7,
 };
-
 /* burns_robot_swing: object.burns_robot.step */
 enum
 {
@@ -5317,7 +4929,6 @@ enum
 	BURNS_ROBOT_SWING_HIT = 1,
 	BURNS_ROBOT_SWING_WALK_ON = 2,
 };
-
 /* burns_robot_volley: object.burns_robot.step */
 enum
 {
@@ -5325,7 +4936,6 @@ enum
 	BURNS_ROBOT_VOLLEY_NEXT = 2,
 	BURNS_ROBOT_VOLLEY_END = 3,
 };
-
 /* burns_robot_lunge: object.burns_robot.step */
 enum
 {
@@ -5334,7 +4944,6 @@ enum
 	BURNS_ROBOT_LUNGE_SWING_HIT = 2,
 	BURNS_ROBOT_LUNGE_WALK_ON = 3,
 };
-
 /* burns_robot_part_attack: object.burns_robot.step */
 enum
 {
@@ -5343,7 +4952,6 @@ enum
 	BURNS_ROBOT_PART_ATTACK_HOLD = 2,
 	BURNS_ROBOT_PART_ATTACK_CARRY = 3,
 };
-
 /* burns_robot_lob_bombs: object.burns_robot.step */
 enum
 {
@@ -5352,14 +4960,12 @@ enum
 	BURNS_ROBOT_LOB_RECOVER = 2,
 	BURNS_ROBOT_LOB_END = 3,
 };
-
 /* burns_robot_gloat: object.burns_robot.step */
 enum
 {
 	BURNS_ROBOT_GLOAT_UNTIL_PLAYER = 0,
 	BURNS_ROBOT_GLOAT_END = 1,
 };
-
 /* football_player: object.football_player.phase */
 enum
 {
@@ -5385,7 +4991,6 @@ enum
 	FOOTBALL_PLAYER_STAND_2 = 19,
 	FOOTBALL_PLAYER_START_TACKLE = 20,
 };
-
 /* bear: object.bear.phase */
 enum
 {
@@ -5410,7 +5015,6 @@ enum
 	BEAR_RECOVER_2 = 18,
 	BEAR_DEFEATED = 19,
 };
-
 /* hurry_up: object.hurry_up.step */
 enum
 {
@@ -5423,7 +5027,6 @@ enum
 	HURRY_UP_HIT = 6,
 	HURRY_UP_VANISH = 7,
 };
-
 /* stage_3_boss: object.stage_3_boss.phase */
 enum
 {
@@ -5450,7 +5053,6 @@ enum
 	STAGE_3_BOSS_DEFEATED = 20,
 	STAGE_3_BOSS_PUSH = 21,
 };
-
 /* marge_cloud: object.marge_cloud.phase */
 enum
 {
@@ -5468,8 +5070,8 @@ enum
 	MARGE_CLOUD_LEAVE = 11,
 	MARGE_CLOUD_FLINCH = 12,
 	MARGE_CLOUD_VANISH = 13,
+	MARGE_CLOUD_WANDER_2 = 14,
 };
-
 /* scripted_object_run_script: what it is asked for */
 enum
 {
@@ -5490,7 +5092,6 @@ enum
 	SCRIPTED_OBJECT_STOP = 14,
 	SCRIPTED_OBJECT_WAIT_X = 15,
 };
-
 /* story_actor_next_operation: what it is asked for */
 enum
 {
@@ -5533,7 +5134,6 @@ enum
 	STORY_ACTOR_WAIT_OR_PRESSES = 36,
 	STORY_ACTOR_STOP = 37,
 };
-
 /* player_second_sprite_run: object.parameter */
 enum
 {
@@ -5546,29 +5146,26 @@ enum
 	PLAYER_SECOND_SPRITE_WAIT_ANIMATION = 6,
 	PLAYER_SECOND_SPRITE_FLY = 7,
 	PLAYER_SECOND_SPRITE_THROW_FAST = 8,
-	PLAYER_SECOND_SPRITE_FALL = 9,
+	PLAYER_SECOND_SPRITE_FLY_LEVEL = 9,
 	PLAYER_SECOND_SPRITE_THROW_SLOW = 10,
 	PLAYER_UPDATE_CLASS_2 = 11,
 	PLAYER_SECOND_SPRITE_OVERHEAD = 12,
 	PLAYER_SECOND_SPRITE_OFF = 13,
 };
-
-/* attract_opening: ram.step_phase */
+/* attract_opening: game.step_phase */
 enum
 {
 	ATTRACT_OPENING_START = 0,
 	ATTRACT_OPENING_ZOOM = 1,
 };
-
-/* attract_opening_end: ram.step_phase */
+/* attract_opening_end: game.step_phase */
 enum
 {
 	ATTRACT_OPENING_END_START = 0,
 	ATTRACT_OPENING_END_SCROLL = 1,
 	ATTRACT_OPENING_END_WAIT = 2,
 };
-
-/* attract_bart: ram.step_phase */
+/* attract_bart: game.step_phase */
 enum
 {
 	ATTRACT_BART_SCENE_START = 0,
@@ -5578,8 +5175,7 @@ enum
 	ATTRACT_BART_PROFILE_TYPE = 4,
 	ATTRACT_BART_PROFILE_END = 5,
 };
-
-/* attract_homer: ram.step_phase */
+/* attract_homer: game.step_phase */
 enum
 {
 	ATTRACT_HOMER_SCENE_START = 0,
@@ -5589,8 +5185,7 @@ enum
 	ATTRACT_HOMER_PROFILE_TYPE = 4,
 	ATTRACT_HOMER_PROFILE_END = 5,
 };
-
-/* attract_lisa: ram.step_phase */
+/* attract_lisa: game.step_phase */
 enum
 {
 	ATTRACT_LISA_SCENE_START = 0,
@@ -5600,8 +5195,7 @@ enum
 	ATTRACT_LISA_PROFILE_TYPE = 4,
 	ATTRACT_LISA_PROFILE_END = 5,
 };
-
-/* attract_marge: ram.step_phase */
+/* attract_marge: game.step_phase */
 enum
 {
 	ATTRACT_MARGE_SCENE_START = 0,
@@ -5612,8 +5206,7 @@ enum
 	ATTRACT_MARGE_PROFILE_TYPE = 5,
 	ATTRACT_MARGE_PROFILE_END = 6,
 };
-
-/* attract_leap: ram.step_phase */
+/* attract_leap: game.step_phase */
 enum
 {
 	ATTRACT_LEAP_START = 0,
@@ -5622,14 +5215,12 @@ enum
 	ATTRACT_LEAP_LAND = 3,
 	ATTRACT_LEAP_END = 4,
 };
-
-/* attract_last_screen: ram.step_phase */
+/* attract_last_screen: game.step_phase */
 enum
 {
 	ATTRACT_LAST_SCREEN_START = 0,
 	ATTRACT_LAST_SCREEN_WAIT = 1,
 };
-
 /* attract_profile_move: object.attract_profile.move_step */
 enum
 {
@@ -5640,8 +5231,7 @@ enum
 	ATTRACT_PROFILE_MOVE_STOP_2 = 4,
 	ATTRACT_PROFILE_MOVE_DONE = 5,
 };
-
-/* test_run_page: ram.test_page */
+/* test_run_page: game.test_page */
 enum
 {
 	TEST_EXIT = 0,
@@ -5661,35 +5251,30 @@ enum
 	TEST_PREMIUM_COINAGE_PAGE = 21,
 	TEST_MENU_OPEN = 22,
 };
-
-/* game_start_portraits: ram.step_subphase */
+/* game_start_portraits: game.step_subphase */
 enum
 {
 	GAME_START_DRAW_PORTRAITS = 0,
 	GAME_START_RUN_PORTRAITS = 1,
 };
-
-/* test_options_page: ram.test_page_step */
+/* test_options_page: game.test_page_step */
 enum
 {
 	TEST_OPTIONS_OPEN = 0,
 	TEST_MENU_UPDATE = 1,
 };
-
-/* test_choose_setting: ram.test_page_step */
+/* test_choose_setting: game.test_page_step */
 enum
 {
 	TEST_CHOOSE_SETTING_OPEN = 0,
 	TEST_CHOOSE_SETTING_RUN = 1,
 };
-
-/* test_factory_setting_page: ram.test_page_step */
+/* test_factory_setting_page: game.test_page_step */
 enum
 {
 	TEST_FACTORY_SETTING_APPLY = 0,
 	TEST_FACTORY_SETTING_WAIT = 1,
 };
-
 /* portrait_run: object.portrait.step */
 enum
 {
@@ -5700,7 +5285,6 @@ enum
 	PORTRAIT_BLINK_NOW_AND_THEN = 4,
 	PORTRAIT_WAIT_ANIMATION = 5,
 };
-
 /* enemy_react_with_pits: object.action */
 enum
 {
@@ -5718,7 +5302,6 @@ enum
 	ENEMY_DEFEATED_BACKWARD = 11,
 	ENEMY_PIT = 12,
 };
-
 /* enemy_hurt: object.action_step */
 enum
 {
@@ -5730,8 +5313,7 @@ enum
 	ENEMY_HURT_FALL = 5,
 	ENEMY_HURT_GET_UP = 6,
 };
-
-/* boot: what it is asked for */
+/* boot: queued_job.kind */
 enum
 {
 	JOB_CLEAR_SCREEN = 0,
@@ -5751,15 +5333,13 @@ enum
 	JOB_NONE_8 = 14,
 	JOB_NONE_9 = 15,
 };
-
-/* test_mode: ram.mode_step */
+/* test_mode: game.mode_step */
 enum
 {
 	TEST_MODE_START = 0,
 	TEST_MODE_RUN = 1,
 };
-
-/* job_clear_screen: queued_job.job */
+/* job_clear_screen: queued_job.argument */
 enum
 {
 	JOB_CLEAR_ALL_LAYERS = 0,
@@ -5767,8 +5347,7 @@ enum
 	JOB_CLEAR_LAYER_A = 2,
 	JOB_CLEAR_LAYER_B = 3,
 };
-
-/* attract: ram.mode_step */
+/* attract: game.mode_step */
 enum
 {
 	ATTRACT_OPENING_SCENE = 0,
@@ -5778,8 +5357,7 @@ enum
 	ATTRACT_WARNING = 4,
 	ATTRACT_COIN_TITLE = 5,
 };
-
-/* attract_opening_scene: ram.mode_phase */
+/* attract_opening_scene: game.mode_phase */
 enum
 {
 	ATTRACT_CLEAR_SCREEN = 0,
@@ -5787,8 +5365,7 @@ enum
 	ATTRACT_OPENING_RUN = 2,
 	ATTRACT_NEXT_SCENE = 3,
 };
-
-/* attract_opening_run: ram.game_step */
+/* attract_opening_run: game.game_step */
 enum
 {
 	ATTRACT_OPENING = 0,
@@ -5800,8 +5377,7 @@ enum
 	ATTRACT_LEAP = 6,
 	ATTRACT_LAST_SCREEN = 7,
 };
-
-/* attract_title: ram.mode_phase */
+/* attract_title: game.mode_phase */
 enum
 {
 	ATTRACT_TITLE_CLEAR = 0,
@@ -5809,15 +5385,13 @@ enum
 	TITLE_SHOW_NOTICES = 2,
 	TITLE_END = 3,
 };
-
-/* attract_demo: ram.mode_phase */
+/* attract_demo: game.mode_phase */
 enum
 {
 	DEMO_START = 0,
 	DEMO_PLAY = 1,
 };
-
-/* attract_high_scores: ram.mode_phase */
+/* attract_high_scores: game.mode_phase */
 enum
 {
 	HIGH_SCORES_START = 0,
@@ -5825,21 +5399,19 @@ enum
 	HIGH_SCORES_SHOW = 2,
 	HIGH_SCORES_CLOSE = 3,
 };
-
-/* high_scores_show: ram.game_step */
+/* high_scores_show: game.game_step */
 enum
 {
 	HIGH_SCORES_SET_UP = 0,
 	HIGH_SCORES_SHOW_FIRST = 1,
 	HIGH_SCORES_WAVE_OUT = 2,
-	HIGH_SCORES_CLEAR_SPRITES = 3,
+	HIGH_SCORES_RESERVE_SPRITES = 3,
 	HIGH_SCORES_SHOW_SECOND = 4,
 	HIGH_SCORES_WAVE_OUT_2 = 5,
-	HIGH_SCORES_FADE_OUT = 6,
+	HIGH_SCORES_CLEAR_BACKGROUND = 6,
 	HIGH_SCORES_END = 7,
 };
-
-/* attract_warning: ram.mode_phase */
+/* attract_warning: game.mode_phase */
 enum
 {
 	WARNING_SKIP = 0,
@@ -5847,16 +5419,14 @@ enum
 	WARNING_SECOND_PAGE = 2,
 	WARNING_END = 3,
 };
-
-/* attract_coin_title: ram.mode_phase */
+/* attract_coin_title: game.mode_phase */
 enum
 {
 	COIN_TITLE_START = 0,
 	COIN_TITLE_DRAW = 1,
 	COIN_TITLE_BLINK = 2,
 };
-
-/* game_mode_frame: ram.mode_phase */
+/* game_mode_frame: game.mode_phase */
 enum
 {
 	GAME_START_PHASE = 0,
@@ -5865,15 +5435,13 @@ enum
 	GAME_OVER_PHASE = 3,
 	NAME_ENTRY_PHASE = 4,
 };
-
-/* game_start_phase: ram.game_step */
+/* game_start_phase: game.game_step */
 enum
 {
 	GAME_START_CLEAR = 0,
 	GAME_START_PALETTES = 1,
 };
-
-/* stage_scroll: ram.game_step */
+/* stage_scroll: game.game_step */
 enum
 {
 	STEP_PORTRAITS = 0,
@@ -5894,24 +5462,21 @@ enum
 	STEP_STAGE_8 = 15,
 	STEP_ENDING = 16,
 };
-
-/* step_portraits: ram.step_phase */
+/* step_portraits: game.step_phase */
 enum
 {
 	PORTRAITS_START = 0,
 	PORTRAITS_RUN = 1,
 	PORTRAITS_WAIT = 2,
 };
-
-/* step_story_1: ram.step_phase */
+/* step_story_1: game.step_phase */
 enum
 {
 	STORY_1_START = 0,
 	STORY_1_WAIT_LAYERS = 1,
 	STORY_1_RUN = 2,
 };
-
-/* step_stage_1: ram.step_phase */
+/* step_stage_1: game.step_phase */
 enum
 {
 	STAGE_1_SETUP = 0,
@@ -5923,8 +5488,7 @@ enum
 	STAGE_1_EXIT = 6,
 	STAGE_1_END_PHASE = 7,
 };
-
-/* step_bonus_1: ram.step_phase */
+/* step_bonus_1: game.step_phase */
 enum
 {
 	BONUS_1_SETUP = 0,
@@ -5933,8 +5497,7 @@ enum
 	BONUS_1_RUN = 3,
 	BONUS_1_END_PHASE = 4,
 };
-
-/* step_stage_2: ram.step_phase */
+/* step_stage_2: game.step_phase */
 enum
 {
 	STAGE_2_SETUP = 0,
@@ -5946,8 +5509,7 @@ enum
 	STAGE_2_CLOSING_SCENE = 6,
 	STAGE_2_END_PHASE = 7,
 };
-
-/* step_stage_3_forest: ram.step_phase */
+/* step_stage_3_forest: game.step_phase */
 enum
 {
 	STAGE_3_FOREST_SETUP = 0,
@@ -5960,8 +5522,7 @@ enum
 	STAGE_3_FOREST_EXIT = 7,
 	STAGE_3_FOREST_END_PHASE = 8,
 };
-
-/* step_stage_3_cemetery: ram.step_phase */
+/* step_stage_3_cemetery: game.step_phase */
 enum
 {
 	STAGE_3_CEMETERY_SETUP = 0,
@@ -5972,8 +5533,7 @@ enum
 	STAGE_3_CEMETERY_EXIT = 5,
 	STAGE_3_CEMETERY_END_PHASE = 6,
 };
-
-/* step_stage_4: ram.step_phase */
+/* step_stage_4: game.step_phase */
 enum
 {
 	STAGE_4_SETUP = 0,
@@ -5985,8 +5545,7 @@ enum
 	STAGE_4_EXIT = 6,
 	STAGE_4_END_PHASE = 7,
 };
-
-/* step_stage_5: ram.step_phase */
+/* step_stage_5: game.step_phase */
 enum
 {
 	STAGE_5_SETUP = 0,
@@ -5999,8 +5558,7 @@ enum
 	STAGE_5_CLOSING_SCENE = 7,
 	STAGE_5_END_PHASE = 8,
 };
-
-/* step_stage_6: ram.step_phase */
+/* step_stage_6: game.step_phase */
 enum
 {
 	STAGE_6_SETUP = 0,
@@ -6013,8 +5571,7 @@ enum
 	STAGE_6_CLOSING_SCENE = 7,
 	STAGE_6_END_PHASE = 8,
 };
-
-/* step_bonus_2: ram.step_phase */
+/* step_bonus_2: game.step_phase */
 enum
 {
 	BONUS_2_SETUP = 0,
@@ -6024,8 +5581,7 @@ enum
 	BONUS_2_WAIT = 4,
 	BONUS_2_END_PHASE = 5,
 };
-
-/* step_stage_7: ram.step_phase */
+/* step_stage_7: game.step_phase */
 enum
 {
 	STAGE_7_SETUP = 0,
@@ -6038,8 +5594,7 @@ enum
 	STAGE_7_CLOSING_SCENE = 7,
 	STAGE_7_END_PHASE = 8,
 };
-
-/* step_stage_8: ram.step_phase */
+/* step_stage_8: game.step_phase */
 enum
 {
 	STAGE_8_SETUP = 0,
@@ -6058,31 +5613,27 @@ enum
 	STAGE_8_OBJECTS_WAIT = 13,
 	STAGE_8_END_PHASE = 14,
 };
-
-/* step_ending: ram.step_phase */
+/* step_ending: game.step_phase */
 enum
 {
 	ENDING_SETUP = 0,
 	ENDING_RUN = 1,
 	ENDING_END = 2,
 };
-
-/* game_over_phase: ram.game_step */
+/* game_over_phase: game.game_step */
 enum
 {
 	GAME_OVER_START = 0,
 	GAME_OVER_SHOW = 1,
 	GAME_OVER_WAIT = 2,
 };
-
-/* name_entry_phase: ram.game_step */
+/* name_entry_phase: game.game_step */
 enum
 {
 	NAME_ENTRY_START = 0,
 	NAME_ENTRY_RUN = 1,
 	NAME_ENTRY_END = 2,
 };
-
 /* update_players: byte_variable.value */
 enum
 {
@@ -6093,7 +5644,6 @@ enum
 	PLAYER_GAME_OVER = 4,
 	PLAYER_JOIN_AGAIN = 5,
 };
-
 /* run_palette_jobs: palette_job.kind */
 enum
 {
@@ -6106,14 +5656,12 @@ enum
 	PALETTE_JOB_WHITE_FLASH = 6,
 	PALETTE_JOB_CLEAR = 7,
 };
-
 /* palette_job_effect: palette_job.effect.direction */
 enum
 {
 	PALETTE_EFFECT_FORWARD = 0,
 	PALETTE_EFFECT_BACKWARD = 1,
 };
-
 /* palette_effect_command: what it is asked for */
 enum
 {
@@ -6121,14 +5669,12 @@ enum
 	PALETTE_EFFECT_REVERSE = 1,
 	PALETTE_EFFECT_REPEAT = 2,
 };
-
-/* palette_job_fade: ram.palette_fade_brightens */
+/* palette_job_fade: game.palette_fade_brightens */
 enum
 {
 	DARKEN_COLOUR = 0,
 	BRIGHTEN_COLOUR = 1,
 };
-
 /* draw_scrolled_layer_edges: what it is asked for */
 enum
 {
@@ -6137,7 +5683,6 @@ enum
 	DRAW_LAYER_A_COLUMN = 2,
 	DRAW_FLOOR_MAP_COLUMN_2 = 3,
 };
-
 /* draw_scrolled_layer_edges: what it is asked for */
 enum
 {
@@ -6146,14 +5691,12 @@ enum
 	DRAW_LAYER_A_ROW = 2,
 	DRAW_FLOOR_MAP_ROW_2 = 3,
 };
-
-/* find_map_block: ram.map_layer */
+/* find_map_block: game.map_layer */
 enum
 {
 	FIND_LAYER_A_BLOCK = 0,
 	FIND_LAYER_B_BLOCK = 1,
 };
-
 /* run_enemies: object.type */
 enum
 {
@@ -6195,14 +5738,14 @@ enum
 	ENEMY_TYPE_WANDERING_ZOMBIE = 35,
 	ENEMY_TYPE_BELLY_DANCER_THROWER = 36,
 	ENEMY_TYPE_GOON_RUSH_IN = 37,
-	ENEMY_TYPE_GOON_FROM_BACK = 38,
+	ENEMY_TYPE_GOON_FROM_FRONT = 38,
 	ENEMY_TYPE_HAT_GOON_RUN_ACROSS = 39,
 	ENEMY_TYPE_FAT_GOON_WALK_IN = 40,
 	ENEMY_TYPE_SHOVEL_GOON_RUSH_IN = 41,
 	ENEMY_TYPE_UMBRELLA_GOON_RUSH_IN = 42,
 	ENEMY_TYPE_GOON_DESCENT = 43,
 	ENEMY_TYPE_FAT_GOON_DELAYED = 44,
-	ENEMY_TYPE_FAT_GOON_FROM_BACK = 45,
+	ENEMY_TYPE_FAT_GOON_FROM_FRONT = 45,
 	ENEMY_TYPE_GOON_BOMB_RUN_IN = 46,
 	ENEMY_TYPE_LUMBERJACK = 47,
 	ENEMY_TYPE_ROBOT = 48,
@@ -6214,7 +5757,7 @@ enum
 	ENEMY_TYPE_FAT_GOON_ENTRANCE = 54,
 	ENEMY_TYPE_STAGE_7_BOSS = 55,
 	ENEMY_TYPE_FAT_GOON_ENTRANCE_TO_FLOOR = 56,
-	ENEMY_TYPE_GOON_WALK_UP = 57,
+	ENEMY_TYPE_GOON_WALK_FORWARD = 57,
 	ENEMY_TYPE_FAT_GOON_WAITING = 58,
 	ENEMY_TYPE_BOMB_GOON = 59,
 	ENEMY_TYPE_HAT_GOON_STEP_OUT = 60,
@@ -6249,7 +5792,6 @@ enum
 	ENEMY_TYPE_DREAMLAND_BOSS_CHAIN_HEAD = 126,
 	ENEMY_TYPE_DREAMLAND_BOSS_CHAIN = 127,
 };
-
 /* run_list_1_objects: object.type */
 enum
 {
@@ -6257,7 +5799,7 @@ enum
 	OBJECT_TYPE_THROWABLE = 1,
 	OBJECT_TYPE_UNUSED_HOMER_OBJECT = 2,
 	OBJECT_TYPE_RUNNING_ANIMAL = 3,
-	OBJECT_TYPE_FIREMAN_GOON_EFFECT = 4,
+	OBJECT_TYPE_BEATEN_ENEMY_EFFECT = 4,
 	OBJECT_TYPE_PLATFORM_SCENERY = 5,
 	OBJECT_TYPE_SHAKING_SCENERY = 6,
 	OBJECT_TYPE_FLOOR_BLOCKER = 7,
@@ -6307,7 +5849,7 @@ enum
 	OBJECT_TYPE_DESCENT_BALLOON = 52,
 	OBJECT_TYPE_BEAR_BOULDER = 53,
 	OBJECT_TYPE_BEAR_CHANGE_EFFECT = 54,
-	OBJECT_TYPE_STAGE_7_BOSS_HELPER = 55,
+	OBJECT_TYPE_STAGE_7_BOSS_DOOR = 55,
 	OBJECT_TYPE_GLASS_DOOR = 56,
 	OBJECT_TYPE_GOON_LIFT = 57,
 	OBJECT_TYPE_GOON_LIFT_PART = 58,
@@ -6352,7 +5894,6 @@ enum
 	OBJECT_TYPE_DREAMLAND_BOSS_CHAIN_HEAD = 126,
 	OBJECT_TYPE_DREAMLAND_BOSS_CHAIN = 127,
 };
-
 /* run_child_objects: object.type */
 enum
 {
@@ -6375,7 +5916,7 @@ enum
 	CHILD_TYPE_KRUSTY_BALLOON_SHOT = 16,
 	CHILD_TYPE_SPARK_SHOT = 17,
 	CHILD_TYPE_DROPPED_FOOD = 18,
-	CHILD_TYPE_FIREMAN_GOON_EFFECT = 19,
+	CHILD_TYPE_BEATEN_ENEMY_EFFECT = 19,
 	CHILD_TYPE_STORY_EXTRA_ACTOR_2 = 20,
 	CHILD_TYPE_STORY_EXTRA_ACTOR_3 = 21,
 	CHILD_TYPE_GOON_BOMB = 22,
@@ -6401,7 +5942,6 @@ enum
 	CHILD_TYPE_DREAMLAND_BOSS_CHAIN_HEAD = 126,
 	CHILD_TYPE_DREAMLAND_BOSS_CHAIN = 127,
 };
-
 /* run_stage_event: object.type */
 enum
 {
@@ -6411,14 +5951,12 @@ enum
 	STAGE_EVENT_ACTOR = 3,
 	STAGE_EVENT_CLEARED_WAVE = 4,
 };
-
 /* enemy_goon_run: object.state */
 enum
 {
 	ENEMY_GOON_ENTER = 0,
 	ENEMY_ATTACK = 3,
 };
-
 /* enemy_do_move: object.action */
 enum
 {
@@ -6437,14 +5975,13 @@ enum
 	ENEMY_WALK_TO_TARGET_SIDE = 12,
 	ENEMY_GET_AROUND = 13,
 };
-
 /* enemy_attack: object.action */
 enum
 {
 	ATTACK_GOON_WAIT_THEN_STRIKE = 0,
-	ATTACK_GOON_WAIT_THEN_STRIKE_2 = 1,
+	ATTACK_GOON_WAIT_THEN_OTHER_STRIKE = 1,
 	ATTACK_GOON_QUICK_STRIKE = 2,
-	ATTACK_GOON_QUICK_STRIKE_2 = 3,
+	ATTACK_GOON_OTHER_QUICK_STRIKE = 3,
 	ATTACK_GOON_JUMP_ATTACK = 4,
 	ATTACK_GOON_JUMP_UP_OR_GRAB = 5,
 	ATTACK_HAT_GOON_THROW_HAT = 6,
@@ -6495,7 +6032,7 @@ enum
 	ATTACK_SHOVEL_GOON_CLOSE_STRIKE = 51,
 	ATTACK_CLOWN_ON_BALL_HOP = 52,
 	ATTACK_GORILLA_BACK_OFF = 53,
-	ATTACK_ONE_EARED_RABBIT_STEP_BACK = 54,
+	ATTACK_ONE_EARED_RABBIT_STEP_FORWARD = 54,
 	ATTACK_NINJA_CROUCH_STRIKE = 55,
 	ATTACK_FAT_GOON_GRAB = 56,
 	ATTACK_ROBOT_ADVANCE_SHOCK = 57,
@@ -6505,7 +6042,6 @@ enum
 	ATTACK_GOON_BACK_OFF = 61,
 	ATTACK_FAT_GOON_BACK_OFF = 62,
 };
-
 /* enemy_climb: object.action */
 enum
 {
@@ -6518,7 +6054,6 @@ enum
 	ENEMY_HOP_DOWN_LEFT = 6,
 	ENEMY_HOP_DOWN_RIGHT = 7,
 };
-
 /* enemy_climb_up_front: object.action_step */
 enum
 {
@@ -6526,40 +6061,34 @@ enum
 	ENEMY_MOVE_FRONT_UNTIL_LANDED = 1,
 	ENEMY_BACK_TO_THINKING_AFTER_WAIT = 2,
 };
-
 /* enemy_climb_up_back: object.action_step */
 enum
 {
 	ENEMY_CLIMB_UP_BACK_START = 0,
 	ENEMY_MOVE_BACK_UNTIL_LANDED = 1,
 };
-
 /* enemy_climb_up_left: object.action_step */
 enum
 {
 	ENEMY_CLIMB_UP_LEFT_START = 0,
 	ENEMY_MOVE_LEFT_UNTIL_LANDED = 1,
 };
-
 /* enemy_climb_up_right: object.action_step */
 enum
 {
 	ENEMY_CLIMB_UP_RIGHT_START = 0,
 	ENEMY_MOVE_RIGHT_UNTIL_LANDED = 1,
 };
-
 /* enemy_hop_down_front: object.action_step */
 enum
 {
 	ENEMY_HOP_START = 0,
 };
-
 /* enemy_hop_down_back: object.action_step */
 enum
 {
 	ENEMY_HOP_BACK_START = 0,
 };
-
 /* enemy_get_around: object.action_step */
 enum
 {
@@ -6567,14 +6096,12 @@ enum
 	ENEMY_GET_AROUND_STEP = 1,
 	ENEMY_GO_STRAIGHT = 2,
 };
-
 /* enemy_walk_to_target_side: object.action_step */
 enum
 {
 	ENEMY_WALK_START_IN_TURN = 0,
 	ENEMY_WALK_TO_TARGET_SIDE_STEP = 1,
 };
-
 /* enemy_line_up_near_target: object.action_step */
 enum
 {
@@ -6582,7 +6109,6 @@ enum
 	ENEMY_LINE_UP_NEAR_IN_DEPTH = 1,
 	ENEMY_LINE_UP_NEAR_IN_X = 2,
 };
-
 /* enemy_walk_to_target: object.action_step */
 enum
 {
@@ -6600,7 +6126,6 @@ enum
 	ENEMY_WALK_TO_TARGET_BACK_OFF_STEP = 12,
 	ENEMY_WALK_TO_TARGET_WAIT_FOR_TARGET_TO_STAND_2 = 13,
 };
-
 /* enemy_line_up_with_target: object.action_step */
 enum
 {
@@ -6608,7 +6133,6 @@ enum
 	ENEMY_LINE_UP_IN_DEPTH = 1,
 	ENEMY_LINE_UP_WITH_TARGET_IN_X = 2,
 };
-
 /* enemy_keep_distance: object.action_step */
 enum
 {
@@ -6617,14 +6141,12 @@ enum
 	ENEMY_KEEP_DISTANCE_BACK_OFF = 2,
 	ENEMY_KEEP_DISTANCE_CLOSE_IN = 3,
 };
-
 /* enemy_wait_while_target_down: object.action_step */
 enum
 {
 	ENEMY_WAIT_WHILE_TARGET_DOWN_START = 0,
 	ENEMY_WAIT_WHILE_TARGET_DOWN_FOR_TARGET_TO_STAND = 1,
 };
-
 /* enemy_back_off: object.action_step */
 enum
 {
@@ -6632,21 +6154,18 @@ enum
 	ENEMY_BACK_OFF_STEP = 1,
 	ENEMY_BACK_OFF_WAIT_FOR_TARGET_TO_STAND = 2,
 };
-
 /* enemy_step_toward_target: object.action_step */
 enum
 {
 	ENEMY_STEP_TOWARD_TARGET_START = 0,
 	ENEMY_STEP_TOWARD_TARGET_STEP = 1,
 };
-
 /* enemy_circle_target: object.action_step */
 enum
 {
 	ENEMY_CIRCLE_TARGET_START = 0,
 	ENEMY_CIRCLE_TARGET_STEP = 1,
 };
-
 /* enemy_wander: object.action_step */
 enum
 {
@@ -6654,7 +6173,6 @@ enum
 	ENEMY_WANDER_WALK = 1,
 	ENEMY_WANDER_REST = 2,
 };
-
 /* enemy_rush_at_target: object.action_step */
 enum
 {
@@ -6662,7 +6180,6 @@ enum
 	ENEMY_RUSH_STEP = 1,
 	ENEMY_RUSH_SLOW_DOWN = 2,
 };
-
 /* enemy_line_up_and_pace: object.action_step */
 enum
 {
@@ -6670,33 +6187,28 @@ enum
 	ENEMY_PACE_STEP = 3,
 	ENEMY_PACE_END = 4,
 };
-
 /* enemy_flinch_from_behind: object.action_step */
 enum
 {
 	ENEMY_FLINCH_FROM_BEHIND_START = 0,
 	ENEMY_BACK_TO_THINKING_AFTER_ANIMATION = 1,
 };
-
 /* enemy_flinch_from_third_move: object.action_step */
 enum
 {
 	ENEMY_FLINCH_HARD_START = 0,
 };
-
 /* enemy_flinch_from_first_move: object.action_step */
 enum
 {
 	ENEMY_FLINCH_START = 0,
 };
-
 /* enemy_knocked_forward: object.action_step */
 enum
 {
 	ENEMY_KNOCKED_FORWARD_START = 0,
 	ENEMY_KNOCKED_FALL = 1,
 };
-
 /* enemy_knocked_back: object.action_step */
 enum
 {
@@ -6704,19 +6216,16 @@ enum
 	ENEMY_KNOCKED_BACK_FALL = 1,
 	ENEMY_LIE_THEN_GET_UP = 2,
 };
-
 /* enemy_get_up: object.action_step */
 enum
 {
 	ENEMY_GET_UP_START = 0,
 };
-
 /* enemy_die: object.action_step */
 enum
 {
 	ENEMY_DIE_BLINK = 1,
 };
-
 /* enemy_sent_flying: object.action_step */
 enum
 {
@@ -6724,5869 +6233,2331 @@ enum
 	ENEMY_SENT_FLYING_STEP = 1,
 	ENEMY_SPIN_LAND = 2,
 };
-
 /* enemy_spin_backward: object.action_step */
 enum
 {
 	ENEMY_SPIN_BACKWARD_START = 0,
 };
-
 /* enemy_defeated_forward: object.action_step */
 enum
 {
 	ENEMY_DEFEATED_SHRINK = 2,
 };
-
 /* enemy_pit: object.action_step */
 enum
 {
 	ENEMY_PIT_FALL = 1,
 };
-
-/* fireman_goon_effect: object.state */
+/* beaten_enemy_effect: object.state */
 enum
 {
-	FIREMAN_GOON_EFFECT_START = 0,
-	FIREMAN_GOON_EFFECT_WAIT = 1,
+	BEATEN_ENEMY_EFFECT_START = 0,
+	BEATEN_ENEMY_EFFECT_WAIT = 1,
 };
 /* the colour of an object's sprites, in its attributes, when OBJECT_OWN_COLOUR says it has one */
 #define OBJECT_COLOUR 0x0F
-
 /* so many pixels in a speed or in a place with its fraction: they count 256ths of a pixel */
 #define PIXELS(n) ((n) * 256)
-/* so many pixels a frame in a speed given with its direction: it counts 16ths of a pixel */
-#define WALK_PIXELS(n) ((n) * 16)
+/* so many half pixels a frame in a speed given with its direction: it counts 32nds of a pixel */
+#define WALK_HALF_PIXELS(n) ((n) * 16)
 /* a whole turn, in the directions: 0 is to the right */
 #define TURN 256
 /* the zoom of what is drawn as big as its picture */
 #define NORMAL_SIZE 64
+/* A cell of the floor's map (see floor_at_offset), by its column and its row, going round the map's edges */
+#define FLOOR_CELL_AT(column, row) game.floor_map[screen_cell((column), (row))]
 
 /* the game's structures */
 #pragma pack(push, 1)
-struct animation_set
-{
-#if GAME_BIG_ENDIAN
-	uint8_t bank;
-	uint8_t index;
-#else
-	uint8_t index;
-	uint8_t bank;
-#endif
-};
-
+/* the sprite of a shadow: shadow_sprites has them and write_shadow_sprite puts one on the floor under its object.
+   pad_: a byte nothing reads */
 struct shadow_sprite
 {
 #if GAME_BIG_ENDIAN
-	uint8_t attributes;
-	uint16_t code;
+	uint8_t attributes;  /* the sprite's form: shown, turned, one size for width and height */
+	uint16_t code;       /* the picture of the shadow, a number of the sprites' sheets */
 	uint8_t pad_03[0x1];
 #else
 	uint8_t pad_00[0x1];
-	uint16_t code;
-	uint8_t attributes;
+	uint16_t code;       /* the picture of the shadow, a number of the sprites' sheets */
+	uint8_t attributes;  /* the sprite's form: shown, turned, one size for width and height */
 #endif
 };
 
-struct layer_map
-{
-#if GAME_BIG_ENDIAN
-	uint16_t tiles;
-	uint16_t scroll_x;
-	uint16_t scroll_y;
-	uint16_t maps;
-	uint16_t last_scroll_y;
-	uint16_t offset_x;
-	uint16_t offset_y;
-	uint16_t offset_y2;
-	uint16_t maps_high;
-#else
-	uint16_t maps_high;
-	uint16_t offset_y2;
-	uint16_t offset_y;
-	uint16_t offset_x;
-	uint16_t last_scroll_y;
-	uint16_t maps;
-	uint16_t scroll_y;
-	uint16_t scroll_x;
-	uint16_t tiles;
-#endif
-};
-
-struct palette_load
-{
-#if GAME_BIG_ENDIAN
-	uint16_t source;
-	uint16_t destination;
-	uint8_t palettes;
-#else
-	uint8_t palettes;
-	uint16_t destination;
-	uint16_t source;
-#endif
-};
-
+/* one entry of a scene's spawn list: what comes into the stage, where and when; the list ends at an x of 65280 or
+   more */
 struct spawn
 {
 #if GAME_BIG_ENDIAN
-	uint16_t x;
-	int8_t y;
-	uint8_t depth;
-	uint8_t flags;
-	uint8_t state;
-	uint8_t level;
-	int8_t kind;
+	uint16_t x;     /* stage x in pixels; put in once the camera comes within 336 of it, in the cemetery once the
+	                   climb has scrolled that far */
+	int8_t y;       /* depth it comes in at, in steps of 8 pixels: the object's y is the camera's y plus 400, less 8
+	                   times this */
+	uint8_t depth;  /* height in pixels it comes in at, taken as its floor too */
+	uint8_t flags;  /* bit 7 brings it in from the left edge; bits 2-3 name the object list it takes a free object
+	                   of, 0 for enemies */
+	uint8_t state;  /* what the object gets as its parameter, the number its kind goes by to choose how it behaves */
+	uint8_t level;  /* least difficulty (players and setting) at which it is put in */
+	int8_t kind;    /* type of the object put in */
 #else
-	int8_t kind;
-	uint8_t level;
-	uint8_t state;
-	uint8_t flags;
-	uint8_t depth;
-	int8_t y;
-	uint16_t x;
+	int8_t kind;    /* type of the object put in */
+	uint8_t level;  /* least difficulty (players and setting) at which it is put in */
+	uint8_t state;  /* what the object gets as its parameter, the number its kind goes by to choose how it behaves */
+	uint8_t flags;  /* bit 7 brings it in from the left edge; bits 2-3 name the object list it takes a free object
+	                   of, 0 for enemies */
+	uint8_t depth;  /* height in pixels it comes in at, taken as its floor too */
+	int8_t y;       /* depth it comes in at, in steps of 8 pixels: the object's y is the camera's y plus 400, less 8
+	                   times this */
+	uint16_t x;     /* stage x in pixels; put in once the camera comes within 336 of it, in the cemetery once the
+	                   climb has scrolled that far */
 #endif
 };
 
-struct tile_picture_place
-{
-#if GAME_BIG_ENDIAN
-	uint8_t bank;
-	uint16_t tiles;
-	uint16_t picture;
-#else
-	uint16_t picture;
-	uint16_t tiles;
-	uint8_t bank;
-#endif
-};
-
+/* one line of a menu of the test mode */
 struct test_menu_line
 {
 #if GAME_BIG_ENDIAN
-	uint16_t cursor;
-	uint8_t action;
+	uint16_t cursor;  /* the cell of the screen where the line's cursor shows */
+	uint8_t action;   /* the test page SHOOT1 opens from this line; 32 hands the line back to the caller */
 #else
-	uint8_t action;
-	uint16_t cursor;
+	uint8_t action;   /* the test page SHOOT1 opens from this line; 32 hands the line back to the caller */
+	uint16_t cursor;  /* the cell of the screen where the line's cursor shows */
 #endif
 };
 
-struct path_step
-{
-#if GAME_BIG_ENDIAN
-	int8_t direction;
-	uint8_t speed;
-#else
-	uint8_t speed;
-	int8_t direction;
-#endif
-};
-
-struct path_start
-{
-#if GAME_BIG_ENDIAN
-	uint16_t path;
-	uint8_t wait;
-	uint8_t lash_time;
-#else
-	uint8_t lash_time;
-	uint8_t wait;
-	uint16_t path;
-#endif
-};
-
+/* one step of a demo's recorded controls */
 struct demo_input
 {
 #if GAME_BIG_ENDIAN
-	uint8_t controls;
-	uint8_t frames;
+	uint8_t controls;  /* joystick and buttons held through the step */
+	uint8_t frames;    /* frames the step lasts */
 #else
-	uint8_t frames;
-	uint8_t controls;
+	uint8_t frames;    /* frames the step lasts */
+	uint8_t controls;  /* joystick and buttons held through the step */
 #endif
 };
 
-struct test_palette
-{
-#if GAME_BIG_ENDIAN
-	uint16_t destination;
-	uint16_t colours;
-	uint8_t pad_04[0x1E];
-#else
-	uint8_t pad_00[0x1E];
-	uint16_t colours;
-	uint16_t destination;
-#endif
-};
-
+/* an empty slot of a table of routines, which nothing runs */
 struct vector
 {
 #if GAME_BIG_ENDIAN
-	uint8_t opcode;
-	int16_t offset;
+	uint8_t opcode;  /* the slot's first byte; nothing reads it */
+	int16_t offset;  /* the rest of the slot, which leads to no routine; nothing reads it */
 #else
-	int16_t offset;
-	uint8_t opcode;
+	int16_t offset;  /* the rest of the slot, which leads to no routine; nothing reads it */
+	uint8_t opcode;  /* the slot's first byte; nothing reads it */
 #endif
 };
 
-struct enemy_behaviour
-{
-#if GAME_BIG_ENDIAN
-	uint8_t states;
-	uint8_t pad_01[0x27];
-	uint8_t ranges;
-	uint8_t pad_29[0x2F];
-#else
-	uint8_t pad_00[0x2F];
-	uint8_t ranges;
-	uint8_t pad_30[0x27];
-	uint8_t states;
-#endif
-};
-
-struct behaviour_choice
-{
-#if GAME_BIG_ENDIAN
-	uint8_t state;
-	uint8_t flags;
-	uint16_t behaviour;
-#else
-	uint16_t behaviour;
-	uint8_t flags;
-	uint8_t state;
-#endif
-};
-
+/* one player's entry for drawing the top line, with where its counters go on the screen */
 struct gauge_player
 {
 #if GAME_BIG_ENDIAN
-	uint8_t bit;
-	uint8_t number;
-	uint16_t counters;
-	uint16_t unused_04;
-	uint16_t lives;
-	uint16_t lives_tiles;
-	uint16_t continue_tiles;
-	uint16_t health;
-	uint16_t gauge_tiles;
-	uint8_t unused_10;
-	uint8_t unused_11;
-	uint16_t score;
-	uint16_t score_tiles;
-	uint16_t status;
+	uint8_t bit;              /* the player's bit among the players; nothing reads it */
+	uint8_t number;           /* the player, 0 to 3: it picks its counters, values, colour and picture */
+	uint16_t counters;        /* names the player's counters; nothing reads it, they are found by the player's number */
+	uint16_t unused_04;       /* nothing reads it */
+	uint16_t lives;           /* names the player's lives; nothing reads it, they are found by the player's number */
+	uint16_t lives_tiles;     /* screen cell where its number of lives is drawn in big digits */
+	uint16_t continue_tiles;  /* screen cell where the seconds of its continue countdown are drawn */
+	uint16_t health;          /* names the player's health; nothing reads it, it is found by the player's number */
+	uint16_t gauge_tiles;     /* screen cell of the first of the four tiles of its health gauge */
+	uint8_t unused_10;        /* nothing reads it */
+	uint8_t unused_11;        /* nothing reads it */
+	uint16_t score;           /* names the player's score; nothing reads it, it is found by the player's number */
+	uint16_t score_tiles;     /* screen cell where its score is drawn */
+	uint16_t status;          /* names the player's status; nothing reads it, it is found by the player's number */
 #else
-	uint16_t status;
-	uint16_t score_tiles;
-	uint16_t score;
-	uint8_t unused_11;
-	uint8_t unused_10;
-	uint16_t gauge_tiles;
-	uint16_t health;
-	uint16_t continue_tiles;
-	uint16_t lives_tiles;
-	uint16_t lives;
-	uint16_t unused_04;
-	uint16_t counters;
-	uint8_t number;
-	uint8_t bit;
+	uint16_t status;          /* names the player's status; nothing reads it, it is found by the player's number */
+	uint16_t score_tiles;     /* screen cell where its score is drawn */
+	uint16_t score;           /* names the player's score; nothing reads it, it is found by the player's number */
+	uint8_t unused_11;        /* nothing reads it */
+	uint8_t unused_10;        /* nothing reads it */
+	uint16_t gauge_tiles;     /* screen cell of the first of the four tiles of its health gauge */
+	uint16_t health;          /* names the player's health; nothing reads it, it is found by the player's number */
+	uint16_t continue_tiles;  /* screen cell where the seconds of its continue countdown are drawn */
+	uint16_t lives_tiles;     /* screen cell where its number of lives is drawn in big digits */
+	uint16_t lives;           /* names the player's lives; nothing reads it, they are found by the player's number */
+	uint16_t unused_04;       /* nothing reads it */
+	uint16_t counters;        /* names the player's counters; nothing reads it, they are found by the player's number */
+	uint8_t number;           /* the player, 0 to 3: it picks its counters, values, colour and picture */
+	uint8_t bit;              /* the player's bit among the players; nothing reads it */
 #endif
 };
 
-struct test_player
+/* what a player's portrait on the screen of the start of a game is made of */
+struct portrait_record
 {
 #if GAME_BIG_ENDIAN
-	uint16_t lives;
-	uint8_t kind;
-	uint8_t animation;
-	uint16_t x;
-	int16_t z;
-	uint8_t shadow_kind;
-	uint8_t shadow_animation;
-	uint16_t shadow_x;
-	uint8_t palette_set;
-	uint16_t palette_effect;
-	uint16_t sound;
-	uint8_t button;
+	uint16_t unused_number;    /* names the player's lives; nothing reads it */
+	uint8_t kind;              /* the portrait's kind, which picks its sprites */
+	uint8_t animation;         /* the animation it starts with */
+	uint16_t x;                /* screen x of the portrait */
+	int16_t z;                 /* height on the screen of the portrait */
+	uint8_t shadow_kind;       /* the kind of the second piece, shown once the portrait has come alive */
+	uint8_t shadow_animation;  /* the second piece's animation */
+	uint16_t shadow_x;         /* screen x of the second piece */
+	uint8_t palette_set;       /* the palettes loaded once the portrait has come alive */
+	uint16_t palette_effect;   /* the palette effect started with them */
+	uint16_t sound;            /* the voice it says */
+	uint8_t player_bit;        /* the bit of the player in the players who joined */
 #else
-	uint8_t button;
-	uint16_t sound;
-	uint16_t palette_effect;
-	uint8_t palette_set;
-	uint16_t shadow_x;
-	uint8_t shadow_animation;
-	uint8_t shadow_kind;
-	int16_t z;
-	uint16_t x;
-	uint8_t animation;
-	uint8_t kind;
-	uint16_t lives;
+	uint8_t player_bit;        /* the bit of the player in the players who joined */
+	uint16_t sound;            /* the voice it says */
+	uint16_t palette_effect;   /* the palette effect started with them */
+	uint8_t palette_set;       /* the palettes loaded once the portrait has come alive */
+	uint16_t shadow_x;         /* screen x of the second piece */
+	uint8_t shadow_animation;  /* the second piece's animation */
+	uint8_t shadow_kind;       /* the kind of the second piece, shown once the portrait has come alive */
+	int16_t z;                 /* height on the screen of the portrait */
+	uint16_t x;                /* screen x of the portrait */
+	uint8_t animation;         /* the animation it starts with */
+	uint8_t kind;              /* the portrait's kind, which picks its sprites */
+	uint16_t unused_number;    /* names the player's lives; nothing reads it */
 #endif
 };
 
+/* what a scene, a title card or a bonus round gives an object: its pictures, its animation and its place */
 struct placement
 {
 #if GAME_BIG_ENDIAN
-	uint16_t object;
-	uint8_t kind;
-	uint8_t animation;
-	uint16_t x;
-	int16_t z;
+	uint16_t object;    /* which object gets it, by its number; CALLERS_OBJECT for the one the caller gives */
+	uint8_t kind;       /* the set of pictures the object takes */
+	uint8_t animation;  /* the animation it starts */
+	uint16_t x;         /* where across it goes, in pixels; 0xFFFF leaves it where it is */
+	int16_t z;          /* its height in pixels; -1 leaves it as it is */
 #else
-	int16_t z;
-	uint16_t x;
-	uint8_t animation;
-	uint8_t kind;
-	uint16_t object;
+	int16_t z;          /* its height in pixels; -1 leaves it as it is */
+	uint16_t x;         /* where across it goes, in pixels; 0xFFFF leaves it where it is */
+	uint8_t animation;  /* the animation it starts */
+	uint8_t kind;       /* the set of pictures the object takes */
+	uint16_t object;    /* which object gets it, by its number; CALLERS_OBJECT for the one the caller gives */
 #endif
 };
 
+/* a player's bit with a number, in a list the game never reads */
 struct player_kind
 {
 #if GAME_BIG_ENDIAN
-	uint8_t bit;
-	uint16_t kind;
-	uint8_t filler;
+	uint8_t bit;             /* the player's bit: 1, 2, 4 or 8 */
+	uint16_t unused_number;  /* 0xFFFF for the first player and a number from 0x3F15 to 0x3F17 for each of the
+	                            others; nothing reads them */
+	uint8_t filler;          /* 0 in every record; nothing reads it */
 #else
-	uint8_t filler;
-	uint16_t kind;
-	uint8_t bit;
+	uint8_t filler;          /* 0 in every record; nothing reads it */
+	uint16_t unused_number;  /* 0xFFFF for the first player and a number from 0x3F15 to 0x3F17 for each of the
+	                            others; nothing reads them */
+	uint8_t bit;             /* the player's bit: 1, 2, 4 or 8 */
 #endif
 };
 
-struct stage_slot
-{
-#if GAME_BIG_ENDIAN
-	uint16_t record;
-	uint8_t filler;
-#else
-	uint8_t filler;
-	uint16_t record;
-#endif
-};
-
+/* a box in which an object hits or is hit, and what its hit does */
 struct hit_box
 {
 #if GAME_BIG_ENDIAN
-	uint8_t damage;
-	uint8_t attack;
-	uint8_t box_width;
-	uint8_t box_depth;
-	uint8_t box_height;
-	int8_t box_dx;
-	int8_t box_dy;
-	uint8_t box_dz;
+	uint8_t damage;      /* health its hit takes away */
+	uint8_t attack;      /* the kind of its hit, one of HIT_ */
+	uint8_t box_width;   /* half the box's width across, in pixels */
+	uint8_t box_depth;   /* half the box's depth, in pixels */
+	uint8_t box_height;  /* half the box's height, in pixels */
+	int8_t box_dx;       /* pixels from the object to the box's middle across, toward where it faces */
+	int8_t box_dy;       /* pixels in depth from the object to the box's middle */
+	uint8_t box_dz;      /* pixels of height from the object to the box's middle */
 #else
-	uint8_t box_dz;
-	int8_t box_dy;
-	int8_t box_dx;
-	uint8_t box_height;
-	uint8_t box_depth;
-	uint8_t box_width;
-	uint8_t attack;
-	uint8_t damage;
+	uint8_t box_dz;      /* pixels of height from the object to the box's middle */
+	int8_t box_dy;       /* pixels in depth from the object to the box's middle */
+	int8_t box_dx;       /* pixels from the object to the box's middle across, toward where it faces */
+	uint8_t box_height;  /* half the box's height, in pixels */
+	uint8_t box_depth;   /* half the box's depth, in pixels */
+	uint8_t box_width;   /* half the box's width across, in pixels */
+	uint8_t attack;      /* the kind of its hit, one of HIT_ */
+	uint8_t damage;      /* health its hit takes away */
 #endif
 };
 
+/* one thing Mr. Burns' robot puts in: where it goes from the robot and what it is */
 struct part
 {
 #if GAME_BIG_ENDIAN
-	uint8_t dx;
-	int8_t dy;
-	int8_t dz;
-	int8_t type;
-	uint8_t kind;
-	uint8_t animation;
-	uint16_t unused;
+	uint8_t dx;         /* pixels across from the robot, mirrored for one that is turned round */
+	int8_t dy;          /* pixels in depth from the robot */
+	int8_t dz;          /* pixels of height from the robot */
+	int8_t type;        /* the type of object it is, which says what runs it */
+	uint8_t kind;       /* the set of pictures it is drawn from, one of KIND_ */
+	uint8_t animation;  /* the animation it starts with */
+	uint16_t unused;    /* two bytes nothing reads */
 #else
-	uint16_t unused;
-	uint8_t animation;
-	uint8_t kind;
-	int8_t type;
-	int8_t dz;
-	int8_t dy;
-	uint8_t dx;
+	uint16_t unused;    /* two bytes nothing reads */
+	uint8_t animation;  /* the animation it starts with */
+	uint8_t kind;       /* the set of pictures it is drawn from, one of KIND_ */
+	int8_t type;        /* the type of object it is, which says what runs it */
+	int8_t dz;          /* pixels of height from the robot */
+	int8_t dy;          /* pixels in depth from the robot */
+	uint8_t dx;         /* pixels across from the robot, mirrored for one that is turned round */
 #endif
 };
 
-struct pattern_start
-{
-#if GAME_BIG_ENDIAN
-	uint16_t pattern;
-	uint8_t kind;
-	uint8_t animation;
-#else
-	uint8_t animation;
-	uint8_t kind;
-	uint16_t pattern;
-#endif
-};
-
+/* three signed offsets, across, in depth and of height; nothing reads a record of this kind */
 struct part_offset
 {
 #if GAME_BIG_ENDIAN
-	int8_t dx;
-	int8_t dy;
-	int8_t dz;
+	int8_t dx;  /* a signed offset across; nothing reads it */
+	int8_t dy;  /* a signed offset in depth; nothing reads it */
+	int8_t dz;  /* a signed offset of height; nothing reads it */
 #else
-	int8_t dz;
-	int8_t dy;
-	int8_t dx;
+	int8_t dz;  /* a signed offset of height; nothing reads it */
+	int8_t dy;  /* a signed offset in depth; nothing reads it */
+	int8_t dx;  /* a signed offset across; nothing reads it */
 #endif
 };
 
+/* how bonus 1 finds what belongs to one player */
 struct bonus_player
 {
 #if GAME_BIG_ENDIAN
-	uint16_t presses;
-	uint8_t bit;
-	uint16_t controls_pressed;
-	uint16_t object;
+	uint16_t presses;           /* stands for the player's presses in the bonus; nothing reads it, the player's bit
+	                               is gone by */
+	uint8_t bit;                /* the player's bit, 1, 2, 4 or 8, from which its presses, controls and balloon are
+	                               found */
+	uint16_t controls_pressed;  /* stands for the player's newly pressed controls; nothing reads it, the player's bit
+	                               is gone by */
+	uint16_t object;            /* the player's object, by its number; nothing reads it, the player's bit is gone by */
 #else
-	uint16_t object;
-	uint16_t controls_pressed;
-	uint8_t bit;
-	uint16_t presses;
+	uint16_t object;            /* the player's object, by its number; nothing reads it, the player's bit is gone by */
+	uint16_t controls_pressed;  /* stands for the player's newly pressed controls; nothing reads it, the player's bit
+	                               is gone by */
+	uint8_t bit;                /* the player's bit, 1, 2, 4 or 8, from which its presses, controls and balloon are
+	                               found */
+	uint16_t presses;           /* stands for the player's presses in the bonus; nothing reads it, the player's bit
+	                               is gone by */
 #endif
 };
 
+/* where a thing is held from the player carrying it, for one pose; bonus 2 also places each player's level meter by
+   one */
 struct xz_offset
 {
 #if GAME_BIG_ENDIAN
-	int8_t dx;
-	int8_t dz;
+	int8_t dx;  /* pixels in front of the player, turned over when it faces left */
+	int8_t dz;  /* height in pixels over the player, to which the step's bob is added */
 #else
-	int8_t dz;
-	int8_t dx;
+	int8_t dz;  /* height in pixels over the player, to which the step's bob is added */
+	int8_t dx;  /* pixels in front of the player, turned over when it faces left */
 #endif
 };
 
+/* what the name entry knows of each player: where their things print and which are theirs: name_entry_player_records */
 struct name_entry_player
 {
 #if GAME_BIG_ENDIAN
-	uint16_t sprites;
-	uint16_t high_score_entry;
-	uint16_t controls_pressed;
-	uint16_t initials;
-	uint16_t score;
-	uint16_t controls_held;
-	uint16_t tiles;
-	uint16_t repeat_wait;
-	uint16_t place_x;
-	uint16_t place_y;
-	uint16_t score_x;
-	uint16_t score_y;
-	uint8_t colour;
+	uint16_t sprites;           /* stands for their 16 sprites; nothing reads it, name_entry_player_sprites_of takes
+	                               them by colour */
+	uint16_t high_score_entry;  /* stands for an entry of the high score table; nothing reads it */
+	uint16_t controls_pressed;  /* stands for their newly pressed controls; nothing reads it,
+	                               name_entry_player_controls_pressed_of takes them by colour */
+	uint16_t initials;          /* stands for their initials; nothing reads it, name_entry_player_initials_of takes
+	                               them by colour */
+	uint16_t score;             /* stands for their score; nothing reads it, name_entry_player_score_of takes it by
+	                               colour */
+	uint16_t controls_held;     /* stands for the controls they hold; nothing reads it,
+	                               name_entry_player_controls_held_of takes them by colour */
+	uint16_t tiles;             /* a cell of the text layer above their box; nothing reads it */
+	uint16_t repeat_wait;       /* stands for the frames until a held direction repeats; nothing reads it,
+	                               name_entry_player_repeat_wait_of takes them by colour */
+	uint16_t place_x;           /* where their place in the table (1ST, 2ND...) prints, across the screen, in pixels */
+	uint16_t place_y;           /* where their place in the table prints, its y in pixels */
+	uint16_t score_x;           /* where their score prints, across the screen, in pixels */
+	uint16_t score_y;           /* where their score prints, its y in pixels */
+	uint8_t colour;             /* 0 to 3: their controls, initials, score and sprites are taken by it, and their
+	                               letters' colour is 10 plus it */
 #else
-	uint8_t colour;
-	uint16_t score_y;
-	uint16_t score_x;
-	uint16_t place_y;
-	uint16_t place_x;
-	uint16_t repeat_wait;
-	uint16_t tiles;
-	uint16_t controls_held;
-	uint16_t score;
-	uint16_t initials;
-	uint16_t controls_pressed;
-	uint16_t high_score_entry;
-	uint16_t sprites;
+	uint8_t colour;             /* 0 to 3: their controls, initials, score and sprites are taken by it, and their
+	                               letters' colour is 10 plus it */
+	uint16_t score_y;           /* where their score prints, its y in pixels */
+	uint16_t score_x;           /* where their score prints, across the screen, in pixels */
+	uint16_t place_y;           /* where their place in the table prints, its y in pixels */
+	uint16_t place_x;           /* where their place in the table (1ST, 2ND...) prints, across the screen, in pixels */
+	uint16_t repeat_wait;       /* stands for the frames until a held direction repeats; nothing reads it,
+	                               name_entry_player_repeat_wait_of takes them by colour */
+	uint16_t tiles;             /* a cell of the text layer above their box; nothing reads it */
+	uint16_t controls_held;     /* stands for the controls they hold; nothing reads it,
+	                               name_entry_player_controls_held_of takes them by colour */
+	uint16_t score;             /* stands for their score; nothing reads it, name_entry_player_score_of takes it by
+	                               colour */
+	uint16_t initials;          /* stands for their initials; nothing reads it, name_entry_player_initials_of takes
+	                               them by colour */
+	uint16_t controls_pressed;  /* stands for their newly pressed controls; nothing reads it,
+	                               name_entry_player_controls_pressed_of takes them by colour */
+	uint16_t high_score_entry;  /* stands for an entry of the high score table; nothing reads it */
+	uint16_t sprites;           /* stands for their 16 sprites; nothing reads it, name_entry_player_sprites_of takes
+	                               them by colour */
 #endif
 };
 
+/* the two letters after a place in the table (ST, ND, RD, TH): place_suffixes, by the place from 0 */
 struct place_suffix
 {
 #if GAME_BIG_ENDIAN
-	uint8_t first;
-	uint8_t second;
+	uint8_t first;   /* the letter right after the number, a character of the sprite font */
+	uint8_t second;  /* the letter after that one, a character of the sprite font */
 #else
-	uint8_t second;
-	uint8_t first;
+	uint8_t second;  /* the letter after that one, a character of the sprite font */
+	uint8_t first;   /* the letter right after the number, a character of the sprite font */
 #endif
 };
 
+/* the head of a block of a picture of tiles of the name entry or the gauges, its tiles after it by rows and 00 if
+   another block follows */
 struct name_entry_block
 {
 #if GAME_BIG_ENDIAN
-	uint16_t tiles;
-	uint8_t width;
-	uint8_t height;
-	uint8_t colour;
+	uint16_t tiles;  /* the cell of the text layer it starts at, before the player's column is added */
+	uint8_t width;   /* its width in tiles */
+	uint8_t height;  /* its height in tiles */
+	uint8_t colour;  /* the colour of its tiles, with the column's palette bits added */
 #else
-	uint8_t colour;
-	uint8_t height;
-	uint8_t width;
-	uint16_t tiles;
+	uint8_t colour;  /* the colour of its tiles, with the column's palette bits added */
+	uint8_t height;  /* its height in tiles */
+	uint8_t width;   /* its width in tiles */
+	uint16_t tiles;  /* the cell of the text layer it starts at, before the player's column is added */
 #endif
 };
 
+/* a player's column of the name entry for their pictures of tiles: name_entry_columns */
 struct name_entry_column
 {
 #if GAME_BIG_ENDIAN
-	int8_t column;
-	uint8_t palette;
+	int8_t column;    /* how many tiles the pictures move right for this player: 0, 9, 18 or 27 */
+	uint8_t palette;  /* bits added to the pictures' colour for this player: 0, 0x40, 0x80 or 0xC0 */
 #else
-	uint8_t palette;
-	int8_t column;
+	uint8_t palette;  /* bits added to the pictures' colour for this player: 0, 0x40, 0x80 or 0xC0 */
+	int8_t column;    /* how many tiles the pictures move right for this player: 0, 9, 18 or 27 */
 #endif
 };
 
-struct helper_start
+/* one door of stage 7's boss as it is put in: its animation, its place across and which of the four it is */
+struct door_start
 {
 #if GAME_BIG_ENDIAN
-	uint8_t animation;
-	uint16_t x;
-	uint8_t slot;
+	uint8_t animation;  /* the animation the door starts with */
+	uint16_t x;         /* the door's place across: this plus 2335 pixels along the stage */
+	uint8_t slot;       /* which of the boss's doors it is: 0x33 the first, two more for each next one */
 #else
-	uint8_t slot;
-	uint16_t x;
-	uint8_t animation;
+	uint8_t slot;       /* which of the boss's doors it is: 0x33 the first, two more for each next one */
+	uint16_t x;         /* the door's place across: this plus 2335 pixels along the stage */
+	uint8_t animation;  /* the animation the door starts with */
 #endif
 };
 
+/* the speeds a player jumps off with in a stage's closing scene */
 struct exit_speed
 {
 #if GAME_BIG_ENDIAN
-	int16_t x_speed;
-	int16_t y_speed;
+	int16_t x_speed;  /* speed across the screen, in 1/256 of a pixel per frame */
+	int16_t z_speed;  /* speed upwards it is given, in 1/256 of a pixel per frame */
 #else
-	int16_t y_speed;
-	int16_t x_speed;
+	int16_t z_speed;  /* speed upwards it is given, in 1/256 of a pixel per frame */
+	int16_t x_speed;  /* speed across the screen, in 1/256 of a pixel per frame */
 #endif
 };
 
+/* what covers a player who is not in the game in a scripted scene, one tile over their area of layer B:
+   absent_player_blanks */
 struct player_blank
 {
 #if GAME_BIG_ENDIAN
-	uint8_t width;
-	uint8_t height;
-	uint8_t tile;
-	uint8_t colour;
-	uint16_t marge_place;
-	uint16_t homer_place;
-	uint16_t bart_place;
-	uint16_t lisa_place;
+	uint8_t width;         /* its width in tiles */
+	uint8_t height;        /* its height in tiles */
+	uint8_t tile;          /* the tile it is filled with */
+	uint8_t colour;        /* the colour of the tile */
+	uint16_t marge_place;  /* the cell where Marge's area starts */
+	uint16_t homer_place;  /* the cell where Homer's area starts */
+	uint16_t bart_place;   /* the cell where Bart's area starts */
+	uint16_t lisa_place;   /* the cell where Lisa's area starts */
 #else
-	uint16_t lisa_place;
-	uint16_t bart_place;
-	uint16_t homer_place;
-	uint16_t marge_place;
-	uint8_t colour;
-	uint8_t tile;
-	uint8_t height;
-	uint8_t width;
+	uint16_t lisa_place;   /* the cell where Lisa's area starts */
+	uint16_t bart_place;   /* the cell where Bart's area starts */
+	uint16_t homer_place;  /* the cell where Homer's area starts */
+	uint16_t marge_place;  /* the cell where Marge's area starts */
+	uint8_t colour;        /* the colour of the tile */
+	uint8_t tile;          /* the tile it is filled with */
+	uint8_t height;        /* its height in tiles */
+	uint8_t width;         /* its width in tiles */
 #endif
 };
 
+/* one move of the screen's shake */
 struct shake_step
 {
 #if GAME_BIG_ENDIAN
-	int8_t pixels;
-	uint8_t fraction;
+	int8_t pixels;     /* whole pixels across it moves the two layers, signed; the sprites go as many the other way */
+	uint8_t fraction;  /* what is added to them, in 1/256 of a pixel */
 #else
-	uint8_t fraction;
-	int8_t pixels;
+	uint8_t fraction;  /* what is added to them, in 1/256 of a pixel */
+	int8_t pixels;     /* whole pixels across it moves the two layers, signed; the sprites go as many the other way */
 #endif
 };
 
-struct layer_scroll
-{
-#if GAME_BIG_ENDIAN
-	uint16_t x;
-	uint16_t y;
-#else
-	uint16_t y;
-	uint16_t x;
-#endif
-};
 
+/* layer A's y offset in one stretch of the cemetery's climb */
 struct layer_offset_step
 {
 #if GAME_BIG_ENDIAN
-	int16_t until;
-	int16_t offset_y;
+	int16_t until;     /* scroll y at which the next step begins */
+	int16_t offset_y;  /* y offset of layer A in this stretch */
 #else
-	int16_t offset_y;
-	int16_t until;
+	int16_t offset_y;  /* y offset of layer A in this stretch */
+	int16_t until;     /* scroll y at which the next step begins */
 #endif
 };
 
+/* how a goon that takes a pose before it fights comes in, by the spawn's parameter */
 struct goon_entrance
 {
 #if GAME_BIG_ENDIAN
-	uint8_t wait;
-	uint8_t attributes;
+	uint8_t wait;        /* frames before it takes its pose, or before it walks out when it takes none */
+	uint8_t attributes;  /* sprite attributes it comes in with: the way it faces and its priority */
 #else
-	uint8_t attributes;
-	uint8_t wait;
+	uint8_t attributes;  /* sprite attributes it comes in with: the way it faces and its priority */
+	uint8_t wait;        /* frames before it takes its pose, or before it walks out when it takes none */
 #endif
 };
 
+/* where a goon or fat goon that floats down starts, by its parameter */
 struct descent_start
 {
 #if GAME_BIG_ENDIAN
-	uint16_t x;
-	int16_t x_speed;
+	uint16_t x;       /* screen x in pixels */
+	int16_t x_speed;  /* x speed as it comes down, in 1/256 of a pixel a frame */
 #else
-	int16_t x_speed;
-	uint16_t x;
+	int16_t x_speed;  /* x speed as it comes down, in 1/256 of a pixel a frame */
+	uint16_t x;       /* screen x in pixels */
 #endif
 };
 
+/* how a goon with a hat that waits for the scroll starts, by the parameter's low 7 bits */
 struct waiting_hat_goon_start
 {
 #if GAME_BIG_ENDIAN
-	uint16_t trigger_x;
-	uint8_t attributes;
-	uint8_t flags;
+	uint16_t trigger_x;  /* it moves on once the scroll brings it left of this screen x, in pixels */
+	uint8_t attributes;  /* sprite attributes: the way it faces and its priority */
+	uint8_t flags;       /* bit 0 leaves out its pose and hit box while it waits; bit 7, added from the parameter,
+	                        shows it at once */
 #else
-	uint8_t flags;
-	uint8_t attributes;
-	uint16_t trigger_x;
+	uint8_t flags;       /* bit 0 leaves out its pose and hit box while it waits; bit 7, added from the parameter,
+	                        shows it at once */
+	uint8_t attributes;  /* sprite attributes: the way it faces and its priority */
+	uint16_t trigger_x;  /* it moves on once the scroll brings it left of this screen x, in pixels */
 #endif
 };
 
+/* how a goon that walks in at a slant starts, by the parameter's low 6 bits */
 struct goon_walk_in_start
 {
 #if GAME_BIG_ENDIAN
-	uint8_t flags;
-	uint8_t trigger_x;
-	uint8_t wait;
-	uint8_t floor_wait;
+	uint8_t flags;       /* its priority, and in bit 7 which way it walks in: 1/8 of a turn, or 7/8 when set */
+	uint8_t trigger_x;   /* shows once the scroll brings it left of 16 times this, in pixels; from 16 on it faces
+	                        left */
+	uint8_t wait;        /* frames from showing until it starts walking */
+	uint8_t floor_wait;  /* frames it goes on once on the floor before it starts fighting */
 #else
-	uint8_t floor_wait;
-	uint8_t wait;
-	uint8_t trigger_x;
-	uint8_t flags;
+	uint8_t floor_wait;  /* frames it goes on once on the floor before it starts fighting */
+	uint8_t wait;        /* frames from showing until it starts walking */
+	uint8_t trigger_x;   /* shows once the scroll brings it left of 16 times this, in pixels; from 16 on it faces
+	                        left */
+	uint8_t flags;       /* its priority, and in bit 7 which way it walks in: 1/8 of a turn, or 7/8 when set */
 #endif
 };
 
+/* how a goon that comes in after a wait starts, by its parameter */
 struct delayed_start
 {
 #if GAME_BIG_ENDIAN
-	uint8_t wait;
-	uint8_t floor_wait;
-	uint8_t direction;
-	uint8_t speed;
+	uint8_t wait;        /* frames it stays hidden */
+	uint8_t floor_wait;  /* frames it goes on once on the floor before it starts fighting */
+	uint8_t direction;   /* direction it moves in as it shows, 256 to the turn, 0 to the right */
+	uint8_t speed;       /* speed it moves in at, in 1/32 of a pixel a frame */
 #else
-	uint8_t speed;
-	uint8_t direction;
-	uint8_t floor_wait;
-	uint8_t wait;
+	uint8_t speed;       /* speed it moves in at, in 1/32 of a pixel a frame */
+	uint8_t direction;   /* direction it moves in as it shows, 256 to the turn, 0 to the right */
+	uint8_t floor_wait;  /* frames it goes on once on the floor before it starts fighting */
+	uint8_t wait;        /* frames it stays hidden */
 #endif
 };
 
+/* how a goon that walks in from a side starts, by the parameter's low 7 bits */
 struct goon_side_entry
 {
 #if GAME_BIG_ENDIAN
-	uint8_t attributes;
-	uint8_t floor_wait;
+	uint8_t attributes;  /* sprite attributes: the way it faces and its priority */
+	uint8_t floor_wait;  /* frames it goes on once on the floor before it starts fighting */
 #else
-	uint8_t floor_wait;
-	uint8_t attributes;
+	uint8_t floor_wait;  /* frames it goes on once on the floor before it starts fighting */
+	uint8_t attributes;  /* sprite attributes: the way it faces and its priority */
 #endif
 };
 
+/* when a goon that runs in from the left comes, by its parameter */
 struct goon_run_in_start
 {
 #if GAME_BIG_ENDIAN
-	uint8_t trigger_x;
-	uint8_t floor_wait;
+	uint8_t trigger_x;   /* runs in once the scroll brings it left of 16 times this, in pixels */
+	uint8_t floor_wait;  /* frames it runs on once on the floor before it stops and fights */
 #else
-	uint8_t floor_wait;
-	uint8_t trigger_x;
+	uint8_t floor_wait;  /* frames it runs on once on the floor before it stops and fights */
+	uint8_t trigger_x;   /* runs in once the scroll brings it left of 16 times this, in pixels */
 #endif
 };
 
+/* when a goon with a hat that leaps in comes, by its parameter */
 struct hat_goon_jump_in_start
 {
 #if GAME_BIG_ENDIAN
-	uint16_t trigger_x;
-	uint8_t wait;
-	uint8_t unused;
+	uint16_t trigger_x;  /* its wait starts once the scroll brings it left of this screen x, in pixels */
+	uint8_t wait;        /* frames it stays hidden after that */
+	uint8_t unused;      /* nothing reads it */
 #else
-	uint8_t unused;
-	uint8_t wait;
-	uint16_t trigger_x;
+	uint8_t unused;      /* nothing reads it */
+	uint8_t wait;        /* frames it stays hidden after that */
+	uint16_t trigger_x;  /* its wait starts once the scroll brings it left of this screen x, in pixels */
 #endif
 };
 
+/* the path of a fat goon that drops in and walks: when and on which floor it moves to the front */
 struct fat_goon_drop_route
 {
 #if GAME_BIG_ENDIAN
-	uint8_t next_step;
-	uint8_t floor;
-	uint8_t wait;
-	uint8_t unused;
+	uint8_t next_step;  /* the action step the goon goes on with once it has landed */
+	uint8_t floor;      /* the floor the goon walks on, in pixels of height */
+	uint8_t wait;       /* frames of walking before the goon takes the priority of the front */
+	uint8_t unused;     /* bytes of the record that nothing reads */
 #else
-	uint8_t unused;
-	uint8_t wait;
-	uint8_t floor;
-	uint8_t next_step;
+	uint8_t unused;     /* bytes of the record that nothing reads */
+	uint8_t wait;       /* frames of walking before the goon takes the priority of the front */
+	uint8_t floor;      /* the floor the goon walks on, in pixels of height */
+	uint8_t next_step;  /* the action step the goon goes on with once it has landed */
 #endif
 };
 
+/* one enemy of a wave: which wave, where, what it is and how many players it takes */
 struct timed_spawn
 {
 #if GAME_BIG_ENDIAN
-	uint8_t time;
-	uint8_t x;
-	uint8_t y;
-	uint8_t z;
-	uint8_t players;
-	uint8_t flags;
-	uint8_t state;
-	int8_t type;
+	uint8_t wave;     /* number of the wave it comes in, from 0; 255 ends the list */
+	uint8_t x;        /* screen x, in units of 8 pixels */
+	uint8_t y;        /* depth, in units of 8 pixels from the camera's y */
+	uint8_t z;        /* pixels of height, which is also its floor */
+	uint8_t players;  /* put in only when the stage has more players than this */
+	uint8_t flags;    /* bits 2 and 3 pick the object list it takes a free object from */
+	uint8_t state;    /* the enemy's parameter, which its own start reads */
+	int8_t type;      /* what the enemy is in its list */
 #else
-	int8_t type;
-	uint8_t state;
-	uint8_t flags;
-	uint8_t players;
-	uint8_t z;
-	uint8_t y;
-	uint8_t x;
-	uint8_t time;
+	int8_t type;      /* what the enemy is in its list */
+	uint8_t state;    /* the enemy's parameter, which its own start reads */
+	uint8_t flags;    /* bits 2 and 3 pick the object list it takes a free object from */
+	uint8_t players;  /* put in only when the stage has more players than this */
+	uint8_t z;        /* pixels of height, which is also its floor */
+	uint8_t y;        /* depth, in units of 8 pixels from the camera's y */
+	uint8_t x;        /* screen x, in units of 8 pixels */
+	uint8_t wave;     /* number of the wave it comes in, from 0; 255 ends the list */
 #endif
 };
 
+/* one release of a Krustyland door's list: whether it lets its object out and how long to the next */
 struct door_release
 {
 #if GAME_BIG_ENDIAN
-	uint8_t players;
-	uint8_t wait;
+	uint8_t players;  /* the door lets its object out with more players than this; 0x80 or more ends the list */
+	uint8_t wait;     /* frames the door stays shut, once it has closed again, before its next opening */
 #else
-	uint8_t wait;
-	uint8_t players;
+	uint8_t wait;     /* frames the door stays shut, once it has closed again, before its next opening */
+	uint8_t players;  /* the door lets its object out with more players than this; 0x80 or more ends the list */
 #endif
 };
 
-struct krustyland_door
-{
-#if GAME_BIG_ENDIAN
-	uint8_t wait;
-	uint8_t trigger_x;
-	uint16_t releases;
-#else
-	uint16_t releases;
-	uint8_t trigger_x;
-	uint8_t wait;
-#endif
-};
-
+/* a piece of the stage that only stands there, by the spawn's state: its look and where it goes away */
 struct prop
 {
 #if GAME_BIG_ENDIAN
-	uint8_t kind;
-	uint8_t animation;
-	uint8_t attributes;
-	uint8_t leave_x;
+	uint8_t kind;        /* the object's kind, which picks its sprite sheet */
+	uint8_t animation;   /* the animation it shows */
+	uint8_t attributes;  /* the sprite attributes it is drawn with: priority, facing and colour */
+	uint8_t leave_x;     /* the screen x, in units of 16 pixels, past which the prop is removed */
 #else
-	uint8_t leave_x;
-	uint8_t attributes;
-	uint8_t animation;
-	uint8_t kind;
+	uint8_t leave_x;     /* the screen x, in units of 16 pixels, past which the prop is removed */
+	uint8_t attributes;  /* the sprite attributes it is drawn with: priority, facing and colour */
+	uint8_t animation;   /* the animation it shows */
+	uint8_t kind;        /* the object's kind, which picks its sprite sheet */
 #endif
 };
 
+/* the speeds a ball of the dream is flung with, by the spawn's state */
 struct dream_ball_fling
 {
 #if GAME_BIG_ENDIAN
-	int16_t x_speed;
-	int16_t z_speed;
+	int16_t x_speed;  /* speed across the screen, in 1/256 of a pixel per frame */
+	int16_t z_speed;  /* speed upwards, in 1/256 of a pixel per frame */
 #else
-	int16_t z_speed;
-	int16_t x_speed;
+	int16_t z_speed;  /* speed upwards, in 1/256 of a pixel per frame */
+	int16_t x_speed;  /* speed across the screen, in 1/256 of a pixel per frame */
 #endif
 };
 
+/* a piece of the cemetery of stage 3, by the spawn's state: its height and animation */
 struct cemetery_piece
 {
 #if GAME_BIG_ENDIAN
-	int16_t z;
-	uint8_t animation;
-	uint8_t unused;
+	int16_t z;          /* height over the floor, in pixels */
+	uint8_t animation;  /* the animation it shows */
+	uint8_t unused;     /* byte of the record that nothing reads */
 #else
-	uint8_t unused;
-	uint8_t animation;
-	int16_t z;
+	uint8_t unused;     /* byte of the record that nothing reads */
+	uint8_t animation;  /* the animation it shows */
+	int16_t z;          /* height over the floor, in pixels */
 #endif
 };
 
+/* how a police car drives in, by the spawn's state: speed, time and which car */
 struct police_car_arrival
 {
 #if GAME_BIG_ENDIAN
-	int16_t x_speed;
-	uint8_t frames;
-	uint8_t kind;
+	int16_t x_speed;  /* speed across the screen, in 1/256 of a pixel per frame */
+	uint8_t frames;   /* frames it drives before it stops */
+	uint8_t kind;     /* which car it is: picks its look */
 #else
-	uint8_t kind;
-	uint8_t frames;
-	int16_t x_speed;
+	uint8_t kind;     /* which car it is: picks its look */
+	uint8_t frames;   /* frames it drives before it stops */
+	int16_t x_speed;  /* speed across the screen, in 1/256 of a pixel per frame */
 #endif
 };
 
+/* a door of a police car that lets goons out: how many players it needs, how long it waits and what comes out */
 struct police_car_door
 {
 #if GAME_BIG_ENDIAN
-	uint8_t players;
-	uint8_t trigger_x;
-	uint8_t wait;
-	uint8_t releases;
+	uint8_t players;   /* fewest players in the stage for the door to work */
+	uint8_t unused_x;  /* a screen x in units of 16 pixels, copied to the door as it starts and read by nothing */
+	uint8_t wait;      /* frames before the door opens */
+	uint8_t releases;  /* which of police_car_door_lists comes out of it */
 #else
-	uint8_t releases;
-	uint8_t wait;
-	uint8_t trigger_x;
-	uint8_t players;
+	uint8_t releases;  /* which of police_car_door_lists comes out of it */
+	uint8_t wait;      /* frames before the door opens */
+	uint8_t unused_x;  /* a screen x in units of 16 pixels, copied to the door as it starts and read by nothing */
+	uint8_t players;   /* fewest players in the stage for the door to work */
 #endif
 };
 
+/* one thing a door of the police car lets out: with how many players, where and what */
 struct car_door_release
 {
 #if GAME_BIG_ENDIAN
-	uint8_t players;
-	int16_t dx;
-	int16_t dy;
-	uint8_t dz;
-	uint8_t flags;
-	uint8_t state;
-	uint8_t type;
+	uint8_t players;  /* lets it out only with more players than this; 127 ends a door's list */
+	int16_t dx;       /* x in pixels from the door, turned over when the door faces left */
+	int16_t dy;       /* depth in pixels from the door */
+	uint8_t dz;       /* height in pixels over the door */
+	uint8_t flags;    /* object list the new object takes a free object of, 0 for enemies */
+	uint8_t state;    /* what the new object gets as its parameter */
+	uint8_t type;     /* type of the object put in */
 #else
-	uint8_t type;
-	uint8_t state;
-	uint8_t flags;
-	uint8_t dz;
-	int16_t dy;
-	int16_t dx;
-	uint8_t players;
+	uint8_t type;     /* type of the object put in */
+	uint8_t state;    /* what the new object gets as its parameter */
+	uint8_t flags;    /* object list the new object takes a free object of, 0 for enemies */
+	uint8_t dz;       /* height in pixels over the door */
+	int16_t dy;       /* depth in pixels from the door */
+	int16_t dx;       /* x in pixels from the door, turned over when the door faces left */
+	uint8_t players;  /* lets it out only with more players than this; 127 ends a door's list */
 #endif
 };
 
+/* the floor map cells of one column, the six rows from the back to the front */
 struct floor_column
 {
 #if GAME_BIG_ENDIAN
-	uint8_t row_0;
-	uint8_t row_1;
-	uint8_t row_2;
-	uint8_t row_3;
-	uint8_t row_4;
-	uint8_t row_5;
+	uint8_t row_0;  /* the floor cell of the column in the row at the back */
+	uint8_t row_1;  /* the floor cell of the column in the second row */
+	uint8_t row_2;  /* the floor cell of the column in the third row */
+	uint8_t row_3;  /* the floor cell of the column in the fourth row */
+	uint8_t row_4;  /* the floor cell of the column in the fifth row */
+	uint8_t row_5;  /* the floor cell of the column in the row at the front */
 #else
-	uint8_t row_5;
-	uint8_t row_4;
-	uint8_t row_3;
-	uint8_t row_2;
-	uint8_t row_1;
-	uint8_t row_0;
+	uint8_t row_5;  /* the floor cell of the column in the row at the front */
+	uint8_t row_4;  /* the floor cell of the column in the fifth row */
+	uint8_t row_3;  /* the floor cell of the column in the fourth row */
+	uint8_t row_2;  /* the floor cell of the column in the third row */
+	uint8_t row_1;  /* the floor cell of the column in the second row */
+	uint8_t row_0;  /* the floor cell of the column in the row at the back */
 #endif
 };
 
+/* how a falling boulder of the gorge behaves, by the spawn's state: bounce, floor and wait */
 struct boulder_drop
 {
 #if GAME_BIG_ENDIAN
-	uint8_t bounces;
-	uint8_t floor;
-	uint8_t wait;
-	uint8_t unused;
+	uint8_t bounces;  /* 0 for a short bounce where it falls, anything else for a long one that carries it off */
+	uint8_t floor;    /* height of the floor it falls to, in pixels */
+	uint8_t wait;     /* frames before it falls */
+	uint8_t unused;   /* byte of the record that nothing reads */
 #else
-	uint8_t unused;
-	uint8_t wait;
-	uint8_t floor;
-	uint8_t bounces;
+	uint8_t unused;   /* byte of the record that nothing reads */
+	uint8_t wait;     /* frames before it falls */
+	uint8_t floor;    /* height of the floor it falls to, in pixels */
+	uint8_t bounces;  /* 0 for a short bounce where it falls, anything else for a long one that carries it off */
 #endif
 };
 
+/* the four animations a shake of the shaking scenery plays one after another */
 struct shaking_scenery_animation_run
 {
 #if GAME_BIG_ENDIAN
-	uint8_t first;
-	uint8_t second;
-	uint8_t third;
-	uint8_t fourth;
+	uint8_t first;   /* the first animation of a shake */
+	uint8_t second;  /* the second animation of a shake */
+	uint8_t third;   /* the third animation of a shake */
+	uint8_t fourth;  /* the fourth animation of a shake */
 #else
-	uint8_t fourth;
-	uint8_t third;
-	uint8_t second;
-	uint8_t first;
+	uint8_t fourth;  /* the fourth animation of a shake */
+	uint8_t third;   /* the third animation of a shake */
+	uint8_t second;  /* the second animation of a shake */
+	uint8_t first;   /* the first animation of a shake */
 #endif
 };
 
+/* the animals that run across the stage, by the spawn's state: kind, look and whether they yelp */
 struct running_animal
 {
 #if GAME_BIG_ENDIAN
-	uint8_t kind;
-	uint8_t animation;
-	uint8_t attributes;
-	uint8_t quiet;
+	uint8_t kind;        /* the kind it takes, which picks its sprites */
+	uint8_t animation;   /* its animation while carried; thrown or knocked it takes the next one */
+	uint8_t attributes;  /* the sprite attributes it is drawn with */
+	uint8_t quiet;       /* not 0 makes it give no cry when thrown */
 #else
-	uint8_t quiet;
-	uint8_t attributes;
-	uint8_t animation;
-	uint8_t kind;
+	uint8_t quiet;       /* not 0 makes it give no cry when thrown */
+	uint8_t attributes;  /* the sprite attributes it is drawn with */
+	uint8_t animation;   /* its animation while carried; thrown or knocked it takes the next one */
+	uint8_t kind;        /* the kind it takes, which picks its sprites */
 #endif
 };
 
+/* how one of the running animals stops and is thrown, by its spawn's state */
 struct running_animal_timing
 {
 #if GAME_BIG_ENDIAN
-	uint8_t wait;
-	uint8_t fast;
+	uint8_t wait;  /* frames it stops for on its run */
+	uint8_t fast;  /* not 0 to fly at its full speed when thrown; else at half */
 #else
-	uint8_t fast;
-	uint8_t wait;
+	uint8_t fast;  /* not 0 to fly at its full speed when thrown; else at half */
+	uint8_t wait;  /* frames it stops for on its run */
 #endif
 };
 
+/* one thing thrown into Dreamland: what it looks like, when and where */
 struct obstacle_drop
 {
 #if GAME_BIG_ENDIAN
-	uint8_t animation;
-	uint8_t wait;
-	uint16_t x;
+	uint8_t animation;  /* the animation it is thrown in with; landing and lying use the next ones */
+	uint8_t wait;       /* frames before it is thrown in */
+	uint16_t x;         /* screen x where it comes in */
 #else
-	uint16_t x;
-	uint8_t wait;
-	uint8_t animation;
+	uint16_t x;         /* screen x where it comes in */
+	uint8_t wait;       /* frames before it is thrown in */
+	uint8_t animation;  /* the animation it is thrown in with; landing and lying use the next ones */
 #endif
 };
 
+/* one way the scenery that loops by moves, by the spawn's state */
 struct looping_scenery_move
 {
 #if GAME_BIG_ENDIAN
-	int16_t x_speed;
-	uint8_t animation;
-	uint8_t attributes;
+	int16_t x_speed;     /* speed across the screen, in 1/256 of a pixel per frame */
+	uint8_t animation;   /* the animation it shows */
+	uint8_t attributes;  /* the sprite attributes it is drawn with */
 #else
-	uint8_t attributes;
-	uint8_t animation;
-	int16_t x_speed;
+	uint8_t attributes;  /* the sprite attributes it is drawn with */
+	uint8_t animation;   /* the animation it shows */
+	int16_t x_speed;     /* speed across the screen, in 1/256 of a pixel per frame */
 #endif
 };
 
+/* how a kind of food flies and what a player gets on eating it */
 struct food_move
 {
 #if GAME_BIG_ENDIAN
-	uint8_t animation;
-	uint8_t hit_kind;
-	uint16_t gravity;
-	int16_t x_speed;
-	int16_t z_speed;
+	uint8_t animation;  /* the animation of the food */
+	uint8_t hit_kind;   /* the attack number the food carries: a touch code of food that says how much life it gives */
+	uint16_t gravity;   /* speed upwards lost each frame, in 1/256 of a pixel */
+	int16_t x_speed;    /* speed across the screen as it flies, in 1/256 of a pixel per frame */
+	int16_t z_speed;    /* speed upwards as it is thrown, in 1/256 of a pixel per frame */
 #else
-	int16_t z_speed;
-	int16_t x_speed;
-	uint16_t gravity;
-	uint8_t hit_kind;
-	uint8_t animation;
+	int16_t z_speed;    /* speed upwards as it is thrown, in 1/256 of a pixel per frame */
+	int16_t x_speed;    /* speed across the screen as it flies, in 1/256 of a pixel per frame */
+	uint16_t gravity;   /* speed upwards lost each frame, in 1/256 of a pixel */
+	uint8_t hit_kind;   /* the attack number the food carries: a touch code of food that says how much life it gives */
+	uint8_t animation;  /* the animation of the food */
 #endif
 };
 
+/* the three animations of one kind of bystander */
 struct bystander_animation_set
 {
 #if GAME_BIG_ENDIAN
-	uint8_t waiting;
-	uint8_t startled;
-	uint8_t fleeing;
+	uint8_t waiting;   /* the animation while nothing happens */
+	uint8_t startled;  /* the animation when a fight frightens them */
+	uint8_t fleeing;   /* the animation while they run away */
 #else
-	uint8_t fleeing;
-	uint8_t startled;
-	uint8_t waiting;
+	uint8_t fleeing;   /* the animation while they run away */
+	uint8_t startled;  /* the animation when a fight frightens them */
+	uint8_t waiting;   /* the animation while nothing happens */
 #endif
 };
 
-struct bystander
-{
-#if GAME_BIG_ENDIAN
-	uint8_t kind;
-	uint8_t place;
-	uint16_t animations;
-#else
-	uint16_t animations;
-	uint8_t place;
-	uint8_t kind;
-#endif
-};
-
+/* where and when a fireman goon starts, and where its count of throws starts */
 struct fireman_goon_start
 {
 #if GAME_BIG_ENDIAN
-	uint16_t x;
-	uint8_t wait;
-	uint8_t throws;
+	uint16_t x;      /* screen x it starts at */
+	uint8_t wait;    /* frames it waits before it acts */
+	uint8_t throws;  /* where the goon's count of throws starts, which sets which of its throws is skipped */
 #else
-	uint8_t throws;
-	uint8_t wait;
-	uint16_t x;
+	uint8_t throws;  /* where the goon's count of throws starts, which sets which of its throws is skipped */
+	uint8_t wait;    /* frames it waits before it acts */
+	uint16_t x;      /* screen x it starts at */
 #endif
 };
 
+/* the look a clown on a ball takes when it starts posed */
 struct clown_pose
 {
 #if GAME_BIG_ENDIAN
-	uint8_t animation;
-	uint8_t attributes;
+	uint8_t animation;   /* the animation it shows */
+	uint8_t attributes;  /* the sprite attributes it is drawn with */
 #else
-	uint8_t attributes;
-	uint8_t animation;
+	uint8_t attributes;  /* the sprite attributes it is drawn with */
+	uint8_t animation;   /* the animation it shows */
 #endif
 };
 
+/* how a bluebird comes in: its speeds, where from and for how long */
 struct bluebird_entry
 {
 #if GAME_BIG_ENDIAN
-	int16_t z_speed;
-	int16_t x_speed;
-	uint16_t x;
-	uint8_t frames;
-	uint8_t unused;
+	int16_t z_speed;  /* speed upwards, in 1/256 of a pixel per frame */
+	int16_t x_speed;  /* speed across the screen, in 1/256 of a pixel per frame */
+	uint16_t x;       /* screen x it starts at */
+	uint8_t frames;   /* frames it moves across before it stops and comes down */
+	uint8_t unused;   /* byte of the record that nothing reads */
 #else
-	uint8_t unused;
-	uint8_t frames;
-	uint16_t x;
-	int16_t x_speed;
-	int16_t z_speed;
+	uint8_t unused;   /* byte of the record that nothing reads */
+	uint8_t frames;   /* frames it moves across before it stops and comes down */
+	uint16_t x;       /* screen x it starts at */
+	int16_t x_speed;  /* speed across the screen, in 1/256 of a pixel per frame */
+	int16_t z_speed;  /* speed upwards, in 1/256 of a pixel per frame */
 #endif
 };
 
+/* how a bluebird is thrown out of the shaking scenery */
 struct bluebird_launch
 {
 #if GAME_BIG_ENDIAN
-	int16_t x_speed;
-	int16_t y_speed;
-	int16_t z_speed;
-	uint16_t parent_x;
+	int16_t x_speed;    /* speed across the screen, in 1/256 of a pixel per frame */
+	int16_t y_speed;    /* speed in depth, in 1/256 of a pixel per frame */
+	int16_t z_speed;    /* speed upwards, in 1/256 of a pixel per frame */
+	uint16_t parent_x;  /* screen x the scenery has to come left of for the perched bird to jump off */
 #else
-	uint16_t parent_x;
-	int16_t z_speed;
-	int16_t y_speed;
-	int16_t x_speed;
+	uint16_t parent_x;  /* screen x the scenery has to come left of for the perched bird to jump off */
+	int16_t z_speed;    /* speed upwards, in 1/256 of a pixel per frame */
+	int16_t y_speed;    /* speed in depth, in 1/256 of a pixel per frame */
+	int16_t x_speed;    /* speed across the screen, in 1/256 of a pixel per frame */
 #endif
 };
 
-struct random_pose_figure
-{
-#if GAME_BIG_ENDIAN
-	uint8_t kind;
-	uint8_t attributes;
-	uint16_t poses;
-#else
-	uint16_t poses;
-	uint8_t attributes;
-	uint8_t kind;
-#endif
-};
-
+/* an object another one puts in beside it: where, in which list, and what it is */
 struct child_object
 {
 #if GAME_BIG_ENDIAN
-	int16_t dx;
-	int16_t dy;
-	uint8_t dz;
-	uint8_t list;
-	uint8_t state;
-	int8_t type;
+	int16_t dx;     /* pixels across from the parent, mirrored when the parent faces left */
+	int16_t dy;     /* pixels in depth from the parent */
+	uint8_t dz;     /* pixels of height over the parent */
+	uint8_t list;   /* the object list the child goes into; for the children of list 2 it is their type */
+	uint8_t state;  /* the child's parameter, which its own start reads */
+	int8_t type;    /* what the child is in its list */
 #else
-	int8_t type;
-	uint8_t state;
-	uint8_t list;
-	uint8_t dz;
-	int16_t dy;
-	int16_t dx;
+	int8_t type;    /* what the child is in its list */
+	uint8_t state;  /* the child's parameter, which its own start reads */
+	uint8_t list;   /* the object list the child goes into; for the children of list 2 it is their type */
+	uint8_t dz;     /* pixels of height over the parent */
+	int16_t dy;     /* pixels in depth from the parent */
+	int16_t dx;     /* pixels across from the parent, mirrored when the parent faces left */
 #endif
 };
 
+/* an x and a y speed together */
 struct velocity
 {
 #if GAME_BIG_ENDIAN
-	int16_t x_speed;
-	int16_t y_speed;
+	int16_t x_speed;  /* in 1/256 of a pixel a frame, to the right when positive */
+	int16_t y_speed;  /* in 1/256 of a pixel a frame, up the screen, toward the back, when positive */
 #else
-	int16_t y_speed;
-	int16_t x_speed;
+	int16_t y_speed;  /* in 1/256 of a pixel a frame, up the screen, toward the back, when positive */
+	int16_t x_speed;  /* in 1/256 of a pixel a frame, to the right when positive */
 #endif
 };
 
+/* one wandering zombie's walk, by its parameter: how long it waits, where it goes and for how long */
 struct timed_move
 {
 #if GAME_BIG_ENDIAN
-	uint8_t delay;
-	uint8_t travel;
-	uint8_t direction;
-	uint8_t animation;
+	uint8_t delay;      /* frames it waits hidden before it rises */
+	uint8_t travel;     /* frames it walks before it sinks */
+	uint8_t direction;  /* direction it walks in, 256 to the turn, 0 to the right */
+	uint8_t animation;  /* first of its three animations, to rise, walk and sink, kept as its parameter */
 #else
-	uint8_t animation;
-	uint8_t direction;
-	uint8_t travel;
-	uint8_t delay;
+	uint8_t animation;  /* first of its three animations, to rise, walk and sink, kept as its parameter */
+	uint8_t direction;  /* direction it walks in, 256 to the turn, 0 to the right */
+	uint8_t travel;     /* frames it walks before it sinks */
+	uint8_t delay;      /* frames it waits hidden before it rises */
 #endif
 };
 
+/* how one of the ghosts on a rope starts, by its parameter */
 struct drop_start
 {
 #if GAME_BIG_ENDIAN
-	int16_t x_offset;
-	uint8_t unused;
-	uint8_t mode;
+	int16_t x_offset;  /* pixels to the side of its place on the stage where it drops; the other side at the next
+	                      drop */
+	uint8_t unused;    /* kept by the ghost as it starts; nothing reads it */
+	uint8_t mode;      /* 0 watches for players to drop on, 1 falls once it comes onto the screen */
 #else
-	uint8_t mode;
-	uint8_t unused;
-	int16_t x_offset;
+	uint8_t mode;      /* 0 watches for players to drop on, 1 falls once it comes onto the screen */
+	uint8_t unused;    /* kept by the ghost as it starts; nothing reads it */
+	int16_t x_offset;  /* pixels to the side of its place on the stage where it drops; the other side at the next
+	                      drop */
 #endif
 };
 
+/* how a zombie that rises out of the ground shows up, by its parameter */
 struct appearance
 {
 #if GAME_BIG_ENDIAN
-	uint8_t wait;
-	uint8_t flags;
-	uint8_t step;
-	uint8_t unused;
+	uint8_t wait;    /* frames it stays hidden before it rises */
+	uint8_t flags;   /* sprite attributes: the way it faces and its priority */
+	uint8_t step;    /* state it starts at */
+	uint8_t unused;  /* nothing reads it */
 #else
-	uint8_t unused;
-	uint8_t step;
-	uint8_t flags;
-	uint8_t wait;
+	uint8_t unused;  /* nothing reads it */
+	uint8_t step;    /* state it starts at */
+	uint8_t flags;   /* sprite attributes: the way it faces and its priority */
+	uint8_t wait;    /* frames it stays hidden before it rises */
 #endif
 };
 
+/* where a grabbing zombie's hand comes out and how long it shows before the zombie climbs out, by its parameter */
 struct timed_spot
 {
 #if GAME_BIG_ENDIAN
-	uint8_t wait;
-	uint8_t x;
+	uint8_t wait;  /* frames the hand shows before the zombie climbs out */
+	uint8_t x;     /* screen x, in steps of 16 pixels */
 #else
-	uint8_t x;
-	uint8_t wait;
+	uint8_t x;     /* screen x, in steps of 16 pixels */
+	uint8_t wait;  /* frames the hand shows before the zombie climbs out */
 #endif
 };
 
+/* how a gorilla comes in, by its parameter */
 struct gorilla_entrance
 {
 #if GAME_BIG_ENDIAN
-	uint8_t flags;
-	uint8_t x;
-	uint8_t step;
-	uint8_t animation;
+	uint8_t flags;      /* sprite attributes: the way it faces and its priority */
+	uint8_t x;          /* screen x, in steps of 16 pixels, that the scroll has to bring it to before it comes on */
+	uint8_t step;       /* action step its way in starts at; bit 7 keeps it hidden until then */
+	uint8_t animation;  /* animation it starts with */
 #else
-	uint8_t animation;
-	uint8_t step;
-	uint8_t x;
-	uint8_t flags;
+	uint8_t animation;  /* animation it starts with */
+	uint8_t step;       /* action step its way in starts at; bit 7 keeps it hidden until then */
+	uint8_t x;          /* screen x, in steps of 16 pixels, that the scroll has to bring it to before it comes on */
+	uint8_t flags;      /* sprite attributes: the way it faces and its priority */
 #endif
 };
 
+/* what a knight is and how it comes in, by the parameter's low 7 bits */
 struct knight_entrance
 {
 #if GAME_BIG_ENDIAN
-	uint8_t wait;
-	uint8_t entrance_kind;
-	uint8_t kind;
-	uint8_t x;
+	uint8_t wait;              /* frames it stays hidden before it jumps in; a knight that walks in does not use it */
+	uint8_t first_form_kind;   /* object kind a knight that jumps in has, coming in and in its first form */
+	uint8_t second_form_kind;  /* object kind it takes once beaten in its first form, to fight its second */
+	uint8_t x;                 /* screen x it comes in at, in steps of 16 pixels */
 #else
-	uint8_t x;
-	uint8_t kind;
-	uint8_t entrance_kind;
-	uint8_t wait;
+	uint8_t x;                 /* screen x it comes in at, in steps of 16 pixels */
+	uint8_t second_form_kind;  /* object kind it takes once beaten in its first form, to fight its second */
+	uint8_t first_form_kind;   /* object kind a knight that jumps in has, coming in and in its first form */
+	uint8_t wait;              /* frames it stays hidden before it jumps in; a knight that walks in does not use it */
 #endif
 };
 
+/* the way in of a knight, by its parameter's low 7 bits */
 struct knight_entrance_style
 {
 #if GAME_BIG_ENDIAN
-	uint8_t step;
-	uint8_t slowdown;
+	uint8_t step;      /* action step its way in starts at */
+	uint8_t slowdown;  /* taken off its x speed each frame as it lands from its leap */
 #else
-	uint8_t slowdown;
-	uint8_t step;
+	uint8_t slowdown;  /* taken off its x speed each frame as it lands from its leap */
+	uint8_t step;      /* action step its way in starts at */
 #endif
 };
 
+/* a figure's look as it is set up */
 struct pose
 {
 #if GAME_BIG_ENDIAN
-	uint8_t flags;
-	uint8_t animation;
+	uint8_t flags;      /* sprite attributes: the way it faces and its priority */
+	uint8_t animation;  /* animation it shows */
 #else
-	uint8_t animation;
-	uint8_t flags;
+	uint8_t animation;  /* animation it shows */
+	uint8_t flags;      /* sprite attributes: the way it faces and its priority */
 #endif
 };
 
+/* how one of the pieces of the burst robot flies off, by its parameter */
 struct robot_piece
 {
 #if GAME_BIG_ENDIAN
-	uint8_t rise;
-	uint8_t wait;
-	uint8_t animation;
-	uint8_t direction;
+	uint8_t rise;       /* up speed it starts with, in pixels a frame */
+	uint8_t wait;       /* frames it stays hidden */
+	uint8_t animation;  /* animation of the piece */
+	uint8_t direction;  /* direction it flies off in, 256 to the turn, 0 to the right */
 #else
-	uint8_t direction;
-	uint8_t animation;
-	uint8_t wait;
-	uint8_t rise;
+	uint8_t direction;  /* direction it flies off in, 256 to the turn, 0 to the right */
+	uint8_t animation;  /* animation of the piece */
+	uint8_t wait;       /* frames it stays hidden */
+	uint8_t rise;       /* up speed it starts with, in pixels a frame */
 #endif
 };
 
-struct channel_6_scenery_part
+/* one part of the goon lift of stage 7 */
+struct goon_lift_part_start
 {
 #if GAME_BIG_ENDIAN
-	uint8_t parent_step;
-	uint8_t wait;
-	uint8_t unused;
-	uint8_t height;
+	uint8_t parent_step;  /* the lift's state at which this part changes its look */
+	uint8_t wait;         /* frames from that change of look to the part's next one */
+	uint8_t unused;       /* byte of the record that nothing reads */
+	uint8_t height;       /* pixels of height the part is placed at */
 #else
-	uint8_t height;
-	uint8_t unused;
-	uint8_t wait;
-	uint8_t parent_step;
+	uint8_t height;       /* pixels of height the part is placed at */
+	uint8_t unused;       /* byte of the record that nothing reads */
+	uint8_t wait;         /* frames from that change of look to the part's next one */
+	uint8_t parent_step;  /* the lift's state at which this part changes its look */
 #endif
 };
 
+/* the way in of a walking donut: how long it waits and where its way in starts, by the parameter's low 7 bits */
 struct timed_step
 {
 #if GAME_BIG_ENDIAN
-	uint8_t wait;
-	uint8_t step;
+	uint8_t wait;  /* frames before it starts its way in */
+	uint8_t step;  /* action step its way in starts at */
 #else
-	uint8_t step;
-	uint8_t wait;
+	uint8_t step;  /* action step its way in starts at */
+	uint8_t wait;  /* frames before it starts its way in */
 #endif
 };
 
+/* one start of a spat ball */
 struct launch
 {
 #if GAME_BIG_ENDIAN
-	uint8_t speed;
-	uint8_t time;
+	uint8_t speed;  /* speed across the ball is spat at, in pixels a frame, the way the boss faces */
+	uint8_t time;   /* frames the ball flies out before it turns toward its player */
 #else
-	uint8_t time;
-	uint8_t speed;
+	uint8_t time;   /* frames the ball flies out before it turns toward its player */
+	uint8_t speed;  /* speed across the ball is spat at, in pixels a frame, the way the boss faces */
 #endif
 };
 
+/* how one link of the dreamland boss's chain looks, by its parameter's low 7 bits */
 struct chain_link
 {
 #if GAME_BIG_ENDIAN
-	uint8_t animation;
-	int8_t box_y_offset;
+	uint8_t animation;    /* the link's animation */
+	int8_t box_y_offset;  /* depth offset of the link's hit box from the link, in pixels */
 #else
-	int8_t box_y_offset;
-	uint8_t animation;
+	int8_t box_y_offset;  /* depth offset of the link's hit box from the link, in pixels */
+	uint8_t animation;    /* the link's animation */
 #endif
 };
 
+/* one enemy a door puts out and how many players it takes, laid out as a let_out; no code reads one by this name */
 struct door_spawn
 {
 #if GAME_BIG_ENDIAN
-	uint8_t players;
-	int16_t dx;
-	int16_t dy;
-	uint8_t dz;
-	uint8_t list;
-	uint8_t state;
-	uint8_t type;
+	uint8_t players;  /* put in only when the stage has more players than this; 127 ends the list */
+	int16_t dx;       /* pixels across from the door */
+	int16_t dy;       /* pixels in depth from the door */
+	uint8_t dz;       /* pixels of height over the door */
+	uint8_t list;     /* the object list it goes into */
+	uint8_t state;    /* the enemy's parameter, which its own start reads */
+	uint8_t type;     /* what the enemy is in its list */
 #else
-	uint8_t type;
-	uint8_t state;
-	uint8_t list;
-	uint8_t dz;
-	int16_t dy;
-	int16_t dx;
-	uint8_t players;
+	uint8_t type;     /* what the enemy is in its list */
+	uint8_t state;    /* the enemy's parameter, which its own start reads */
+	uint8_t list;     /* the object list it goes into */
+	uint8_t dz;       /* pixels of height over the door */
+	int16_t dy;       /* pixels in depth from the door */
+	int16_t dx;       /* pixels across from the door */
+	uint8_t players;  /* put in only when the stage has more players than this; 127 ends the list */
 #endif
 };
 
+/* one door of the stage: where it opens and what comes out */
 struct door_opening
 {
 #if GAME_BIG_ENDIAN
-	uint16_t x;
-	uint8_t wait;
-	uint8_t list;
+	uint16_t x;    /* screen x left of which the door opens */
+	uint8_t wait;  /* frames before it opens, used by the shop doors only */
+	uint8_t list;  /* which of the door's enemy lists comes out */
 #else
-	uint8_t list;
-	uint8_t wait;
-	uint16_t x;
+	uint8_t list;  /* which of the door's enemy lists comes out */
+	uint8_t wait;  /* frames before it opens, used by the shop doors only */
+	uint16_t x;    /* screen x left of which the door opens */
 #endif
 };
 
+/* one move of a player's combo */
 struct player_move
 {
 #if GAME_BIG_ENDIAN
-	uint8_t state;
-	uint8_t animation;
-	uint16_t hit;
+	uint8_t state;      /* player state it takes */
+	uint8_t animation;  /* the player's animation for it */
+	uint16_t hit;       /* what its blow does: the damage in the high byte, the kind of hit in the low one */
 #else
-	uint16_t hit;
-	uint8_t animation;
-	uint8_t state;
+	uint16_t hit;       /* what its blow does: the damage in the high byte, the kind of hit in the low one */
+	uint8_t animation;  /* the player's animation for it */
+	uint8_t state;      /* player state it takes */
 #endif
 };
 
+/* the hit box across of a player's attack, by their state and character: player_attack_boxes */
 struct attack_box
 {
 #if GAME_BIG_ENDIAN
-	uint8_t width;
-	int8_t x_offset;
+	uint8_t width;    /* half the box's width across, in pixels */
+	int8_t x_offset;  /* how far the box is from the player across, in pixels */
 #else
-	int8_t x_offset;
-	uint8_t width;
+	int8_t x_offset;  /* how far the box is from the player across, in pixels */
+	uint8_t width;    /* half the box's width across, in pixels */
 #endif
 };
 
+/* what two players that touch become as they team up, by the two characters */
 struct team_move
 {
 #if GAME_BIG_ENDIAN
-	int8_t move;
-	uint8_t first_object;
-	int8_t direction;
-	uint8_t second_object;
-	uint16_t sound;
-	uint8_t facing_second_right;
-	uint8_t facing_second_left;
+	int8_t move;                  /* number of the team move: 0 and 1 run together, 2 and 3 attack together */
+	uint8_t first_object;         /* the player object that stays shown, as 24 times its place among the objects */
+	int8_t lead;                  /* whose joystick moves the team, as the shown player takes it: -1 both, 1 its own,
+	                                 0 the other's; the hidden one gets one less */
+	uint8_t second_object;        /* the player object that is hidden, as 24 times its place among the objects */
+	uint16_t sound;               /* sound of the two teaming up */
+	uint8_t facing_second_right;  /* sprite attributes the shown one takes when the hidden one is not to its left */
+	uint8_t facing_second_left;   /* sprite attributes the shown one takes when the hidden one is to its left */
 #else
-	uint8_t facing_second_left;
-	uint8_t facing_second_right;
-	uint16_t sound;
-	uint8_t second_object;
-	int8_t direction;
-	uint8_t first_object;
-	int8_t move;
+	uint8_t facing_second_left;   /* sprite attributes the shown one takes when the hidden one is to its left */
+	uint8_t facing_second_right;  /* sprite attributes the shown one takes when the hidden one is not to its left */
+	uint16_t sound;               /* sound of the two teaming up */
+	uint8_t second_object;        /* the player object that is hidden, as 24 times its place among the objects */
+	int8_t lead;                  /* whose joystick moves the team, as the shown player takes it: -1 both, 1 its own,
+	                                 0 the other's; the hidden one gets one less */
+	uint8_t first_object;         /* the player object that stays shown, as 24 times its place among the objects */
+	int8_t move;                  /* number of the team move: 0 and 1 run together, 2 and 3 attack together */
 #endif
 };
 
+/* how one phase of Marge's cloud or of stage 8's boss starts */
 struct state_start
 {
 #if GAME_BIG_ENDIAN
-	uint8_t wait;
-	uint8_t animation;
+	uint8_t wait;       /* frames the phase's count starts at */
+	uint8_t animation;  /* the animation the phase starts with */
 #else
-	uint8_t animation;
-	uint8_t wait;
+	uint8_t animation;  /* the animation the phase starts with */
+	uint8_t wait;       /* frames the phase's count starts at */
 #endif
 };
 
+/* one piece of the line the charge of stage 4's boss puts in */
 struct line_piece
 {
 #if GAME_BIG_ENDIAN
-	uint8_t animation;
-	int8_t dx;
+	uint8_t animation;  /* the animation the piece shows */
+	int8_t dx;          /* pixels across from the piece before it, negated when it faces left */
 #else
-	int8_t dx;
-	uint8_t animation;
+	int8_t dx;          /* pixels across from the piece before it, negated when it faces left */
+	uint8_t animation;  /* the animation the piece shows */
 #endif
 };
 
+/* how one part of the bear's cage flies off as it breaks out */
 struct part_flight
 {
 #if GAME_BIG_ENDIAN
-	int16_t speed_x;
-	int8_t speed_y;
-	uint8_t speed_z;
+	int16_t speed_x;  /* speed across, in 1/256 of a pixel a frame */
+	int8_t speed_y;   /* speed in depth, in pixels a frame */
+	uint8_t speed_z;  /* speed upward it leaves with, in pixels a frame */
 #else
-	uint8_t speed_z;
-	int8_t speed_y;
-	int16_t speed_x;
+	uint8_t speed_z;  /* speed upward it leaves with, in pixels a frame */
+	int8_t speed_y;   /* speed in depth, in pixels a frame */
+	int16_t speed_x;  /* speed across, in 1/256 of a pixel a frame */
 #endif
 };
 
+/* how a profile's picture moves: its speeds and for how long, out and, for some, back: profile_moves */
 struct profile_move
 {
 #if GAME_BIG_ENDIAN
-	int16_t speed_x;
-	int16_t speed_y;
-	uint8_t frames;
+	int16_t speed_x;  /* its speed across, in 1/256 of a pixel a frame */
+	int16_t speed_y;  /* its y speed, in 1/256 of a pixel a frame */
+	uint8_t frames;   /* how many frames it moves each way */
 #else
-	uint8_t frames;
-	int16_t speed_y;
-	int16_t speed_x;
+	uint8_t frames;   /* how many frames it moves each way */
+	int16_t speed_y;  /* its y speed, in 1/256 of a pixel a frame */
+	int16_t speed_x;  /* its speed across, in 1/256 of a pixel a frame */
 #endif
 };
 
+/* a player's quarter of the screen for their gauges and pictures, by their number: gauge_player_columns */
 struct gauge_column
 {
 #if GAME_BIG_ENDIAN
-	int8_t column;
-	uint8_t colour;
+	int8_t column;   /* how many tiles their gauges and pictures move right: 0, 9, 18 or 27 */
+	uint8_t colour;  /* bits added to their colour for this player: 0, 0x40, 0x80 or 0xC0 */
 #else
-	uint8_t colour;
-	int8_t column;
+	uint8_t colour;  /* bits added to their colour for this player: 0, 0x40, 0x80 or 0xC0 */
+	int8_t column;   /* how many tiles their gauges and pictures move right: 0, 9, 18 or 27 */
 #endif
 };
 
+/* one digit drawn two tiles high */
 struct big_digit
 {
 #if GAME_BIG_ENDIAN
-	uint8_t attribute;
-	uint8_t top;
-	uint8_t bottom;
-	uint8_t unused;
+	uint8_t attribute;  /* attribute of its tiles, to which the player's colour is added */
+	uint8_t top;        /* upper tile */
+	uint8_t bottom;     /* lower tile */
+	uint8_t unused;     /* nothing reads it */
 #else
-	uint8_t unused;
-	uint8_t bottom;
-	uint8_t top;
-	uint8_t attribute;
+	uint8_t unused;     /* nothing reads it */
+	uint8_t bottom;     /* lower tile */
+	uint8_t top;        /* upper tile */
+	uint8_t attribute;  /* attribute of its tiles, to which the player's colour is added */
 #endif
 };
 
+/* the two tiles of one step of a health gauge's tile */
 struct gauge_step
 {
 #if GAME_BIG_ENDIAN
-	uint8_t top;
-	uint8_t bottom;
+	uint8_t top;     /* upper tile */
+	uint8_t bottom;  /* lower tile */
 #else
-	uint8_t bottom;
-	uint8_t top;
+	uint8_t bottom;  /* lower tile */
+	uint8_t top;     /* upper tile */
 #endif
 };
 
+/* a player's area of the screen of the start of a game, 9 columns by 20 rows */
 struct portrait_area
 {
 #if GAME_BIG_ENDIAN
-	uint16_t tiles;
-	uint8_t colour;
-	uint8_t unused;
+	uint16_t tiles;  /* the cell where the area starts */
+	uint8_t colour;  /* the colour the area's cells take */
+	uint8_t unused;  /* byte of the record that nothing reads */
 #else
-	uint8_t unused;
-	uint8_t colour;
-	uint16_t tiles;
+	uint8_t unused;  /* byte of the record that nothing reads */
+	uint8_t colour;  /* the colour the area's cells take */
+	uint16_t tiles;  /* the cell where the area starts */
 #endif
 };
 
+/* one player's record: its bit, initials and number are read; its other fields name values found by the number */
 struct player
 {
 #if GAME_BIG_ENDIAN
-	uint16_t pressed;
-	uint16_t credit_given;
-	uint16_t lives;
-	uint8_t bit;
-	uint16_t countdown;
-	uint16_t score;
-	uint8_t initial_1;
-	uint8_t initial_2;
-	uint8_t initial_3;
-	uint8_t number;
-	uint16_t life;
-	uint16_t controls;
-	uint16_t object_life;
-	uint16_t object_kind;
-	uint16_t state;
-	uint16_t play_status;
+	uint16_t pressed;       /* names the player's new presses; nothing reads it, they are found by the number */
+	uint16_t credit_given;  /* names whether the player's coin slot gave its first credit; nothing reads it */
+	uint16_t lives;         /* names the player's lives; nothing reads it, they are found by the number */
+	uint8_t bit;            /* the player's bit in players_playing */
+	uint16_t countdown;     /* names the player's counters; nothing reads it, they are found by the number */
+	uint16_t score;         /* names the player's score; nothing reads it, it is found by the number */
+	uint8_t initial_1;      /* first letter of the initials the score left at this place goes into the high scores
+	                           with as a new player joins, not one who continues */
+	uint8_t initial_2;      /* second letter of those initials */
+	uint8_t initial_3;      /* third letter of those initials */
+	uint8_t number;         /* the player, 0 to 3: it picks its values and its object */
+	uint16_t life;          /* names the life kept for the player; nothing reads it, it is found by the number */
+	uint16_t controls;      /* names the player's controls; nothing reads it */
+	uint16_t object_life;   /* names the life of the player's object; nothing reads it */
+	uint16_t object_kind;   /* names the character of the player's object; nothing reads it */
+	uint16_t state;         /* names the player's state; nothing reads it, it is found by the number */
+	uint16_t play_status;   /* names the player's play status; nothing reads it, it is found by the number */
 #else
-	uint16_t play_status;
-	uint16_t state;
-	uint16_t object_kind;
-	uint16_t object_life;
-	uint16_t controls;
-	uint16_t life;
-	uint8_t number;
-	uint8_t initial_3;
-	uint8_t initial_2;
-	uint8_t initial_1;
-	uint16_t score;
-	uint16_t countdown;
-	uint8_t bit;
-	uint16_t lives;
-	uint16_t credit_given;
-	uint16_t pressed;
+	uint16_t play_status;   /* names the player's play status; nothing reads it, it is found by the number */
+	uint16_t state;         /* names the player's state; nothing reads it, it is found by the number */
+	uint16_t object_kind;   /* names the character of the player's object; nothing reads it */
+	uint16_t object_life;   /* names the life of the player's object; nothing reads it */
+	uint16_t controls;      /* names the player's controls; nothing reads it */
+	uint16_t life;          /* names the life kept for the player; nothing reads it, it is found by the number */
+	uint8_t number;         /* the player, 0 to 3: it picks its values and its object */
+	uint8_t initial_3;      /* third letter of those initials */
+	uint8_t initial_2;      /* second letter of those initials */
+	uint8_t initial_1;      /* first letter of the initials the score left at this place goes into the high scores
+	                           with as a new player joins, not one who continues */
+	uint16_t score;         /* names the player's score; nothing reads it, it is found by the number */
+	uint16_t countdown;     /* names the player's counters; nothing reads it, they are found by the number */
+	uint8_t bit;            /* the player's bit in players_playing */
+	uint16_t lives;         /* names the player's lives; nothing reads it, they are found by the number */
+	uint16_t credit_given;  /* names whether the player's coin slot gave its first credit; nothing reads it */
+	uint16_t pressed;       /* names the player's new presses; nothing reads it, they are found by the number */
 #endif
 };
 
+/* four decimal digits that a score job adds to a player's score, by its argument: score_additions */
 struct score_addition
 {
 #if GAME_BIG_ENDIAN
-	uint8_t high;
-	uint8_t low;
+	uint8_t high;  /* the upper two decimal digits */
+	uint8_t low;   /* the lower two decimal digits */
 #else
-	uint8_t low;
-	uint8_t high;
+	uint8_t low;   /* the lower two decimal digits */
+	uint8_t high;  /* the upper two decimal digits */
 #endif
 };
 
-struct demo
-{
-#if GAME_BIG_ENDIAN
-	uint8_t players;
-	uint16_t frames;
-	uint8_t step;
-	uint16_t marge_inputs;
-	uint16_t homer_inputs;
-	uint16_t bart_inputs;
-	uint16_t lisa_inputs;
-#else
-	uint16_t lisa_inputs;
-	uint16_t bart_inputs;
-	uint16_t homer_inputs;
-	uint16_t marge_inputs;
-	uint8_t step;
-	uint16_t frames;
-	uint8_t players;
-#endif
-};
-
+/* a scene's entry in a list of routines for the scenes' openings, which the game does not read */
 struct scene_routine
 {
 #if GAME_BIG_ENDIAN
-	uint8_t bank;
-	uint16_t routine;
-	uint8_t spare;
+	uint8_t bank;      /* the first of two numbers that named the scene's routine; nothing reads it */
+	uint16_t routine;  /* the second of two numbers that named the scene's routine; nothing reads it */
+	uint8_t spare;     /* 0 in every entry; nothing reads it */
 #else
-	uint8_t spare;
-	uint16_t routine;
-	uint8_t bank;
+	uint8_t spare;     /* 0 in every entry; nothing reads it */
+	uint16_t routine;  /* the second of two numbers that named the scene's routine; nothing reads it */
+	uint8_t bank;      /* the first of two numbers that named the scene's routine; nothing reads it */
 #endif
 };
 
-struct palette_effect
-{
-#if GAME_BIG_ENDIAN
-	uint8_t stop;
-	uint8_t spare;
-	uint8_t extra_colours;
-	uint8_t delay;
-#else
-	uint8_t delay;
-	uint8_t extra_colours;
-	uint8_t spare;
-	uint8_t stop;
-#endif
-};
-
-struct palette_effect_step
-{
-#if GAME_BIG_ENDIAN
-	uint16_t address;
-	uint16_t colour;
-#else
-	uint16_t colour;
-	uint16_t address;
-#endif
-};
-
+/* a run of colours that one step of a palette fade darkens or brightens: fade_ranges */
 struct fade_range
 {
 #if GAME_BIG_ENDIAN
-	uint8_t colours;
-	uint16_t address;
-	uint8_t spare;
+	uint8_t colours;   /* how many colours it has */
+	uint16_t address;  /* its first colour, as 32 times its palette plus 2 times its number in it */
+	uint8_t spare;     /* 00 in every record; nothing reads it */
 #else
-	uint8_t spare;
-	uint16_t address;
-	uint8_t colours;
+	uint8_t spare;     /* 00 in every record; nothing reads it */
+	uint16_t address;  /* its first colour, as 32 times its palette plus 2 times its number in it */
+	uint8_t colours;   /* how many colours it has */
 #endif
 };
 
+/* a run of palettes the palette clear job zeroes, one for each bit of its request: palette_clears */
 struct palette_clear
 {
 #if GAME_BIG_ENDIAN
-	uint16_t extra_bytes;
-	uint16_t address;
+	uint16_t extra_bytes;  /* its length in bytes less 1; a palette is 32 */
+	uint16_t address;      /* its first colour, as 32 times its palette plus 2 times its number in it */
 #else
-	uint16_t address;
-	uint16_t extra_bytes;
+	uint16_t address;      /* its first colour, as 32 times its palette plus 2 times its number in it */
+	uint16_t extra_bytes;  /* its length in bytes less 1; a palette is 32 */
 #endif
 };
 
+/* the palette effects of one boss's colours, by how much health it has left */
 struct hurt_effect_row
 {
 #if GAME_BIG_ENDIAN
-	uint16_t normal;
-	uint16_t fifth_left;
-	uint16_t two_fifths_left;
-	uint16_t three_fifths_left;
-	uint16_t four_fifths_left;
-	uint16_t all_left;
+	uint16_t normal;             /* its colours unhurt, as the fight starts, and again once its health is gone */
+	uint16_t fifth_left;         /* its colours with one of the five steps of health left, or less */
+	uint16_t two_fifths_left;    /* its colours with two of the five steps left */
+	uint16_t three_fifths_left;  /* its colours with three of the five steps left */
+	uint16_t four_fifths_left;   /* its colours with four of the five steps left */
+	uint16_t all_left;           /* colours for all five steps left; never read */
 #else
-	uint16_t all_left;
-	uint16_t four_fifths_left;
-	uint16_t three_fifths_left;
-	uint16_t two_fifths_left;
-	uint16_t fifth_left;
-	uint16_t normal;
+	uint16_t all_left;           /* colours for all five steps left; never read */
+	uint16_t four_fifths_left;   /* its colours with four of the five steps left */
+	uint16_t three_fifths_left;  /* its colours with three of the five steps left */
+	uint16_t two_fifths_left;    /* its colours with two of the five steps left */
+	uint16_t fifth_left;         /* its colours with one of the five steps of health left, or less */
+	uint16_t normal;             /* its colours unhurt, as the fight starts, and again once its health is gone */
 #endif
 };
 
+/* where the program's data has one area's map or blocks */
 struct scene_area
 {
 #if GAME_BIG_ENDIAN
-	uint16_t address;
-	uint8_t bank;
-	uint8_t spare;
+	uint16_t address;  /* the start of the area's data */
+	uint8_t bank;      /* which part of the program's data that start is in */
+	uint8_t spare;     /* 00 in every record; nothing reads it */
 #else
-	uint8_t spare;
-	uint8_t bank;
-	uint16_t address;
+	uint8_t spare;     /* 00 in every record; nothing reads it */
+	uint8_t bank;      /* which part of the program's data that start is in */
+	uint16_t address;  /* the start of the area's data */
 #endif
 };
 
+/* which pages of tile pictures the layers' tiles show in an area: layer_modes, set_area_tile_banks */
 struct layer_mode
 {
 #if GAME_BIG_ENDIAN
-	uint8_t tile_banks_01;
-	uint8_t tile_banks_23;
+	uint8_t tile_banks_01;  /* the pages of the first two of the four kinds of tile a colour picks, 4 bits each */
+	uint8_t tile_banks_23;  /* the pages of the last two of the four kinds of tile a colour picks, 4 bits each */
 #else
-	uint8_t tile_banks_23;
-	uint8_t tile_banks_01;
+	uint8_t tile_banks_23;  /* the pages of the last two of the four kinds of tile a colour picks, 4 bits each */
+	uint8_t tile_banks_01;  /* the pages of the first two of the four kinds of tile a colour picks, 4 bits each */
 #endif
 };
 
-struct tile_picture
-{
-#if GAME_BIG_ENDIAN
-	uint8_t width;
-	uint8_t height;
-	uint8_t colour;
-#else
-	uint8_t colour;
-	uint8_t height;
-	uint8_t width;
-#endif
-};
 
-struct object
-{
-#if GAME_BIG_ENDIAN
-	uint8_t flags;
-	union
-	{
-		struct
-		{
-			int8_t type;
-			uint8_t state;
-			uint8_t pad_03[0x1];
-			uint8_t kind;
-			uint8_t animation;
-			uint8_t animation_flags;
-			uint8_t frame;
-			uint8_t frame_time;
-			uint8_t attributes;
-			uint8_t zoom_x;
-			uint8_t zoom_y;
-			uint16_t x;
-			uint8_t x_fraction;
-			int16_t x_speed;
-			int16_t y;
-			uint8_t y_fraction;
-			int16_t y_speed;
-			int16_t z;
-			uint8_t z_fraction;
-			int16_t z_speed;
-			uint8_t vitality;
-			uint8_t damage;
-			uint8_t attack;
-			uint8_t hit;
-			uint8_t box_width;
-			uint8_t box_depth;
-			uint8_t box_height;
-			int8_t box_dx;
-			int8_t box_dy;
-			uint8_t box_dz;
-			uint16_t hit_by;
-			uint8_t points;
-			uint8_t action;
-			uint8_t action_step;
-			uint16_t behaviour;
-			uint16_t target_dx;
-			uint16_t target_dy;
-			uint8_t parameter;
-			uint8_t blocked;
-			uint8_t per_kind_32;
-			uint8_t hit_from_behind;
-			uint8_t per_kind_34;
-			uint8_t per_kind_35;
-			uint8_t target_direction;
-			uint8_t per_kind_37;
-			uint16_t target;
-			uint8_t retarget_time;
-			uint8_t timer;
-			uint8_t per_kind_3C;
-			uint8_t carried;
-			uint8_t per_kind_3E;
-			uint8_t per_kind_3F;
-			uint16_t parent;
-			int8_t enemy_class;
-			uint8_t per_kind_43;
-			uint8_t per_kind_44;
-			uint8_t per_kind_45;
-			uint8_t floor_cell;
-			uint8_t next_floor_cell;
-			uint16_t hit_box;
-			uint8_t pad_4A[0x1];
-			uint16_t per_kind_4B;
-			uint8_t per_kind_4D;
-			uint8_t per_kind_4E;
-			uint8_t per_kind_4F;
-			uint8_t per_kind_50;
-			uint8_t per_kind_51;
-			uint8_t per_kind_52;
-			uint8_t per_kind_53;
-			uint16_t per_kind_54;
-			uint8_t per_kind_56;
-			uint8_t entrance_pending;
-			uint8_t per_kind_58;
-			uint16_t sprites;
-			uint8_t shadow_player;
-			int16_t floor_z;
-			uint16_t draw_next;
-		};
-		struct
-		{
-			uint8_t pad_01[0x28];
-			uint16_t palette_effect_job;
-		} attract_marge_profile;
-		struct
-		{
-			uint8_t pad_01[0x27];
-			uint16_t zoom;
-		} attract_opening;
-		struct
-		{
-			uint8_t move_step;
-			uint8_t pad_02[0x26];
-			uint8_t move_frames;
-		} attract_profile;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t pose;
-		} barney_bystander;
-		struct
-		{
-			uint8_t pad_01[0x2D];
-			uint8_t phase;
-			uint8_t wait;
-			uint8_t pad_30[0x4];
-			uint16_t chase_target;
-			uint8_t charged;
-			uint8_t pad_37[0x3];
-			uint8_t charge_timer;
-			uint8_t pad_3B[0x4];
-			uint8_t bounces;
-			uint8_t pad_40[0x6];
-			uint8_t flinch_health;
-			uint8_t attack_health;
-		} bear;
-		struct
-		{
-			uint8_t pad_01[0x2D];
-			uint8_t landed;
-			uint8_t wait;
-			uint8_t pad_30[0x4];
-			uint16_t chase_target;
-			uint8_t charged;
-			uint8_t pad_37[0x3];
-			uint8_t charge_timer;
-			uint8_t pad_3B[0x4];
-			uint8_t bounces;
-			uint8_t pad_40[0x6];
-			uint8_t flinch_health;
-			uint8_t attack_health;
-		} bear_boulder;
-		struct
-		{
-			uint8_t pad_01[0x2C];
-			uint8_t number;
-			uint8_t phase;
-			uint8_t wait;
-			uint8_t pad_30[0x4];
-			uint16_t chase_target;
-			uint8_t charged;
-			uint8_t pad_37[0x3];
-			uint8_t charge_timer;
-			uint8_t pad_3B[0x4];
-			uint8_t bounces;
-			uint8_t pad_40[0x6];
-			uint8_t flinch_health;
-			uint8_t attack_health;
-			uint8_t pad_48[0x8];
-			uint16_t rest_x;
-			int16_t rest_y;
-			int16_t rest_height;
-		} bear_part;
-		struct
-		{
-			uint8_t pad_01[0x3C];
-			uint8_t carried;
-		} bird_item;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t hits_left;
-		} bleeding_gums_murphy;
-		struct
-		{
-			uint8_t pad_01[0x3D];
-			uint16_t parent_x;
-		} bluebird;
-		struct
-		{
-			uint8_t pad_01[0x28];
-			uint16_t width_zoom;
-			uint16_t height_zoom;
-			int16_t growth;
-			uint8_t pad_2F[0x1];
-			uint16_t size;
-			uint8_t growing;
-			uint16_t flyer;
-			uint16_t middle_part;
-			uint16_t blower;
-			uint8_t pad_39[0x4];
-			uint8_t lift_time;
-			uint8_t in_game;
-			uint8_t too_small;
-			uint8_t lie_time;
-			uint8_t press_wait;
-			uint8_t press_rate;
-			uint8_t flight;
-			uint8_t flight_step;
-		} bonus_1;
-		struct
-		{
-			uint16_t level;
-			uint8_t pad_03[0x2D];
-			uint8_t reaction;
-			uint8_t reaction_time;
-			uint8_t pad_32[0xD];
-			uint8_t quiet_frames;
-			uint8_t pad_40[0x3];
-			uint8_t sign_kept_animation;
-			uint8_t pad_44[0x1];
-			uint8_t result_place;
-		} bonus_2;
-		struct
-		{
-			uint8_t pad_01[0x2E];
-			uint8_t look;
-			uint8_t pad_30[0x10];
-			uint16_t text_cursor;
-			int8_t text_wait;
-			uint16_t text;
-			uint8_t place;
-			uint8_t points_shown;
-			uint8_t hop;
-			uint8_t no_points;
-		} bonus_results;
-		struct
-		{
-			uint8_t pad_01[0x3D];
-			uint8_t heading;
-			uint8_t turn;
-		} boss_ball;
-		struct
-		{
-			uint8_t pad_01[0x27];
-			uint16_t other_half;
-			uint8_t open;
-		} boss_door;
-		struct
-		{
-			uint8_t pad_01[0x52];
-			uint8_t shade_level;
-			uint16_t shade_job;
-			uint8_t full_vitality;
-		} boss_shade;
-		struct
-		{
-			uint8_t pad_01[0x2E];
-			uint8_t frames_left;
-		} boss_speech_balloon;
-		struct
-		{
-			uint8_t pad_01[0x3C];
-			int8_t wait_count;
-		} boulder;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t owner;
-			uint8_t pad_2C[0xB];
-			uint8_t done;
-			uint8_t pad_38[0x4];
-			uint8_t bounces_left;
-			uint8_t pad_3D[0x1B];
-			uint8_t carrier_kind;
-		} bouncing_prop;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t flight_count;
-			uint8_t carried;
-			uint8_t pad_3E[0x1A];
-			uint8_t carrier_kind;
-		} bouncing_throwable;
-		struct
-		{
-			uint8_t pad_01[0x3A];
-			uint8_t fuse;
-		} burns_bomb;
-		struct
-		{
-			uint8_t pad_01[0x27];
-			uint16_t piece;
-		} burns_breakout;
-		struct
-		{
-			uint8_t pad_01[0x27];
-			uint8_t blink_frames;
-		} burns_debris;
-		struct
-		{
-			uint8_t pad_01[0x28];
-			uint16_t robot;
-		} burns_held_part;
-		struct
-		{
-			uint8_t pad_01[0x27];
-			uint8_t step;
-			uint8_t wait_frames;
-			uint8_t target_frames;
-			uint16_t target_player;
-			uint8_t aim;
-			uint8_t target_heading;
-			uint8_t health_mark;
-			uint8_t form_base;
-			uint8_t walk_direction;
-			uint8_t pad_32[0x2];
-			uint8_t form_extra;
-			uint8_t attack_choice;
-			uint8_t pad_36[0x2];
-			uint16_t maggie;
-			uint8_t pad_3A[0x1];
-			int16_t lob_frames;
-			uint8_t bombs_lobbed;
-			int16_t volley_frames;
-			uint8_t shots_fired;
-			int16_t part_frames;
-			uint8_t holding_part;
-			uint16_t held_part;
-			uint16_t walk_frames;
-		} burns_robot;
-		struct
-		{
-			uint8_t pad_01[0x28];
-			uint8_t arm_frames;
-		} burns_shot;
-		struct
-		{
-			uint8_t pad_01[0x27];
-			uint8_t flight_frames;
-		} burns_tossed_part;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t chases_left;
-			uint8_t speed;
-			uint8_t direction;
-			uint8_t turn;
-		} buzzing_chaser;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t animations;
-			uint8_t pad_2C[0x12];
-			uint16_t trigger_x;
-		} bystander;
-		struct
-		{
-			uint8_t pad_01[0x3C];
-			uint8_t idle_number;
-			uint8_t pad_3E[0x6];
-			uint8_t idle_frames;
-		} caged_gorilla;
-		struct
-		{
-			uint8_t pad_01[0x2F];
-			uint8_t spawn_list;
-			uint8_t pad_31[0x9];
-			uint8_t spawned;
-			uint8_t timer;
-		} car_doors;
-		struct
-		{
-			uint8_t pad_01[0x3C];
-			uint8_t carried;
-		} carried_obstacle;
-		struct
-		{
-			uint8_t pad_01[0x32];
-			uint8_t floor_cell;
-			uint8_t floor_column;
-			uint8_t pad_35[0x3];
-			uint16_t floor_row;
-			uint8_t pad_3A[0xA];
-			uint8_t holds_food;
-		} cemetery_obstacle;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t floor_start;
-			uint8_t pad_2C[0x7];
-			uint8_t floor_cell;
-			uint8_t floor_column;
-			uint8_t pad_35[0x2];
-			uint8_t part;
-			uint16_t floor_row;
-		} charging_scenery;
-		struct
-		{
-			uint8_t pad_01[0x2B];
-			uint16_t stay_time;
-			uint16_t heading;
-			uint8_t pad_30[0x7];
-			uint8_t bob_phase;
-			uint8_t pad_38[0x2];
-			uint8_t sweep_rate;
-			uint8_t pad_3B[0x2];
-			uint8_t sweep_way;
-			uint8_t pad_3E[0x12];
-			int16_t kept_height;
-		} cloud_devil;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t hops_left;
-			uint8_t pad_3D[0x6];
-			uint8_t vanishes;
-			uint8_t setup_count;
-		} clown_on_ball;
-		struct
-		{
-			uint8_t pad_01[0x42];
-			uint8_t vanishes;
-		} donut;
-		struct
-		{
-			uint8_t pad_01[0x2F];
-			uint8_t spawn_list;
-			uint8_t pad_31[0x9];
-			uint8_t spawned;
-			uint8_t timer;
-			uint8_t pad_3C[0x2];
-			uint16_t open_x;
-		} door;
-		struct
-		{
-			uint8_t pad_01[0x30];
-			uint8_t phase;
-			uint8_t pad_32[0x5];
-			uint8_t side_flip;
-			uint8_t pad_38[0x4];
-			uint8_t legs_left;
-			uint8_t pad_3D[0x3];
-			uint16_t chain;
-			uint8_t pad_42[0x1];
-			uint8_t keeps_acting;
-			uint8_t leap_distance;
-			uint8_t resume_step;
-			uint8_t pad_46[0x8];
-			uint8_t change_step;
-			uint8_t hit_count;
-			uint8_t bounced_across;
-			uint8_t bounced_in_depth;
-			uint8_t routine_step;
-			uint8_t flash_time;
-		} dreamland_boss;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t chain_base;
-			uint16_t next_link;
-			uint16_t previous_link;
-			uint8_t pad_30[0x1];
-			uint8_t phase;
-			uint8_t link_index;
-			uint8_t pad_33[0x1];
-			uint8_t lead_attributes;
-			int8_t queued_direction;
-			uint8_t pad_36[0x1];
-			int8_t direction;
-			uint8_t pad_38[0x4];
-			uint8_t path_wait;
-			uint8_t pad_3D[0x1];
-			int8_t next_direction;
-			uint8_t next_distance;
-			uint16_t chain_head;
-			uint8_t pad_42[0x1];
-			uint8_t keeps_acting;
-			int8_t leap_distance;
-			uint8_t resume_step;
-			uint8_t pad_46[0x8];
-			uint8_t change_step;
-			uint8_t hit_count;
-			int16_t next_dx;
-			int16_t next_dz;
-		} dreamland_boss_chain;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t chain_base;
-			uint16_t path;
-			uint16_t previous_link;
-			uint8_t pad_30[0x1];
-			uint8_t phase;
-			uint8_t link_index;
-			int8_t path_loops;
-			uint8_t lead_attributes;
-			uint8_t queued_direction;
-			uint8_t pad_36[0x1];
-			uint8_t direction;
-			uint8_t pad_38[0x2];
-			uint8_t lash_time;
-			uint8_t pad_3B[0x1];
-			uint8_t path_wait;
-			uint8_t pad_3D[0x1];
-			uint8_t next_direction;
-			uint8_t next_distance;
-			uint16_t chain_head;
-			uint8_t pad_42[0x1];
-			uint8_t keeps_acting;
-			uint8_t leap_distance;
-			uint8_t resume_step;
-			uint8_t pad_46[0x1];
-			uint8_t holder_attributes;
-			uint8_t pad_48[0x6];
-			uint8_t change_step;
-			uint8_t sound_time;
-			uint8_t lash_index;
-			uint8_t bounced_in_depth;
-			int16_t next_dz;
-		} dreamland_boss_chain_head;
-		struct
-		{
-			uint8_t pad_01[0x31];
-			uint8_t drop_animation;
-		} dreamland_obstacle;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t let_outs_left;
-			uint8_t child_out;
-		} drink_vendor;
-		struct
-		{
-			uint8_t pad_01[0x31];
-			uint8_t not_behind_target;
-			uint8_t pad_33[0x1];
-			uint8_t walk_quarter;
-			uint8_t aimed_direction;
-			uint8_t pad_36[0x1];
-			uint8_t side;
-			uint8_t pad_38[0x4];
-			uint8_t count;
-			uint8_t way_round;
-			uint8_t pad_3E[0x7];
-			uint8_t step_level;
-		} enemy;
-		struct
-		{
-			uint8_t pad_01[0x31];
-			uint8_t not_behind_target;
-			uint8_t pad_33[0x1];
-			uint8_t walk_quarter;
-			uint8_t aimed_direction;
-			uint8_t pad_36[0x1];
-			uint8_t side;
-			uint8_t pad_38[0x4];
-			uint8_t count;
-			uint8_t way_round;
-			uint8_t pad_3E[0x5];
-			uint8_t vanishes;
-			uint8_t pad_44[0x1];
-			uint8_t step_level;
-			uint8_t pad_46[0x1];
-			uint8_t kept_attributes;
-			uint8_t pad_48[0x4];
-			uint16_t frame_sound;
-		} enemy_hurt;
-		struct
-		{
-			uint8_t pad_01[0x31];
-			uint8_t not_behind_target;
-			uint8_t pad_33[0x1];
-			uint8_t walk_quarter;
-			uint8_t aimed_direction;
-			uint8_t pad_36[0x1];
-			uint8_t side;
-			uint8_t pad_38[0x4];
-			uint8_t count;
-			uint8_t way_round;
-			int16_t slow_down;
-			uint8_t pad_40[0x5];
-			uint8_t step_level;
-		} enemy_rush;
-		struct
-		{
-			uint8_t pad_01[0x31];
-			uint8_t not_behind_target;
-			uint8_t pad_33[0x1];
-			uint8_t walk_quarter;
-			uint8_t aimed_direction;
-			uint8_t pad_36[0x1];
-			uint8_t side;
-			uint8_t pad_38[0x4];
-			uint8_t count;
-			uint8_t way_round;
-			int16_t flight_x_speed;
-			uint8_t pad_40[0x5];
-			uint8_t step_level;
-		} enemy_sent_flying;
-		struct
-		{
-			uint8_t pad_01[0x31];
-			uint8_t not_behind_target;
-			uint8_t pad_33[0x1];
-			uint8_t walk_quarter;
-			uint8_t aimed_direction;
-			uint8_t pad_36[0x1];
-			uint8_t side;
-			uint8_t pad_38[0x4];
-			uint8_t count;
-			uint8_t way_round;
-			int16_t spin_x_speed;
-			uint8_t pad_40[0x5];
-			uint8_t step_level;
-		} enemy_spin;
-		struct
-		{
-			uint8_t pad_01[0x31];
-			uint8_t not_behind_target;
-			uint8_t pad_33[0x1];
-			uint8_t walk_quarter;
-			uint8_t aimed_direction;
-			uint8_t pad_36[0x1];
-			uint8_t side;
-			uint8_t pad_38[0x4];
-			uint8_t count;
-			uint8_t way_round;
-			uint8_t wander_direction;
-			uint8_t pad_3F[0x6];
-			uint8_t step_level;
-		} enemy_wander;
-		struct
-		{
-			uint8_t pad_01[0x27];
-			uint8_t wave;
-			uint8_t pad_29[0x1];
-			uint16_t spawns;
-			uint8_t pad_2C[0x4];
-			uint8_t next_wave_enemies;
-			uint8_t pad_31[0x1];
-			uint8_t not_behind_target;
-			uint8_t pad_33[0x1];
-			uint8_t walk_quarter;
-			uint8_t aimed_direction;
-			uint8_t pad_36[0x1];
-			uint8_t side;
-			uint8_t pad_38[0x4];
-			uint8_t count;
-			uint8_t end_enemies;
-			uint8_t pad_3E[0x7];
-			uint8_t step_level;
-		} enemy_waves;
-		struct
-		{
-			uint8_t pad_01[0x3C];
-			uint8_t route_floor;
-			int8_t direction;
-			uint8_t speed;
-			uint16_t carried_object;
-			uint8_t pad_42[0x16];
-			uint8_t squeeze_step;
-		} fat_goon;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t appear_wait;
-			uint8_t route_floor;
-			uint8_t direction;
-			uint8_t speed;
-			uint16_t carried_object;
-			uint8_t pad_42[0x16];
-			uint8_t squeeze_step;
-		} fat_goon_delayed;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t route_wait;
-			uint8_t route_floor;
-			uint8_t direction;
-			uint8_t speed;
-			uint16_t carried_object;
-			uint8_t pad_42[0x16];
-			uint8_t squeeze_step;
-		} fat_goon_drop;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t entrance_wait;
-			uint8_t route_floor;
-			uint8_t direction;
-			uint8_t speed;
-			uint16_t carried_object;
-			uint8_t pad_42[0x16];
-			uint8_t squeeze_step;
-		} fat_goon_entrance;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t carry_time;
-			uint8_t route_floor;
-			uint8_t direction;
-			uint8_t speed;
-			uint16_t carried_object;
-			uint8_t pad_42[0x3];
-			uint8_t start_cell;
-			uint8_t pad_46[0x12];
-			uint8_t squeeze_step;
-		} fat_goon_thrower;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t throws_left;
-			uint8_t pad_3D[0x1];
-			uint16_t start_x;
-			uint8_t pad_40[0x3];
-			uint8_t vanishes;
-		} fireman_goon;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t floor_start;
-			uint8_t pad_2C[0x7];
-			uint8_t floor_cell;
-			uint8_t floor_column;
-			uint8_t pad_35[0x2];
-			uint8_t part;
-			uint16_t floor_row;
-		} floor_blocker;
-		struct
-		{
-			uint8_t pad_01[0x2B];
-			uint16_t stay_time;
-			uint16_t heading;
-			uint8_t pad_30[0x7];
-			uint8_t bob_phase;
-			uint8_t pad_38[0x2];
-			uint8_t sweep_rate;
-			uint8_t pad_3B[0x1];
-			uint8_t shots_left;
-			uint8_t sweep_way;
-			uint16_t descent_slowdown;
-			uint8_t pad_40[0x8];
-			uint8_t throw_count;
-			uint8_t pad_49[0x7];
-			int16_t kept_height;
-			int16_t descent_y_speed;
-		} flying_saxophone;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t source;
-			uint8_t pad_2C[0x10];
-			uint8_t bounces_left;
-			uint8_t pad_3D[0x1];
-			uint16_t bounce_speed;
-		} food_jump_out;
-		struct
-		{
-			uint8_t pad_01[0x2E];
-			int8_t steps;
-			uint8_t pad_30[0xF];
-			uint8_t life_frames;
-		} football_line_piece;
-		struct
-		{
-			uint8_t pad_01[0x2D];
-			union
-			{
-				uint16_t phase_and_wait;
-				uint8_t phase;
-				struct
-				{
-					uint8_t pad_2E[0x1];
-					uint8_t wait;
-				};
-			};
-			uint8_t pad_30[0x2];
-			uint8_t direction;
-			int8_t turn;
-			uint16_t chase_target;
-			uint8_t speed;
-			uint8_t wrong_way;
-			uint8_t pad_38[0x4];
-			uint8_t runs_to_rest;
-			uint8_t pad_3D[0x1];
-			uint8_t hurt_pose;
-			uint8_t charge_wait;
-			uint8_t pad_40[0x1];
-			uint8_t throw_wait;
-			uint8_t pad_42[0x3];
-			uint8_t flinch_health;
-			uint8_t attack_health;
-		} football_player;
-		struct
-		{
-			uint8_t pad_01[0x3E];
-			uint8_t flight_frames;
-		} football_thrown;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t stage_x;
-			uint8_t pad_2C[0x11];
-			uint8_t drop_unused;
-			int16_t drop_x_offset;
-		} ghost_on_rope;
-		struct
-		{
-			uint8_t pad_01[0x3C];
-			uint8_t food_dropped;
-		} girl_with_food;
-		struct
-		{
-			uint8_t pad_01[0x31];
-			int8_t not_behind_target;
-			uint8_t pad_33[0x9];
-			uint8_t entrance_wait;
-			uint8_t pad_3D[0x1];
-			uint16_t trigger_x;
-			uint8_t pad_40[0x18];
-			uint8_t squeeze_step;
-		} goon;
-		struct
-		{
-			uint8_t pad_01[0x31];
-			uint8_t not_behind_target;
-			uint8_t pad_33[0x9];
-			uint8_t entrance_wait;
-			uint8_t pad_3D[0x1];
-			uint16_t heading;
-			uint8_t pad_40[0x18];
-			uint8_t squeeze_step;
-		} goon_delayed;
-		struct
-		{
-			uint8_t pad_01[0x31];
-			uint8_t not_behind_target;
-			uint8_t pad_33[0x9];
-			uint8_t entrance_wait;
-			uint8_t pad_3D[0x1];
-			uint16_t trigger_x;
-			uint16_t balloon;
-			uint8_t pad_42[0x16];
-			uint8_t squeeze_step;
-		} goon_descent;
-		struct
-		{
-			uint8_t pad_01[0x30];
-			uint8_t flight;
-			uint8_t not_behind_target;
-			uint8_t pad_33[0x9];
-			uint8_t entrance_wait;
-			uint8_t pad_3D[0x1];
-			uint16_t trigger_x;
-			uint8_t pad_40[0x18];
-			uint8_t squeeze_step;
-		} goon_hat;
-		struct
-		{
-			uint8_t pad_01[0x31];
-			uint8_t not_behind_target;
-			uint8_t pad_33[0x9];
-			uint8_t wait;
-			uint8_t lift_step;
-			uint16_t trigger_x;
-			uint8_t pad_40[0x18];
-			uint8_t squeeze_step;
-		} goon_lift_part;
-		struct
-		{
-			uint8_t pad_01[0x3D];
-			uint16_t entrance_x;
-			uint8_t pad_40[0x3];
-			uint8_t vanishes;
-		} gorilla;
-		struct
-		{
-			uint8_t pad_01[0x57];
-			uint8_t squeeze_step;
-		} grabber;
-		struct
-		{
-			uint8_t pad_01[0x42];
-			uint8_t vanishes;
-			uint8_t pad_44[0x8];
-			uint16_t frame_sound;
-		} grabbing_zombie;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t entrance_wait;
-			uint8_t pad_3D[0x1];
-			uint16_t trigger_x;
-		} hat_goon;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t entrance_wait;
-			uint8_t pad_3D[0x1];
-			uint16_t trigger_x;
-			uint16_t hat;
-		} hat_goon_throw;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t entrance_wait;
-			uint8_t start_flags;
-			uint16_t trigger_x;
-		} hat_goon_waiting;
-		struct
-		{
-			uint8_t pad_01[0x32];
-			uint8_t floor_cell;
-			uint8_t floor_column;
-			uint8_t pad_35[0x3];
-			uint16_t floor_row;
-		} heavy_obstacle;
-		struct
-		{
-			uint8_t pad_01[0x27];
-			uint8_t tries;
-			uint16_t scroll_x;
-			uint16_t player;
-			uint8_t step;
-			uint16_t time;
-			uint8_t pad_30[0x2];
-			int16_t player_y;
-			int16_t player_height;
-		} hurry_up;
-		struct
-		{
-			uint8_t pad_01[0x3C];
-			uint8_t food_dropped;
-		} item_carrier;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t hits_left;
-		} kent_brockman;
-		struct
-		{
-			uint8_t pad_01[0x3A];
-			uint8_t timer;
-		} kid_in_sunglasses;
-		struct
-		{
-			uint8_t pad_01[0x3D];
-			uint16_t entrance_slowdown;
-			uint8_t pad_40[0x3];
-			uint8_t vanishes;
-			uint8_t first_form;
-			uint8_t pad_45[0xB];
-			uint8_t fighting_kind;
-		} knight;
-		struct
-		{
-			uint8_t pad_01[0x27];
-			uint8_t step;
-			uint8_t balloon_timer;
-			uint8_t target_time;
-			uint16_t target;
-			uint8_t direction;
-			uint8_t target_heading;
-			uint8_t last_attack_health;
-			uint8_t hits;
-			uint8_t throws;
-			uint8_t throw_side;
-			uint8_t saved_state;
-			uint8_t saved_step;
-			uint8_t squash_step;
-			uint8_t volleys;
-			uint8_t pad_37[0x1];
-			uint16_t attack_object;
-		} krusty_balloon;
-		struct
-		{
-			uint8_t pad_01[0x27];
-			uint8_t shot_timer;
-			uint16_t thrower;
-			uint16_t target;
-			uint8_t direction;
-			uint8_t target_heading;
-			uint8_t last_attack_health;
-			uint8_t hits;
-			uint8_t throws;
-			uint8_t throw_side;
-			uint8_t saved_state;
-			uint8_t saved_step;
-			uint8_t squash_step;
-			uint8_t volleys;
-			uint8_t pad_37[0x1];
-			uint16_t attack_object;
-		} krusty_balloon_shot;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t release;
-			uint8_t pad_2C[0xC];
-			uint16_t released_object;
-			uint8_t pad_3A[0x2];
-			uint8_t open_time;
-			uint8_t list_ended;
-			uint16_t trigger_x;
-		} krustyland_door;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t pause_loops;
-			uint8_t swings;
-			uint8_t pad_3E[0x5];
-			uint8_t vanishes;
-		} lumberjack;
-		struct
-		{
-			uint8_t pad_01[0x2D];
-			uint8_t phase;
-			uint8_t wait;
-			uint8_t pad_30[0x2];
-			uint8_t actions;
-			int16_t wander_x;
-		} marge_cloud;
-		struct
-		{
-			uint8_t pad_01[0x3C];
-			uint8_t stopped;
-		} moe;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t floor_start;
-			uint8_t pad_2C[0x7];
-			uint8_t floor_cell;
-			uint8_t floor_column;
-			uint8_t pad_35[0x3];
-			uint16_t floor_row;
-		} moes_street_scenery_dropper;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t rise_steps;
-		} moes_street_scenery_riser;
-		struct
-		{
-			uint8_t pad_01[0x28];
-			uint16_t maggie;
-			uint8_t wait_frames;
-			uint8_t pad_2C[0xE];
-			uint8_t maggie_landed;
-		} mr_burns;
-		struct
-		{
-			uint8_t pad_01[0x34];
-			uint8_t jump_direction;
-			uint8_t pad_36[0x6];
-			uint8_t loops;
-			uint8_t bounced;
-			uint8_t pad_3E[0x5];
-			uint8_t vanishes;
-		} ninja;
-		struct
-		{
-			uint8_t pad_01[0x30];
-			uint8_t floor_raised;
-			uint8_t pad_32[0x1];
-			uint8_t floor_cell;
-			uint8_t floor_column;
-			uint8_t pad_35[0x3];
-			uint16_t floor_row;
-			uint8_t pad_3A[0x3];
-			uint8_t carried;
-			uint8_t pad_3E[0x9];
-			uint8_t height;
-		} obstacle;
-		struct
-		{
-			uint8_t pad_01[0x42];
-			uint8_t vanishes;
-			uint8_t setup_count;
-		} one_eared_rabbit;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t floor_start;
-			uint8_t pad_2C[0x7];
-			uint8_t floor_cell;
-			uint8_t floor_column;
-			uint8_t pad_35[0x2];
-			uint8_t part;
-			uint16_t floor_row;
-			uint8_t pad_3A[0x3];
-			uint8_t held_up;
-		} platform_scenery;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			int8_t blow_landed;
-			uint8_t swings;
-			int8_t blows_taken;
-			uint8_t attack_facing;
-			uint8_t controls;
-			uint8_t controls_pressed;
-			uint8_t player_state;
-			int8_t state_timer;
-			uint16_t partner;
-			uint8_t status;
-			int8_t team_move_number;
-			int8_t team_direction;
-			uint8_t team_spare;
-			uint8_t state_frames;
-			int8_t teamed;
-			uint8_t pad_3A[0x2];
-			uint8_t attack_started;
-			uint8_t hold_presses;
-			uint8_t blink_frames;
-			uint16_t held;
-			int8_t heavy_object_presses;
-			uint16_t move_hit;
-			uint8_t pose_animation;
-			int8_t attackers;
-			uint8_t sides_taken;
-			uint8_t pad_47[0x2];
-			uint16_t object_hit;
-			uint16_t holder;
-			uint8_t combo_step;
-			uint8_t jump_attack;
-			int8_t frames_since_press;
-			uint8_t quick_presses;
-			uint8_t pad_51[0x1];
-			uint8_t last_life;
-			uint16_t attack_gravity;
-			uint8_t voice_timer;
-		} player;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint8_t blow_landed;
-			uint8_t swings;
-			uint8_t blows_taken;
-			uint8_t attack_facing;
-			uint8_t controls;
-			uint8_t controls_pressed;
-			uint8_t player_state;
-			uint8_t state_timer;
-			uint16_t partner;
-			uint8_t status;
-			uint8_t team_move_number;
-			uint8_t team_direction;
-			uint8_t team_spare;
-			uint8_t state_frames;
-			uint8_t teamed;
-			uint8_t pad_3A[0x2];
-			uint8_t attack_started;
-			uint8_t prompt_frames;
-			uint8_t blink_frames;
-			uint16_t held;
-			uint8_t heavy_object_presses;
-			uint16_t move_hit;
-			uint8_t pose_animation;
-			uint8_t attackers;
-			uint8_t sides_taken;
-			uint8_t pad_47[0x2];
-			uint16_t object_hit;
-			uint16_t holder;
-			uint8_t combo_step;
-			uint8_t jump_attack;
-			uint8_t frames_since_press;
-			uint8_t quick_presses;
-			uint8_t pad_51[0x1];
-			uint8_t last_life;
-			uint16_t attack_gravity;
-			uint8_t voice_timer;
-		} player_second_sprite;
-		struct
-		{
-			uint8_t pad_01[0x3D];
-			uint16_t trigger_x;
-		} police_car_door;
-		struct
-		{
-			uint8_t step;
-			uint8_t pad_02[0x26];
-			uint8_t frame_wait;
-			uint8_t portrait_frame;
-			uint8_t pad_2A[0x6];
-			uint8_t wait;
-		} portrait;
-		struct
-		{
-			uint8_t pad_01[0x3D];
-			uint16_t leave_x;
-		} prop;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t poses;
-		} random_pose_figure;
-		struct
-		{
-			uint8_t pad_01[0x28];
-			uint8_t wait_frames;
-			uint16_t burns;
-		} rescued_maggie;
-		struct
-		{
-			uint8_t pad_01[0x3D];
-			uint16_t trigger_x;
-		} rising_scenery;
-		struct
-		{
-			uint8_t pad_01[0x3D];
-			uint8_t direction;
-			uint8_t pad_3F[0x1];
-			uint16_t drift_target;
-		} rising_zombie;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t spare_count;
-			uint8_t hit_round;
-			uint8_t pad_3E[0x5];
-			uint8_t flashing;
-		} robot;
-		struct
-		{
-			uint8_t pad_01[0x30];
-			uint8_t lying;
-			uint8_t pad_32[0xA];
-			uint8_t spare_count;
-			uint8_t carried;
-			uint8_t pad_3E[0x5];
-			uint8_t flashing;
-		} robot_scrap;
-		struct
-		{
-			uint8_t pad_01[0x2B];
-			uint16_t look;
-			uint8_t pad_2E[0xE];
-			uint8_t stops_left;
-			uint8_t carried;
-			int16_t run_speed;
-			uint8_t pad_40[0x4];
-			uint8_t quiet;
-			uint8_t pad_45[0xB];
-			uint8_t stop_frames;
-			uint8_t fast;
-		} running_animal;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t floor_start;
-			uint8_t pad_2C[0x7];
-			uint8_t floor_cell;
-			uint8_t floor_column;
-			uint8_t pad_35[0x3];
-			uint16_t floor_row;
-		} scenery;
-		struct
-		{
-			uint8_t pad_01[0x31];
-			uint16_t script;
-			uint8_t wait;
-			uint8_t pad_35[0x1];
-			int16_t acceleration_x;
-			int16_t acceleration_y;
-			int16_t acceleration_z;
-			int8_t landing_floor;
-			uint8_t zoom_flags;
-			int8_t zoom_step;
-			uint8_t pad_3F[0x3];
-			int16_t wait_x;
-		} scripted_object;
-		struct
-		{
-			uint8_t pad_01[0x2F];
-			uint8_t enemies_left;
-		} scroll_lock;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t food_left;
-			uint8_t standing_animation;
-			uint16_t pattern;
-			uint8_t pad_40[0x7];
-			uint8_t food_flags;
-			uint8_t pad_48[0x8];
-			uint8_t shake_animation_1;
-			uint8_t shake_animation_2;
-			uint8_t shake_animation_3;
-			uint8_t shake_animation_4;
-			uint8_t kept_animation;
-		} shaking_scenery;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t entrance_wait;
-		} shovel_goon;
-		struct
-		{
-			uint8_t pad_01[0x3C];
-			uint8_t food_dropped;
-		} sideshow_bob;
-		struct
-		{
-			uint8_t pad_01[0x27];
-			uint8_t time;
-			uint16_t speaker;
-		} speech_balloon;
-		struct
-		{
-			uint8_t pad_01[0x2D];
-			uint8_t phase;
-			uint8_t wait;
-			uint8_t second;
-			uint8_t pad_31[0x1];
-			uint8_t direction;
-			uint8_t pad_33[0x1];
-			uint16_t chase_target;
-			uint8_t walk_time;
-			uint8_t pad_37[0x3];
-			uint8_t apart_time;
-			uint8_t pad_3B[0x5];
-			uint8_t join_wait;
-			uint16_t partner;
-			uint8_t together;
-		} stage_3_boss;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint8_t target_wait;
-			uint16_t target;
-			uint8_t side_direction;
-			uint8_t direction;
-			uint8_t last_health;
-			uint8_t hits;
-			uint8_t pad_31[0x1];
-			uint8_t charge_direction;
-			uint16_t helper_3;
-			uint16_t helper_1;
-			uint16_t helper_2;
-			uint16_t helper_4;
-			int16_t throw_wait;
-			int16_t walk_time;
-			uint16_t charge_time;
-		} stage_7_boss;
-		struct
-		{
-			uint8_t pad_01[0x28];
-			uint16_t distance;
-			uint8_t distance_fraction;
-			uint8_t pad_2C[0x1];
-			uint8_t side_direction;
-			uint8_t direction;
-			uint8_t last_health;
-			uint8_t hits;
-			uint8_t pad_31[0x1];
-			uint8_t charge_direction;
-			uint16_t helper_3;
-			uint16_t helper_1;
-			uint16_t helper_2;
-			uint16_t helper_4;
-			uint16_t throw_wait;
-			uint16_t walk_time;
-			uint16_t charge_time;
-		} stage_7_boss_helper;
-		struct
-		{
-			uint8_t pad_01[0x27];
-			uint16_t pair;
-			uint16_t next_link;
-		} stage_7_link;
-		struct
-		{
-			uint8_t pad_01[0x2C];
-			uint8_t phases_left;
-			union
-			{
-				uint16_t phase_and_timer;
-				uint8_t phase;
-				struct
-				{
-					uint8_t pad_2E[0x1];
-					uint8_t state_timer;
-				};
-			};
-			uint8_t pad_30[0x2];
-			uint8_t count_down;
-			uint8_t count;
-			uint8_t steps_left;
-			uint8_t phase_1_hits;
-			uint8_t run_speed;
-			uint8_t pad_37[0x1];
-			uint16_t random;
-			uint16_t marked_player;
-			uint8_t laugh_frames;
-			uint8_t health_mark;
-			uint8_t steps;
-		} stage_8_boss;
-		struct
-		{
-			uint8_t pad_01[0x2C];
-			uint8_t phases_left;
-			union
-			{
-				uint16_t phase_and_timer;
-				uint8_t phase;
-				struct
-				{
-					uint8_t pad_2E[0x1];
-					uint8_t state_timer;
-				};
-			};
-			uint8_t pad_30[0x2];
-			uint8_t count_down;
-			uint8_t count;
-			uint8_t steps_left;
-			uint8_t phase_1_hits;
-			uint8_t run_speed;
-			uint8_t pad_37[0x1];
-			uint16_t random;
-			uint16_t marked_player;
-			uint8_t laugh_frames;
-			uint8_t health_mark;
-			uint8_t steps;
-			uint8_t pad_3F[0x1];
-			uint16_t thrower;
-		} stage_8_boss_bomb;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint8_t actor_wait;
-			uint16_t stop_offset;
-			uint8_t actor_player;
-		} stage_8_end;
-		struct
-		{
-			uint8_t pad_01[0x2D];
-			union
-			{
-				uint16_t phase_and_wait;
-				uint8_t phase;
-				struct
-				{
-					uint8_t pad_2E[0x1];
-					uint8_t wait;
-				};
-			};
-		} stage_boss;
-		struct
-		{
-			uint8_t pad_01[0x30];
-			uint8_t jump_wait;
-			uint8_t jumper_player;
-			uint8_t legs_flown;
-		} stage_end_jumper;
-		struct
-		{
-			uint8_t pad_01[0x2C];
-			uint8_t wait;
-			uint16_t script;
-			uint8_t script_number;
-			int16_t acceleration_x;
-			int16_t acceleration_y;
-			int16_t acceleration_z;
-			uint16_t script_target;
-			int8_t target_margin;
-			uint8_t walk_speed;
-			uint8_t landing_height;
-			int16_t camera_wait;
-			int16_t x_wait;
-			uint8_t pad_40[0x2];
-			uint8_t script_flags;
-			uint16_t child_actor_1;
-			uint16_t child_actor_2;
-			uint16_t child_actor_3;
-			uint16_t child_actor_4;
-			uint16_t child_actor_5;
-			uint16_t child_actor_6;
-			uint16_t child_actor_7;
-			uint16_t child_actor_8;
-			uint16_t child_actor_9;
-			uint16_t child_actor_10;
-			uint16_t child_actor_11;
-		} story_actor;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t hub;
-			uint8_t pad_2C[0x6];
-			uint8_t frame_offset;
-			uint8_t pad_33[0x4];
-			uint8_t approach_side;
-			uint8_t pad_38[0x5];
-			uint8_t leave_turn;
-			uint8_t angle;
-			uint8_t radius;
-		} teacup_goon;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t hub;
-			uint8_t pad_2C[0x6];
-			uint8_t frame_offset;
-			uint8_t pad_33[0x4];
-			uint8_t approach_side;
-			uint8_t pad_38[0x5];
-			uint8_t second_look;
-			uint8_t angle;
-			uint8_t radius;
-		} teacup_goon_piece;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t hub;
-			uint8_t pad_2C[0x5];
-			uint8_t riders_out;
-			uint8_t frame_offset;
-			uint8_t pad_33[0x4];
-			uint8_t approach_side;
-			uint8_t pad_38[0x2];
-			uint8_t arms;
-			uint8_t pad_3B[0x2];
-			uint8_t too_many_out;
-			uint8_t angle;
-			uint8_t radius;
-		} teacup_goon_ride;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint16_t hub;
-			uint8_t pad_2C[0x4];
-			uint8_t riders_on;
-			uint8_t riders_out;
-			uint8_t frame_offset;
-			uint8_t pad_33[0x4];
-			uint8_t approach_side;
-			uint16_t ride_hub;
-			uint8_t riders;
-			uint8_t pad_3B[0x1];
-			uint8_t turn_time;
-			uint8_t too_many_out;
-			uint8_t angle;
-			uint8_t radius;
-		} teacup_goon_ride_arm;
-		struct
-		{
-			uint8_t pad_01[0x3C];
-			uint8_t carried;
-			uint8_t pad_3E[0x1A];
-			uint8_t carrier_kind;
-		} throwable;
-		struct
-		{
-			uint8_t pad_01[0x3C];
-			uint8_t carried;
-		} timed_throwable;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t wait;
-			uint8_t pad_3D[0x1];
-			uint8_t direction;
-		} wandering_zombie;
-		struct
-		{
-			uint8_t pad_01[0x3D];
-			uint16_t home_x;
-			uint16_t device;
-		} woman_in_apron;
-		struct
-		{
-			uint8_t pad_01[0x3B];
-			uint8_t strike_frames;
-			uint8_t pad_3D[0x1];
-			uint16_t home_x;
-			uint16_t keeper;
-		} woman_in_apron_device;
-		struct
-		{
-			uint8_t pad_01[0x3F];
-			uint16_t carried_goon;
-		} woman_in_green_carrier;
-		struct
-		{
-			uint8_t pad_01[0x29];
-			uint8_t target_wait;
-			uint16_t target;
-			uint8_t side_direction;
-			uint8_t direction;
-			uint8_t last_health;
-			uint8_t hits;
-			uint8_t pad_31[0x2];
-			uint16_t partner;
-		} wrestler;
-		struct
-		{
-			uint8_t pad_01[0x42];
-			uint8_t vanishes;
-		} zombie;
-		struct
-		{
-			uint8_t pad_01[0x42];
-			uint8_t vanishes;
-			uint8_t pad_44[0x14];
-			uint8_t squeeze_step;
-		} zombie_grab;
-	};
-#else
-	union
-	{
-		struct
-		{
-			uint16_t draw_next;
-			int16_t floor_z;
-			uint8_t shadow_player;
-			uint16_t sprites;
-			uint8_t per_kind_58;
-			uint8_t entrance_pending;
-			uint8_t per_kind_56;
-			uint16_t per_kind_54;
-			uint8_t per_kind_53;
-			uint8_t per_kind_52;
-			uint8_t per_kind_51;
-			uint8_t per_kind_50;
-			uint8_t per_kind_4F;
-			uint8_t per_kind_4E;
-			uint8_t per_kind_4D;
-			uint16_t per_kind_4B;
-			uint8_t pad_15[0x1];
-			uint16_t hit_box;
-			uint8_t next_floor_cell;
-			uint8_t floor_cell;
-			uint8_t per_kind_45;
-			uint8_t per_kind_44;
-			uint8_t per_kind_43;
-			int8_t enemy_class;
-			uint16_t parent;
-			uint8_t per_kind_3F;
-			uint8_t per_kind_3E;
-			uint8_t carried;
-			uint8_t per_kind_3C;
-			uint8_t timer;
-			uint8_t retarget_time;
-			uint16_t target;
-			uint8_t per_kind_37;
-			uint8_t target_direction;
-			uint8_t per_kind_35;
-			uint8_t per_kind_34;
-			uint8_t hit_from_behind;
-			uint8_t per_kind_32;
-			uint8_t blocked;
-			uint8_t parameter;
-			uint16_t target_dy;
-			uint16_t target_dx;
-			uint16_t behaviour;
-			uint8_t action_step;
-			uint8_t action;
-			uint8_t points;
-			uint16_t hit_by;
-			uint8_t box_dz;
-			int8_t box_dy;
-			int8_t box_dx;
-			uint8_t box_height;
-			uint8_t box_depth;
-			uint8_t box_width;
-			uint8_t hit;
-			uint8_t attack;
-			uint8_t damage;
-			uint8_t vitality;
-			int16_t z_speed;
-			uint8_t z_fraction;
-			int16_t z;
-			int16_t y_speed;
-			uint8_t y_fraction;
-			int16_t y;
-			int16_t x_speed;
-			uint8_t x_fraction;
-			uint16_t x;
-			uint8_t zoom_y;
-			uint8_t zoom_x;
-			uint8_t attributes;
-			uint8_t frame_time;
-			uint8_t frame;
-			uint8_t animation_flags;
-			uint8_t animation;
-			uint8_t kind;
-			uint8_t pad_5C[0x1];
-			uint8_t state;
-			int8_t type;
-		};
-		struct
-		{
-			uint8_t pad_00[0x35];
-			uint16_t palette_effect_job;
-		} attract_marge_profile;
-		struct
-		{
-			uint8_t pad_00[0x36];
-			uint16_t zoom;
-		} attract_opening;
-		struct
-		{
-			uint8_t pad_00[0x37];
-			uint8_t move_frames;
-			uint8_t pad_38[0x26];
-			uint8_t move_step;
-		} attract_profile;
-		struct
-		{
-			uint8_t pad_00[0x23];
-			uint8_t pose;
-		} barney_bystander;
-		struct
-		{
-			uint8_t pad_00[0x18];
-			uint8_t attack_health;
-			uint8_t flinch_health;
-			uint8_t pad_1A[0x6];
-			uint8_t bounces;
-			uint8_t pad_21[0x4];
-			uint8_t charge_timer;
-			uint8_t pad_26[0x3];
-			uint8_t charged;
-			uint16_t chase_target;
-			uint8_t pad_2C[0x4];
-			uint8_t wait;
-			uint8_t phase;
-		} bear;
-		struct
-		{
-			uint8_t pad_00[0x18];
-			uint8_t attack_health;
-			uint8_t flinch_health;
-			uint8_t pad_1A[0x6];
-			uint8_t bounces;
-			uint8_t pad_21[0x4];
-			uint8_t charge_timer;
-			uint8_t pad_26[0x3];
-			uint8_t charged;
-			uint16_t chase_target;
-			uint8_t pad_2C[0x4];
-			uint8_t wait;
-			uint8_t landed;
-		} bear_boulder;
-		struct
-		{
-			uint8_t pad_00[0xA];
-			int16_t rest_height;
-			int16_t rest_y;
-			uint16_t rest_x;
-			uint8_t pad_10[0x8];
-			uint8_t attack_health;
-			uint8_t flinch_health;
-			uint8_t pad_1A[0x6];
-			uint8_t bounces;
-			uint8_t pad_21[0x4];
-			uint8_t charge_timer;
-			uint8_t pad_26[0x3];
-			uint8_t charged;
-			uint16_t chase_target;
-			uint8_t pad_2C[0x4];
-			uint8_t wait;
-			uint8_t phase;
-			uint8_t number;
-		} bear_part;
-		struct
-		{
-			uint8_t pad_00[0x22];
-			uint8_t carried;
-		} bird_item;
-		struct
-		{
-			uint8_t pad_00[0x23];
-			uint8_t hits_left;
-		} bleeding_gums_murphy;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint16_t parent_x;
-		} bluebird;
-		struct
-		{
-			uint8_t pad_00[0x1B];
-			uint8_t flight_step;
-			uint8_t flight;
-			uint8_t press_rate;
-			uint8_t press_wait;
-			uint8_t lie_time;
-			uint8_t too_small;
-			uint8_t in_game;
-			uint8_t lift_time;
-			uint8_t pad_23[0x4];
-			uint16_t blower;
-			uint16_t middle_part;
-			uint16_t flyer;
-			uint8_t growing;
-			uint16_t size;
-			uint8_t pad_30[0x1];
-			int16_t growth;
-			uint16_t height_zoom;
-			uint16_t width_zoom;
-		} bonus_1;
-		struct
-		{
-			uint8_t pad_00[0x1A];
-			uint8_t result_place;
-			uint8_t pad_1B[0x1];
-			uint8_t sign_kept_animation;
-			uint8_t pad_1D[0x3];
-			uint8_t quiet_frames;
-			uint8_t pad_21[0xD];
-			uint8_t reaction_time;
-			uint8_t reaction;
-			uint8_t pad_30[0x2D];
-			uint16_t level;
-		} bonus_2;
-		struct
-		{
-			uint8_t pad_00[0x17];
-			uint8_t no_points;
-			uint8_t hop;
-			uint8_t points_shown;
-			uint8_t place;
-			uint16_t text;
-			int8_t text_wait;
-			uint16_t text_cursor;
-			uint8_t pad_20[0x10];
-			uint8_t look;
-		} bonus_results;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint8_t turn;
-			uint8_t heading;
-		} boss_ball;
-		struct
-		{
-			uint8_t pad_00[0x35];
-			uint8_t open;
-			uint16_t other_half;
-		} boss_door;
-		struct
-		{
-			uint8_t pad_00[0x9];
-			uint8_t full_vitality;
-			uint16_t shade_job;
-			uint8_t shade_level;
-		} boss_shade;
-		struct
-		{
-			uint8_t pad_00[0x30];
-			uint8_t frames_left;
-		} boss_speech_balloon;
-		struct
-		{
-			uint8_t pad_00[0x22];
-			int8_t wait_count;
-		} boulder;
-		struct
-		{
-			uint8_t pad_00[0x7];
-			uint8_t carrier_kind;
-			uint8_t pad_08[0x1B];
-			uint8_t bounces_left;
-			uint8_t pad_24[0x4];
-			uint8_t done;
-			uint8_t pad_29[0xB];
-			uint16_t owner;
-		} bouncing_prop;
-		struct
-		{
-			uint8_t pad_00[0x7];
-			uint8_t carrier_kind;
-			uint8_t pad_08[0x1A];
-			uint8_t carried;
-			uint8_t flight_count;
-		} bouncing_throwable;
-		struct
-		{
-			uint8_t pad_00[0x24];
-			uint8_t fuse;
-		} burns_bomb;
-		struct
-		{
-			uint8_t pad_00[0x36];
-			uint16_t piece;
-		} burns_breakout;
-		struct
-		{
-			uint8_t pad_00[0x37];
-			uint8_t blink_frames;
-		} burns_debris;
-		struct
-		{
-			uint8_t pad_00[0x35];
-			uint16_t robot;
-		} burns_held_part;
-		struct
-		{
-			uint8_t pad_00[0x18];
-			uint16_t walk_frames;
-			uint16_t held_part;
-			uint8_t holding_part;
-			int16_t part_frames;
-			uint8_t shots_fired;
-			int16_t volley_frames;
-			uint8_t bombs_lobbed;
-			int16_t lob_frames;
-			uint8_t pad_25[0x1];
-			uint16_t maggie;
-			uint8_t pad_28[0x2];
-			uint8_t attack_choice;
-			uint8_t form_extra;
-			uint8_t pad_2C[0x2];
-			uint8_t walk_direction;
-			uint8_t form_base;
-			uint8_t health_mark;
-			uint8_t target_heading;
-			uint8_t aim;
-			uint16_t target_player;
-			uint8_t target_frames;
-			uint8_t wait_frames;
-			uint8_t step;
-		} burns_robot;
-		struct
-		{
-			uint8_t pad_00[0x36];
-			uint8_t arm_frames;
-		} burns_shot;
-		struct
-		{
-			uint8_t pad_00[0x37];
-			uint8_t flight_frames;
-		} burns_tossed_part;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint8_t turn;
-			uint8_t direction;
-			uint8_t speed;
-			uint8_t chases_left;
-		} buzzing_chaser;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint16_t trigger_x;
-			uint8_t pad_22[0x12];
-			uint16_t animations;
-		} bystander;
-		struct
-		{
-			uint8_t pad_00[0x1B];
-			uint8_t idle_frames;
-			uint8_t pad_1C[0x6];
-			uint8_t idle_number;
-		} caged_gorilla;
-		struct
-		{
-			uint8_t pad_00[0x24];
-			uint8_t timer;
-			uint8_t spawned;
-			uint8_t pad_26[0x9];
-			uint8_t spawn_list;
-		} car_doors;
-		struct
-		{
-			uint8_t pad_00[0x22];
-			uint8_t carried;
-		} carried_obstacle;
-		struct
-		{
-			uint8_t pad_00[0x1B];
-			uint8_t holds_food;
-			uint8_t pad_1C[0xA];
-			uint16_t floor_row;
-			uint8_t pad_28[0x3];
-			uint8_t floor_column;
-			uint8_t floor_cell;
-		} cemetery_obstacle;
-		struct
-		{
-			uint8_t pad_00[0x26];
-			uint16_t floor_row;
-			uint8_t part;
-			uint8_t pad_29[0x2];
-			uint8_t floor_column;
-			uint8_t floor_cell;
-			uint8_t pad_2D[0x7];
-			uint16_t floor_start;
-		} charging_scenery;
-		struct
-		{
-			uint8_t pad_00[0xE];
-			int16_t kept_height;
-			uint8_t pad_10[0x12];
-			uint8_t sweep_way;
-			uint8_t pad_23[0x2];
-			uint8_t sweep_rate;
-			uint8_t pad_26[0x2];
-			uint8_t bob_phase;
-			uint8_t pad_29[0x7];
-			uint16_t heading;
-			uint16_t stay_time;
-		} cloud_devil;
-		struct
-		{
-			uint8_t pad_00[0x1B];
-			uint8_t setup_count;
-			uint8_t vanishes;
-			uint8_t pad_1D[0x6];
-			uint8_t hops_left;
-		} clown_on_ball;
-		struct
-		{
-			uint8_t pad_00[0x1C];
-			uint8_t vanishes;
-		} donut;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint16_t open_x;
-			uint8_t pad_22[0x2];
-			uint8_t timer;
-			uint8_t spawned;
-			uint8_t pad_26[0x9];
-			uint8_t spawn_list;
-		} door;
-		struct
-		{
-			uint8_t pad_00[0xC];
-			uint8_t flash_time;
-			uint8_t routine_step;
-			uint8_t bounced_in_depth;
-			uint8_t bounced_across;
-			uint8_t hit_count;
-			uint8_t change_step;
-			uint8_t pad_12[0x8];
-			uint8_t resume_step;
-			uint8_t leap_distance;
-			uint8_t keeps_acting;
-			uint8_t pad_1D[0x1];
-			uint16_t chain;
-			uint8_t pad_20[0x3];
-			uint8_t legs_left;
-			uint8_t pad_24[0x4];
-			uint8_t side_flip;
-			uint8_t pad_29[0x5];
-			uint8_t phase;
-		} dreamland_boss;
-		struct
-		{
-			uint8_t pad_00[0xC];
-			int16_t next_dz;
-			int16_t next_dx;
-			uint8_t hit_count;
-			uint8_t change_step;
-			uint8_t pad_12[0x8];
-			uint8_t resume_step;
-			int8_t leap_distance;
-			uint8_t keeps_acting;
-			uint8_t pad_1D[0x1];
-			uint16_t chain_head;
-			uint8_t next_distance;
-			int8_t next_direction;
-			uint8_t pad_22[0x1];
-			uint8_t path_wait;
-			uint8_t pad_24[0x4];
-			int8_t direction;
-			uint8_t pad_29[0x1];
-			int8_t queued_direction;
-			uint8_t lead_attributes;
-			uint8_t pad_2C[0x1];
-			uint8_t link_index;
-			uint8_t phase;
-			uint8_t pad_2F[0x1];
-			uint16_t previous_link;
-			uint16_t next_link;
-			uint16_t chain_base;
-		} dreamland_boss_chain;
-		struct
-		{
-			uint8_t pad_00[0xC];
-			int16_t next_dz;
-			uint8_t bounced_in_depth;
-			uint8_t lash_index;
-			uint8_t sound_time;
-			uint8_t change_step;
-			uint8_t pad_12[0x6];
-			uint8_t holder_attributes;
-			uint8_t pad_19[0x1];
-			uint8_t resume_step;
-			uint8_t leap_distance;
-			uint8_t keeps_acting;
-			uint8_t pad_1D[0x1];
-			uint16_t chain_head;
-			uint8_t next_distance;
-			uint8_t next_direction;
-			uint8_t pad_22[0x1];
-			uint8_t path_wait;
-			uint8_t pad_24[0x1];
-			uint8_t lash_time;
-			uint8_t pad_26[0x2];
-			uint8_t direction;
-			uint8_t pad_29[0x1];
-			uint8_t queued_direction;
-			uint8_t lead_attributes;
-			int8_t path_loops;
-			uint8_t link_index;
-			uint8_t phase;
-			uint8_t pad_2F[0x1];
-			uint16_t previous_link;
-			uint16_t path;
-			uint16_t chain_base;
-		} dreamland_boss_chain_head;
-		struct
-		{
-			uint8_t pad_00[0x2D];
-			uint8_t drop_animation;
-		} dreamland_obstacle;
-		struct
-		{
-			uint8_t pad_00[0x22];
-			uint8_t child_out;
-			uint8_t let_outs_left;
-		} drink_vendor;
-		struct
-		{
-			uint8_t pad_00[0x1A];
-			uint8_t step_level;
-			uint8_t pad_1B[0x7];
-			uint8_t way_round;
-			uint8_t count;
-			uint8_t pad_24[0x4];
-			uint8_t side;
-			uint8_t pad_29[0x1];
-			uint8_t aimed_direction;
-			uint8_t walk_quarter;
-			uint8_t pad_2C[0x1];
-			uint8_t not_behind_target;
-		} enemy;
-		struct
-		{
-			uint8_t pad_00[0x12];
-			uint16_t frame_sound;
-			uint8_t pad_14[0x4];
-			uint8_t kept_attributes;
-			uint8_t pad_19[0x1];
-			uint8_t step_level;
-			uint8_t pad_1B[0x1];
-			uint8_t vanishes;
-			uint8_t pad_1D[0x5];
-			uint8_t way_round;
-			uint8_t count;
-			uint8_t pad_24[0x4];
-			uint8_t side;
-			uint8_t pad_29[0x1];
-			uint8_t aimed_direction;
-			uint8_t walk_quarter;
-			uint8_t pad_2C[0x1];
-			uint8_t not_behind_target;
-		} enemy_hurt;
-		struct
-		{
-			uint8_t pad_00[0x1A];
-			uint8_t step_level;
-			uint8_t pad_1B[0x5];
-			int16_t slow_down;
-			uint8_t way_round;
-			uint8_t count;
-			uint8_t pad_24[0x4];
-			uint8_t side;
-			uint8_t pad_29[0x1];
-			uint8_t aimed_direction;
-			uint8_t walk_quarter;
-			uint8_t pad_2C[0x1];
-			uint8_t not_behind_target;
-		} enemy_rush;
-		struct
-		{
-			uint8_t pad_00[0x1A];
-			uint8_t step_level;
-			uint8_t pad_1B[0x5];
-			int16_t flight_x_speed;
-			uint8_t way_round;
-			uint8_t count;
-			uint8_t pad_24[0x4];
-			uint8_t side;
-			uint8_t pad_29[0x1];
-			uint8_t aimed_direction;
-			uint8_t walk_quarter;
-			uint8_t pad_2C[0x1];
-			uint8_t not_behind_target;
-		} enemy_sent_flying;
-		struct
-		{
-			uint8_t pad_00[0x1A];
-			uint8_t step_level;
-			uint8_t pad_1B[0x5];
-			int16_t spin_x_speed;
-			uint8_t way_round;
-			uint8_t count;
-			uint8_t pad_24[0x4];
-			uint8_t side;
-			uint8_t pad_29[0x1];
-			uint8_t aimed_direction;
-			uint8_t walk_quarter;
-			uint8_t pad_2C[0x1];
-			uint8_t not_behind_target;
-		} enemy_spin;
-		struct
-		{
-			uint8_t pad_00[0x1A];
-			uint8_t step_level;
-			uint8_t pad_1B[0x6];
-			uint8_t wander_direction;
-			uint8_t way_round;
-			uint8_t count;
-			uint8_t pad_24[0x4];
-			uint8_t side;
-			uint8_t pad_29[0x1];
-			uint8_t aimed_direction;
-			uint8_t walk_quarter;
-			uint8_t pad_2C[0x1];
-			uint8_t not_behind_target;
-		} enemy_wander;
-		struct
-		{
-			uint8_t pad_00[0x1A];
-			uint8_t step_level;
-			uint8_t pad_1B[0x7];
-			uint8_t end_enemies;
-			uint8_t count;
-			uint8_t pad_24[0x4];
-			uint8_t side;
-			uint8_t pad_29[0x1];
-			uint8_t aimed_direction;
-			uint8_t walk_quarter;
-			uint8_t pad_2C[0x1];
-			uint8_t not_behind_target;
-			uint8_t pad_2E[0x1];
-			uint8_t next_wave_enemies;
-			uint8_t pad_30[0x4];
-			uint16_t spawns;
-			uint8_t pad_36[0x1];
-			uint8_t wave;
-		} enemy_waves;
-		struct
-		{
-			uint8_t pad_00[0x7];
-			uint8_t squeeze_step;
-			uint8_t pad_08[0x16];
-			uint16_t carried_object;
-			uint8_t speed;
-			int8_t direction;
-			uint8_t route_floor;
-		} fat_goon;
-		struct
-		{
-			uint8_t pad_00[0x7];
-			uint8_t squeeze_step;
-			uint8_t pad_08[0x16];
-			uint16_t carried_object;
-			uint8_t speed;
-			uint8_t direction;
-			uint8_t route_floor;
-			uint8_t appear_wait;
-		} fat_goon_delayed;
-		struct
-		{
-			uint8_t pad_00[0x7];
-			uint8_t squeeze_step;
-			uint8_t pad_08[0x16];
-			uint16_t carried_object;
-			uint8_t speed;
-			uint8_t direction;
-			uint8_t route_floor;
-			uint8_t route_wait;
-		} fat_goon_drop;
-		struct
-		{
-			uint8_t pad_00[0x7];
-			uint8_t squeeze_step;
-			uint8_t pad_08[0x16];
-			uint16_t carried_object;
-			uint8_t speed;
-			uint8_t direction;
-			uint8_t route_floor;
-			uint8_t entrance_wait;
-		} fat_goon_entrance;
-		struct
-		{
-			uint8_t pad_00[0x7];
-			uint8_t squeeze_step;
-			uint8_t pad_08[0x12];
-			uint8_t start_cell;
-			uint8_t pad_1B[0x3];
-			uint16_t carried_object;
-			uint8_t speed;
-			uint8_t direction;
-			uint8_t route_floor;
-			uint8_t carry_time;
-		} fat_goon_thrower;
-		struct
-		{
-			uint8_t pad_00[0x1C];
-			uint8_t vanishes;
-			uint8_t pad_1D[0x3];
-			uint16_t start_x;
-			uint8_t pad_22[0x1];
-			uint8_t throws_left;
-		} fireman_goon;
-		struct
-		{
-			uint8_t pad_00[0x26];
-			uint16_t floor_row;
-			uint8_t part;
-			uint8_t pad_29[0x2];
-			uint8_t floor_column;
-			uint8_t floor_cell;
-			uint8_t pad_2D[0x7];
-			uint16_t floor_start;
-		} floor_blocker;
-		struct
-		{
-			uint8_t pad_00[0xC];
-			int16_t descent_y_speed;
-			int16_t kept_height;
-			uint8_t pad_10[0x7];
-			uint8_t throw_count;
-			uint8_t pad_18[0x8];
-			uint16_t descent_slowdown;
-			uint8_t sweep_way;
-			uint8_t shots_left;
-			uint8_t pad_24[0x1];
-			uint8_t sweep_rate;
-			uint8_t pad_26[0x2];
-			uint8_t bob_phase;
-			uint8_t pad_29[0x7];
-			uint16_t heading;
-			uint16_t stay_time;
-		} flying_saxophone;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint16_t bounce_speed;
-			uint8_t pad_22[0x1];
-			uint8_t bounces_left;
-			uint8_t pad_24[0x10];
-			uint16_t source;
-		} food_jump_out;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint8_t life_frames;
-			uint8_t pad_21[0xF];
-			int8_t steps;
-		} football_line_piece;
-		struct
-		{
-			uint8_t pad_00[0x19];
-			uint8_t attack_health;
-			uint8_t flinch_health;
-			uint8_t pad_1B[0x3];
-			uint8_t throw_wait;
-			uint8_t pad_1F[0x1];
-			uint8_t charge_wait;
-			uint8_t hurt_pose;
-			uint8_t pad_22[0x1];
-			uint8_t runs_to_rest;
-			uint8_t pad_24[0x4];
-			uint8_t wrong_way;
-			uint8_t speed;
-			uint16_t chase_target;
-			int8_t turn;
-			uint8_t direction;
-			uint8_t pad_2E[0x2];
-			union
-			{
-				uint16_t phase_and_wait;
-				uint8_t wait;
-				struct
-				{
-					uint8_t pad_30[0x1];
-					uint8_t phase;
-				};
-			};
-		} football_player;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint8_t flight_frames;
-		} football_thrown;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			int16_t drop_x_offset;
-			uint8_t drop_unused;
-			uint8_t pad_23[0x11];
-			uint16_t stage_x;
-		} ghost_on_rope;
-		struct
-		{
-			uint8_t pad_00[0x22];
-			uint8_t food_dropped;
-		} girl_with_food;
-		struct
-		{
-			uint8_t pad_00[0x7];
-			uint8_t squeeze_step;
-			uint8_t pad_08[0x18];
-			uint16_t trigger_x;
-			uint8_t pad_22[0x1];
-			uint8_t entrance_wait;
-			uint8_t pad_24[0x9];
-			int8_t not_behind_target;
-		} goon;
-		struct
-		{
-			uint8_t pad_00[0x7];
-			uint8_t squeeze_step;
-			uint8_t pad_08[0x18];
-			uint16_t heading;
-			uint8_t pad_22[0x1];
-			uint8_t entrance_wait;
-			uint8_t pad_24[0x9];
-			uint8_t not_behind_target;
-		} goon_delayed;
-		struct
-		{
-			uint8_t pad_00[0x7];
-			uint8_t squeeze_step;
-			uint8_t pad_08[0x16];
-			uint16_t balloon;
-			uint16_t trigger_x;
-			uint8_t pad_22[0x1];
-			uint8_t entrance_wait;
-			uint8_t pad_24[0x9];
-			uint8_t not_behind_target;
-		} goon_descent;
-		struct
-		{
-			uint8_t pad_00[0x7];
-			uint8_t squeeze_step;
-			uint8_t pad_08[0x18];
-			uint16_t trigger_x;
-			uint8_t pad_22[0x1];
-			uint8_t entrance_wait;
-			uint8_t pad_24[0x9];
-			uint8_t not_behind_target;
-			uint8_t flight;
-		} goon_hat;
-		struct
-		{
-			uint8_t pad_00[0x7];
-			uint8_t squeeze_step;
-			uint8_t pad_08[0x18];
-			uint16_t trigger_x;
-			uint8_t lift_step;
-			uint8_t wait;
-			uint8_t pad_24[0x9];
-			uint8_t not_behind_target;
-		} goon_lift_part;
-		struct
-		{
-			uint8_t pad_00[0x1C];
-			uint8_t vanishes;
-			uint8_t pad_1D[0x3];
-			uint16_t entrance_x;
-		} gorilla;
-		struct
-		{
-			uint8_t pad_00[0x7];
-			uint8_t squeeze_step;
-		} grabber;
-		struct
-		{
-			uint8_t pad_00[0x12];
-			uint16_t frame_sound;
-			uint8_t pad_14[0x8];
-			uint8_t vanishes;
-		} grabbing_zombie;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint16_t trigger_x;
-			uint8_t pad_22[0x1];
-			uint8_t entrance_wait;
-		} hat_goon;
-		struct
-		{
-			uint8_t pad_00[0x1E];
-			uint16_t hat;
-			uint16_t trigger_x;
-			uint8_t pad_22[0x1];
-			uint8_t entrance_wait;
-		} hat_goon_throw;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint16_t trigger_x;
-			uint8_t start_flags;
-			uint8_t entrance_wait;
-		} hat_goon_waiting;
-		struct
-		{
-			uint8_t pad_00[0x26];
-			uint16_t floor_row;
-			uint8_t pad_28[0x3];
-			uint8_t floor_column;
-			uint8_t floor_cell;
-		} heavy_obstacle;
-		struct
-		{
-			uint8_t pad_00[0x2A];
-			int16_t player_height;
-			int16_t player_y;
-			uint8_t pad_2E[0x2];
-			uint16_t time;
-			uint8_t step;
-			uint16_t player;
-			uint16_t scroll_x;
-			uint8_t tries;
-		} hurry_up;
-		struct
-		{
-			uint8_t pad_00[0x22];
-			uint8_t food_dropped;
-		} item_carrier;
-		struct
-		{
-			uint8_t pad_00[0x23];
-			uint8_t hits_left;
-		} kent_brockman;
-		struct
-		{
-			uint8_t pad_00[0x24];
-			uint8_t timer;
-		} kid_in_sunglasses;
-		struct
-		{
-			uint8_t pad_00[0xF];
-			uint8_t fighting_kind;
-			uint8_t pad_10[0xB];
-			uint8_t first_form;
-			uint8_t vanishes;
-			uint8_t pad_1D[0x3];
-			uint16_t entrance_slowdown;
-		} knight;
-		struct
-		{
-			uint8_t pad_00[0x26];
-			uint16_t attack_object;
-			uint8_t pad_28[0x1];
-			uint8_t volleys;
-			uint8_t squash_step;
-			uint8_t saved_step;
-			uint8_t saved_state;
-			uint8_t throw_side;
-			uint8_t throws;
-			uint8_t hits;
-			uint8_t last_attack_health;
-			uint8_t target_heading;
-			uint8_t direction;
-			uint16_t target;
-			uint8_t target_time;
-			uint8_t balloon_timer;
-			uint8_t step;
-		} krusty_balloon;
-		struct
-		{
-			uint8_t pad_00[0x26];
-			uint16_t attack_object;
-			uint8_t pad_28[0x1];
-			uint8_t volleys;
-			uint8_t squash_step;
-			uint8_t saved_step;
-			uint8_t saved_state;
-			uint8_t throw_side;
-			uint8_t throws;
-			uint8_t hits;
-			uint8_t last_attack_health;
-			uint8_t target_heading;
-			uint8_t direction;
-			uint16_t target;
-			uint16_t thrower;
-			uint8_t shot_timer;
-		} krusty_balloon_shot;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint16_t trigger_x;
-			uint8_t list_ended;
-			uint8_t open_time;
-			uint8_t pad_24[0x2];
-			uint16_t released_object;
-			uint8_t pad_28[0xC];
-			uint16_t release;
-		} krustyland_door;
-		struct
-		{
-			uint8_t pad_00[0x1C];
-			uint8_t vanishes;
-			uint8_t pad_1D[0x5];
-			uint8_t swings;
-			uint8_t pause_loops;
-		} lumberjack;
-		struct
-		{
-			uint8_t pad_00[0x2B];
-			int16_t wander_x;
-			uint8_t actions;
-			uint8_t pad_2E[0x2];
-			uint8_t wait;
-			uint8_t phase;
-		} marge_cloud;
-		struct
-		{
-			uint8_t pad_00[0x22];
-			uint8_t stopped;
-		} moe;
-		struct
-		{
-			uint8_t pad_00[0x26];
-			uint16_t floor_row;
-			uint8_t pad_28[0x3];
-			uint8_t floor_column;
-			uint8_t floor_cell;
-			uint8_t pad_2D[0x7];
-			uint16_t floor_start;
-		} moes_street_scenery_dropper;
-		struct
-		{
-			uint8_t pad_00[0x23];
-			uint8_t rise_steps;
-		} moes_street_scenery_riser;
-		struct
-		{
-			uint8_t pad_00[0x25];
-			uint8_t maggie_landed;
-			uint8_t pad_26[0xE];
-			uint8_t wait_frames;
-			uint16_t maggie;
-		} mr_burns;
-		struct
-		{
-			uint8_t pad_00[0x1C];
-			uint8_t vanishes;
-			uint8_t pad_1D[0x5];
-			uint8_t bounced;
-			uint8_t loops;
-			uint8_t pad_24[0x6];
-			uint8_t jump_direction;
-		} ninja;
-		struct
-		{
-			uint8_t pad_00[0x18];
-			uint8_t height;
-			uint8_t pad_19[0x9];
-			uint8_t carried;
-			uint8_t pad_23[0x3];
-			uint16_t floor_row;
-			uint8_t pad_28[0x3];
-			uint8_t floor_column;
-			uint8_t floor_cell;
-			uint8_t pad_2D[0x1];
-			uint8_t floor_raised;
-		} obstacle;
-		struct
-		{
-			uint8_t pad_00[0x1B];
-			uint8_t setup_count;
-			uint8_t vanishes;
-		} one_eared_rabbit;
-		struct
-		{
-			uint8_t pad_00[0x22];
-			uint8_t held_up;
-			uint8_t pad_23[0x3];
-			uint16_t floor_row;
-			uint8_t part;
-			uint8_t pad_29[0x2];
-			uint8_t floor_column;
-			uint8_t floor_cell;
-			uint8_t pad_2D[0x7];
-			uint16_t floor_start;
-		} platform_scenery;
-		struct
-		{
-			uint8_t pad_00[0xA];
-			uint8_t voice_timer;
-			uint16_t attack_gravity;
-			uint8_t last_life;
-			uint8_t pad_0E[0x1];
-			uint8_t quick_presses;
-			int8_t frames_since_press;
-			uint8_t jump_attack;
-			uint8_t combo_step;
-			uint16_t holder;
-			uint16_t object_hit;
-			uint8_t pad_17[0x2];
-			uint8_t sides_taken;
-			int8_t attackers;
-			uint8_t pose_animation;
-			uint16_t move_hit;
-			int8_t heavy_object_presses;
-			uint16_t held;
-			uint8_t blink_frames;
-			uint8_t hold_presses;
-			uint8_t attack_started;
-			uint8_t pad_24[0x2];
-			int8_t teamed;
-			uint8_t state_frames;
-			uint8_t team_spare;
-			int8_t team_direction;
-			int8_t team_move_number;
-			uint8_t status;
-			uint16_t partner;
-			int8_t state_timer;
-			uint8_t player_state;
-			uint8_t controls_pressed;
-			uint8_t controls;
-			uint8_t attack_facing;
-			int8_t blows_taken;
-			uint8_t swings;
-			int8_t blow_landed;
-		} player;
-		struct
-		{
-			uint8_t pad_00[0xA];
-			uint8_t voice_timer;
-			uint16_t attack_gravity;
-			uint8_t last_life;
-			uint8_t pad_0E[0x1];
-			uint8_t quick_presses;
-			uint8_t frames_since_press;
-			uint8_t jump_attack;
-			uint8_t combo_step;
-			uint16_t holder;
-			uint16_t object_hit;
-			uint8_t pad_17[0x2];
-			uint8_t sides_taken;
-			uint8_t attackers;
-			uint8_t pose_animation;
-			uint16_t move_hit;
-			uint8_t heavy_object_presses;
-			uint16_t held;
-			uint8_t blink_frames;
-			uint8_t prompt_frames;
-			uint8_t attack_started;
-			uint8_t pad_24[0x2];
-			uint8_t teamed;
-			uint8_t state_frames;
-			uint8_t team_spare;
-			uint8_t team_direction;
-			uint8_t team_move_number;
-			uint8_t status;
-			uint16_t partner;
-			uint8_t state_timer;
-			uint8_t player_state;
-			uint8_t controls_pressed;
-			uint8_t controls;
-			uint8_t attack_facing;
-			uint8_t blows_taken;
-			uint8_t swings;
-			uint8_t blow_landed;
-		} player_second_sprite;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint16_t trigger_x;
-		} police_car_door;
-		struct
-		{
-			uint8_t pad_00[0x2F];
-			uint8_t wait;
-			uint8_t pad_30[0x6];
-			uint8_t portrait_frame;
-			uint8_t frame_wait;
-			uint8_t pad_38[0x26];
-			uint8_t step;
-		} portrait;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint16_t leave_x;
-		} prop;
-		struct
-		{
-			uint8_t pad_00[0x34];
-			uint16_t poses;
-		} random_pose_figure;
-		struct
-		{
-			uint8_t pad_00[0x34];
-			uint16_t burns;
-			uint8_t wait_frames;
-		} rescued_maggie;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint16_t trigger_x;
-		} rising_scenery;
-		struct
-		{
-			uint8_t pad_00[0x1E];
-			uint16_t drift_target;
-			uint8_t pad_20[0x1];
-			uint8_t direction;
-		} rising_zombie;
-		struct
-		{
-			uint8_t pad_00[0x1C];
-			uint8_t flashing;
-			uint8_t pad_1D[0x5];
-			uint8_t hit_round;
-			uint8_t spare_count;
-		} robot;
-		struct
-		{
-			uint8_t pad_00[0x1C];
-			uint8_t flashing;
-			uint8_t pad_1D[0x5];
-			uint8_t carried;
-			uint8_t spare_count;
-			uint8_t pad_24[0xA];
-			uint8_t lying;
-		} robot_scrap;
-		struct
-		{
-			uint8_t pad_00[0xE];
-			uint8_t fast;
-			uint8_t stop_frames;
-			uint8_t pad_10[0xB];
-			uint8_t quiet;
-			uint8_t pad_1C[0x4];
-			int16_t run_speed;
-			uint8_t carried;
-			uint8_t stops_left;
-			uint8_t pad_24[0xE];
-			uint16_t look;
-		} running_animal;
-		struct
-		{
-			uint8_t pad_00[0x26];
-			uint16_t floor_row;
-			uint8_t pad_28[0x3];
-			uint8_t floor_column;
-			uint8_t floor_cell;
-			uint8_t pad_2D[0x7];
-			uint16_t floor_start;
-		} scenery;
-		struct
-		{
-			uint8_t pad_00[0x1C];
-			int16_t wait_x;
-			uint8_t pad_1E[0x3];
-			int8_t zoom_step;
-			uint8_t zoom_flags;
-			int8_t landing_floor;
-			int16_t acceleration_z;
-			int16_t acceleration_y;
-			int16_t acceleration_x;
-			uint8_t pad_2A[0x1];
-			uint8_t wait;
-			uint16_t script;
-		} scripted_object;
-		struct
-		{
-			uint8_t pad_00[0x2F];
-			uint8_t enemies_left;
-		} scroll_lock;
-		struct
-		{
-			uint8_t pad_00[0xB];
-			uint8_t kept_animation;
-			uint8_t shake_animation_4;
-			uint8_t shake_animation_3;
-			uint8_t shake_animation_2;
-			uint8_t shake_animation_1;
-			uint8_t pad_10[0x8];
-			uint8_t food_flags;
-			uint8_t pad_19[0x7];
-			uint16_t pattern;
-			uint8_t standing_animation;
-			uint8_t food_left;
-		} shaking_scenery;
-		struct
-		{
-			uint8_t pad_00[0x23];
-			uint8_t entrance_wait;
-		} shovel_goon;
-		struct
-		{
-			uint8_t pad_00[0x22];
-			uint8_t food_dropped;
-		} sideshow_bob;
-		struct
-		{
-			uint8_t pad_00[0x35];
-			uint16_t speaker;
-			uint8_t time;
-		} speech_balloon;
-		struct
-		{
-			uint8_t pad_00[0x1C];
-			uint8_t together;
-			uint16_t partner;
-			uint8_t join_wait;
-			uint8_t pad_20[0x5];
-			uint8_t apart_time;
-			uint8_t pad_26[0x3];
-			uint8_t walk_time;
-			uint16_t chase_target;
-			uint8_t pad_2C[0x1];
-			uint8_t direction;
-			uint8_t pad_2E[0x1];
-			uint8_t second;
-			uint8_t wait;
-			uint8_t phase;
-		} stage_3_boss;
-		struct
-		{
-			uint8_t pad_00[0x1F];
-			uint16_t charge_time;
-			int16_t walk_time;
-			int16_t throw_wait;
-			uint16_t helper_4;
-			uint16_t helper_2;
-			uint16_t helper_1;
-			uint16_t helper_3;
-			uint8_t charge_direction;
-			uint8_t pad_2E[0x1];
-			uint8_t hits;
-			uint8_t last_health;
-			uint8_t direction;
-			uint8_t side_direction;
-			uint16_t target;
-			uint8_t target_wait;
-		} stage_7_boss;
-		struct
-		{
-			uint8_t pad_00[0x1F];
-			uint16_t charge_time;
-			uint16_t walk_time;
-			uint16_t throw_wait;
-			uint16_t helper_4;
-			uint16_t helper_2;
-			uint16_t helper_1;
-			uint16_t helper_3;
-			uint8_t charge_direction;
-			uint8_t pad_2E[0x1];
-			uint8_t hits;
-			uint8_t last_health;
-			uint8_t direction;
-			uint8_t side_direction;
-			uint8_t pad_33[0x1];
-			uint8_t distance_fraction;
-			uint16_t distance;
-		} stage_7_boss_helper;
-		struct
-		{
-			uint8_t pad_00[0x34];
-			uint16_t next_link;
-			uint16_t pair;
-		} stage_7_link;
-		struct
-		{
-			uint8_t pad_00[0x21];
-			uint8_t steps;
-			uint8_t health_mark;
-			uint8_t laugh_frames;
-			uint16_t marked_player;
-			uint16_t random;
-			uint8_t pad_28[0x1];
-			uint8_t run_speed;
-			uint8_t phase_1_hits;
-			uint8_t steps_left;
-			uint8_t count;
-			uint8_t count_down;
-			uint8_t pad_2E[0x2];
-			union
-			{
-				uint16_t phase_and_timer;
-				uint8_t state_timer;
-				struct
-				{
-					uint8_t pad_30[0x1];
-					uint8_t phase;
-				};
-			};
-			uint8_t phases_left;
-		} stage_8_boss;
-		struct
-		{
-			uint8_t pad_00[0x1E];
-			uint16_t thrower;
-			uint8_t pad_20[0x1];
-			uint8_t steps;
-			uint8_t health_mark;
-			uint8_t laugh_frames;
-			uint16_t marked_player;
-			uint16_t random;
-			uint8_t pad_28[0x1];
-			uint8_t run_speed;
-			uint8_t phase_1_hits;
-			uint8_t steps_left;
-			uint8_t count;
-			uint8_t count_down;
-			uint8_t pad_2E[0x2];
-			union
-			{
-				uint16_t phase_and_timer;
-				uint8_t state_timer;
-				struct
-				{
-					uint8_t pad_30[0x1];
-					uint8_t phase;
-				};
-			};
-			uint8_t phases_left;
-		} stage_8_boss_bomb;
-		struct
-		{
-			uint8_t pad_00[0x32];
-			uint8_t actor_player;
-			uint16_t stop_offset;
-			uint8_t actor_wait;
-		} stage_8_end;
-		struct
-		{
-			uint8_t pad_00[0x30];
-			union
-			{
-				uint16_t phase_and_wait;
-				uint8_t wait;
-				struct
-				{
-					uint8_t pad_30[0x1];
-					uint8_t phase;
-				};
-			};
-		} stage_boss;
-		struct
-		{
-			uint8_t pad_00[0x2C];
-			uint8_t legs_flown;
-			uint8_t jumper_player;
-			uint8_t jump_wait;
-		} stage_end_jumper;
-		struct
-		{
-			uint8_t pad_00[0x7];
-			uint16_t child_actor_11;
-			uint16_t child_actor_10;
-			uint16_t child_actor_9;
-			uint16_t child_actor_8;
-			uint16_t child_actor_7;
-			uint16_t child_actor_6;
-			uint16_t child_actor_5;
-			uint16_t child_actor_4;
-			uint16_t child_actor_3;
-			uint16_t child_actor_2;
-			uint16_t child_actor_1;
-			uint8_t script_flags;
-			uint8_t pad_1E[0x2];
-			int16_t x_wait;
-			int16_t camera_wait;
-			uint8_t landing_height;
-			uint8_t walk_speed;
-			int8_t target_margin;
-			uint16_t script_target;
-			int16_t acceleration_z;
-			int16_t acceleration_y;
-			int16_t acceleration_x;
-			uint8_t script_number;
-			uint16_t script;
-			uint8_t wait;
-		} story_actor;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint8_t radius;
-			uint8_t angle;
-			uint8_t leave_turn;
-			uint8_t pad_23[0x5];
-			uint8_t approach_side;
-			uint8_t pad_29[0x4];
-			uint8_t frame_offset;
-			uint8_t pad_2E[0x6];
-			uint16_t hub;
-		} teacup_goon;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint8_t radius;
-			uint8_t angle;
-			uint8_t second_look;
-			uint8_t pad_23[0x5];
-			uint8_t approach_side;
-			uint8_t pad_29[0x4];
-			uint8_t frame_offset;
-			uint8_t pad_2E[0x6];
-			uint16_t hub;
-		} teacup_goon_piece;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint8_t radius;
-			uint8_t angle;
-			uint8_t too_many_out;
-			uint8_t pad_23[0x2];
-			uint8_t arms;
-			uint8_t pad_26[0x2];
-			uint8_t approach_side;
-			uint8_t pad_29[0x4];
-			uint8_t frame_offset;
-			uint8_t riders_out;
-			uint8_t pad_2F[0x5];
-			uint16_t hub;
-		} teacup_goon_ride;
-		struct
-		{
-			uint8_t pad_00[0x20];
-			uint8_t radius;
-			uint8_t angle;
-			uint8_t too_many_out;
-			uint8_t turn_time;
-			uint8_t pad_24[0x1];
-			uint8_t riders;
-			uint16_t ride_hub;
-			uint8_t approach_side;
-			uint8_t pad_29[0x4];
-			uint8_t frame_offset;
-			uint8_t riders_out;
-			uint8_t riders_on;
-			uint8_t pad_30[0x4];
-			uint16_t hub;
-		} teacup_goon_ride_arm;
-		struct
-		{
-			uint8_t pad_00[0x7];
-			uint8_t carrier_kind;
-			uint8_t pad_08[0x1A];
-			uint8_t carried;
-		} throwable;
-		struct
-		{
-			uint8_t pad_00[0x22];
-			uint8_t carried;
-		} timed_throwable;
-		struct
-		{
-			uint8_t pad_00[0x21];
-			uint8_t direction;
-			uint8_t pad_22[0x1];
-			uint8_t wait;
-		} wandering_zombie;
-		struct
-		{
-			uint8_t pad_00[0x1E];
-			uint16_t device;
-			uint16_t home_x;
-		} woman_in_apron;
-		struct
-		{
-			uint8_t pad_00[0x1E];
-			uint16_t keeper;
-			uint16_t home_x;
-			uint8_t pad_22[0x1];
-			uint8_t strike_frames;
-		} woman_in_apron_device;
-		struct
-		{
-			uint8_t pad_00[0x1E];
-			uint16_t carried_goon;
-		} woman_in_green_carrier;
-		struct
-		{
-			uint8_t pad_00[0x2B];
-			uint16_t partner;
-			uint8_t pad_2D[0x2];
-			uint8_t hits;
-			uint8_t last_health;
-			uint8_t direction;
-			uint8_t side_direction;
-			uint16_t target;
-			uint8_t target_wait;
-		} wrestler;
-		struct
-		{
-			uint8_t pad_00[0x1C];
-			uint8_t vanishes;
-		} zombie;
-		struct
-		{
-			uint8_t pad_00[0x7];
-			uint8_t squeeze_step;
-			uint8_t pad_08[0x14];
-			uint8_t vanishes;
-		} zombie_grab;
-	};
-	uint8_t flags;
-#endif
-};
 
-struct object_setup
-{
-#if GAME_BIG_ENDIAN
-	uint8_t kind;
-	uint8_t animation;
-	uint16_t box;
-	uint8_t life;
-	uint8_t points;
-#else
-	uint8_t points;
-	uint8_t life;
-	uint16_t box;
-	uint8_t animation;
-	uint8_t kind;
-#endif
-};
 
-struct palette_job
-{
-#if GAME_BIG_ENDIAN
-	uint8_t kind;
-	union
-	{
-		struct
-		{
-			uint8_t per_kind_01;
-			uint16_t per_kind_02;
-			uint8_t per_kind_04;
-			uint16_t per_kind_05;
-			uint8_t per_kind_07;
-		};
-		struct
-		{
-			uint16_t colour;
-		} background;
-		struct
-		{
-			uint8_t ranges;
-		} clearing;
-		struct
-		{
-			uint8_t direction;
-			uint16_t step;
-			uint8_t frames_waited;
-			uint8_t delay;
-			uint8_t extra_colours;
-			uint8_t repeats;
-		} effect;
-		struct
-		{
-			uint16_t ranges;
-			uint16_t frames_left;
-			uint16_t ranges_left;
-			uint8_t range;
-		} fade;
-		struct
-		{
-			uint8_t flash_layers;
-			uint8_t frames_left;
-			uint8_t background_sprites_text;
-			uint8_t layers_a_b;
-		} flash;
-		struct
-		{
-			uint8_t loads;
-			uint8_t set;
-		} sets;
-	};
-#else
-	union
-	{
-		struct
-		{
-			uint8_t per_kind_07;
-			uint16_t per_kind_05;
-			uint8_t per_kind_04;
-			uint16_t per_kind_02;
-			uint8_t per_kind_01;
-		};
-		struct
-		{
-			uint8_t pad_00[0x5];
-			uint16_t colour;
-		} background;
-		struct
-		{
-			uint8_t pad_00[0x6];
-			uint8_t ranges;
-		} clearing;
-		struct
-		{
-			uint8_t repeats;
-			uint8_t extra_colours;
-			uint8_t delay;
-			uint8_t frames_waited;
-			uint16_t step;
-			uint8_t direction;
-		} effect;
-		struct
-		{
-			uint8_t range;
-			uint16_t ranges_left;
-			uint16_t frames_left;
-			uint16_t ranges;
-		} fade;
-		struct
-		{
-			uint8_t pad_00[0x3];
-			uint8_t layers_a_b;
-			uint8_t background_sprites_text;
-			uint8_t frames_left;
-			uint8_t flash_layers;
-		} flash;
-		struct
-		{
-			uint8_t pad_00[0x5];
-			uint8_t set;
-			uint8_t loads;
-		} sets;
-	};
-	uint8_t kind;
-#endif
-};
 
-struct sprite_entry
-{
-#if GAME_BIG_ENDIAN
-	uint8_t flags;
-	uint8_t depth;
-	uint16_t code;
-	uint16_t y;
-	uint16_t x;
-	union
-	{
-		uint16_t zoom_y_word;
-		struct
-		{
-			uint8_t pad_08[0x1];
-			uint8_t zoom_y;
-		};
-	};
-	union
-	{
-		uint16_t zoom_x_word;
-		struct
-		{
-			uint8_t pad_0A[0x1];
-			uint8_t zoom_x;
-		};
-	};
-	union
-	{
-		uint16_t priority_and_colour;
-		struct
-		{
-			uint8_t pad_0C[0x1];
-			uint8_t colour;
-		};
-	};
-	uint16_t borrowed_object;
-#else
-	uint16_t borrowed_object;
-	union
-	{
-		uint16_t priority_and_colour;
-		uint8_t colour;
-	};
-	union
-	{
-		uint16_t zoom_x_word;
-		uint8_t zoom_x;
-	};
-	union
-	{
-		uint16_t zoom_y_word;
-		uint8_t zoom_y;
-	};
-	uint16_t x;
-	uint16_t y;
-	uint16_t code;
-	uint8_t depth;
-	uint8_t flags;
-#endif
-};
 
-struct queued_job
-{
-#if GAME_BIG_ENDIAN
-	union
-	{
-		uint16_t job;
-		uint8_t kind;
-	};
-#else
-	union
-	{
-		uint16_t job;
-		struct
-		{
-			uint8_t pad_00[0x1];
-			uint8_t kind;
-		};
-	};
-#endif
-};
-
-struct player_input
-{
-#if GAME_BIG_ENDIAN
-	uint8_t now;
-	uint8_t last;
-	uint8_t pressed;
-	uint8_t held;
-#else
-	uint8_t held;
-	uint8_t pressed;
-	uint8_t last;
-	uint8_t now;
-#endif
-};
-
+/* one column of a floor shape of 4 cells by 3 rows, the rows 4 bytes apart: what blockers and platforms write in the
+   floor map. pad_: the other columns' cells of the shape */
 struct shape_column
 {
 #if GAME_BIG_ENDIAN
-	uint8_t top_cell;
+	uint8_t top_cell;     /* the floor cell of the row above the object's */
 	uint8_t pad_01[0x3];
-	uint8_t middle_cell;
+	uint8_t middle_cell;  /* the floor cell of the object's row */
 	uint8_t pad_05[0x3];
-	uint8_t bottom_cell;
+	uint8_t bottom_cell;  /* the floor cell of the row below the object's */
 #else
-	uint8_t bottom_cell;
+	uint8_t bottom_cell;  /* the floor cell of the row below the object's */
 	uint8_t pad_01[0x3];
-	uint8_t middle_cell;
+	uint8_t middle_cell;  /* the floor cell of the object's row */
 	uint8_t pad_05[0x3];
-	uint8_t top_cell;
+	uint8_t top_cell;     /* the floor cell of the row above the object's */
 #endif
 };
 
+/* the sizes of a boss's hit box, which leaves its hit and its depth offset as they are */
 struct boss_box
 {
 #if GAME_BIG_ENDIAN
-	uint8_t width;
-	uint8_t depth;
-	uint8_t height;
-	int8_t dx;
+	uint8_t width;   /* half the box's width across, in pixels */
+	uint8_t depth;   /* half the box's depth, in pixels */
+	uint8_t height;  /* half the box's height in pixels, and also how far above the boss its middle is */
+	int8_t dx;       /* pixels from the boss to the box's middle across, toward where it faces */
 #else
-	int8_t dx;
-	uint8_t height;
-	uint8_t depth;
-	uint8_t width;
+	int8_t dx;       /* pixels from the boss to the box's middle across, toward where it faces */
+	uint8_t height;  /* half the box's height in pixels, and also how far above the boss its middle is */
+	uint8_t depth;   /* half the box's depth, in pixels */
+	uint8_t width;   /* half the box's width across, in pixels */
 #endif
 };
 
-struct attack_range
-{
-#if GAME_BIG_ENDIAN
-	uint8_t most_dy;
-	uint8_t least_dx;
-	uint8_t most_dx;
-	uint8_t chance;
-	uint8_t actions;
-	uint8_t pad_05[0x3];
-	uint8_t action_chances;
-	uint8_t pad_09[0x3];
-#else
-	uint8_t pad_00[0x3];
-	uint8_t action_chances;
-	uint8_t pad_04[0x3];
-	uint8_t actions;
-	uint8_t chance;
-	uint8_t most_dx;
-	uint8_t least_dx;
-	uint8_t most_dy;
-#endif
-};
 
-struct player_values
-{
-#if GAME_BIG_ENDIAN
-	uint16_t lives;
-	uint8_t kept_life;
-	uint8_t entry_status;
-	uint16_t score;
-	int8_t grab_hints;
-	uint8_t state;
-#else
-	uint8_t state;
-	int8_t grab_hints;
-	uint16_t score;
-	uint8_t entry_status;
-	uint8_t kept_life;
-	uint16_t lives;
-#endif
-};
 
-struct coin_slot
-{
-#if GAME_BIG_ENDIAN
-	uint16_t own_credits;
-	uint8_t coins;
-	uint8_t counter_pulses;
-	uint8_t counter_time;
-	uint8_t coins_per_credit;
-	uint8_t credits_per_coins;
-	uint8_t credit_given;
-#else
-	uint8_t credit_given;
-	uint8_t credits_per_coins;
-	uint8_t coins_per_credit;
-	uint8_t counter_time;
-	uint8_t counter_pulses;
-	uint8_t coins;
-	uint16_t own_credits;
-#endif
-};
 
-struct player_counters
-{
-#if GAME_BIG_ENDIAN
-	uint8_t seconds;
-	uint8_t frames;
-	uint8_t gauge_step;
-	uint8_t gauge_delay;
-	uint8_t pad_04[0x3];
-#else
-	uint8_t pad_00[0x3];
-	uint8_t gauge_delay;
-	uint8_t gauge_step;
-	uint8_t frames;
-	uint8_t seconds;
-#endif
-};
 
-struct demo_playback
-{
-#if GAME_BIG_ENDIAN
-	uint16_t input;
-	uint8_t frames;
-	uint8_t controls;
-	uint8_t controls_inverted;
-	uint8_t pad_05[0xB];
-#else
-	uint8_t pad_00[0xB];
-	uint8_t controls_inverted;
-	uint8_t controls;
-	uint8_t frames;
-	uint16_t input;
-#endif
-};
-
+/* a picture the attract puts on the screen as an object, and where: attract_put_picture */
 struct attract_picture
 {
 #if GAME_BIG_ENDIAN
-	uint8_t animation;
-	uint16_t x;
-	int16_t y;
+	uint8_t animation;  /* the animation of the screen pieces that shows it */
+	uint16_t x;         /* where it goes, across the screen, in pixels */
+	int16_t y;          /* where it goes, its y in pixels */
 #else
-	int16_t y;
-	uint16_t x;
-	uint8_t animation;
+	int16_t y;          /* where it goes, its y in pixels */
+	uint16_t x;         /* where it goes, across the screen, in pixels */
+	uint8_t animation;  /* the animation of the screen pieces that shows it */
 #endif
 };
 
+/* an object a story puts in: which one, its look and its place */
 struct story_object_start
 {
 #if GAME_BIG_ENDIAN
-	uint16_t object;
-	uint8_t kind;
-	uint8_t animation;
-	uint16_t x;
-	int16_t y;
-	int16_t z;
+	uint16_t object;    /* which of the game's objects it takes, by its number */
+	uint8_t kind;       /* the kind it takes, which picks its sprites */
+	uint8_t animation;  /* the animation it starts with */
+	uint16_t x;         /* screen x */
+	int16_t y;          /* depth */
+	int16_t z;          /* height, in pixels */
 #else
-	int16_t z;
-	int16_t y;
-	uint16_t x;
-	uint8_t animation;
-	uint8_t kind;
-	uint16_t object;
+	int16_t z;          /* height, in pixels */
+	int16_t y;          /* depth */
+	uint16_t x;         /* screen x */
+	uint8_t animation;  /* the animation it starts with */
+	uint8_t kind;       /* the kind it takes, which picks its sprites */
+	uint16_t object;    /* which of the game's objects it takes, by its number */
 #endif
 };
 
-struct camera_entry
-{
-#if GAME_BIG_ENDIAN
-	uint16_t x;
-	uint16_t data;
-#else
-	uint16_t data;
-	uint16_t x;
-#endif
-};
-
+/* one rule of the camera in a stretch of a stage: what it does and the figure it uses. pad_: the byte of the place
+   that this view does not name */
 struct camera_check
 {
 #if GAME_BIG_ENDIAN
-	uint8_t kind;
+	uint8_t kind;  /* which rule it is, numbered per direction: stop at a place, hold that axis, next stretch, follow
+	                  the other axis or none; the first also picks how its stretch starts */
 	union
 	{
-		int16_t place;
-		uint8_t ratio;
+		int16_t place;  /* camera x or y at which the move is cut short */
+		uint8_t ratio;  /* how x follows the y move: -3 a quarter, -2 a half, 1 all of it, 0 none, 2 double, 3 four
+		                   times */
 		struct
 		{
 			uint8_t pad_01[0x1];
-			uint8_t place_low;
+			uint8_t place_low;  /* the low byte of the place, from which the cut move is worked out */
 		};
 	};
 #else
 	union
 	{
-		int16_t place;
-		uint8_t place_low;
+		int16_t place;      /* camera x or y at which the move is cut short */
+		uint8_t place_low;  /* the low byte of the place, from which the cut move is worked out */
 		struct
 		{
 			uint8_t pad_00[0x1];
-			uint8_t ratio;
+			uint8_t ratio;  /* how x follows the y move: -3 a quarter, -2 a half, 1 all of it, 0 none, 2 double, 3
+			                   four times */
 		};
 	};
-	uint8_t kind;
+	uint8_t kind;  /* which rule it is, numbered per direction: stop at a place, hold that axis, next stretch, follow
+	                  the other axis or none; the first also picks how its stretch starts */
 #endif
 };
 
-struct byte_variable
-{
-#if GAME_BIG_ENDIAN
-	uint8_t value;
-#else
-	uint8_t value;
-#endif
-};
 
-struct word_variable
-{
-#if GAME_BIG_ENDIAN
-	uint16_t value;
-#else
-	uint16_t value;
-#endif
-};
 
-struct bcd_word
-{
-#if GAME_BIG_ENDIAN
-	uint8_t high;
-	uint8_t low;
-#else
-	uint8_t low;
-	uint8_t high;
-#endif
-};
 
-struct floor_cell
-{
-#if GAME_BIG_ENDIAN
-	uint8_t value;
-#else
-	uint8_t value;
-#endif
-};
 
-struct name_initials
-{
-#if GAME_BIG_ENDIAN
-	uint8_t initial_1;
-	uint8_t initial_2;
-	uint8_t initial_3;
-#else
-	uint8_t initial_3;
-	uint8_t initial_2;
-	uint8_t initial_1;
-#endif
-};
 
-struct name_entry_rank
-{
-#if GAME_BIG_ENDIAN
-	uint8_t player;
-	int8_t place;
-#else
-	int8_t place;
-	uint8_t player;
-#endif
-};
 
-struct name_entry_slot
-{
-#if GAME_BIG_ENDIAN
-	uint8_t place;
-	uint16_t sprites;
-	int8_t initial;
-#else
-	int8_t initial;
-	uint16_t sprites;
-	uint8_t place;
-#endif
-};
 
+/* where a carried thing is for one character, as it is picked up or thrown */
 struct carried_offset
 {
 #if GAME_BIG_ENDIAN
-	int8_t x;
-	int8_t height;
+	int8_t x;       /* pixels in front of the player, turned over when it faces left */
+	int8_t height;  /* height in pixels over the player */
 #else
-	int8_t height;
-	int8_t x;
+	int8_t height;  /* height in pixels over the player */
+	int8_t x;       /* pixels in front of the player, turned over when it faces left */
 #endif
 };
 
+/* what follows the FFFF that ends a path of the last boss's chain head: the loop back and the path that comes after
+   it */
 struct path_loop
 {
 #if GAME_BIG_ENDIAN
-	uint16_t again;
-	uint16_t next;
-	uint8_t loops;
+	uint16_t again;  /* the path it goes back to while it has loops left */
+	uint16_t next;   /* the path it goes on to once the loops are done */
+	uint8_t loops;   /* how many loops the next path gets */
 #else
-	uint8_t loops;
-	uint16_t next;
-	uint16_t again;
+	uint8_t loops;   /* how many loops the next path gets */
+	uint16_t next;   /* the path it goes on to once the loops are done */
+	uint16_t again;  /* the path it goes back to while it has loops left */
 #endif
 };
 
+/* where one part of the bear's cage stands from the bear */
 struct cage_part_offset
 {
 #if GAME_BIG_ENDIAN
-	int8_t dx;
-	int8_t dy;
-	int8_t dz;
+	int8_t dx;  /* pixels across from the bear */
+	int8_t dy;  /* pixels in depth from the bear */
+	int8_t dz;  /* pixels of height from the bear */
 #else
-	int8_t dz;
-	int8_t dy;
-	int8_t dx;
+	int8_t dz;  /* pixels of height from the bear */
+	int8_t dy;  /* pixels in depth from the bear */
+	int8_t dx;  /* pixels across from the bear */
 #endif
 };
 
-struct high_score_record
-{
-#if GAME_BIG_ENDIAN
-	uint8_t initial_1;
-	uint8_t initial_2;
-	uint8_t initial_3;
-	uint16_t score;
-	uint8_t icon;
-	uint8_t pad_06[0x2];
-#else
-	uint8_t pad_00[0x2];
-	uint8_t icon;
-	uint16_t score;
-	uint8_t initial_3;
-	uint8_t initial_2;
-	uint8_t initial_1;
-#endif
-};
 
+/* one operation of a story script */
 struct story_operation
 {
 #if GAME_BIG_ENDIAN
-	uint8_t operation;
+	uint8_t operation;  /* which operation it is; 255 ends the script */
 #else
-	uint8_t operation;
+	uint8_t operation;  /* which operation it is; 255 ends the script */
 #endif
 };
 
+/* what follows the story script operation that sets an actor's kind and animation */
 struct story_kind_operands
 {
 #if GAME_BIG_ENDIAN
-	uint8_t kind;
-	uint8_t animation;
+	uint8_t kind;       /* object kind the actor takes */
+	uint8_t animation;  /* animation it shows */
 #else
-	uint8_t animation;
-	uint8_t kind;
+	uint8_t animation;  /* animation it shows */
+	uint8_t kind;       /* object kind the actor takes */
 #endif
 };
 
+/* what follows the story script operation that sets an actor's animation */
 struct story_animation_operands
 {
 #if GAME_BIG_ENDIAN
-	uint8_t animation;
+	uint8_t animation;  /* animation it shows */
 #else
-	uint8_t animation;
+	uint8_t animation;  /* animation it shows */
 #endif
 };
 
+/* what follows the story script operation that puts an actor at a place */
 struct story_place_operands
 {
 #if GAME_BIG_ENDIAN
-	uint16_t x;
-	uint16_t y;
-	uint16_t z;
+	uint16_t x;  /* screen x in pixels */
+	uint16_t y;  /* depth in pixels up the screen, more toward the back */
+	uint16_t z;  /* height in pixels */
 #else
-	uint16_t z;
-	uint16_t y;
-	uint16_t x;
+	uint16_t z;  /* height in pixels */
+	uint16_t y;  /* depth in pixels up the screen, more toward the back */
+	uint16_t x;  /* screen x in pixels */
 #endif
 };
 
+/* what follows the story script operation that sets an actor's speeds */
 struct story_speed_operands
 {
 #if GAME_BIG_ENDIAN
-	uint16_t x_speed;
-	uint16_t y_speed;
-	uint16_t z_speed;
+	uint16_t x_speed;  /* in 1/256 of a pixel a frame */
+	uint16_t y_speed;  /* in 1/256 of a pixel a frame, up the screen, toward the back, when positive */
+	uint16_t z_speed;  /* in 1/256 of a pixel a frame, up */
 #else
-	uint16_t z_speed;
-	uint16_t y_speed;
-	uint16_t x_speed;
+	uint16_t z_speed;  /* in 1/256 of a pixel a frame, up */
+	uint16_t y_speed;  /* in 1/256 of a pixel a frame, up the screen, toward the back, when positive */
+	uint16_t x_speed;  /* in 1/256 of a pixel a frame */
 #endif
 };
 
+/* operands of the script operation that sets an actor's accelerations */
 struct story_acceleration_operands
 {
 #if GAME_BIG_ENDIAN
-	uint16_t acceleration_x;
-	uint16_t acceleration_y;
-	uint16_t acceleration_z;
+	uint16_t acceleration_x;  /* what is added to its x speed each frame, in 1/256 of a pixel */
+	uint16_t acceleration_y;  /* what is added to its y speed each frame, in 1/256 of a pixel */
+	uint16_t acceleration_z;  /* what is added to its z speed each frame, in 1/256 of a pixel */
 #else
-	uint16_t acceleration_z;
-	uint16_t acceleration_y;
-	uint16_t acceleration_x;
+	uint16_t acceleration_z;  /* what is added to its z speed each frame, in 1/256 of a pixel */
+	uint16_t acceleration_y;  /* what is added to its y speed each frame, in 1/256 of a pixel */
+	uint16_t acceleration_x;  /* what is added to its x speed each frame, in 1/256 of a pixel */
 #endif
 };
 
+/* operands of the script operation that sets an actor's accelerations across and in depth */
 struct story_acceleration_xy_operands
 {
 #if GAME_BIG_ENDIAN
-	uint16_t acceleration_x;
-	uint16_t acceleration_y;
+	uint16_t acceleration_x;  /* what is added to its x speed each frame, in 1/256 of a pixel */
+	uint16_t acceleration_y;  /* what is added to its y speed each frame, in 1/256 of a pixel */
 #else
-	uint16_t acceleration_y;
-	uint16_t acceleration_x;
+	uint16_t acceleration_y;  /* what is added to its y speed each frame, in 1/256 of a pixel */
+	uint16_t acceleration_x;  /* what is added to its x speed each frame, in 1/256 of a pixel */
 #endif
 };
 
-struct object_variable
-{
-#if GAME_BIG_ENDIAN
-	uint16_t object;
-#else
-	uint16_t object;
-#endif
-};
 
+/* operands of a script operation that names a variable */
 struct story_variable_operands
 {
 #if GAME_BIG_ENDIAN
-	uint16_t variable;
+	uint16_t variable;  /* the variable that leads to the object, a number of enum data_name */
 #else
-	uint16_t variable;
+	uint16_t variable;  /* the variable that leads to the object, a number of enum data_name */
 #endif
 };
 
+/* what follows the story script operation that turns a random player to face an object */
 struct story_face_operands
 {
 #if GAME_BIG_ENDIAN
-	uint8_t animation;
-	uint16_t variable;
+	uint8_t animation;  /* animation the player takes */
+	uint16_t variable;  /* script variable that holds the object it turns to */
 #else
-	uint16_t variable;
-	uint8_t animation;
+	uint16_t variable;  /* script variable that holds the object it turns to */
+	uint8_t animation;  /* animation the player takes */
 #endif
 };
 
+/* what a story script gives to send an actor walking to its target */
 struct story_target_operands
 {
 #if GAME_BIG_ENDIAN
-	uint8_t margin;
-	uint8_t walk_speed;
+	uint8_t x_offset;    /* signed pixels across from the target to where the actor stops: more than 0 to its right,
+	                        less than 0 to its left */
+	uint8_t walk_speed;  /* how fast it walks there, in 1/32 of a pixel a frame */
 #else
-	uint8_t walk_speed;
-	uint8_t margin;
+	uint8_t walk_speed;  /* how fast it walks there, in 1/32 of a pixel a frame */
+	uint8_t x_offset;    /* signed pixels across from the target to where the actor stops: more than 0 to its right,
+	                        less than 0 to its left */
 #endif
 };
 
+/* what follows the wait operation in a story script */
 struct story_wait_operands
 {
 #if GAME_BIG_ENDIAN
-	uint8_t wait;
+	uint8_t wait;  /* frames the actor waits before its script goes on */
 #else
-	uint8_t wait;
+	uint8_t wait;  /* frames the actor waits before its script goes on */
 #endif
 };
 
+/* what follows the story script operation that gives an actor a hit box */
 struct story_hit_box_operands
 {
 #if GAME_BIG_ENDIAN
-	uint8_t width;
-	uint8_t depth;
-	uint8_t height;
+	uint8_t width;   /* half the width of the box, in pixels */
+	uint8_t depth;   /* half the depth of the box, in pixels */
+	uint8_t height;  /* half the height of the box, in pixels */
 #else
-	uint8_t height;
-	uint8_t depth;
-	uint8_t width;
+	uint8_t height;  /* half the height of the box, in pixels */
+	uint8_t depth;   /* half the depth of the box, in pixels */
+	uint8_t width;   /* half the width of the box, in pixels */
 #endif
 };
 
+/* what follows the story script operation that lines the players up, Marge first, with their heights in a random
+   order */
 struct story_line_up_operands
 {
 #if GAME_BIG_ENDIAN
-	uint16_t x;
-	uint16_t y;
-	uint16_t z;
-	int8_t x_step;
-	uint8_t z_step;
+	uint16_t x;      /* screen x of the first player, in pixels */
+	uint16_t y;      /* depth they all stand at */
+	uint16_t z;      /* height before each player's step is added */
+	int8_t x_step;   /* pixels added to x once more for each next player, either way */
+	uint8_t z_step;  /* height step, taken as many times as the random order gives each player */
 #else
-	uint8_t z_step;
-	int8_t x_step;
-	uint16_t z;
-	uint16_t y;
-	uint16_t x;
+	uint8_t z_step;  /* height step, taken as many times as the random order gives each player */
+	int8_t x_step;   /* pixels added to x once more for each next player, either way */
+	uint16_t z;      /* height before each player's step is added */
+	uint16_t y;      /* depth they all stand at */
+	uint16_t x;      /* screen x of the first player, in pixels */
 #endif
 };
 
+/* what follows the story script operation that plays a sound only if one player is there */
 struct story_sound_if_player_operands
 {
 #if GAME_BIG_ENDIAN
-	uint16_t sound;
-	uint8_t player;
+	uint16_t sound;  /* sound to play */
+	uint8_t player;  /* number of the player whose object has to be in use */
 #else
-	uint8_t player;
-	uint16_t sound;
+	uint8_t player;  /* number of the player whose object has to be in use */
+	uint16_t sound;  /* sound to play */
 #endif
 };
 
+/* operands of the script operation that plays a sound */
 struct story_sound_operands
 {
 #if GAME_BIG_ENDIAN
-	uint16_t command;
+	uint16_t command;  /* the sound command */
 #else
-	uint16_t command;
+	uint16_t command;  /* the sound command */
 #endif
 };
 
+/* what follows the story script operation that sets an actor's sprite attributes */
 struct story_attributes_operands
 {
 #if GAME_BIG_ENDIAN
-	uint8_t attributes;
+	uint8_t attributes;  /* sprite attributes the actor takes */
 #else
-	uint8_t attributes;
+	uint8_t attributes;  /* sprite attributes the actor takes */
 #endif
 };
 
+/* what a story script gives to change the players' animation */
 struct story_players_animation_operands
 {
 #if GAME_BIG_ENDIAN
-	uint8_t when_animation;
-	uint8_t new_animation;
+	uint8_t when_animation;  /* a player already in this animation keeps it */
+	uint8_t new_animation;   /* the animation taken by the player objects that are free and not in when_animation */
 #else
-	uint8_t new_animation;
-	uint8_t when_animation;
+	uint8_t new_animation;   /* the animation taken by the player objects that are free and not in when_animation */
+	uint8_t when_animation;  /* a player already in this animation keeps it */
 #endif
 };
 
+/* what follows the story script operation that waits for an actor to come down */
 struct story_height_operands
 {
 #if GAME_BIG_ENDIAN
-	uint8_t height;
+	uint8_t height;  /* height in pixels it waits to fall to */
 #else
-	uint8_t height;
+	uint8_t height;  /* height in pixels it waits to fall to */
 #endif
 };
 
+/* what a story script gives to wait for the camera */
 struct story_camera_operands
 {
 #if GAME_BIG_ENDIAN
-	uint16_t target_camera_x;
+	uint16_t target_camera_x;  /* the actor waits until the camera is past this x, in pixels */
 #else
-	uint16_t target_camera_x;
+	uint16_t target_camera_x;  /* the actor waits until the camera is past this x, in pixels */
 #endif
 };
 
+/* operands of the script operation that writes a byte to a variable */
 struct story_set_variable_operands
 {
 #if GAME_BIG_ENDIAN
-	uint16_t variable;
-	uint8_t value;
+	uint16_t variable;  /* the variable or the field of an object that is written, a number of enum data_name */
+	uint8_t value;      /* the byte written */
 #else
-	uint8_t value;
-	uint16_t variable;
+	uint8_t value;      /* the byte written */
+	uint16_t variable;  /* the variable or the field of an object that is written, a number of enum data_name */
 #endif
 };
 
+/* what follows the story script operation that waits for an actor to reach an x */
 struct story_x_operands
 {
 #if GAME_BIG_ENDIAN
-	uint16_t x;
+	uint16_t x;  /* x it waits to reach, its screen x plus the camera's, in pixels */
 #else
-	uint16_t x;
+	uint16_t x;  /* x it waits to reach, its screen x plus the camera's, in pixels */
 #endif
 };
 
+/* operands of the script operation that puts the four players at a place */
 struct story_place_players_operands
 {
 #if GAME_BIG_ENDIAN
-	uint16_t x;
-	uint16_t y;
-	uint8_t run_in;
+	uint16_t x;      /* x of the place */
+	uint16_t y;      /* depth of the place */
+	uint8_t run_in;  /* not 0 hides the four, so that each of them starts its own script */
 #else
-	uint8_t run_in;
-	uint16_t y;
-	uint16_t x;
+	uint8_t run_in;  /* not 0 hides the four, so that each of them starts its own script */
+	uint16_t y;      /* depth of the place */
+	uint16_t x;      /* x of the place */
 #endif
 };
 
+/* what follows the story script operation that waits for a level of the floor */
 struct story_floor_operands
 {
 #if GAME_BIG_ENDIAN
-	uint8_t floor;
+	uint8_t floor;  /* floor level it waits to have ahead, the low 4 bits of the floor's cell */
 #else
-	uint8_t floor;
+	uint8_t floor;  /* floor level it waits to have ahead, the low 4 bits of the floor's cell */
 #endif
 };
 
+/* what follows the story script operation that waits while a player's presses draw it out */
 struct story_wait_or_presses_operands
 {
 #if GAME_BIG_ENDIAN
-	uint8_t frames;
-	uint8_t step;
+	uint8_t frames;  /* frames to wait */
+	uint8_t step;    /* what presses add to the wait: this less one for the first, then one less at each */
 #else
-	uint8_t step;
-	uint8_t frames;
+	uint8_t step;    /* what presses add to the wait: this less one for the first, then one less at each */
+	uint8_t frames;  /* frames to wait */
 #endif
 };
 
-struct story_child_slot
-{
-#if GAME_BIG_ENDIAN
-	uint16_t child;
-#else
-	uint16_t child;
-#endif
-};
 
+/* where one player stands from the place the script gives */
 struct story_player_offset
 {
 #if GAME_BIG_ENDIAN
-	uint16_t x;
-	uint16_t y;
+	uint16_t x;  /* pixels across */
+	uint16_t y;  /* pixels in depth */
 #else
-	uint16_t y;
-	uint16_t x;
+	uint16_t y;  /* pixels in depth */
+	uint16_t x;  /* pixels across */
 #endif
 };
 
-struct queued_sound
-{
-#if GAME_BIG_ENDIAN
-	uint16_t command;
-#else
-	uint16_t command;
-#endif
-};
 
+/* how the two layers move with the camera in a stretch of a stage */
 struct camera_scroll
 {
 #if GAME_BIG_ENDIAN
-	uint8_t main_layer;
-	uint8_t ratio;
-	uint8_t layer_a_edges;
-	uint8_t layer_b_edges;
-	uint8_t columns;
-	uint8_t rows;
-	uint8_t scrolls;
+	uint8_t main_layer;     /* the layer that moves as the camera does */
+	uint8_t ratio;          /* how much of the move the other layer takes: -3 a quarter, -2 a half, 1 all of it, 0
+	                           none, 2 double, 3 four times */
+	uint8_t layer_a_edges;  /* not 0 draws layer A's new tiles as it scrolls */
+	uint8_t layer_b_edges;  /* not 0 draws layer B's new tiles as it scrolls */
+	uint8_t columns;        /* not 0 draws new columns of tiles */
+	uint8_t rows;           /* not 0 draws new rows of tiles */
+	uint8_t scrolls;        /* not 0 while the stage scrolls on; with 0 no HURRY UP counts */
 #else
-	uint8_t scrolls;
-	uint8_t rows;
-	uint8_t columns;
-	uint8_t layer_b_edges;
-	uint8_t layer_a_edges;
-	uint8_t ratio;
-	uint8_t main_layer;
+	uint8_t scrolls;        /* not 0 while the stage scrolls on; with 0 no HURRY UP counts */
+	uint8_t rows;           /* not 0 draws new rows of tiles */
+	uint8_t columns;        /* not 0 draws new columns of tiles */
+	uint8_t layer_b_edges;  /* not 0 draws layer B's new tiles as it scrolls */
+	uint8_t layer_a_edges;  /* not 0 draws layer A's new tiles as it scrolls */
+	uint8_t ratio;          /* how much of the move the other layer takes: -3 a quarter, -2 a half, 1 all of it, 0
+	                           none, 2 double, 3 four times */
+	uint8_t main_layer;     /* the layer that moves as the camera does */
 #endif
 };
 
+/* a part of stage 5: where it starts and what it sounds */
 struct scroll_part
 {
 #if GAME_BIG_ENDIAN
-	int16_t start_camera_x;
-	uint16_t command;
+	int16_t start_camera_x;  /* camera x at which the stage moves on to the part */
+	uint16_t command;        /* the sound command played then */
 #else
-	uint16_t command;
-	int16_t start_camera_x;
+	uint16_t command;        /* the sound command played then */
+	int16_t start_camera_x;  /* camera x at which the stage moves on to the part */
 #endif
 };
 
-struct scroll_axis
-{
-#if GAME_BIG_ENDIAN
-	uint16_t position;
-	uint8_t fraction;
-#else
-	uint8_t fraction;
-	uint16_t position;
-#endif
-};
 
-struct map_offset
-{
-#if GAME_BIG_ENDIAN
-	uint16_t value;
-#else
-	uint16_t value;
-#endif
-};
 
-struct floor_map_cell
-{
-#if GAME_BIG_ENDIAN
-	uint8_t value;
-#else
-	uint8_t value;
-#endif
-};
 
-struct depth_row
-{
-#if GAME_BIG_ENDIAN
-	uint16_t first;
-#else
-	uint16_t first;
-#endif
-};
 
+/* a step of a palette effect that repeats earlier steps */
 struct palette_effect_repeat_step
 {
 #if GAME_BIG_ENDIAN
-	uint8_t command;
-	uint8_t repeats;
-	uint16_t target;
+	uint8_t command;  /* the mark that makes the step a repeat */
+	uint8_t repeats;  /* times it goes back before going on; 255 goes back for ever */
+	uint16_t target;  /* the record before the step it goes back to: the effect goes on from the one after it */
 #else
-	uint16_t target;
-	uint8_t repeats;
-	uint8_t command;
+	uint16_t target;  /* the record before the step it goes back to: the effect goes on from the one after it */
+	uint8_t repeats;  /* times it goes back before going on; 255 goes back for ever */
+	uint8_t command;  /* the mark that makes the step a repeat */
 #endif
 };
 
+/* what follows a test mode page's text: how long its menu is and which cursor it has, the lines after it */
 struct test_page_menu
 {
 #if GAME_BIG_ENDIAN
-	uint8_t length;
-	uint16_t cursor_variable;
+	uint8_t length;            /* 3 for each of its lines, as the cursor counts */
+	uint16_t cursor_variable;  /* the page's cursor, a number of enum data_name */
 #else
-	uint16_t cursor_variable;
-	uint8_t length;
+	uint16_t cursor_variable;  /* the page's cursor, a number of enum data_name */
+	uint8_t length;            /* 3 for each of its lines, as the cursor counts */
 #endif
 };
 
+/* the head of a picture of tiles of the gauges and messages, its tiles after it by rows: gauges_put_picture */
 struct tile_block_picture
 {
 #if GAME_BIG_ENDIAN
-	uint16_t size;
-	uint8_t colour;
+	uint16_t size;   /* its width and height in tiles */
+	uint8_t colour;  /* the colour of its tiles */
 #else
-	uint8_t colour;
-	uint16_t size;
+	uint8_t colour;  /* the colour of its tiles */
+	uint16_t size;   /* its width and height in tiles */
 #endif
 };
 
+/* the first two bytes of a profile's text: which count types it */
 struct profile_text_head
 {
 #if GAME_BIG_ENDIAN
-	uint16_t count_address;
+	uint16_t count_address;  /* profile_typed or profile_alias_typed, the count of letters shown so far, a number of
+	                            enum data_name */
 #else
-	uint16_t count_address;
+	uint16_t count_address;  /* profile_typed or profile_alias_typed, the count of letters shown so far, a number of
+	                            enum data_name */
 #endif
 };
 
+/* where a profile's text goes on after a 254 */
 struct profile_text_place
 {
 #if GAME_BIG_ENDIAN
-	uint16_t place;
+	uint16_t place;  /* the cell of the text layer the next letter goes to */
 #else
-	uint16_t place;
+	uint16_t place;  /* the cell of the text layer the next letter goes to */
 #endif
 };
 
+/* a map block of 4 x 4 tiles: its colour, its floor pattern and its tiles by rows: find_map_block. pad_: the other
+   tiles of the block */
 struct layer_block
 {
 #if GAME_BIG_ENDIAN
-	uint8_t colour;
-	uint8_t pattern;
-	uint8_t tiles;
+	uint8_t colour;   /* the colour of its tiles */
+	uint8_t pattern;  /* which floor pattern of block_tile_flags it lays */
+	uint8_t tiles;    /* its 16 tiles, the first of them here, by rows of 4 */
 	uint8_t pad_03[0xF];
 #else
 	uint8_t pad_00[0xF];
-	uint8_t tiles;
-	uint8_t pattern;
-	uint8_t colour;
+	uint8_t tiles;    /* its 16 tiles, the first of them here, by rows of 4 */
+	uint8_t pattern;  /* which floor pattern of block_tile_flags it lays */
+	uint8_t colour;   /* the colour of its tiles */
 #endif
 };
 
-struct animation_frame
-{
-#if GAME_BIG_ENDIAN
-	uint8_t sprites;
-	uint8_t time;
-	uint16_t list;
-#else
-	uint16_t list;
-	uint8_t time;
-	uint8_t sprites;
-#endif
-};
-
+/* the end mark of an animation: where it goes on from there */
 struct animation_end
 {
 #if GAME_BIG_ENDIAN
-	uint8_t flags;
-	uint8_t argument;
-	uint16_t address;
+	uint8_t flags;     /* bit 7 marks the end; bit 0 set, the argument is a frame to go back to, clear, an animation
+	                      to go on with */
+	uint8_t argument;  /* the animation it goes on with, or the number of the frame it goes back to */
+	uint16_t address;  /* the frame record it reads on from */
 #else
-	uint16_t address;
-	uint8_t argument;
-	uint8_t flags;
+	uint16_t address;  /* the frame record it reads on from */
+	uint8_t argument;  /* the animation it goes on with, or the number of the frame it goes back to */
+	uint8_t flags;     /* bit 7 marks the end; bit 0 set, the argument is a frame to go back to, clear, an animation
+	                      to go on with */
 #endif
 };
 
+/* one sprite of a frame of an animation: write_object_sprites puts it at its offset from the object */
 struct listed_sprite
 {
 #if GAME_BIG_ENDIAN
-	int16_t code;
-	uint8_t colour;
-	uint8_t attributes;
-	int8_t x;
-	int8_t y;
+	int16_t code;        /* its picture in the sprites' sheets; bit 15 shows it turned across */
+	uint8_t colour;      /* its palette, unless the object has a colour of its own */
+	uint8_t attributes;  /* its form bits, added to the frame's */
+	int8_t x;            /* its offset across from the object, in pixels, mirrored when the object faces left */
+	int8_t y;            /* its offset in y from the object, in pixels */
 #else
-	int8_t y;
-	int8_t x;
-	uint8_t attributes;
-	uint8_t colour;
-	int16_t code;
+	int8_t y;            /* its offset in y from the object, in pixels */
+	int8_t x;            /* its offset across from the object, in pixels, mirrored when the object faces left */
+	uint8_t attributes;  /* its form bits, added to the frame's */
+	uint8_t colour;      /* its palette, unless the object has a colour of its own */
+	int16_t code;        /* its picture in the sprites' sheets; bit 15 shows it turned across */
 #endif
 };
 
 #pragma pack(pop)
 
-_Static_assert(sizeof(struct animation_set) == 0x2, "struct animation_set has the size of the program ROM's records");
+/* the records of the game's data that lead to others, as the loader makes them (runtime/src/program_data.c) */
+
+/* the camera's stretches of one stage */
+struct stage_slot
+{
+	const struct camera_entry *entries;  /* its first stretch; the others follow */
+};
+
+/* one stretch of a stage for the camera */
+struct camera_entry
+{
+	uint16_t x;                          /* camera x past which the next stretch begins */
+	const struct camera_check *checks;   /* its four rules: for moving right, left, down and up */
+	const struct camera_scroll *scroll;  /* how the layers move in it */
+};
+
+/* a scrolling tile layer's map: its map areas by scene (layer_maps) */
+struct layer_map
+{
+	const struct map_area **maps;       /* its map areas of the scenes below 128, by scene and area */
+	const struct map_area **maps_high;  /* its map areas of the scenes from 128 on, by the scene less 128 and area */
+};
+
+/* one area of a scene's map */
+struct map_area
+{
+	const uint16_t **strips;  /* its strips of 256 pixels each across, rows of 8 map block numbers, 32 pixels a row */
+};
+
+/* the map blocks of one area of a scene */
+struct block_area
+{
+	const uint8_t *blocks;  /* the blocks, 18 bytes each (colour, floor pattern, 16 tiles), by the number the map
+	                           gives */
+};
+
+/* where one of tile_pictures goes and what it is */
+struct tile_picture_place
+{
+	uint16_t tiles;                      /* the cell of the text layer it starts at */
+	const struct tile_picture *picture;  /* its size and its colour */
+	const uint8_t *cells;                /* its tiles, one byte each, by rows */
+};
+
+/* one load of palettes of a palette set */
+struct palette_load
+{
+	const uint16_t *colours;  /* the colours to load, 16 a palette */
+	uint16_t destination;     /* the first colour they load into, as 32 times the palette */
+	uint8_t palettes;         /* how many palettes of 16 colours */
+};
+
+/* a colour effect: how many colours each step sets, how often, and its steps */
+struct palette_effect
+{
+	uint8_t extra_colours;                    /* colours a step sets, less one */
+	uint8_t delay;                            /* frames between its steps */
+	const struct palette_effect_step *steps;  /* its steps, each a place in the colours and the colour it puts there */
+};
+
+/* one step of a palette effect's script: a colour to set or, with bit 15 of the first, a command */
+struct palette_effect_step
+{
+	uint16_t address;                         /* the colour to set, 32 times its palette plus 2 times its number; a
+	                                             command's high byte is 128 stop, 129 run backward, 130 repeat */
+	uint8_t repeats;                          /* how many times a repeat command goes back; 255 for ever */
+	uint16_t colour;                          /* the colour it sets */
+	const struct palette_effect_step *again;  /* a repeat command goes back to the step after this one */
+};
+
+/* the animations of one kind of object: animation_sets */
+struct animation_set
+{
+	const struct animation_frame ***animations;  /* its animations by number, each its frames */
+};
+
+/* one frame of an animation, or the record that ends it and says where it goes on */
+struct animation_frame
+{
+	uint8_t sprites;                     /* bits 0-3 its sprites, bit 4 a mark for the object; bit 7 ends the
+	                                        animation, bit 0 then stays in it */
+	uint8_t time;                        /* frames it lasts; in the ending record, the frame or the animation to go
+	                                        to */
+	const struct listed_sprite *list;    /* the sprites of the frame */
+	const struct animation_frame *next;  /* in the ending record, the frame to show at once */
+};
+
+/* what an object starts as */
+struct object_setup
+{
+	uint8_t kind;               /* the object's kind, which picks its sprites */
+	uint8_t animation;          /* the animation it starts with */
+	const struct hit_box *box;  /* its hit box and what its touch does */
+	uint8_t life;               /* its vitality: each hit on it takes the hit box's power from it */
+	uint8_t points;             /* the number of the points a player gets for it, in the low 7 bits */
+};
+
+/* what a zombie that comes out does, by the parameter's low 7 bits */
+struct behaviour_choice
+{
+	uint8_t state;                            /* parameter it rises with: 2 or more joins at once, 0 climbs and sinks
+	                                             back; low bits 11 give 8 health */
+	uint8_t flags;                            /* sprite attributes it takes, keeping the priority it had */
+	const struct enemy_behaviour *behaviour;  /* moves and attacks it fights with */
+};
+
+/* one enemy of a list that comes out of a place, and how many players it takes */
+struct let_out
+{
+	uint8_t players;            /* put in only when the stage has more players than this; 127 ends the list */
+	struct child_object child;  /* the enemy and where it is put in */
+};
+
+/* one Krustyland door: its first wait, its openings and who comes out */
+struct krustyland_door
+{
+	uint8_t wait;                                 /* frames before it opens */
+	uint8_t unused_x;                             /* screen x in units of 16 pixels, copied to the door and read by
+	                                                 nothing */
+	const struct door_release *releases;          /* its openings: the more players than which someone comes out at
+	                                                 each and the frames to the next; the top bit of players ends
+	                                                 them */
+	const struct child_object **released_object;  /* who the door lets out */
+};
+
+/* a bystander that stands there until a fight frightens it away, by the spawn's state */
+struct bystander
+{
+	uint8_t kind;                                      /* which bystander it is: picks its sprites */
+	uint8_t place;                                     /* which way it faces, in the top bit, and an x in units of 16
+	                                                      pixels that nothing reads */
+	const struct bystander_animation_set *animations;  /* its animations for waiting, being startled and fleeing */
+};
+
+/* a figure of stage 1 that strikes one of four poses at random */
+struct random_pose_figure
+{
+	uint8_t kind;          /* the object's kind, which picks its sprites */
+	uint8_t attributes;    /* the sprite attributes it is drawn with */
+	const uint8_t *poses;  /* the four animations it picks among */
+};
+
+/* what a variant of the shaking scenery starts with */
+struct pattern_start
+{
+	const uint8_t *pattern;  /* the state of the food each of its shakes gives; a quarter of it is the number of
+	                            players there have to be more than */
+	uint8_t kind;            /* the object's kind, which picks its sprites */
+	uint8_t animation;       /* the animation it stands with */
+};
+
+/* one of the lashes of the chain's head */
+struct path_start
+{
+	const struct path_step *path;  /* the path the head follows in this lash */
+	uint8_t wait;                  /* frames of the lash before the head can hit */
+	uint8_t lash_time;             /* frames the head can then hit for */
+};
+
+/* a step of a path of the chain's head: which way the chain goes out and how far apart its pieces are */
+struct path_step
+{
+	int8_t direction;              /* way the chain goes out, in 256ths of a turn, negated as its holder faces right;
+	                                  -1 with speed 0xFF ends the path */
+	uint8_t speed;                 /* twice the pixels from one piece of the chain to the next at this step */
+	const struct path_step *path;  /* in the records after an end: the path gone round again and the one that follows
+	                                  it */
+};
+
+/* one of the attract's demos: demos */
+struct demo
+{
+	uint8_t players;                     /* a bit for each player who plays it */
+	uint16_t frames;                     /* how many frames it lasts */
+	uint8_t step;                        /* the game_step it plays */
+	const struct demo_input *inputs[4];  /* each player's recorded controls, as pairs of controls and frames */
+};
+
+/* one of the test mode's palettes and where it goes: test_mode_palettes */
+struct test_palette
+{
+	uint16_t destination;  /* the first colour of the palette it loads into, as 32 times the palette */
+	uint16_t colours[16];  /* its 16 colours */
+};
+
+/* one range of distance to the target and the attacks an enemy may start in it */
+struct attack_range
+{
+	uint8_t most_dy;            /* most pixels in depth to the target; past it no further range is tried */
+	uint8_t least_dx;           /* least pixels along the screen to the target */
+	uint8_t most_dx;            /* most pixels along the screen to the target */
+	uint8_t chance;             /* chance out of 256 that it attacks at all with the target in the range */
+	uint8_t actions[4];         /* four actions it may start */
+	uint8_t action_chances[4];  /* chance out of 256 of each action, tried from the last; if none comes up it goes on
+	                               moving */
+};
+
+/* how an enemy of a kind moves and attacks */
+struct enemy_behaviour
+{
+	uint8_t moves[5][8];            /* five sets of moves, picked by the parameter: four actions and their four
+	                                   chances; the first is the rest */
+	struct attack_range ranges[4];  /* four ranges of distance to the target, each with its attacks */
+};
+
+/* the size and colour of one of tile_pictures */
+struct tile_picture
+{
+	uint8_t width;   /* its width in tiles */
+	uint8_t height;  /* its height in tiles */
+	uint8_t colour;  /* the colour of its tiles */
+};
+
 _Static_assert(sizeof(struct shadow_sprite) == 0x4, "struct shadow_sprite has the size of the program ROM's records");
-_Static_assert(sizeof(struct layer_map) == 0x12, "struct layer_map has the size of the program ROM's records");
-_Static_assert(sizeof(struct palette_load) == 0x5, "struct palette_load has the size of the program ROM's records");
 _Static_assert(sizeof(struct spawn) == 0x8, "struct spawn has the size of the program ROM's records");
-_Static_assert(sizeof(struct tile_picture_place) == 0x5, "struct tile_picture_place has the size of the program ROM's records");
 _Static_assert(sizeof(struct test_menu_line) == 0x3, "struct test_menu_line has the size of the program ROM's records");
-_Static_assert(sizeof(struct path_step) == 0x2, "struct path_step has the size of the program ROM's records");
-_Static_assert(sizeof(struct path_start) == 0x4, "struct path_start has the size of the program ROM's records");
 _Static_assert(sizeof(struct demo_input) == 0x2, "struct demo_input has the size of the program ROM's records");
-_Static_assert(sizeof(struct test_palette) == 0x22, "struct test_palette has the size of the program ROM's records");
 _Static_assert(sizeof(struct vector) == 0x3, "struct vector has the size of the program ROM's records");
-_Static_assert(sizeof(struct enemy_behaviour) == 0x58, "struct enemy_behaviour has the size of the program ROM's records");
-_Static_assert(sizeof(struct behaviour_choice) == 0x4, "struct behaviour_choice has the size of the program ROM's records");
 _Static_assert(sizeof(struct gauge_player) == 0x18, "struct gauge_player has the size of the program ROM's records");
-_Static_assert(sizeof(struct test_player) == 0x12, "struct test_player has the size of the program ROM's records");
+_Static_assert(sizeof(struct portrait_record) == 0x12, "struct portrait_record has the size of the program ROM's records");
 _Static_assert(sizeof(struct placement) == 0x8, "struct placement has the size of the program ROM's records");
 _Static_assert(sizeof(struct player_kind) == 0x4, "struct player_kind has the size of the program ROM's records");
-_Static_assert(sizeof(struct stage_slot) == 0x3, "struct stage_slot has the size of the program ROM's records");
 _Static_assert(sizeof(struct hit_box) == 0x8, "struct hit_box has the size of the program ROM's records");
 _Static_assert(sizeof(struct part) == 0x8, "struct part has the size of the program ROM's records");
-_Static_assert(sizeof(struct pattern_start) == 0x4, "struct pattern_start has the size of the program ROM's records");
 _Static_assert(sizeof(struct part_offset) == 0x3, "struct part_offset has the size of the program ROM's records");
 _Static_assert(sizeof(struct bonus_player) == 0x7, "struct bonus_player has the size of the program ROM's records");
 _Static_assert(sizeof(struct xz_offset) == 0x2, "struct xz_offset has the size of the program ROM's records");
@@ -12594,11 +8565,10 @@ _Static_assert(sizeof(struct name_entry_player) == 0x19, "struct name_entry_play
 _Static_assert(sizeof(struct place_suffix) == 0x2, "struct place_suffix has the size of the program ROM's records");
 _Static_assert(sizeof(struct name_entry_block) == 0x5, "struct name_entry_block has the size of the program ROM's records");
 _Static_assert(sizeof(struct name_entry_column) == 0x2, "struct name_entry_column has the size of the program ROM's records");
-_Static_assert(sizeof(struct helper_start) == 0x4, "struct helper_start has the size of the program ROM's records");
+_Static_assert(sizeof(struct door_start) == 0x4, "struct door_start has the size of the program ROM's records");
 _Static_assert(sizeof(struct exit_speed) == 0x4, "struct exit_speed has the size of the program ROM's records");
 _Static_assert(sizeof(struct player_blank) == 0xC, "struct player_blank has the size of the program ROM's records");
 _Static_assert(sizeof(struct shake_step) == 0x2, "struct shake_step has the size of the program ROM's records");
-_Static_assert(sizeof(struct layer_scroll) == 0x4, "struct layer_scroll has the size of the program ROM's records");
 _Static_assert(sizeof(struct layer_offset_step) == 0x4, "struct layer_offset_step has the size of the program ROM's records");
 _Static_assert(sizeof(struct goon_entrance) == 0x2, "struct goon_entrance has the size of the program ROM's records");
 _Static_assert(sizeof(struct descent_start) == 0x4, "struct descent_start has the size of the program ROM's records");
@@ -12611,7 +8581,6 @@ _Static_assert(sizeof(struct hat_goon_jump_in_start) == 0x4, "struct hat_goon_ju
 _Static_assert(sizeof(struct fat_goon_drop_route) == 0x4, "struct fat_goon_drop_route has the size of the program ROM's records");
 _Static_assert(sizeof(struct timed_spawn) == 0x8, "struct timed_spawn has the size of the program ROM's records");
 _Static_assert(sizeof(struct door_release) == 0x2, "struct door_release has the size of the program ROM's records");
-_Static_assert(sizeof(struct krustyland_door) == 0x4, "struct krustyland_door has the size of the program ROM's records");
 _Static_assert(sizeof(struct prop) == 0x4, "struct prop has the size of the program ROM's records");
 _Static_assert(sizeof(struct dream_ball_fling) == 0x4, "struct dream_ball_fling has the size of the program ROM's records");
 _Static_assert(sizeof(struct cemetery_piece) == 0x4, "struct cemetery_piece has the size of the program ROM's records");
@@ -12627,12 +8596,10 @@ _Static_assert(sizeof(struct obstacle_drop) == 0x4, "struct obstacle_drop has th
 _Static_assert(sizeof(struct looping_scenery_move) == 0x4, "struct looping_scenery_move has the size of the program ROM's records");
 _Static_assert(sizeof(struct food_move) == 0x8, "struct food_move has the size of the program ROM's records");
 _Static_assert(sizeof(struct bystander_animation_set) == 0x3, "struct bystander_animation_set has the size of the program ROM's records");
-_Static_assert(sizeof(struct bystander) == 0x4, "struct bystander has the size of the program ROM's records");
 _Static_assert(sizeof(struct fireman_goon_start) == 0x4, "struct fireman_goon_start has the size of the program ROM's records");
 _Static_assert(sizeof(struct clown_pose) == 0x2, "struct clown_pose has the size of the program ROM's records");
 _Static_assert(sizeof(struct bluebird_entry) == 0x8, "struct bluebird_entry has the size of the program ROM's records");
 _Static_assert(sizeof(struct bluebird_launch) == 0x8, "struct bluebird_launch has the size of the program ROM's records");
-_Static_assert(sizeof(struct random_pose_figure) == 0x4, "struct random_pose_figure has the size of the program ROM's records");
 _Static_assert(sizeof(struct child_object) == 0x8, "struct child_object has the size of the program ROM's records");
 _Static_assert(sizeof(struct velocity) == 0x4, "struct velocity has the size of the program ROM's records");
 _Static_assert(sizeof(struct timed_move) == 0x4, "struct timed_move has the size of the program ROM's records");
@@ -12644,7 +8611,7 @@ _Static_assert(sizeof(struct knight_entrance) == 0x4, "struct knight_entrance ha
 _Static_assert(sizeof(struct knight_entrance_style) == 0x2, "struct knight_entrance_style has the size of the program ROM's records");
 _Static_assert(sizeof(struct pose) == 0x2, "struct pose has the size of the program ROM's records");
 _Static_assert(sizeof(struct robot_piece) == 0x4, "struct robot_piece has the size of the program ROM's records");
-_Static_assert(sizeof(struct channel_6_scenery_part) == 0x4, "struct channel_6_scenery_part has the size of the program ROM's records");
+_Static_assert(sizeof(struct goon_lift_part_start) == 0x4, "struct goon_lift_part_start has the size of the program ROM's records");
 _Static_assert(sizeof(struct timed_step) == 0x2, "struct timed_step has the size of the program ROM's records");
 _Static_assert(sizeof(struct launch) == 0x2, "struct launch has the size of the program ROM's records");
 _Static_assert(sizeof(struct chain_link) == 0x2, "struct chain_link has the size of the program ROM's records");
@@ -12663,44 +8630,20 @@ _Static_assert(sizeof(struct gauge_step) == 0x2, "struct gauge_step has the size
 _Static_assert(sizeof(struct portrait_area) == 0x4, "struct portrait_area has the size of the program ROM's records");
 _Static_assert(sizeof(struct player) == 0x1B, "struct player has the size of the program ROM's records");
 _Static_assert(sizeof(struct score_addition) == 0x2, "struct score_addition has the size of the program ROM's records");
-_Static_assert(sizeof(struct demo) == 0xC, "struct demo has the size of the program ROM's records");
 _Static_assert(sizeof(struct scene_routine) == 0x4, "struct scene_routine has the size of the program ROM's records");
-_Static_assert(sizeof(struct palette_effect) == 0x4, "struct palette_effect has the size of the program ROM's records");
-_Static_assert(sizeof(struct palette_effect_step) == 0x4, "struct palette_effect_step has the size of the program ROM's records");
 _Static_assert(sizeof(struct fade_range) == 0x4, "struct fade_range has the size of the program ROM's records");
 _Static_assert(sizeof(struct palette_clear) == 0x4, "struct palette_clear has the size of the program ROM's records");
 _Static_assert(sizeof(struct hurt_effect_row) == 0xC, "struct hurt_effect_row has the size of the program ROM's records");
 _Static_assert(sizeof(struct scene_area) == 0x4, "struct scene_area has the size of the program ROM's records");
 _Static_assert(sizeof(struct layer_mode) == 0x2, "struct layer_mode has the size of the program ROM's records");
-_Static_assert(sizeof(struct tile_picture) == 0x3, "struct tile_picture has the size of the program ROM's records");
-_Static_assert(sizeof(struct object) == 0x60, "struct object has the size of the game's blocks");
-_Static_assert(sizeof(struct object_setup) == 0x6, "struct object_setup has the size of the program ROM's records");
-_Static_assert(sizeof(struct palette_job) == 0x8, "struct palette_job has the size of the game's blocks");
-_Static_assert(sizeof(struct sprite_entry) == 0x10, "struct sprite_entry has the size of the game's blocks");
-_Static_assert(sizeof(struct queued_job) == 0x2, "struct queued_job has the size of the game's blocks");
-_Static_assert(sizeof(struct player_input) == 0x4, "struct player_input has the size of the game's blocks");
 _Static_assert(sizeof(struct shape_column) == 0x9, "struct shape_column has the size of the program ROM's records");
 _Static_assert(sizeof(struct boss_box) == 0x4, "struct boss_box has the size of the program ROM's records");
-_Static_assert(sizeof(struct attack_range) == 0xC, "struct attack_range has the size of the program ROM's records");
-_Static_assert(sizeof(struct player_values) == 0x8, "struct player_values has the size of the game's blocks");
-_Static_assert(sizeof(struct coin_slot) == 0x8, "struct coin_slot has the size of the game's blocks");
-_Static_assert(sizeof(struct player_counters) == 0x7, "struct player_counters has the size of the game's blocks");
-_Static_assert(sizeof(struct demo_playback) == 0x10, "struct demo_playback has the size of the game's blocks");
 _Static_assert(sizeof(struct attract_picture) == 0x5, "struct attract_picture has the size of the program ROM's records");
 _Static_assert(sizeof(struct story_object_start) == 0xA, "struct story_object_start has the size of the program ROM's records");
-_Static_assert(sizeof(struct camera_entry) == 0x4, "struct camera_entry has the size of the program ROM's records");
 _Static_assert(sizeof(struct camera_check) == 0x3, "struct camera_check has the size of the program ROM's records");
-_Static_assert(sizeof(struct byte_variable) == 0x1, "struct byte_variable has the size of the game's blocks");
-_Static_assert(sizeof(struct word_variable) == 0x2, "struct word_variable has the size of the game's blocks");
-_Static_assert(sizeof(struct bcd_word) == 0x2, "struct bcd_word has the size of the game's blocks");
-_Static_assert(sizeof(struct floor_cell) == 0x1, "struct floor_cell has the size of the game's blocks");
-_Static_assert(sizeof(struct name_initials) == 0x3, "struct name_initials has the size of the game's blocks");
-_Static_assert(sizeof(struct name_entry_rank) == 0x2, "struct name_entry_rank has the size of the game's blocks");
-_Static_assert(sizeof(struct name_entry_slot) == 0x4, "struct name_entry_slot has the size of the game's blocks");
 _Static_assert(sizeof(struct carried_offset) == 0x2, "struct carried_offset has the size of the program ROM's records");
 _Static_assert(sizeof(struct path_loop) == 0x5, "struct path_loop has the size of the program ROM's records");
 _Static_assert(sizeof(struct cage_part_offset) == 0x3, "struct cage_part_offset has the size of the program ROM's records");
-_Static_assert(sizeof(struct high_score_record) == 0x8, "struct high_score_record has the size of the game's blocks");
 _Static_assert(sizeof(struct story_operation) == 0x1, "struct story_operation has the size of the program ROM's records");
 _Static_assert(sizeof(struct story_kind_operands) == 0x2, "struct story_kind_operands has the size of the program ROM's records");
 _Static_assert(sizeof(struct story_animation_operands) == 0x1, "struct story_animation_operands has the size of the program ROM's records");
@@ -12708,7 +8651,6 @@ _Static_assert(sizeof(struct story_place_operands) == 0x6, "struct story_place_o
 _Static_assert(sizeof(struct story_speed_operands) == 0x6, "struct story_speed_operands has the size of the program ROM's records");
 _Static_assert(sizeof(struct story_acceleration_operands) == 0x6, "struct story_acceleration_operands has the size of the program ROM's records");
 _Static_assert(sizeof(struct story_acceleration_xy_operands) == 0x4, "struct story_acceleration_xy_operands has the size of the program ROM's records");
-_Static_assert(sizeof(struct object_variable) == 0x2, "struct object_variable has the size of the game's blocks");
 _Static_assert(sizeof(struct story_variable_operands) == 0x2, "struct story_variable_operands has the size of the program ROM's records");
 _Static_assert(sizeof(struct story_face_operands) == 0x3, "struct story_face_operands has the size of the program ROM's records");
 _Static_assert(sizeof(struct story_target_operands) == 0x2, "struct story_target_operands has the size of the program ROM's records");
@@ -12726,5192 +8668,4241 @@ _Static_assert(sizeof(struct story_x_operands) == 0x2, "struct story_x_operands 
 _Static_assert(sizeof(struct story_place_players_operands) == 0x5, "struct story_place_players_operands has the size of the program ROM's records");
 _Static_assert(sizeof(struct story_floor_operands) == 0x1, "struct story_floor_operands has the size of the program ROM's records");
 _Static_assert(sizeof(struct story_wait_or_presses_operands) == 0x2, "struct story_wait_or_presses_operands has the size of the program ROM's records");
-_Static_assert(sizeof(struct story_child_slot) == 0x2, "struct story_child_slot has the size of the game's blocks");
 _Static_assert(sizeof(struct story_player_offset) == 0x4, "struct story_player_offset has the size of the program ROM's records");
-_Static_assert(sizeof(struct queued_sound) == 0x2, "struct queued_sound has the size of the game's blocks");
 _Static_assert(sizeof(struct camera_scroll) == 0x7, "struct camera_scroll has the size of the program ROM's records");
 _Static_assert(sizeof(struct scroll_part) == 0x4, "struct scroll_part has the size of the program ROM's records");
-_Static_assert(sizeof(struct scroll_axis) == 0x3, "struct scroll_axis has the size of the game's blocks");
-_Static_assert(sizeof(struct map_offset) == 0x2, "struct map_offset has the size of the game's blocks");
-_Static_assert(sizeof(struct floor_map_cell) == 0x1, "struct floor_map_cell has the size of the game's blocks");
-_Static_assert(sizeof(struct depth_row) == 0x2, "struct depth_row has the size of the game's blocks");
 _Static_assert(sizeof(struct palette_effect_repeat_step) == 0x4, "struct palette_effect_repeat_step has the size of the program ROM's records");
 _Static_assert(sizeof(struct test_page_menu) == 0x3, "struct test_page_menu has the size of the program ROM's records");
 _Static_assert(sizeof(struct tile_block_picture) == 0x3, "struct tile_block_picture has the size of the program ROM's records");
 _Static_assert(sizeof(struct profile_text_head) == 0x2, "struct profile_text_head has the size of the program ROM's records");
 _Static_assert(sizeof(struct profile_text_place) == 0x2, "struct profile_text_place has the size of the program ROM's records");
 _Static_assert(sizeof(struct layer_block) == 0x12, "struct layer_block has the size of the program ROM's records");
-_Static_assert(sizeof(struct animation_frame) == 0x4, "struct animation_frame has the size of the program ROM's records");
 _Static_assert(sizeof(struct animation_end) == 0x4, "struct animation_end has the size of the program ROM's records");
 _Static_assert(sizeof(struct listed_sprite) == 0x6, "struct listed_sprite has the size of the program ROM's records");
 
-#define ANIMATION_SET(address) ((const struct animation_set *)data_record((address), sizeof(struct animation_set)))
-#define SHADOW_SPRITE(address) ((const struct shadow_sprite *)data_record((address), sizeof(struct shadow_sprite)))
-#define LAYER_MAP(address) ((const struct layer_map *)data_record((address), sizeof(struct layer_map)))
-#define PALETTE_LOAD(address) ((const struct palette_load *)data_record((address), sizeof(struct palette_load)))
-#define SPAWN(address) ((const struct spawn *)data_record((address), sizeof(struct spawn)))
-#define TILE_PICTURE_PLACE(address) ((const struct tile_picture_place *)data_record((address), sizeof(struct tile_picture_place)))
-#define TEST_MENU_LINE(address) ((const struct test_menu_line *)data_record((address), sizeof(struct test_menu_line)))
-#define PATH_STEP(address) ((const struct path_step *)data_record((address), sizeof(struct path_step)))
-#define PATH_START(address) ((const struct path_start *)data_record((address), sizeof(struct path_start)))
-#define DEMO_INPUT(address) ((const struct demo_input *)data_record((address), sizeof(struct demo_input)))
-#define TEST_PALETTE(address) ((const struct test_palette *)data_record((address), sizeof(struct test_palette)))
-#define VECTOR(address) ((const struct vector *)data_record((address), sizeof(struct vector)))
-#define ENEMY_BEHAVIOUR(address) ((const struct enemy_behaviour *)data_record((address), sizeof(struct enemy_behaviour)))
-#define BEHAVIOUR_CHOICE(address) ((const struct behaviour_choice *)data_record((address), sizeof(struct behaviour_choice)))
-#define GAUGE_PLAYER(address) ((const struct gauge_player *)data_record((address), sizeof(struct gauge_player)))
-#define TEST_PLAYER(address) ((const struct test_player *)data_record((address), sizeof(struct test_player)))
-#define PLACEMENT(address) ((const struct placement *)data_record((address), sizeof(struct placement)))
-#define PLAYER_KIND(address) ((const struct player_kind *)data_record((address), sizeof(struct player_kind)))
-#define STAGE_SLOT(address) ((const struct stage_slot *)data_record((address), sizeof(struct stage_slot)))
-#define HIT_BOX(address) ((const struct hit_box *)data_record((address), sizeof(struct hit_box)))
-#define PART(address) ((const struct part *)data_record((address), sizeof(struct part)))
-#define PATTERN_START(address) ((const struct pattern_start *)data_record((address), sizeof(struct pattern_start)))
-#define PART_OFFSET(address) ((const struct part_offset *)data_record((address), sizeof(struct part_offset)))
-#define BONUS_PLAYER(address) ((const struct bonus_player *)data_record((address), sizeof(struct bonus_player)))
-#define XZ_OFFSET(address) ((const struct xz_offset *)data_record((address), sizeof(struct xz_offset)))
-#define NAME_ENTRY_PLAYER(address) ((const struct name_entry_player *)data_record((address), sizeof(struct name_entry_player)))
-#define SCORE_ADDRESS(address) (*(const uint16_t *)data_record((address), 2))
-#define SCORE_ADDRESS_8(address) (*(const uint8_t *)data_record((address), 1))
-#define SCORE_ADDRESS_32(address) (*(const uint32_t *)data_record((address), 4))
-#define PLACE_SUFFIX(address) ((const struct place_suffix *)data_record((address), sizeof(struct place_suffix)))
-#define NAME_ENTRY_BLOCK(address) ((const struct name_entry_block *)data_record((address), sizeof(struct name_entry_block)))
-#define NAME_ENTRY_COLUMN(address) ((const struct name_entry_column *)data_record((address), sizeof(struct name_entry_column)))
-#define HIGH_SCORE_ICON(address) (*(const uint8_t *)data_record((address), 1))
-#define HIGH_SCORE_ICON_16(address) (*(const uint16_t *)data_record((address), 2))
-#define HIGH_SCORE_ICON_32(address) (*(const uint32_t *)data_record((address), 4))
-#define CHARGE_WAIT(address) (*(const uint16_t *)data_record((address), 2))
-#define CHARGE_WAIT_8(address) (*(const uint8_t *)data_record((address), 1))
-#define CHARGE_WAIT_32(address) (*(const uint32_t *)data_record((address), 4))
-#define HELPER_START(address) ((const struct helper_start *)data_record((address), sizeof(struct helper_start)))
-#define HELPER_DISTANCE(address) (*(const uint16_t *)data_record((address), 2))
-#define HELPER_DISTANCE_8(address) (*(const uint8_t *)data_record((address), 1))
-#define HELPER_DISTANCE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define GAME_TEXT_ENTRY(address) (*(const uint16_t *)data_record((address), 2))
-#define GAME_TEXT_ENTRY_8(address) (*(const uint8_t *)data_record((address), 1))
-#define GAME_TEXT_ENTRY_32(address) (*(const uint32_t *)data_record((address), 4))
-#define EXIT_SPEED(address) ((const struct exit_speed *)data_record((address), sizeof(struct exit_speed)))
-#define PLAYER_BLANK(address) ((const struct player_blank *)data_record((address), sizeof(struct player_blank)))
-#define WAVE_COSINE(address) (*(const uint8_t *)data_record((address), 1))
-#define WAVE_COSINE_16(address) (*(const uint16_t *)data_record((address), 2))
-#define WAVE_COSINE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define SHAKE_STEP(address) ((const struct shake_step *)data_record((address), sizeof(struct shake_step)))
-#define LAYER_SCROLL(address) ((const struct layer_scroll *)data_record((address), sizeof(struct layer_scroll)))
-#define LAYER_OFFSET_STEP(address) ((const struct layer_offset_step *)data_record((address), sizeof(struct layer_offset_step)))
-#define LAYER_STEP_WORD(address) (*(const uint16_t *)data_record((address), 2))
-#define LAYER_STEP_WORD_8(address) (*(const uint8_t *)data_record((address), 1))
-#define LAYER_STEP_WORD_32(address) (*(const uint32_t *)data_record((address), 4))
-#define GOON_ENTRANCE(address) ((const struct goon_entrance *)data_record((address), sizeof(struct goon_entrance)))
-#define DESCENT_START(address) ((const struct descent_start *)data_record((address), sizeof(struct descent_start)))
-#define WAITING_HAT_GOON_START(address) ((const struct waiting_hat_goon_start *)data_record((address), sizeof(struct waiting_hat_goon_start)))
-#define GOON_WALK_IN_START(address) ((const struct goon_walk_in_start *)data_record((address), sizeof(struct goon_walk_in_start)))
-#define DELAYED_START(address) ((const struct delayed_start *)data_record((address), sizeof(struct delayed_start)))
-#define GOON_SIDE_ENTRY(address) ((const struct goon_side_entry *)data_record((address), sizeof(struct goon_side_entry)))
-#define GOON_RUN_IN_START(address) ((const struct goon_run_in_start *)data_record((address), sizeof(struct goon_run_in_start)))
-#define HAT_GOON_JUMP_IN_START(address) ((const struct hat_goon_jump_in_start *)data_record((address), sizeof(struct hat_goon_jump_in_start)))
-#define FAT_GOON_DROP_ROUTE(address) ((const struct fat_goon_drop_route *)data_record((address), sizeof(struct fat_goon_drop_route)))
-#define TIMED_SPAWN(address) ((const struct timed_spawn *)data_record((address), sizeof(struct timed_spawn)))
-#define DOOR_RELEASE(address) ((const struct door_release *)data_record((address), sizeof(struct door_release)))
-#define KRUSTYLAND_DOOR(address) ((const struct krustyland_door *)data_record((address), sizeof(struct krustyland_door)))
-#define PROP(address) ((const struct prop *)data_record((address), sizeof(struct prop)))
-#define DREAM_BALL_FLING(address) ((const struct dream_ball_fling *)data_record((address), sizeof(struct dream_ball_fling)))
-#define CEMETERY_PIECE(address) ((const struct cemetery_piece *)data_record((address), sizeof(struct cemetery_piece)))
-#define POLICE_CAR_ARRIVAL(address) ((const struct police_car_arrival *)data_record((address), sizeof(struct police_car_arrival)))
-#define POLICE_CAR_DOOR(address) ((const struct police_car_door *)data_record((address), sizeof(struct police_car_door)))
-#define CAR_DOOR_RELEASE(address) ((const struct car_door_release *)data_record((address), sizeof(struct car_door_release)))
-#define FLOOR_COLUMN(address) ((const struct floor_column *)data_record((address), sizeof(struct floor_column)))
-#define BOULDER_DROP(address) ((const struct boulder_drop *)data_record((address), sizeof(struct boulder_drop)))
-#define SHAKING_SCENERY_ANIMATION_RUN(address) ((const struct shaking_scenery_animation_run *)data_record((address), sizeof(struct shaking_scenery_animation_run)))
-#define RUNNING_ANIMAL(address) ((const struct running_animal *)data_record((address), sizeof(struct running_animal)))
-#define RUNNING_ANIMAL_TIMING(address) ((const struct running_animal_timing *)data_record((address), sizeof(struct running_animal_timing)))
-#define OBSTACLE_DROP(address) ((const struct obstacle_drop *)data_record((address), sizeof(struct obstacle_drop)))
-#define LOOPING_SCENERY_MOVE(address) ((const struct looping_scenery_move *)data_record((address), sizeof(struct looping_scenery_move)))
-#define FOOD_MOVE(address) ((const struct food_move *)data_record((address), sizeof(struct food_move)))
-#define BYSTANDER_ANIMATION_SET(address) ((const struct bystander_animation_set *)data_record((address), sizeof(struct bystander_animation_set)))
-#define BYSTANDER(address) ((const struct bystander *)data_record((address), sizeof(struct bystander)))
-#define FIREMAN_GOON_START(address) ((const struct fireman_goon_start *)data_record((address), sizeof(struct fireman_goon_start)))
-#define TEACUP_GOON_ATTRIBUTES(address) (*(const uint8_t *)data_record((address), 1))
-#define TEACUP_GOON_ATTRIBUTES_16(address) (*(const uint16_t *)data_record((address), 2))
-#define TEACUP_GOON_ATTRIBUTES_32(address) (*(const uint32_t *)data_record((address), 4))
-#define CLOWN_POSE(address) ((const struct clown_pose *)data_record((address), sizeof(struct clown_pose)))
-#define BLUEBIRD_ENTRY(address) ((const struct bluebird_entry *)data_record((address), sizeof(struct bluebird_entry)))
-#define BLUEBIRD_LAUNCH(address) ((const struct bluebird_launch *)data_record((address), sizeof(struct bluebird_launch)))
-#define RANDOM_POSE_FIGURE(address) ((const struct random_pose_figure *)data_record((address), sizeof(struct random_pose_figure)))
-#define CHILD_OBJECT(address) ((const struct child_object *)data_record((address), sizeof(struct child_object)))
-#define VELOCITY(address) ((const struct velocity *)data_record((address), sizeof(struct velocity)))
-#define BOB_HEIGHT(address) (*(const int8_t *)data_record((address), 1))
-#define BOB_HEIGHT_16(address) (*(const uint16_t *)data_record((address), 2))
-#define BOB_HEIGHT_32(address) (*(const uint32_t *)data_record((address), 4))
-#define TIMED_MOVE(address) ((const struct timed_move *)data_record((address), sizeof(struct timed_move)))
-#define DROP_START(address) ((const struct drop_start *)data_record((address), sizeof(struct drop_start)))
-#define APPEARANCE(address) ((const struct appearance *)data_record((address), sizeof(struct appearance)))
-#define TIMED_SPOT(address) ((const struct timed_spot *)data_record((address), sizeof(struct timed_spot)))
-#define GORILLA_ENTRANCE(address) ((const struct gorilla_entrance *)data_record((address), sizeof(struct gorilla_entrance)))
-#define KNIGHT_ENTRANCE(address) ((const struct knight_entrance *)data_record((address), sizeof(struct knight_entrance)))
-#define KNIGHT_ENTRANCE_STYLE(address) ((const struct knight_entrance_style *)data_record((address), sizeof(struct knight_entrance_style)))
-#define POSE(address) ((const struct pose *)data_record((address), sizeof(struct pose)))
-#define ROBOT_PIECE(address) ((const struct robot_piece *)data_record((address), sizeof(struct robot_piece)))
-#define CHANNEL_6_SCENERY_PART(address) ((const struct channel_6_scenery_part *)data_record((address), sizeof(struct channel_6_scenery_part)))
-#define TIMED_STEP(address) ((const struct timed_step *)data_record((address), sizeof(struct timed_step)))
-#define DREAMLAND_BOSS_VITALITY_LEVEL(address) (*(const uint8_t *)data_record((address), 1))
-#define DREAMLAND_BOSS_VITALITY_LEVEL_16(address) (*(const uint16_t *)data_record((address), 2))
-#define DREAMLAND_BOSS_VITALITY_LEVEL_32(address) (*(const uint32_t *)data_record((address), 4))
-#define LAUNCH(address) ((const struct launch *)data_record((address), sizeof(struct launch)))
-#define CHAIN_LINK(address) ((const struct chain_link *)data_record((address), sizeof(struct chain_link)))
-#define DOOR_SPAWN(address) ((const struct door_spawn *)data_record((address), sizeof(struct door_spawn)))
-#define DOOR_OPENING(address) ((const struct door_opening *)data_record((address), sizeof(struct door_opening)))
-#define PLAYER_MOVE(address) ((const struct player_move *)data_record((address), sizeof(struct player_move)))
-#define ATTACK_BOX(address) ((const struct attack_box *)data_record((address), sizeof(struct attack_box)))
-#define TEAM_MOVE(address) ((const struct team_move *)data_record((address), sizeof(struct team_move)))
-#define SECOND_OBJECT_FACING(address) (*(const uint8_t *)data_record((address), 1))
-#define SECOND_OBJECT_FACING_16(address) (*(const uint16_t *)data_record((address), 2))
-#define SECOND_OBJECT_FACING_32(address) (*(const uint32_t *)data_record((address), 4))
-#define STATE_START(address) ((const struct state_start *)data_record((address), sizeof(struct state_start)))
-#define BEATEN_HEALTH(address) (*(const uint8_t *)data_record((address), 1))
-#define BEATEN_HEALTH_16(address) (*(const uint16_t *)data_record((address), 2))
-#define BEATEN_HEALTH_32(address) (*(const uint32_t *)data_record((address), 4))
-#define QUICK_ATTACK_CHANCE(address) (*(const uint8_t *)data_record((address), 1))
-#define QUICK_ATTACK_CHANCE_16(address) (*(const uint16_t *)data_record((address), 2))
-#define QUICK_ATTACK_CHANCE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define WALK_SPEED(address) (*(const uint8_t *)data_record((address), 1))
-#define WALK_SPEED_16(address) (*(const uint16_t *)data_record((address), 2))
-#define WALK_SPEED_32(address) (*(const uint32_t *)data_record((address), 4))
-#define LINE_PIECE(address) ((const struct line_piece *)data_record((address), sizeof(struct line_piece)))
-#define PART_FLIGHT(address) ((const struct part_flight *)data_record((address), sizeof(struct part_flight)))
-#define PROFILE_MOVE(address) ((const struct profile_move *)data_record((address), sizeof(struct profile_move)))
-#define GAUGE_COLUMN(address) ((const struct gauge_column *)data_record((address), sizeof(struct gauge_column)))
-#define BIG_DIGIT(address) ((const struct big_digit *)data_record((address), sizeof(struct big_digit)))
-#define GAUGE_STEP(address) ((const struct gauge_step *)data_record((address), sizeof(struct gauge_step)))
-#define RANK_AMOUNT(address) (*(const uint8_t *)data_record((address), 1))
-#define RANK_AMOUNT_16(address) (*(const uint16_t *)data_record((address), 2))
-#define RANK_AMOUNT_32(address) (*(const uint32_t *)data_record((address), 4))
-#define PORTRAIT_AREA(address) ((const struct portrait_area *)data_record((address), sizeof(struct portrait_area)))
-#define SOUND_TEST_COMMAND(address) (*(const uint16_t *)data_record((address), 2))
-#define SOUND_TEST_COMMAND_8(address) (*(const uint8_t *)data_record((address), 1))
-#define SOUND_TEST_COMMAND_32(address) (*(const uint32_t *)data_record((address), 4))
-#define PLAYER(address) ((const struct player *)data_record((address), sizeof(struct player)))
-#define SCORE_ADDITION(address) ((const struct score_addition *)data_record((address), sizeof(struct score_addition)))
-#define DEMO(address) ((const struct demo *)data_record((address), sizeof(struct demo)))
-#define SCENE_ROUTINE(address) ((const struct scene_routine *)data_record((address), sizeof(struct scene_routine)))
-#define PALETTE_EFFECT(address) ((const struct palette_effect *)data_record((address), sizeof(struct palette_effect)))
-#define PALETTE_EFFECT_STEP(address) ((const struct palette_effect_step *)data_record((address), sizeof(struct palette_effect_step)))
-#define PALETTE_SET(address) (*(const uint16_t *)data_record((address), 2))
-#define PALETTE_SET_8(address) (*(const uint8_t *)data_record((address), 1))
-#define PALETTE_SET_32(address) (*(const uint32_t *)data_record((address), 4))
-#define FADE_RANGE(address) ((const struct fade_range *)data_record((address), sizeof(struct fade_range)))
-#define PALETTE_CLEAR(address) ((const struct palette_clear *)data_record((address), sizeof(struct palette_clear)))
-#define HURT_EFFECT_ROW(address) ((const struct hurt_effect_row *)data_record((address), sizeof(struct hurt_effect_row)))
-#define ANIMATION_SET_INDEX(address) (*(const uint16_t *)data_record((address), 2))
-#define ANIMATION_SET_INDEX_8(address) (*(const uint8_t *)data_record((address), 1))
-#define ANIMATION_SET_INDEX_32(address) (*(const uint32_t *)data_record((address), 4))
-#define ANIMATION_TABLE(address) (*(const uint16_t *)data_record((address), 2))
-#define ANIMATION_TABLE_8(address) (*(const uint8_t *)data_record((address), 1))
-#define ANIMATION_TABLE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define SCENE_AREA(address) ((const struct scene_area *)data_record((address), sizeof(struct scene_area)))
-#define SCENE_AREA_LIST(address) (*(const uint16_t *)data_record((address), 2))
-#define SCENE_AREA_LIST_8(address) (*(const uint8_t *)data_record((address), 1))
-#define SCENE_AREA_LIST_32(address) (*(const uint32_t *)data_record((address), 4))
-#define LAYER_MODE(address) ((const struct layer_mode *)data_record((address), sizeof(struct layer_mode)))
-#define LAYER_MODE_LIST(address) (*(const uint16_t *)data_record((address), 2))
-#define LAYER_MODE_LIST_8(address) (*(const uint8_t *)data_record((address), 1))
-#define LAYER_MODE_LIST_32(address) (*(const uint32_t *)data_record((address), 4))
-#define TILE_PICTURE(address) ((const struct tile_picture *)data_record((address), sizeof(struct tile_picture)))
-#define TILE_PICTURE_ENTRY(address) (*(const uint16_t *)data_record((address), 2))
-#define TILE_PICTURE_ENTRY_8(address) (*(const uint8_t *)data_record((address), 1))
-#define TILE_PICTURE_ENTRY_32(address) (*(const uint32_t *)data_record((address), 4))
-#define HIT_ANIMATION(address) (*(const uint8_t *)data_record((address), 1))
-#define HIT_ANIMATION_16(address) (*(const uint16_t *)data_record((address), 2))
-#define HIT_ANIMATION_32(address) (*(const uint32_t *)data_record((address), 4))
-#define OBJECT(address) ((struct object *)ram_at((address), sizeof(struct object)))
-#define OBJECT_SETUP(address) ((const struct object_setup *)data_record((address), sizeof(struct object_setup)))
-#define PALETTE_JOB(address) ((struct palette_job *)ram_at((address), sizeof(struct palette_job)))
-#define SPRITE_ENTRY(address) ((struct sprite_entry *)ram_at((address), sizeof(struct sprite_entry)))
-#define QUEUED_JOB(address) ((struct queued_job *)ram_at((address), sizeof(struct queued_job)))
-#define PLAYER_INPUT(address) ((struct player_input *)ram_at((address), sizeof(struct player_input)))
-#define SHAPE_COLUMN(address) ((const struct shape_column *)data_record((address), sizeof(struct shape_column)))
-#define FIGURE_POSE(address) (*(const uint8_t *)data_record((address), 1))
-#define FIGURE_POSE_16(address) (*(const uint16_t *)data_record((address), 2))
-#define FIGURE_POSE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define BOSS_BOX(address) ((const struct boss_box *)data_record((address), sizeof(struct boss_box)))
-#define GAUGE_HEALTH(address) (*(const uint8_t *)data_record((address), 1))
-#define GAUGE_HEALTH_16(address) (*(const uint16_t *)data_record((address), 2))
-#define GAUGE_HEALTH_32(address) (*(const uint32_t *)data_record((address), 4))
-#define ATTACK_RANGE(address) ((const struct attack_range *)data_record((address), sizeof(struct attack_range)))
-#define PLAYER_VALUES(address) ((struct player_values *)ram_at((address), sizeof(struct player_values)))
-#define COIN_SLOT(address) ((struct coin_slot *)ram_at((address), sizeof(struct coin_slot)))
-#define PLAYER_COUNTERS(address) ((struct player_counters *)ram_at((address), sizeof(struct player_counters)))
-#define DEMO_PLAYBACK(address) ((struct demo_playback *)ram_at((address), sizeof(struct demo_playback)))
-#define ATTRACT_PICTURE(address) ((const struct attract_picture *)data_record((address), sizeof(struct attract_picture)))
-#define STORY_OBJECT_START(address) ((const struct story_object_start *)data_record((address), sizeof(struct story_object_start)))
-#define CAMERA_ENTRY(address) ((const struct camera_entry *)data_record((address), sizeof(struct camera_entry)))
-#define CAMERA_CHECK(address) ((const struct camera_check *)data_record((address), sizeof(struct camera_check)))
-#define BEHAVIOUR_CHANCE(address) (*(const uint8_t *)data_record((address), 1))
-#define BEHAVIOUR_CHANCE_16(address) (*(const uint16_t *)data_record((address), 2))
-#define BEHAVIOUR_CHANCE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define BEHAVIOUR_ACTION(address) (*(const uint8_t *)data_record((address), 1))
-#define BEHAVIOUR_ACTION_16(address) (*(const uint16_t *)data_record((address), 2))
-#define BEHAVIOUR_ACTION_32(address) (*(const uint32_t *)data_record((address), 4))
-#define BYTE_VARIABLE(address) ((struct byte_variable *)ram_at((address), sizeof(struct byte_variable)))
-#define WORD_VARIABLE(address) ((struct word_variable *)ram_at((address), sizeof(struct word_variable)))
-#define BCD_WORD(address) ((struct bcd_word *)ram_at((address), sizeof(struct bcd_word)))
-#define FLOOR_CELL(address) ((struct floor_cell *)ram_at((address), sizeof(struct floor_cell)))
-#define NAME_INITIALS(address) ((struct name_initials *)ram_at((address), sizeof(struct name_initials)))
-#define NAME_ENTRY_RANK(address) ((struct name_entry_rank *)ram_at((address), sizeof(struct name_entry_rank)))
-#define NAME_ENTRY_SLOT(address) ((struct name_entry_slot *)ram_at((address), sizeof(struct name_entry_slot)))
-#define CARRIED_OFFSET(address) ((const struct carried_offset *)data_record((address), sizeof(struct carried_offset)))
-#define SINE(address) (*(const uint8_t *)data_record((address), 1))
-#define SINE_16(address) (*(const uint16_t *)data_record((address), 2))
-#define SINE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define BCD_BIT_VALUE(address) (*(const uint8_t *)data_record((address), 1))
-#define BCD_BIT_VALUE_16(address) (*(const uint16_t *)data_record((address), 2))
-#define BCD_BIT_VALUE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define HIT_LIMIT(address) (*(const uint8_t *)data_record((address), 1))
-#define HIT_LIMIT_16(address) (*(const uint16_t *)data_record((address), 2))
-#define HIT_LIMIT_32(address) (*(const uint32_t *)data_record((address), 4))
-#define FOOD_PATTERN(address) (*(const uint8_t *)data_record((address), 1))
-#define FOOD_PATTERN_16(address) (*(const uint16_t *)data_record((address), 2))
-#define FOOD_PATTERN_32(address) (*(const uint32_t *)data_record((address), 4))
-#define JUMP_ATTACK_SETTING(address) (*(const uint16_t *)data_record((address), 2))
-#define JUMP_ATTACK_SETTING_8(address) (*(const uint8_t *)data_record((address), 1))
-#define JUMP_ATTACK_SETTING_32(address) (*(const uint32_t *)data_record((address), 4))
-#define HIT_SPARK_HEIGHT(address) (*(const uint8_t *)data_record((address), 1))
-#define HIT_SPARK_HEIGHT_16(address) (*(const uint16_t *)data_record((address), 2))
-#define HIT_SPARK_HEIGHT_32(address) (*(const uint32_t *)data_record((address), 4))
-#define SCRIPT_COMMAND(address) (*(const uint8_t *)data_record((address), 1))
-#define SCRIPT_COMMAND_16(address) (*(const uint16_t *)data_record((address), 2))
-#define SCRIPT_COMMAND_32(address) (*(const uint32_t *)data_record((address), 4))
-#define DOOR_SPAWN_LIST(address) (*(const uint16_t *)data_record((address), 2))
-#define DOOR_SPAWN_LIST_8(address) (*(const uint8_t *)data_record((address), 1))
-#define DOOR_SPAWN_LIST_32(address) (*(const uint32_t *)data_record((address), 4))
-#define SPAWN_LIST(address) (*(const uint16_t *)data_record((address), 2))
-#define SPAWN_LIST_8(address) (*(const uint8_t *)data_record((address), 1))
-#define SPAWN_LIST_32(address) (*(const uint32_t *)data_record((address), 4))
-#define BONUS_PLAYER_RECORD(address) (*(const uint16_t *)data_record((address), 2))
-#define BONUS_PLAYER_RECORD_8(address) (*(const uint8_t *)data_record((address), 1))
-#define BONUS_PLAYER_RECORD_32(address) (*(const uint32_t *)data_record((address), 4))
-#define SPRITE_CODE(address) (*(const uint16_t *)data_record((address), 2))
-#define SPRITE_CODE_8(address) (*(const uint8_t *)data_record((address), 1))
-#define SPRITE_CODE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define FLOOR_TEMPLATE_CELL(address) (*(const uint8_t *)data_record((address), 1))
-#define FLOOR_TEMPLATE_CELL_16(address) (*(const uint16_t *)data_record((address), 2))
-#define FLOOR_TEMPLATE_CELL_32(address) (*(const uint32_t *)data_record((address), 4))
-#define PATH_LOOP(address) ((const struct path_loop *)data_record((address), sizeof(struct path_loop)))
-#define CAGE_PART_OFFSET(address) ((const struct cage_part_offset *)data_record((address), sizeof(struct cage_part_offset)))
-#define SCRIPT_OPERAND(address) (*(const uint8_t *)data_record((address), 1))
-#define SCRIPT_OPERAND_16(address) (*(const uint16_t *)data_record((address), 2))
-#define SCRIPT_OPERAND_32(address) (*(const uint32_t *)data_record((address), 4))
-#define HIGH_SCORE_RECORD(address) ((struct high_score_record *)ram_at((address), sizeof(struct high_score_record)))
-#define STORY_OPERATION(address) ((const struct story_operation *)data_record((address), sizeof(struct story_operation)))
-#define STORY_KIND_OPERANDS(address) ((const struct story_kind_operands *)data_record((address), sizeof(struct story_kind_operands)))
-#define STORY_ANIMATION_OPERANDS(address) ((const struct story_animation_operands *)data_record((address), sizeof(struct story_animation_operands)))
-#define STORY_PLACE_OPERANDS(address) ((const struct story_place_operands *)data_record((address), sizeof(struct story_place_operands)))
-#define STORY_SPEED_OPERANDS(address) ((const struct story_speed_operands *)data_record((address), sizeof(struct story_speed_operands)))
-#define STORY_ACCELERATION_OPERANDS(address) ((const struct story_acceleration_operands *)data_record((address), sizeof(struct story_acceleration_operands)))
-#define STORY_ACCELERATION_XY_OPERANDS(address) ((const struct story_acceleration_xy_operands *)data_record((address), sizeof(struct story_acceleration_xy_operands)))
-#define OBJECT_VARIABLE(address) ((struct object_variable *)ram_at((address), sizeof(struct object_variable)))
-#define STORY_VARIABLE_OPERANDS(address) ((const struct story_variable_operands *)data_record((address), sizeof(struct story_variable_operands)))
-#define STORY_FACE_OPERANDS(address) ((const struct story_face_operands *)data_record((address), sizeof(struct story_face_operands)))
-#define STORY_TARGET_OPERANDS(address) ((const struct story_target_operands *)data_record((address), sizeof(struct story_target_operands)))
-#define STORY_WAIT_OPERANDS(address) ((const struct story_wait_operands *)data_record((address), sizeof(struct story_wait_operands)))
-#define STORY_HIT_BOX_OPERANDS(address) ((const struct story_hit_box_operands *)data_record((address), sizeof(struct story_hit_box_operands)))
-#define STORY_LINE_UP_OPERANDS(address) ((const struct story_line_up_operands *)data_record((address), sizeof(struct story_line_up_operands)))
-#define STORY_SOUND_IF_PLAYER_OPERANDS(address) ((const struct story_sound_if_player_operands *)data_record((address), sizeof(struct story_sound_if_player_operands)))
-#define STORY_SOUND_OPERANDS(address) ((const struct story_sound_operands *)data_record((address), sizeof(struct story_sound_operands)))
-#define STORY_ATTRIBUTES_OPERANDS(address) ((const struct story_attributes_operands *)data_record((address), sizeof(struct story_attributes_operands)))
-#define STORY_PLAYERS_ANIMATION_OPERANDS(address) ((const struct story_players_animation_operands *)data_record((address), sizeof(struct story_players_animation_operands)))
-#define STORY_HEIGHT_OPERANDS(address) ((const struct story_height_operands *)data_record((address), sizeof(struct story_height_operands)))
-#define STORY_CAMERA_OPERANDS(address) ((const struct story_camera_operands *)data_record((address), sizeof(struct story_camera_operands)))
-#define STORY_SET_VARIABLE_OPERANDS(address) ((const struct story_set_variable_operands *)data_record((address), sizeof(struct story_set_variable_operands)))
-#define STORY_X_OPERANDS(address) ((const struct story_x_operands *)data_record((address), sizeof(struct story_x_operands)))
-#define STORY_PLACE_PLAYERS_OPERANDS(address) ((const struct story_place_players_operands *)data_record((address), sizeof(struct story_place_players_operands)))
-#define STORY_FLOOR_OPERANDS(address) ((const struct story_floor_operands *)data_record((address), sizeof(struct story_floor_operands)))
-#define STORY_WAIT_OR_PRESSES_OPERANDS(address) ((const struct story_wait_or_presses_operands *)data_record((address), sizeof(struct story_wait_or_presses_operands)))
-#define PLAYER_VOICE(address) (*(const uint16_t *)data_record((address), 2))
-#define PLAYER_VOICE_8(address) (*(const uint8_t *)data_record((address), 1))
-#define PLAYER_VOICE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define STORY_CHILD_SLOT(address) ((struct story_child_slot *)ram_at((address), sizeof(struct story_child_slot)))
-#define STORY_PLAYER_OFFSET(address) ((const struct story_player_offset *)data_record((address), sizeof(struct story_player_offset)))
-#define LINE_UP_ORDER(address) (*(const uint8_t *)data_record((address), 1))
-#define LINE_UP_ORDER_16(address) (*(const uint16_t *)data_record((address), 2))
-#define LINE_UP_ORDER_32(address) (*(const uint32_t *)data_record((address), 4))
-#define EEPROM_SIGNAL(address) (*(const uint8_t *)data_record((address), 1))
-#define EEPROM_SIGNAL_16(address) (*(const uint16_t *)data_record((address), 2))
-#define EEPROM_SIGNAL_32(address) (*(const uint32_t *)data_record((address), 4))
-#define QUEUED_SOUND(address) ((struct queued_sound *)ram_at((address), sizeof(struct queued_sound)))
-#define CAMERA_SCROLL(address) ((const struct camera_scroll *)data_record((address), sizeof(struct camera_scroll)))
-#define SCROLL_PART(address) ((const struct scroll_part *)data_record((address), sizeof(struct scroll_part)))
-#define SCROLL_AXIS(address) ((struct scroll_axis *)ram_at((address), sizeof(struct scroll_axis)))
-#define MAP_OFFSET(address) ((struct map_offset *)ram_at((address), sizeof(struct map_offset)))
-#define BLOCK_TILE(address) (*(const uint8_t *)data_record((address), 1))
-#define BLOCK_TILE_16(address) (*(const uint16_t *)data_record((address), 2))
-#define BLOCK_TILE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define BLOCK_TILE_FLAG(address) (*(const uint8_t *)data_record((address), 1))
-#define BLOCK_TILE_FLAG_16(address) (*(const uint16_t *)data_record((address), 2))
-#define BLOCK_TILE_FLAG_32(address) (*(const uint32_t *)data_record((address), 4))
-#define FLOOR_MAP_CELL(address) ((struct floor_map_cell *)ram_at((address), sizeof(struct floor_map_cell)))
-#define DEPTH_ROW(address) ((struct depth_row *)ram_at((address), sizeof(struct depth_row)))
-#define PALETTE_EFFECT_REPEAT_STEP(address) ((const struct palette_effect_repeat_step *)data_record((address), sizeof(struct palette_effect_repeat_step)))
-#define SCENE_MUSIC_ADDRESS(address) (*(const uint16_t *)data_record((address), 2))
-#define SCENE_MUSIC_ADDRESS_8(address) (*(const uint8_t *)data_record((address), 1))
-#define SCENE_MUSIC_ADDRESS_32(address) (*(const uint32_t *)data_record((address), 4))
-#define SCENE_MUSIC_COMMAND(address) (*(const uint16_t *)data_record((address), 2))
-#define SCENE_MUSIC_COMMAND_8(address) (*(const uint8_t *)data_record((address), 1))
-#define SCENE_MUSIC_COMMAND_32(address) (*(const uint32_t *)data_record((address), 4))
-#define TEST_PAGE_MENU(address) ((const struct test_page_menu *)data_record((address), sizeof(struct test_page_menu)))
-#define TILE_BLOCK_PICTURE(address) ((const struct tile_block_picture *)data_record((address), sizeof(struct tile_block_picture)))
-#define PICTURE_TILE(address) (*(const uint8_t *)data_record((address), 1))
-#define PICTURE_TILE_16(address) (*(const uint16_t *)data_record((address), 2))
-#define PICTURE_TILE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define SCREEN_TEXT_BYTE(address) (*(const uint8_t *)data_record((address), 1))
-#define SCREEN_TEXT_BYTE_16(address) (*(const uint16_t *)data_record((address), 2))
-#define SCREEN_TEXT_BYTE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define FACTORY_SETTING_BYTE(address) (*(const uint8_t *)data_record((address), 1))
-#define FACTORY_SETTING_BYTE_16(address) (*(const uint16_t *)data_record((address), 2))
-#define FACTORY_SETTING_BYTE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define BIG_TEXT_BYTE(address) (*(const uint8_t *)data_record((address), 1))
-#define BIG_TEXT_BYTE_16(address) (*(const uint16_t *)data_record((address), 2))
-#define BIG_TEXT_BYTE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define TEST_TEXT_BYTE(address) (*(const uint8_t *)data_record((address), 1))
-#define TEST_TEXT_BYTE_16(address) (*(const uint16_t *)data_record((address), 2))
-#define TEST_TEXT_BYTE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define PRINTED_TEXT_BYTE(address) (*(const uint8_t *)data_record((address), 1))
-#define PRINTED_TEXT_BYTE_16(address) (*(const uint16_t *)data_record((address), 2))
-#define PRINTED_TEXT_BYTE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define TEST_MENU_LINE_BYTE(address) (*(const uint8_t *)data_record((address), 1))
-#define TEST_MENU_LINE_BYTE_16(address) (*(const uint16_t *)data_record((address), 2))
-#define TEST_MENU_LINE_BYTE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define PROFILE_TEXT_HEAD(address) ((const struct profile_text_head *)data_record((address), sizeof(struct profile_text_head)))
-#define PROFILE_TEXT_PLACE(address) ((const struct profile_text_place *)data_record((address), sizeof(struct profile_text_place)))
-#define PROFILE_LETTER(address) (*(const uint8_t *)data_record((address), 1))
-#define PROFILE_LETTER_16(address) (*(const uint16_t *)data_record((address), 2))
-#define PROFILE_LETTER_32(address) (*(const uint32_t *)data_record((address), 4))
-#define LAYER_MAP_CELL(address) (*(const uint16_t *)data_record((address), 2))
-#define LAYER_MAP_CELL_8(address) (*(const uint8_t *)data_record((address), 1))
-#define LAYER_MAP_CELL_32(address) (*(const uint32_t *)data_record((address), 4))
-#define MAP_STRIP(address) (*(const uint16_t *)data_record((address), 2))
-#define MAP_STRIP_8(address) (*(const uint8_t *)data_record((address), 1))
-#define MAP_STRIP_32(address) (*(const uint32_t *)data_record((address), 4))
-#define LAYER_BLOCK(address) ((const struct layer_block *)data_record((address), sizeof(struct layer_block)))
-#define ROM_PALETTE_COLOUR(address) (*(const uint16_t *)data_record((address), 2))
-#define ROM_PALETTE_COLOUR_8(address) (*(const uint8_t *)data_record((address), 1))
-#define ROM_PALETTE_COLOUR_32(address) (*(const uint32_t *)data_record((address), 4))
-#define DEFAULT_HIGH_SCORE_BYTE(address) (*(const uint8_t *)data_record((address), 1))
-#define DEFAULT_HIGH_SCORE_BYTE_16(address) (*(const uint16_t *)data_record((address), 2))
-#define DEFAULT_HIGH_SCORE_BYTE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define DEMO_INPUT_ENTRY(address) (*(const uint16_t *)data_record((address), 2))
-#define DEMO_INPUT_ENTRY_8(address) (*(const uint8_t *)data_record((address), 1))
-#define DEMO_INPUT_ENTRY_32(address) (*(const uint32_t *)data_record((address), 4))
-#define ANIMATION_FRAME(address) ((const struct animation_frame *)data_record((address), sizeof(struct animation_frame)))
-#define ANIMATION_END(address) ((const struct animation_end *)data_record((address), sizeof(struct animation_end)))
-#define LISTED_SPRITE(address) ((const struct listed_sprite *)data_record((address), sizeof(struct listed_sprite)))
-#define ZOOM_STEP_VALUE(address) (*(const uint16_t *)data_record((address), 2))
-#define ZOOM_STEP_VALUE_8(address) (*(const uint8_t *)data_record((address), 1))
-#define ZOOM_STEP_VALUE_32(address) (*(const uint32_t *)data_record((address), 4))
-#define UNUSED_HANDLER_ADDRESS(address) (*(const uint16_t *)data_record((address), 2))
-#define UNUSED_HANDLER_ADDRESS_8(address) (*(const uint8_t *)data_record((address), 1))
-#define UNUSED_HANDLER_ADDRESS_32(address) (*(const uint32_t *)data_record((address), 4))
 
 /* the program ROM's tables of records, by name: name[i].field */
-extern const void *bonus_1_players_data;
-#define bonus_1_players ((const struct bonus_player *)(bonus_1_players_data))
-extern const void *bonus_placement_records_data;
-#define bonus_placement_records ((const struct placement *)(bonus_placement_records_data))
 extern const void *bonus_2_level_object_offsets_data;
 #define bonus_2_level_object_offsets ((const struct xz_offset *)(bonus_2_level_object_offsets_data))
+/* the wrestler's hit boxes, by number: 0 as it stands, 1 punching, 2 hitting back from its guard, 3 landing from a
+   leap */
 extern const void *wrestler_hit_boxes_data;
 #define wrestler_hit_boxes ((const struct hit_box *)(wrestler_hit_boxes_data))
+/* the letters after each place of the high score table, 0 to 9: ST, ND, RD and TH for the rest */
 extern const void *place_suffixes_data;
 #define place_suffixes ((const struct place_suffix *)(place_suffixes_data))
-extern const void *name_entry_players_data;
-#define name_entry_players ((const struct name_entry_player *)(name_entry_players_data))
+/* the column of each player's pictures in the name entry, by number */
 extern const void *name_entry_columns_data;
 #define name_entry_columns ((const struct name_entry_column *)(name_entry_columns_data))
+/* where the ending shows each of its figures and as what, by number */
 extern const void *ending_placements_data;
 #define ending_placements ((const struct placement *)(ending_placements_data))
+/* the hit boxes of the boss of stage 7, by number: 0 as it stands, 1 attacking, 2 charging */
 extern const void *stage_7_boss_hit_boxes_data;
 #define stage_7_boss_hit_boxes ((const struct hit_box *)(stage_7_boss_hit_boxes_data))
-extern const void *stage_7_boss_helper_starts_data;
-#define stage_7_boss_helper_starts ((const struct helper_start *)(stage_7_boss_helper_starts_data))
+/* where each of the four doors of stage 7's boss is put at its entrance, and with what animation */
+extern const void *stage_7_boss_door_starts_data;
+#define stage_7_boss_door_starts ((const struct door_start *)(stage_7_boss_door_starts_data))
+/* where the scripted scenes show each of their figures and as what, by number */
 extern const void *scene_placements_data;
 #define scene_placements ((const struct placement *)(scene_placements_data))
-extern const void *unused_player_kind_list_data;
-#define unused_player_kind_list ((const struct player_kind *)(unused_player_kind_list_data))
+/* the speeds each player jumps off with in a stage's closing scene, by their order */
 extern const void *stage_end_exit_speeds_data;
 #define stage_end_exit_speeds ((const struct exit_speed *)(stage_end_exit_speeds_data))
+/* the camera's stretches of each stage */
 extern const void *stage_slots_data;
-#define stage_slots ((const struct stage_slot *)(stage_slots_data))
+#define stage_slots ((const struct stage_slot *)stage_slots_data)
+/* the eight moves a screen shake takes in turn */
 extern const void *screen_shake_steps_data;
 #define screen_shake_steps ((const struct shake_step *)(screen_shake_steps_data))
-extern const void *layer_scrolls_data;
-#define layer_scrolls ((const struct layer_scroll *)(layer_scrolls_data))
+/* layer A's y offset in each stretch of the cemetery's climb */
 extern const void *stage_3_part_2_layer_offsets_data;
 #define stage_3_part_2_layer_offsets ((const struct layer_offset_step *)(stage_3_part_2_layer_offsets_data))
+/* hit boxes by number: the Krusty balloon's 0 flying, 1 striking, 5 dropping on its target; a shot's 2 thrown, 3
+   falling; 4 its attack's */
 extern const void *krusty_balloon_hit_boxes_data;
 #define krusty_balloon_hit_boxes ((const struct hit_box *)(krusty_balloon_hit_boxes_data))
+/* the stages' pictures on their title cards, 0 to 8, and the card's own object, 9 */
 extern const void *stage_title_placements_data;
 #define stage_title_placements ((const struct placement *)(stage_title_placements_data))
-extern const void *goon_jump_table_spare_slots_data;
-#define goon_jump_table_spare_slots ((const struct vector *)(goon_jump_table_spare_slots_data))
-extern const void *goon_jump_table_spare_slot_data;
-#define goon_jump_table_spare_slot ((const struct vector *)(goon_jump_table_spare_slot_data))
-extern const void *goon_actions_jump_table_spare_slot_data;
-#define goon_actions_jump_table_spare_slot ((const struct vector *)(goon_actions_jump_table_spare_slot_data))
+/* where each goon that floats down starts and how fast it drifts, by the parameter */
 extern const void *goon_descent_starts_data;
 #define goon_descent_starts ((const struct descent_start *)(goon_descent_starts_data))
+/* how each goon with a hat that waits for the scroll starts, by the parameter's low 7 bits */
 extern const void *waiting_hat_goon_starts_data;
 #define waiting_hat_goon_starts ((const struct waiting_hat_goon_start *)(waiting_hat_goon_starts_data))
+/* how each goon that walks in at a slant starts, by the parameter's low 6 bits */
 extern const void *goon_walk_in_starts_data;
 #define goon_walk_in_starts ((const struct goon_walk_in_start *)(goon_walk_in_starts_data))
+/* waits, direction and speed of each goon that comes in after a wait, by the parameter */
 extern const void *delayed_goon_starts_data;
 #define delayed_goon_starts ((const struct delayed_start *)(delayed_goon_starts_data))
+/* wait and attributes of each goon that takes a pose before it fights, by the parameter */
 extern const void *goon_entrances_data;
 #define goon_entrances ((const struct goon_entrance *)(goon_entrances_data))
+/* attributes and floor wait of each goon that walks in from a side, by the parameter's low 7 bits */
 extern const void *goon_side_entries_data;
 #define goon_side_entries ((const struct goon_side_entry *)(goon_side_entries_data))
+/* when each goon that runs in from the left comes, by the parameter */
 extern const void *goon_run_in_starts_data;
 #define goon_run_in_starts ((const struct goon_run_in_start *)(goon_run_in_starts_data))
+/* when each goon with a hat that leaps in comes, by the parameter */
 extern const void *hat_goon_jump_in_starts_data;
 #define hat_goon_jump_in_starts ((const struct hat_goon_jump_in_start *)(hat_goon_jump_in_starts_data))
+/* where the fat goon that drops in goes after its fall, by its spawn's state */
 extern const void *fat_goon_drop_routes_data;
 #define fat_goon_drop_routes ((const struct fat_goon_drop_route *)(fat_goon_drop_routes_data))
+/* the wait and sprite attributes of the fat goon coming forward into the stage, by its spawn's state (bit 7 of it:
+   with a pose first) */
 extern const void *fat_goon_entrances_data;
 #define fat_goon_entrances ((const struct goon_entrance *)(fat_goon_entrances_data))
+/* how the fat goon that appears late comes in (wait, floor wait, direction and speed), by its spawn's state */
 extern const void *delayed_fat_goon_starts_data;
 #define delayed_fat_goon_starts ((const struct delayed_start *)(delayed_fat_goon_starts_data))
+/* x and x speed of the fat goon coming down under the balloon, by its spawn's state */
 extern const void *fat_goon_descent_starts_data;
 #define fat_goon_descent_starts ((const struct descent_start *)(fat_goon_descent_starts_data))
+/* each Krustyland door, by the spawn's state: its first wait, its openings and whom it lets out */
 extern const void *krustyland_doors_data;
-#define krustyland_doors ((const struct krustyland_door *)(krustyland_doors_data))
+#define krustyland_doors ((const struct krustyland_door *)krustyland_doors_data)
+/* the props standing in the stages: kind, animation, sprite attributes and the x they are taken away at, by their
+   spawn's state */
 extern const void *props_data;
 #define props ((const struct prop *)(props_data))
+/* x and z speeds of the four pieces flung off the dreamland boss's balls, by bits 0-1 of the state */
 extern const void *dream_ball_flings_data;
 #define dream_ball_flings ((const struct dream_ball_fling *)(dream_ball_flings_data))
+/* the height and animation of each piece that bobs in the cemetery, by its spawn's state */
 extern const void *cemetery_pieces_data;
 #define cemetery_pieces ((const struct cemetery_piece *)(cemetery_pieces_data))
+/* how the police car drives in (x speed, frames, kind), by its spawn's state */
 extern const void *police_car_arrivals_data;
 #define police_car_arrivals ((const struct police_car_arrival *)(police_car_arrivals_data))
-extern const void *scenery_jump_table_spare_slots_data;
-#define scenery_jump_table_spare_slots ((const struct vector *)(scenery_jump_table_spare_slots_data))
-extern const void *scenery_jump_table_spare_slot_data;
-#define scenery_jump_table_spare_slot ((const struct vector *)(scenery_jump_table_spare_slot_data))
+/* the six floor cells, row by row, written to an edge column when the scenery that comes down lands */
 extern const void *moes_street_scenery_edge_floor_cells_data;
 #define moes_street_scenery_edge_floor_cells ((const struct floor_column *)(moes_street_scenery_edge_floor_cells_data))
+/* the six floor cells, row by row, written to the other columns when the scenery that comes down lands */
 extern const void *moes_street_scenery_floor_cells_data;
 #define moes_street_scenery_floor_cells ((const struct floor_column *)(moes_street_scenery_floor_cells_data))
+/* each door of the police car: the players it takes, its wait and the list it lets out, by its spawn's state */
 extern const void *police_car_doors_data;
 #define police_car_doors ((const struct police_car_door *)(police_car_doors_data))
+/* how each boulder of the gorge falls (bounces away or not, floor height, wait), by its spawn's state */
 extern const void *boulder_drops_data;
 #define boulder_drops ((const struct boulder_drop *)(boulder_drops_data))
+/* each variant of the shaking scenery: its pattern of food, its kind and its standing animation */
 extern const void *shaking_scenery_kinds_data;
-#define shaking_scenery_kinds ((const struct pattern_start *)(shaking_scenery_kinds_data))
+#define shaking_scenery_kinds ((const struct pattern_start *)shaking_scenery_kinds_data)
+/* the four animations of a shake, played one after another, by the scenery's state */
 extern const void *shaking_scenery_animation_runs_data;
 #define shaking_scenery_animation_runs ((const struct shaking_scenery_animation_run *)(shaking_scenery_animation_runs_data))
+/* each animal that runs across a stage: its kind, animation, attributes and whether it is quiet, by its spawn's
+   state */
 extern const void *running_animals_data;
 #define running_animals ((const struct running_animal *)(running_animals_data))
+/* how long each animal stops and whether it flies at full speed when thrown, by its spawn's state */
 extern const void *running_animal_timings_data;
 #define running_animal_timings ((const struct running_animal_timing *)(running_animal_timings_data))
+/* each obstacle thrown into Dreamland: its animation, the frames before it is thrown in and its x, by its spawn's
+   state */
 extern const void *dreamland_obstacle_drops_data;
 #define dreamland_obstacle_drops ((const struct obstacle_drop *)(dreamland_obstacle_drops_data))
+/* x speed, animation and sprite attributes of each scenery that moves across and comes round again, by its spawn's
+   state */
 extern const void *looping_scenery_moves_data;
 #define looping_scenery_moves ((const struct looping_scenery_move *)(looping_scenery_moves_data))
-extern const void *food_moves_data;
-#define food_moves ((const struct food_move *)(food_moves_data))
+/* stage 1's bystanders, by the spawn's state: kind, which way they face and their animations */
 extern const void *bystanders_data;
-#define bystanders ((const struct bystander *)(bystanders_data))
-extern const void *bystander_animation_sets_data;
-#define bystander_animation_sets ((const struct bystander_animation_set *)(bystander_animation_sets_data))
+#define bystanders ((const struct bystander *)bystanders_data)
+/* where and when a fireman goon starts, by its spawn's state: screen x, frames before it walks out, its throw count
+   (below difficulty 3 every fourth is skipped) */
 extern const void *fireman_goon_starts_data;
 #define fireman_goon_starts ((const struct fireman_goon_start *)(fireman_goon_starts_data))
+/* the animation and attributes of a clown on a ball that starts posed, by its spawn's state less its top bit */
 extern const void *clown_on_ball_poses_data;
 #define clown_on_ball_poses ((const struct clown_pose *)(clown_on_ball_poses_data))
+/* how a bluebird comes in, by its spawn's state: speeds, screen x and frames until it stops moving across */
 extern const void *bluebird_entries_data;
 #define bluebird_entries ((const struct bluebird_entry *)(bluebird_entries_data))
+/* how a bluebird hidden in the shaking scenery is thrown out, by its number: speeds and the x the scenery passes for
+   it to leave its perch */
 extern const void *bluebird_launches_data;
 #define bluebird_launches ((const struct bluebird_launch *)(bluebird_launches_data))
+/* the stage 1 figures that strike poses, by their spawn's state: the figure's kind, attributes and four animations */
 extern const void *random_pose_figures_data;
-#define random_pose_figures ((const struct random_pose_figure *)(random_pose_figures_data))
+#define random_pose_figures ((const struct random_pose_figure *)random_pose_figures_data)
+/* wait and walk of each wandering zombie, by the parameter's low 6 bits */
 extern const void *wandering_zombie_moves_data;
 #define wandering_zombie_moves ((const struct timed_move *)(wandering_zombie_moves_data))
+/* how each zombie that comes out behaves, by the parameter's low 7 bits */
 extern const void *zombie_behaviours_data;
-#define zombie_behaviours ((const struct behaviour_choice *)(zombie_behaviours_data))
+#define zombie_behaviours ((const struct behaviour_choice *)zombie_behaviours_data)
+/* where and how each ghost on a rope drops, by the parameter */
 extern const void *ghost_on_rope_drop_starts_data;
 #define ghost_on_rope_drop_starts ((const struct drop_start *)(ghost_on_rope_drop_starts_data))
+/* when and how each rising zombie shows up, by the parameter's low 6 bits */
 extern const void *rising_zombie_appearances_data;
 #define rising_zombie_appearances ((const struct appearance *)(rising_zombie_appearances_data))
+/* where and when each grabbing zombie comes out, by the parameter */
 extern const void *grabbing_zombie_entrances_data;
 #define grabbing_zombie_entrances ((const struct timed_spot *)(grabbing_zombie_entrances_data))
+/* how each gorilla comes in, by the parameter */
 extern const void *gorilla_entrances_data;
 #define gorilla_entrances ((const struct gorilla_entrance *)(gorilla_entrances_data))
+/* what each knight is and how it comes in, by the parameter's low 7 bits */
 extern const void *knight_entrances_data;
 #define knight_entrances ((const struct knight_entrance *)(knight_entrances_data))
+/* the way in of a knight and its landing, by the parameter's low 7 bits */
 extern const void *knight_entrance_styles_data;
 #define knight_entrance_styles ((const struct knight_entrance_style *)(knight_entrance_styles_data))
+/* x and y speeds of a flying cloud devil by its heading, 16 directions */
 extern const void *cloud_devil_slow_velocities_data;
 #define cloud_devil_slow_velocities ((const struct velocity *)(cloud_devil_slow_velocities_data))
+/* x and y speeds a cloud devil takes off with, by its heading, 16 directions */
 extern const void *cloud_devil_fast_velocities_data;
 #define cloud_devil_fast_velocities ((const struct velocity *)(cloud_devil_fast_velocities_data))
-extern const void *unused_figure_hit_box_data;
-#define unused_figure_hit_box ((const struct hit_box *)(unused_figure_hit_box_data))
+/* the sprite attributes and animation of each belly dancer who watches, by the spawn's state */
 extern const void *belly_dancer_poses_data;
 #define belly_dancer_poses ((const struct pose *)(belly_dancer_poses_data))
-extern const void *stage_7_objects_jump_table_spare_slot_data;
-#define stage_7_objects_jump_table_spare_slot ((const struct vector *)(stage_7_objects_jump_table_spare_slot_data))
+/* how each piece of the burst robot flies off, by its parameter */
 extern const void *robot_pieces_data;
 #define robot_pieces ((const struct robot_piece *)(robot_pieces_data))
+/* the eight pieces the beaten robot bursts into, as objects to put in */
 extern const void *robot_piece_children_data;
 #define robot_piece_children ((const struct child_object *)(robot_piece_children_data))
-extern const void *channel_6_scenery_parts_data;
-#define channel_6_scenery_parts ((const struct channel_6_scenery_part *)(channel_6_scenery_parts_data))
+/* the parts of the goon lift of stage 7: the lift's state each waits for, frames of delay and height */
+extern const void *goon_lift_part_starts_data;
+#define goon_lift_part_starts ((const struct goon_lift_part_start *)(goon_lift_part_starts_data))
+/* wait and way in of each walking donut, by the parameter's low 7 bits */
 extern const void *walking_donut_entrances_data;
 #define walking_donut_entrances ((const struct timed_step *)(walking_donut_entrances_data))
+/* x and y speeds of the flying saxophone by its heading, 16 directions */
 extern const void *flying_saxophone_velocities_data;
 #define flying_saxophone_velocities ((const struct velocity *)(flying_saxophone_velocities_data))
-extern const void *dreamland_jump_table_spare_slots_data;
-#define dreamland_jump_table_spare_slots ((const struct vector *)(dreamland_jump_table_spare_slots_data))
-extern const void *unused_dreamland_spawn_list_data;
-#define unused_dreamland_spawn_list ((const struct spawn *)(unused_dreamland_spawn_list_data))
+/* the four starts a spat ball takes at random: its speed across and the frames before it turns toward its player */
 extern const void *dreamland_boss_launches_data;
 #define dreamland_boss_launches ((const struct launch *)(dreamland_boss_launches_data))
+/* the looks of the chain's pieces, by each piece's number: its animation and how far its hit box is in depth */
 extern const void *dreamland_boss_chain_links_data;
 #define dreamland_boss_chain_links ((const struct chain_link *)(dreamland_boss_chain_links_data))
+/* the lashes of the chain's head, by number: each its path, the wait before it can hit and how long it can */
 extern const void *dreamland_boss_lash_paths_data;
-#define dreamland_boss_lash_paths ((const struct path_start *)(dreamland_boss_lash_paths_data))
-extern const void *door_spawns_data;
-#define door_spawns ((const struct door_spawn *)(door_spawns_data))
+#define dreamland_boss_lash_paths ((const struct path_start *)dreamland_boss_lash_paths_data)
+/* the openings of the glass doors, by the spawn's state: screen x and which of door_glass_enemy_lists comes out */
 extern const void *door_glass_openings_data;
 #define door_glass_openings ((const struct door_opening *)(door_glass_openings_data))
+/* the openings of the shop doors, by the spawn's state: screen x, frames before the door opens and enemy list */
 extern const void *door_shop_openings_data;
 #define door_shop_openings ((const struct door_opening *)(door_shop_openings_data))
+/* the openings of the street doors, by the spawn's state: screen x and which of door_street_enemy_lists comes out */
 extern const void *door_street_openings_data;
 #define door_street_openings ((const struct door_opening *)(door_street_openings_data))
+/* the moves the players' combos are made of */
 extern const void *player_combo_moves_data;
 #define player_combo_moves ((const struct player_move *)(player_combo_moves_data))
+/* what two players that team up become, by their characters: one's times 4 plus the other's, less 1 */
 extern const void *team_moves_data;
 #define team_moves ((const struct team_move *)(team_moves_data))
+/* x and y speeds of a walking player by the joystick's four direction bits */
 extern const void *player_walk_velocities_data;
 #define player_walk_velocities ((const struct velocity *)(player_walk_velocities_data))
+/* half width and x offset of the player's box in each attack on the floor, by the state and the character */
 extern const void *player_attack_boxes_data;
 #define player_attack_boxes ((const struct attack_box *)(player_attack_boxes_data))
+/* by the state of stage 8's first boss, the frames it lasts and the animation it starts with */
 extern const void *stage_8_boss_state_starts_data;
 #define stage_8_boss_state_starts ((const struct state_start *)(stage_8_boss_state_starts_data))
-extern const void *burns_robot_boxes_data;
-#define burns_robot_boxes ((const struct hit_box *)(burns_robot_boxes_data))
+/* what the robot and the wall it breaks put in, by number: pieces, shots, bombs, the held part and Mr. Burns */
 extern const void *burns_robot_part_records_data;
 #define burns_robot_part_records ((const struct part *)(burns_robot_part_records_data))
+/* the eight pieces of the line the charge of stage 4's boss puts in, in order */
 extern const void *football_player_line_pieces_data;
 #define football_player_line_pieces ((const struct line_piece *)(football_player_line_pieces_data))
+/* where each of the 11 parts of the bear's cage stands, in the order they are put in */
 extern const void *bear_part_offsets_data;
-#define bear_part_offsets ((const struct part_offset *)(bear_part_offsets_data))
+#define bear_part_offsets ((const struct cage_part_offset *)bear_part_offsets_data)
+/* how each part of the cage flies off, by the part's number */
 extern const void *bear_part_flights_data;
 #define bear_part_flights ((const struct part_flight *)(bear_part_flights_data))
+/* the frames of waiting and the animation each phase of Marge's cloud starts with, by the phase's number */
 extern const void *marge_cloud_state_starts_data;
 #define marge_cloud_state_starts ((const struct state_start *)(marge_cloud_state_starts_data))
-extern const void *profile_move_records_data;
-#define profile_move_records ((const struct profile_move *)(profile_move_records_data))
-extern const void *gauge_players_data;
-#define gauge_players ((const struct gauge_player *)(gauge_players_data))
+/* the two tiles of a health gauge's tile, by the steps full in it, 1 to 8 */
 extern const void *gauge_step_tiles_data;
 #define gauge_step_tiles ((const struct gauge_step *)(gauge_step_tiles_data))
+/* column of each player's quarter of the top line and its colour, by player */
 extern const void *gauge_player_columns_data;
 #define gauge_player_columns ((const struct gauge_column *)(gauge_player_columns_data))
+/* the two-tile-high digits by digit; the eleventh is the blank of a leading zero */
 extern const void *big_digits_data;
 #define big_digits ((const struct big_digit *)(big_digits_data))
-#define test_mode_palettes_ADDRESS 0x7B6Cu    /* 05FB6C */
+/* the eight palettes test_menu_open loads for the test mode */
 extern const void *test_mode_palettes_data;
 #define test_mode_palettes ((const struct test_palette *)(test_mode_palettes_data))
-extern const void *test_players_data;
-#define test_players ((const struct test_player *)(test_players_data))
+/* the four players' areas of the screen of the start of a game and their colours */
 extern const void *portrait_areas_data;
 #define portrait_areas ((const struct portrait_area *)(portrait_areas_data))
-extern const void *vector_to_dead_dispatch_data;
-#define vector_to_dead_dispatch ((const struct vector *)(vector_to_dead_dispatch_data))
-extern const void *fixed_jump_table_spare_slot_data;
-#define fixed_jump_table_spare_slot ((const struct vector *)(fixed_jump_table_spare_slot_data))
-extern const void *fixed_jump_table_spare_slot_2_data;
-#define fixed_jump_table_spare_slot_2 ((const struct vector *)(fixed_jump_table_spare_slot_2_data))
-extern const void *fixed_jump_table_spare_slot_3_data;
-#define fixed_jump_table_spare_slot_3 ((const struct vector *)(fixed_jump_table_spare_slot_3_data))
+/* what a score job adds to a player's score, by its argument: add_score */
 extern const void *score_additions_data;
 #define score_additions ((const struct score_addition *)(score_additions_data))
+/* the sprite of each kind of shadow, by the object's shadow_player: write_shadow_sprite */
 extern const void *shadow_sprites_data;
 #define shadow_sprites ((const struct shadow_sprite *)(shadow_sprites_data))
+/* the animations of each kind of object below 128, by kind: draw_object */
 extern const void *animation_sets_data;
-#define animation_sets ((const struct animation_set *)(animation_sets_data))
+#define animation_sets ((const struct animation_set *)animation_sets_data)
+/* the animations of the kinds of object from 128 on, by the kind less 128 */
 extern const void *animation_sets_high_data;
-#define animation_sets_high ((const struct animation_set *)(animation_sets_high_data))
-extern const void *scene_routines_data;
-#define scene_routines ((const struct scene_routine *)(scene_routines_data))
-extern const void *player_variable_records_data;
-#define player_variable_records ((const struct player *)(player_variable_records_data))
+#define animation_sets_high ((const struct animation_set *)animation_sets_high_data)
+/* the runs of colours a palette fade works through, one a frame, in turn: palette_job_fade */
 extern const void *fade_ranges_data;
 #define fade_ranges ((const struct fade_range *)(fade_ranges_data))
+/* the four runs of palettes the palette clear job zeroes, one for each bit of its request */
 extern const void *palette_clears_data;
 #define palette_clears ((const struct palette_clear *)(palette_clears_data))
-extern const void *layers_data;
-#define layers ((const struct layer_map *)(layers_data))
-extern const void *goon_hit_box_data;
-#define goon_hit_box ((const struct hit_box *)(goon_hit_box_data))
+/* moves and attacks of a plain goon */
 extern const void *goon_behaviour_data;
-#define goon_behaviour ((const struct enemy_behaviour *)(goon_behaviour_data))
+#define goon_behaviour ((const struct enemy_behaviour *)goon_behaviour_data)
+/* what a plain goon is set up with: kind, animation, hit box, health and points */
 extern const void *goon_setup_data;
 #define goon_setup ((const struct object_setup *)(goon_setup_data))
 #define OBJECT_ADDRESS(n) (0x4A40 + (n) * 0x60)    /* the 33 of them, from 0 */
 
+/* one of the 192 rows of 2 lines of y that sprites are ordered by: sort_objects_by_depth */
+struct depth_row
+{
+	struct object *first;  /* the first object on that row, the next ones by its draw_next; NULL when empty */
+};
+
+/* what the name entry keeps of each player while they type: name_entry_records */
+struct name_entry_slot
+{
+	uint8_t place;                 /* their place in the high score table, 0 to 9; 255 if they did not get in or have
+	                                  typed all three */
+	struct sprite_entry *sprites;  /* their 16 sprites, written as the places are found; nothing reads it */
+	int8_t initial;                /* which of the three initials they are choosing, 0 to 2 */
+};
+
+/* a player's initials in the name entry */
+struct name_initials
+{
+	uint8_t initials[3];  /* three letters, characters of the sprite font: from the at sign (64) to 98, A is 65 */
+};
+
+/* one place of the ordering of the four players by score: name_entry_ranking */
+struct name_entry_rank
+{
+	uint8_t player;  /* which player, 0 to 3 */
+	int8_t place;    /* their place in the high score table, 0 to 9, or -1 if they did not get in */
+};
+
+/* one of 64 jobs that change the palettes over the frames: run_palette_jobs */
+struct palette_job
+{
+	uint8_t kind;  /* what it does (PALETTE_JOB_...): load sets, effect, background colour, darken, brighten, white
+	                  flash, clear; 0 free */
+	/* what a kind of object has of its own; a place several of them use is the same in all */
+	union
+	{
+		/* what a background colour job keeps. pad_: bytes of the slot a background colour job does not use */
+		struct
+		{
+			uint8_t pad_1[7];
+			uint16_t colour;  /* the colour to set as the background */
+		} background;
+		/* what a clear job keeps */
+		struct
+		{
+			uint8_t ranges;  /* a bit for each of the four palette_clears to zero */
+		} clearing;
+		/* what a palette effect job keeps. pad_: bytes of the slot an effect job does not use */
+		struct
+		{
+			uint8_t direction;                       /* 0 runs the script forward, 1 backward */
+			uint8_t pad_1[2];
+			uint8_t frames_waited;                   /* frames counted since its last step */
+			uint8_t delay;                           /* frames it waits between steps */
+			uint8_t extra_colours;                   /* colours each step sets, less one */
+			uint8_t repeats;                         /* times the repeat command it is on has gone back */
+			uint16_t pad_2[3];
+			const struct palette_effect_step *step;  /* the next step of its script */
+		} effect;
+		/* what a fade job keeps. pad_: bytes of the slot a fade job does not use */
+		struct
+		{
+			uint8_t pad_1[6];
+			uint8_t range;         /* which of fade_ranges this frame works on; at 16 it starts again */
+			uint16_t ranges;       /* a bit for each of fade_ranges it works on */
+			uint16_t frames_left;  /* frames of fading left; at 0 a darkening job ends */
+			uint16_t ranges_left;  /* the bits of ranges not done yet in this round, the next in bit 0 */
+		} fade;
+		/* what a white flash job keeps */
+		struct
+		{
+			uint8_t flash_layers;             /* the layers the flash was asked for, a bit each; nothing reads it */
+			uint8_t frames_left;              /* frames of flashing left */
+			uint8_t background_sprites_text;  /* what set_screen_colours takes for the background, the sprites and
+			                                     the text on a flashing frame */
+			uint8_t layers_a_b;               /* what set_screen_colours takes for layers A and B on a flashing frame */
+		} flash;
+		/* what a slot keeps of the effect that ran in it once another job takes the slot. pad_: bytes of the slot
+		   that this view does not use */
+		struct
+		{
+			uint8_t pad_1[7];
+			uint16_t pad_2[3];
+			void *pad_3[1];
+			const struct palette_effect_step *step;  /* the step that effect was on; no job reads it */
+		} last_effect;
+		/* what a load of palette sets keeps */
+		struct
+		{
+			uint8_t loads;  /* a bit for each of the set's four loads to do */
+			uint8_t set;    /* the palette set, from 128 on in palette_sets_high */
+		} sets;
+	};
+};
+
+/* one coin slot: its coins, its coinage and its pulses to the coin counter */
+struct coin_slot
+{
+	uint16_t own_credits;       /* credits of this slot alone, with separate coin slots, until turned into lives */
+	uint8_t coins;              /* coins put in toward the next credit */
+	uint8_t counter_pulses;     /* pulses still owed to the coin counter */
+	uint8_t counter_time;       /* frames of the counter's pulse under way, from 8 */
+	uint8_t coins_per_credit;   /* coins a credit takes, from the coinage setting */
+	uint8_t credits_per_coins;  /* credits those coins give, from the coinage setting */
+	uint8_t credit_given;       /* nonzero once the slot gave its first credit, which can ask extra coins; cleared at
+	                               game over */
+};
+
+/* one player's stick and buttons, a bit for each */
+struct player_input
+{
+	uint8_t now;      /* what is held down this frame */
+	uint8_t last;     /* what was held down the frame before */
+	uint8_t pressed;  /* what has just been pressed: down now and not before */
+	uint8_t held;     /* what has been down for the last two frames */
+};
+
+/* one command waiting in the sound queue */
+struct queued_sound
+{
+	uint16_t command;  /* the sound command to send; FFFF is none */
+};
+
+/* one job waiting in the main loop's queue */
+struct queued_job
+{
+	int8_t kind;       /* which job (JOB_...); -1 for an empty entry */
+	uint8_t argument;  /* its argument: which layers, which text, which colour or which score addition */
+};
+
+/* one line of the high score table */
+struct high_score_record
+{
+	uint8_t initials[3];  /* the three letters, as characters of the sprite font */
+	uint16_t score;       /* the score in four decimal digits */
+	uint8_t icon;         /* 0 to 3, the player who set it: picks its little face; loaded from default_high_scores at
+	                         start */
+};
+
+/* what each player has through a play: player_variables */
+struct player_values
+{
+	uint16_t lives;        /* how many lives they have left */
+	uint8_t kept_life;     /* their health as last saved while they played, given back when they are brought back
+	                          after a scripted scene (any other way in gives 40, full health) */
+	uint8_t entry_status;  /* 0 to bring them into the stage, 1 once in, 2 once the blinking in which nothing hits
+	                          them is over; only 0 is ever tested */
+	uint16_t score;        /* their score in four decimal digits */
+	int8_t grab_hints;     /* how many times a grab has given them its hint, up to 5 */
+	uint8_t state;         /* where they are (PLAYER_...): out, joining, playing, counting down to continue, game
+	                          over, joining again */
+};
+
+/* the counts of one player that its gauge shows and runs by */
+struct player_counters
+{
+	uint8_t seconds;      /* seconds left of its countdown to continue, in decimal digits */
+	uint8_t frames;       /* frames gone of the countdown's present second */
+	uint8_t gauge_step;   /* the step of the health gauge now drawn, which moves toward the player's health */
+	uint8_t gauge_delay;  /* frames before the gauge moves another step, 2 each time */
+	uint16_t unused_04;   /* cleared at reset; nothing else touches it */
+	uint8_t unused_06;    /* cleared at reset; nothing else touches it */
+};
+
+/* one thing in play (player, enemy, boss, prop, shot or effect): how it looks, where it is and what it is doing.
+   pad_: bytes with no name for all objects: each family keeps its own things there, under the names of its view */
+struct object
+{
+	/* what it is, where it is and how it looks */
+	uint8_t flags;
+	int8_t type;                   /* which routine runs it, a number of the list of objects it is in */
+	uint8_t state;                 /* the step of its routine; in many enemies and obstacles it also says when they
+	                                  are beaten or hurt */
+	uint8_t kind;                  /* which character or thing it is, that picks its set of animations; the family's
+	                                  four are the lowest numbers */
+	uint8_t animation;             /* which animation of its kind's set it shows; bit 7 set starts it again from its
+	                                  first frame */
+	uint8_t animation_flags;       /* bits: ANIMATION_ENDED, ANIMATION_MARK on its marked frame, ANIMATION_HELD held
+	                                  on its frame, ANIMATION_DRAW_NOW its picture is to be drawn again */
+	uint8_t frame;                 /* the frame of the animation it is on */
+	uint8_t frame_time;            /* frames left on this frame of the animation before the next one */
+	uint8_t attributes;            /* how it is drawn: its colour in OBJECT_COLOUR, its priority in OBJECT_PRIORITY,
+	                                  OBJECT_FACES_LEFT facing left, OBJECT_OWN_COLOUR its own colour */
+	uint8_t zoom_x;                /* its zoom along the screen: 64 its own size, 128 half of it, 32 twice; used when
+	                                  its flags say it is zoomed */
+	uint8_t zoom_y;                /* its zoom up and down: 64 its own size, 128 half of it, 32 twice; used when its
+	                                  flags say it is zoomed */
+	uint16_t x;                    /* where it is along the screen, in pixels: 64 is the left edge of the screen and
+	                                  383 the right one */
+	uint8_t x_fraction;            /* the part of x below a pixel, in 1/256 */
+	int16_t x_speed;               /* what x gains each frame, in 1/256 of a pixel */
+	int16_t y;                     /* where it stands in depth, in pixels up the screen: more is farther toward the
+	                                  back */
+	uint8_t y_fraction;            /* the part of y below a pixel, in 1/256 */
+	int16_t y_speed;               /* what y gains each frame, in 1/256 of a pixel */
+	int16_t z;                     /* its height, in pixels; on the ground it is that of the floor under it */
+	uint8_t z_fraction;            /* the part of z below a pixel, in 1/256 */
+	int16_t z_speed;               /* what z gains each frame, in 1/256 of a pixel: positive going up */
+	uint8_t vitality;              /* its life left; an enemy or a player at 0 is defeated */
+	struct sprite_entry *sprites;  /* the entries of the sprite list that draw it */
+	uint8_t shadow_player;         /* bits: SHADOW which of the three shadow_sprites is the shadow it casts;
+	                                  OF_PLAYER the player it is or scores for, OF_NO_PLAYER scoring for no one */
+	int16_t floor_z;               /* height of the floor under it, in pixels, 8 for each level of the floor map */
+	struct object *draw_next;      /* the next object of its row of the screen to draw, while the sprites are put in
+	                                  order; NULL ends */
+	/* what it does: a player who comes in starts with all from here on at 0 */
+	uint8_t damage;
+	uint8_t attack;                /* what kind of hit its box deals, a number of the hits; a negative one only
+	                                  touches */
+	uint8_t hit;                   /* the kind of hit it took, that its reaction goes by */
+	uint8_t box_width;             /* half the width of its hit box, in pixels */
+	uint8_t box_depth;             /* half the depth of its hit box, in pixels */
+	uint8_t box_height;            /* half the height of its hit box, in pixels */
+	int8_t box_dx;                 /* where the middle of its hit box is along the screen from x, in pixels, to the
+	                                  other side when it faces left */
+	int8_t box_dy;                 /* where the middle of its hit box is in depth from y, in pixels */
+	uint8_t box_dz;                /* how high the middle of its hit box is above z, in pixels */
+	struct object *hit_by;         /* the object whose hit box last touched its own */
+	uint8_t points;                /* bits 0-3 which score it is worth, POINTS_PLAYER the player who gets it,
+	                                  POINTS_FOR_NO_ONE nobody does, POINTS_DUE it is to be given */
+	uint8_t entrance_pending;      /* nonzero while it is still coming in: it is not counted yet among the enemies
+	                                  that have entered */
+	/* ... and one a story takes or hands back, all from here on */
+	const struct hit_box *hit_box;
+	/* what a kind of object has of its own; a place several of them use is the same in all */
+	union
+	{
+		struct
+		{
+			uint8_t pad_1[1];
+			uint8_t action;                           /* what an enemy is doing in its state, an attack, a move or a
+			                                             reaction, by number; others keep their own step here */
+			uint8_t action_step;                      /* how far into that action it is, from 0 */
+			uint8_t pad_2[7];
+			uint8_t parameter;                        /* the variant its spawn asked for; in a thinking enemy 1 while
+			                                             it holds a side of its target, 2 while both are taken */
+			uint8_t blocked;                          /* what stopped its walk: BLOCKED_BY_WALL a step, gap or wall,
+			                                             bits 0-1 its side, 4 a step down; BLOCKED_BY_FLOOR its
+			                                             target is on another floor or it met the step twice;
+			                                             BLOCKED_BEFORE it has met it already, BLOCKED_IN_AIR off the
+			                                             ground, BLOCKED_EVERYWHERE no floor ahead */
+			uint8_t pad_3[1];
+			uint8_t hit_from_behind;                  /* 40 when the hit it took came from behind and pushes it
+			                                             forward, 0 when it came from the front */
+			uint8_t pad_4[3];
+			uint8_t target_direction;                 /* direction from it to its target in eighths of a turn of 256;
+			                                             bits 6-7 the quarter, by which side the target is on */
+			uint8_t pad_5[6];
+			uint8_t retarget_time;                    /* frames before an enemy looks for its target again, 16 each
+			                                             time; some bosses count repeats in it, a walk-in goon keeps
+			                                             its way in bit 7 */
+			uint8_t timer;                            /* frames left of what it is doing */
+			uint8_t pad_6[1];
+			uint8_t carried;                          /* nonzero while somebody carries it */
+			uint8_t pad_7[6];
+			int8_t enemy_class;                       /* 1 goon, 2 fat goon, 0 another enemy, -1 one that is not
+			                                             counted among the enemies on the stage */
+			uint8_t pad_8[3];
+			uint8_t floor_cell;                       /* the cell of the floor map under it: bits 0-3 the floor's
+			                                             level, 0x30 the sprites' priority there, 0x80 no floor */
+			uint8_t next_floor_cell;                  /* the cell of the floor map its speeds take it to, that says
+			                                             whether it can walk on */
+			uint8_t pad_9[12];
+			uint16_t pad_10[4];
+			uint16_t target_dx;                       /* how far its target is along the screen, in pixels */
+			uint16_t pad_11[1];
+			uint16_t target_dy;                       /* how far its target is in depth, in pixels */
+			uint16_t pad_12[24];
+			void *pad_13[3];
+			const struct enemy_behaviour *behaviour;  /* how it fights: the attacks and the moves it picks from, by
+			                                             chance and by range */
+			void *pad_14[11];
+			struct object *target;                    /* the player it goes after */
+			void *pad_15[4];
+			struct object *parent;                    /* the object that put it in play; on a thing a player has
+			                                             picked up it is that player, and on the drink vendor the one
+			                                             it has let out */
+		};
+		/* what the attract keeps in the object of a profile's picture while Marge's and Maggie's profiles show.
+		   pad_: bytes of the object the profile's picture does not use for this */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[31];
+			void *pad_3[1];
+			struct palette_job *palette_effect_job;  /* the palette job running their profiles' effect, freed as they
+			                                            end */
+		} attract_marge_profile;
+		/* what the attract keeps in the object of a profile's picture while it moves */
+		struct
+		{
+			uint8_t move_step;    /* which step of its move it is on (ATTRACT_PROFILE_MOVE_...): out, stop, pause,
+			                         back, stop, done */
+			uint8_t move_frames;  /* frames left of the step it is on; 96 as the picture is put in */
+		} attract_profile;
+		/* what Barney standing by keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t pose;  /* counts up every 128 frames; its low two bits pick the animation from barney_animations */
+		} barney_bystander;
+		/* what stage 5's boss, the bear, keeps while it breaks out, walks, swipes and charges. pad_: bytes between
+		   the members the bear keeps, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[8];
+			uint8_t phase;                /* what it does, one of BEAR_ */
+			uint8_t wait;                 /* frames left of its present step, or in a knock-down the landings left */
+			uint8_t pad_2[7];
+			uint8_t taunted;              /* counted up as it roars at a player who is down, so as not to roar again;
+			                                 cleared as it moves */
+			uint8_t pad_3[6];
+			uint8_t charge_timer;         /* frames since its last charge, up to 255: it charges at 150 less 16 for
+			                                 each player */
+			uint8_t pad_4[4];
+			uint8_t bounces;              /* knock-downs counted; every fourth, it takes longer to get up */
+			uint8_t pad_5[8];
+			uint8_t flinch_health;        /* its health when it was last knocked away: more than 12 lower knocks it
+			                                 away again */
+			uint8_t attack_health;        /* its health at its last quick swipe: with more than 16 lost since, the
+			                                 next comes at once */
+			uint8_t pad_6[12];
+			uint16_t pad_7[31];
+			void *pad_8[12];
+			struct object *chase_target;  /* the player it walks at */
+		} bear;
+		/* what a boulder brought down by the bear's steps keeps. pad_: bytes before the boulder's mark, where it
+		   keeps nothing */
+		struct
+		{
+			uint8_t pad_1[8];
+			uint8_t landed;  /* set once it has come to rest, after which it goes when its animation ends */
+		} bear_boulder;
+		/* what a part of the bear's cage keeps. pad_: bytes between the members a part of the cage keeps, that this
+		   view does not name */
+		struct
+		{
+			uint8_t pad_1[7];
+			uint8_t number;       /* its place among the 11 parts, which says where it stands and how it flies off */
+			uint8_t phase;        /* 0 while it stands in the cage, 2 once it flies off */
+			uint8_t pad_2[43];
+			uint16_t pad_3[27];
+			uint16_t rest_x;      /* where it stands in the cage, across, in pixels; written, nothing reads it */
+			int16_t rest_y;       /* where it stands in the cage, in depth, in pixels; written, nothing reads it */
+			uint16_t pad_4[1];
+			int16_t rest_height;  /* the height it stands at in the cage, about which it shakes as the bear stirs */
+		} bear_part;
+		/* what Bleeding Gums Murphy keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t hits_left;  /* hits left that it reacts to, 3 at the start; after the third it stays as it is */
+		} bleeding_gums_murphy;
+		/* what a bluebird keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[19];
+			uint16_t parent_x;  /* screen x the scenery has to come left of for the perched bird to jump off */
+		} bluebird;
+		/* what a player's balloon keeps in bonus 1. pad_: bytes between the members a balloon keeps, that this view
+		   does not name */
+		struct
+		{
+			uint8_t pad_1[12];
+			uint8_t growing;             /* frames left of swelling after a press, 16 each */
+			uint8_t pad_2[14];
+			uint8_t lift_time;           /* frames left of lifting off before the player rises with it, 32 */
+			uint8_t in_game;             /* 1 if its player is in the game, 0 if the balloon is blown by itself */
+			uint8_t too_small;           /* set as the contest ends if its size is 352 or less: it is blown on by
+			                                itself until it is more */
+			uint8_t lie_time;            /* frames left the fallen player lies, 96 */
+			uint8_t pad_3[1];
+			uint8_t press_wait;          /* frames before an absent player's balloon gets its next press */
+			uint8_t pad_4[1];
+			uint8_t press_rate;          /* frames between the presses of an absent player's balloon */
+			uint8_t flight;              /* what becomes of it after the contest: BONUS_1_FLY or BONUS_1_POPPED */
+			uint8_t flight_step;         /* the step of its flight or of its fall once popped */
+			uint8_t pad_5[15];
+			uint16_t pad_6[1];
+			uint16_t width_zoom;         /* its zoom across with 8 more bits, from 64 at its biggest to 176 at its
+			                                smallest */
+			uint16_t pad_7[1];
+			uint16_t height_zoom;        /* its zoom upward with 8 more bits, from 32 to 176, lower for a bigger one */
+			uint16_t pad_8[1];
+			int16_t growth;              /* how fast its zooms change this frame: positive as it swells, negative as
+			                                it empties */
+			uint16_t pad_9[1];
+			uint16_t size;               /* how big it is, 160 at its smallest to 416 when full: 512 less its two
+			                                zooms */
+			uint16_t pad_10[23];
+			void *pad_11[11];
+			struct object *flyer;        /* the player who holds on to the balloon and flies with it */
+			void *pad_12[1];
+			struct object *middle_part;  /* the piece between the character who blows and the balloon */
+			struct object *blower;       /* the character who blows the balloon up */
+		} bonus_1;
+		/* what a player keeps in bonus 2, yelling to fill its meter. pad_: bytes between the members of bonus 2,
+		   that this view does not name */
+		struct
+		{
+			uint8_t pad_1[10];
+			uint8_t reaction;             /* what the player is doing, one of BONUS_2_ */
+			uint8_t reaction_time;        /* frames left of its shake, squash, jump or bounce, 16 from the start */
+			uint8_t pad_2[17];
+			uint8_t quiet_frames;         /* frames without a press, up to 15, when its level drops by 176 a frame */
+			uint8_t pad_3[5];
+			uint8_t sign_kept_animation;  /* the animation its sign had, to put back after a reaction */
+			uint8_t pad_4[1];
+			uint8_t result_place;         /* its place in the results, read off its result box; the first strikes a
+			                                 winning pose */
+			uint8_t pad_5[14];
+			uint16_t level;               /* how far its yelling has filled its meter: up 384 a press, down 8 a
+			                                 frame; its high byte is its result */
+		} bonus_2;
+		/* what a player of a bonus keeps as its result. pad_: bytes before the result, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t result;  /* in its high byte, the points the player got in the bonus, one more once it is placed */
+		} bonus_player;
+		/* what a player's spot in the bonus results keeps: its portrait first, then the sign of its place over a box
+		   of text. pad_: bytes between the members of a result box, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[8];
+			uint8_t counted;       /* set once its points have finished counting up, so the sound is heard once */
+			uint8_t look;          /* what stands there: 0 not set yet, 1 a player who joined after the row was set
+			                          up, 2 no player, 3 a player */
+			uint8_t pad_2[21];
+			uint8_t text_column;   /* the column of the screen's cells where the next letter goes */
+			uint8_t pad_3[1];
+			uint8_t text_row;      /* the row of the screen's cells where the next letter goes */
+			int8_t text_wait;      /* frames before the next letter is typed, 4 each; below 0 once the text is done */
+			uint8_t pad_4[2];
+			uint8_t place;         /* its place in the results, 1 to 4; a player with no points is 4th */
+			uint8_t points_shown;  /* the points counted up on the screen so far */
+			uint8_t hop;           /* frames left of the hop of the sign as it comes in, 31 from the start */
+			uint8_t no_points;     /* true if the player got no points: a smaller box, and no health as a reward */
+			uint8_t pad_5[11];
+			uint16_t pad_6[31];
+			void *pad_7[22];
+			const uint8_t *text;   /* the next letter of the box's text */
+		} bonus_results;
+		/* what a ball spat by stage 6's boss keeps as it flies. pad_: bytes between the members a spat ball keeps,
+		   that this view does not name */
+		struct
+		{
+			uint8_t pad_1[28];
+			uint8_t heading;  /* the direction it flies in, in 256ths of a turn */
+			uint8_t turn;     /* added to its direction each frame as it homes in, an eighth of the angle it had to
+			                     turn */
+		} boss_ball;
+		/* what the door that stage 3's bosses open, and stage 8's door at its start, keeps. pad_: the bytes of the
+		   object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[3];
+			uint8_t open;               /* set by the boss and the story to open the door, 0 to close it */
+			uint8_t pad_2[48];
+			uint16_t pad_3[31];
+			struct object *other_half;  /* the door's other half, which moves along with it */
+		} boss_door;
+		/* what a boss keeps to turn its colours as it is worn down. pad_: bytes between the members of the shading,
+		   where it keeps nothing */
+		struct
+		{
+			uint8_t pad_1[47];
+			uint8_t shade_level;            /* the shade its colours have: 5 as it starts, then 4 down to 1 as its
+			                                   health falls, 0 beaten */
+			uint8_t pad_2[2];
+			uint8_t full_vitality;          /* its health at the first call, from which the steps are counted */
+			uint8_t pad_3[1];
+			uint16_t pad_4[31];
+			void *pad_5[26];
+			struct palette_job *shade_job;  /* the palette job of its colour effect, NULL until the first call */
+		} boss_shade;
+		/* what the speech balloon over stage 8's first boss keeps. pad_: bytes before the balloon's count, where it
+		   keeps nothing */
+		struct
+		{
+			uint8_t pad_1[9];
+			uint8_t frames_left;  /* frames left before the balloon goes, 96 from the start */
+		} boss_speech_balloon;
+		/* what a boulder keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[27];
+			int8_t wait_count;  /* the spawn's state as it starts; with the top bit set it falls past the floor
+			                       without bouncing, drawn further back and shrinking */
+		} boulder;
+		/* what the thing that bounces at the players keeps. pad_: the bytes of the object that this view does not
+		   name */
+		struct
+		{
+			uint8_t pad_1[18];
+			uint8_t done;          /* set once it has bounced three times or its owner is gone; it then leaves */
+			uint8_t pad_2[7];
+			uint8_t bounces_left;  /* bounces left before it is done, 3 at the start */
+			uint8_t pad_3[24];
+			uint8_t carrier_kind;  /* kind of the player who picked it up plus 1, 0 when no one holds it; it does not
+			                          move while held */
+			uint16_t pad_4[31];
+			void *pad_5[2];
+			struct object *owner;  /* the object that put it in */
+		} bouncing_prop;
+		/* what a thrown thing that bounces keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t flight_count;  /* bounces left as it flies, 1 as it starts */
+			uint8_t pad_2[24];
+			uint8_t carrier_kind;  /* kind of the player carrying it plus 1; 2, Homer, keeps it hidden while carried */
+		} bouncing_throwable;
+		/* what a bomb lobbed by the robot keeps. pad_: bytes before the bomb's fuse, where it keeps nothing */
+		struct
+		{
+			uint8_t pad_1[25];
+			uint8_t fuse;  /* frames left of its fuse before it blows up, 32 from its landing */
+		} burns_bomb;
+		/* what the robot's shape in stage 8's wall keeps. pad_: bytes before the breaking piece's link, where it
+		   keeps nothing */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[31];
+			struct object *piece;  /* the breaking piece put over the wall, at whose frame the hole is made */
+		} burns_breakout;
+		/* what a piece breaking off the robot keeps. pad_: bytes before the piece's count, where it keeps nothing */
+		struct
+		{
+			uint8_t pad_1[1];
+			uint8_t blink_frames;  /* frames left of its blinking before it goes, 64 from its third landing */
+		} burns_debris;
+		/* what the part the robot holds out in front of itself keeps. pad_: bytes before its link to the robot,
+		   where it keeps nothing */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[31];
+			void *pad_3[1];
+			struct object *robot;  /* the robot that holds it out; the part goes when the robot no longer does */
+		} burns_held_part;
+		/* what the last boss's robot keeps while it walks, throws and breaks apart. pad_: bytes between the members
+		   the robot keeps, where it keeps nothing */
+		struct
+		{
+			uint8_t pad_1[1];
+			uint8_t step;                  /* the step of its state */
+			uint8_t wait_frames;           /* frames left before its next step; it goes on at 0 */
+			uint8_t target_frames;         /* frames left before it takes the nearest player as its target again, 64
+			                                  each time */
+			uint8_t pad_2[3];
+			uint8_t aim;                   /* direction, in 256ths of a turn, to a spot 64 pixels beside its target,
+			                                  or to Maggie at the end: where it walks */
+			uint8_t target_heading;        /* direction to its target, in 256ths of a turn, by which it faces left or
+			                                  right */
+			uint8_t health_mark;           /* its health at its last attack without a wait: with more than 12 lost
+			                                  since, the next comes at once too */
+			uint8_t form_base;             /* which form it is in: 0, 1, then 2 for the others, which form_extra
+			                                  tells apart */
+			uint8_t walk_direction;        /* direction it walks, in 256ths of a turn, turned toward its aim and back
+			                                  at walls */
+			uint8_t pad_3[2];
+			uint8_t form_extra;            /* 0 to 2: forms past the third, one more each time it sheds pieces after
+			                                  that */
+			uint8_t pad_4[1];
+			uint8_t attack_choice;         /* which of its form's two attacks it makes, 0 or 1 */
+			uint8_t pad_5[10];
+			uint8_t bombs_lobbed;          /* bombs lobbed this time; the last form lobs three */
+			uint8_t pad_6[2];
+			uint8_t shots_fired;           /* shots fired of this volley */
+			uint8_t pad_7[4];
+			uint8_t holding_part;          /* true while it holds out its part, which goes as this clears */
+			uint8_t pad_8[16];
+			uint16_t pad_9[16];
+			int16_t lob_frames;            /* frames since it last lobbed bombs */
+			uint16_t pad_10[2];
+			int16_t volley_frames;         /* frames since its last volley */
+			uint16_t pad_11[2];
+			int16_t part_frames;           /* frames since it last held out its part */
+			uint16_t pad_12[1];
+			uint16_t walk_frames;          /* frames left for it to reach Maggie, after which it goes on anyway */
+			uint16_t pad_13[6];
+			void *pad_14[4];
+			struct object *target_player;  /* the player it goes for */
+			void *pad_15[10];
+			struct object *maggie;         /* the object that becomes Maggie at the end */
+			void *pad_16[7];
+			struct object *held_part;      /* the part it is holding out */
+		} burns_robot;
+		/* what a shot of the robot keeps. pad_: bytes before the shot's count, where it keeps nothing */
+		struct
+		{
+			uint8_t pad_1[2];
+			uint8_t arm_frames;  /* frames before the shot can hit, 16 from the start */
+		} burns_shot;
+		/* what the part the robot tosses away before the fight keeps. pad_: bytes before the tossed part's count,
+		   where it keeps nothing */
+		struct
+		{
+			uint8_t pad_1[1];
+			uint8_t flight_frames;  /* frames left of its flight, growing as it comes toward the front, 128 from its
+			                           launch */
+		} burns_tossed_part;
+		/* what the buzzing thing keeps as it spirals and chases. pad_: the bytes of the object that this view does
+		   not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t chases_left;  /* times left it picks a player to chase before it flies off, 4 at the start */
+			uint8_t speed;        /* speed of its spiral, in 1/32 of a pixel a frame, falling as its turns get
+			                         tighter */
+			uint8_t direction;    /* the way it flies, 256 a full turn */
+			uint8_t turn;         /* what is added to its direction in the spiral, growing each time */
+		} buzzing_chaser;
+		/* what a bystander keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[19];
+			uint16_t unused_x;  /* written as it starts from its place; nothing reads it */
+			uint16_t pad_3[11];
+			void *pad_4[3];
+			/* its animations for waiting, being startled and fleeing */
+			const struct bystander_animation_set *animations;
+		} bystander;
+		/* what the caged gorilla keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[27];
+			uint8_t idle_number;     /* counts its changes of idling; the low bit picks between two animations */
+			uint8_t pad_2[8];
+			uint8_t not_called_yet;  /* not 0 until it has come on screen and called out, or been hit; it switches
+			                            idles only after that */
+		} caged_gorilla;
+		/* what the doors of a car keep as they let enemies out. pad_: the bytes of the object that this view does
+		   not name */
+		struct
+		{
+			uint8_t pad_1[10];
+			uint8_t spawn_list;  /* which of door_spawn_lists comes out */
+			uint8_t pad_2[13];
+			uint8_t spawned;     /* enemies let out; 16 frames for each before the doors close */
+		} car_doors;
+		/* what an obstacle of the cemetery keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[36];
+			uint8_t holds_food;  /* not 0 when food comes out as it breaks */
+		} cemetery_obstacle;
+		/* what the scenery that charges in keeps of the floor it writes. pad_: the bytes of the object that this
+		   view does not name */
+		struct
+		{
+			uint8_t pad_1[4];
+			uint8_t floor_start;  /* where in the floor map its cells are written, two columns left of its own */
+			uint8_t pad_2[8];
+			uint8_t floor_cell;   /* written with the floor cell it stood on; nothing reads it */
+			uint8_t pad_3[4];
+			uint8_t part;         /* which of its floor shapes it writes next */
+			uint8_t pad_4[2];
+			uint8_t floor_row;    /* the floor row it is on */
+		} charging_scenery;
+		/* what a cloud devil keeps while it flies: its bob, its turning heading and how long it stays. pad_: bytes
+		   between the members a cloud devil keeps, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[18];
+			uint8_t bob_phase;    /* its step in its bob up and down, of 32; bits 5-7 not 0 take the table that goes
+			                         up */
+			uint8_t pad_2[5];
+			uint8_t sweep_rate;   /* how much its heading turns each frame, in 1/256 of a 16th of a turn */
+			uint8_t pad_3[2];
+			uint8_t sweep_way;    /* 0 its heading turns one way, adding to it; else the other */
+			uint8_t pad_4[24];
+			uint16_t pad_5[4];
+			uint16_t stay_time;   /* frames left before it leaves, 600 as it starts */
+			uint16_t pad_6[1];
+			uint16_t heading;     /* direction it flies in: 16ths of a turn in the high byte, 1/256 of one in the low */
+			uint16_t pad_7[20];
+			int16_t kept_height;  /* its height, kept while a hit makes it shake */
+		} cloud_devil;
+		/* what the clown on a ball keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t hops_left;    /* hops left as it hops away, 4 at first */
+			uint8_t pad_2[8];
+			uint8_t vanishes;     /* 1: beaten, it blinks out rather than get up as a plain goon */
+			uint8_t setup_count;  /* counts up as it starts; nothing reads it */
+		} clown_on_ball;
+		/* what the donut enemy keeps of its own. pad_: bytes before its member, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[35];
+			uint8_t vanishes;  /* set to 1 as it starts: beaten, it blinks out instead of getting up as a goon */
+		} donut;
+		/* what a door that lets enemies out keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[10];
+			uint8_t spawn_list;  /* which of the door's enemy lists comes out */
+			uint8_t pad_2[13];
+			uint8_t spawned;     /* enemies let out so far */
+			uint8_t pad_3[27];
+			uint16_t pad_4[19];
+			uint16_t open_x;     /* screen x left of which the door opens */
+		} door;
+		/* what stage 6's boss keeps: its form, the step of what it does, its hits and its chain. pad_: bytes between
+		   the members stage 6's boss keeps, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[11];
+			uint8_t phase;                   /* its form, 1 to 4; 0 before the fight and while it changes */
+			uint8_t pad_2[6];
+			uint8_t side_flip;               /* 0 or 0x80, turned over at the floor's edges and as a walk starts: the
+			                                    side the third form comes at its player from */
+			uint8_t pad_3[7];
+			uint8_t count;                   /* legs left of its chase; strength of a squeeze in its wobble; which
+			                                    thing it lets out next once beaten */
+			uint8_t pad_4[8];
+			uint8_t keeps_acting;            /* not 0 while a hit only makes it flash, its routine going on meanwhile */
+			uint8_t holder_attributes_seen;  /* how far across its player is as it leaps, in steps of 16 pixels, 0 to
+			                                    15 */
+			uint8_t resume_step;             /* the state it goes back to after a hit, and runs while it only flashes */
+			uint8_t pad_5[4];
+			uint8_t change_step;             /* the step of its change from one form to the next */
+			uint8_t hit_count;               /* counted down by hits, poses and creeps: every eighth hit throws it,
+			                                    and it picks what comes next */
+			uint8_t bounced_across;          /* not 0 once it has turned back across at an edge of the floor, until
+			                                    it is off it */
+			uint8_t bounced_in_depth;        /* not 0 once it has turned back in depth at an edge of the floor, until
+			                                    it is off it */
+			uint8_t routine_step;            /* the step of what it does in its state */
+			uint8_t flash_time;              /* frames of its flash left */
+			uint8_t pad_6[4];
+			uint16_t pad_7[31];
+			void *pad_8[20];
+			struct object *chain;            /* the object that holds its chain of balls, in the last form */
+		} dreamland_boss;
+		/* what a piece of the chain of balls keeps: its place, its neighbours and the offsets handed down the chain.
+		   pad_: bytes between the members a piece of the chain keeps, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[12];
+			uint8_t link_index;             /* its place in the chain counted from the head, which is 1: what is
+			                                   drawn over what */
+			uint8_t pad_2[1];
+			uint8_t lead_attributes;        /* the first piece's attributes, kept there for the piece after it to
+			                                   take */
+			uint8_t pad_3[1];
+			int8_t queued_direction;        /* the direction waiting to be its next one */
+			uint8_t pad_4[1];
+			int8_t direction;               /* direction to the next piece, in 256ths of a turn, 0 upward; only the
+			                                   first piece places its neighbour by it */
+			uint8_t pad_5[7];
+			uint8_t path_wait;              /* set to 16 as the piece goes into the chain; nothing reads it */
+			uint8_t pad_6[1];
+			int8_t next_direction;          /* the direction it takes on the next frame */
+			uint8_t next_distance;          /* pixels from the first piece to the next, as the head's path gives them */
+			uint8_t pad_7[6];
+			int8_t holder_attributes_seen;  /* the attributes of its holder it last saw: on a change the piece takes
+			                                   the holder's turn and is drawn again */
+			uint8_t pad_8[15];
+			uint16_t pad_9[27];
+			int16_t next_dx;                /* pixels across from it to the next piece, handed one piece down the
+			                                   chain each frame */
+			int16_t next_dz;                /* pixels of height from it to the next piece, handed one piece down the
+			                                   chain each frame */
+			uint16_t pad_10[2];
+			void *pad_11[2];
+			struct object *chain_base;      /* the chain's first piece, at its holder's mouth, the one the head's
+			                                   path steers */
+			void *pad_12[2];
+			struct object *next_link;       /* the piece after it, toward the head */
+			void *pad_13[1];
+			struct object *previous_link;   /* the piece before it, toward the first; the holder for the first */
+			void *pad_14[12];
+			struct object *chain_head;      /* the chain's last piece, its head, whose flags the links take */
+		} dreamland_boss_chain;
+		/* what the head of the chain keeps: its path and its lashes. pad_: bytes between the members the chain's
+		   head keeps, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[13];
+			int8_t path_loops;             /* rounds left of the loop of its path */
+			uint8_t pad_2[10];
+			uint8_t lash_time;             /* frames left in which it can hit, in a lash */
+			uint8_t pad_3[1];
+			uint8_t path_wait;             /* frames before its path goes on, counted only while its holder's aim is
+			                                  0; 4 at its start */
+			uint8_t pad_4[12];
+			uint8_t holder_attributes;     /* its holder's attributes as it starts; written, nothing reads it */
+			uint8_t pad_5[3];
+			uint8_t sound_time;            /* the frames left of a lash when its swing is heard */
+			uint8_t lash_index;            /* counted down to take the next of the 8 lashes */
+			uint8_t pad_6[7];
+			uint16_t pad_7[31];
+			void *pad_8[2];
+			struct object *chain_base;     /* the chain's first piece, which it steers by its path */
+			void *pad_9[3];
+			const struct path_step *path;  /* the step of its path it takes next */
+		} dreamland_boss_chain_head;
+		/* what a thing thrown into Dreamland keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[12];
+			uint8_t drop_animation;  /* the animation it is thrown with; landing takes the next and lying the one
+			                            after */
+		} dreamland_obstacle;
+		/* what the drink vendor keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t let_outs_left;  /* times left a hit lets someone out, 3 at the start */
+			uint8_t child_out;      /* 1 while the one let out has not yet got going */
+		} drink_vendor;
+		/* what a fighting enemy keeps to walk at its target, take a side of it and go round what stops it. pad_:
+		   bytes between the members of a fighting enemy, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[12];
+			uint8_t not_behind_target;  /* 0 when it stands close behind a target that faces away, else 0x80 */
+			uint8_t pad_2[1];
+			uint8_t walk_quarter;       /* quarter of the direction to its target that its walk animation was picked
+			                               by */
+			uint8_t pad_3[1];
+			uint8_t aimed_direction;    /* direction to its target that its move was aimed by; when it changes, the
+			                               move aims again */
+			uint8_t pad_4[1];
+			uint8_t side;               /* 80 while it takes the right side of its target, 0 the left: the side it
+			                               walks to and lines up on */
+			uint8_t pad_5[7];
+			uint8_t count;              /* tries, or turns back, left of the move it is doing */
+			uint8_t way_round;          /* 0 or 0xFF, which way it goes round its target; turned over each time it is
+			                               stopped */
+			uint8_t pad_6[9];
+			uint8_t step_level;         /* floor level of the step in its way, that it climbs or hops to */
+		} enemy;
+		/* what a knocked down enemy goes by while it lies and gets up. pad_: bytes between the members its hurt
+		   reaction uses, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[35];
+			uint8_t vanishes;         /* nonzero: defeated, it blinks out instead of getting up as a plain goon */
+			uint8_t pad_2[3];
+			uint8_t kept_attributes;  /* its attributes as they were before it became a goon */
+			uint8_t pad_3[12];
+			uint16_t pad_4[26];
+			uint16_t frame_sound;     /* sound played on the marked frame while it lies defeated, 0 none */
+		} enemy_hurt;
+		/* what an enemy keeps of its run at its target. pad_: bytes before its member, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[19];
+			int16_t slow_down;  /* added to its x speed in the last frames of the run, against it, so that it stops */
+		} enemy_rush;
+		/* what an enemy keeps of its flight after a hit that sends it away. pad_: bytes before its member, that this
+		   view does not name */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[19];
+			int16_t flight_x_speed;  /* its x speed in the flight, given back to it when a step stops it */
+		} enemy_sent_flying;
+		/* what an enemy keeps of its spin backwards after a hit. pad_: bytes before its member, that this view does
+		   not name */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[19];
+			int16_t spin_x_speed;  /* its x speed as the spin started, to take it again after a wall */
+		} enemy_spin;
+		/* what an enemy keeps while it wanders, one stretch after another. pad_: bytes before its members, that this
+		   view does not name */
+		struct
+		{
+			uint8_t pad_1[27];
+			uint8_t way_round;         /* 0 or 0xFF, which way it turns at each stretch; turned over when it is
+			                              stopped */
+			uint8_t wander_direction;  /* direction it walks its stretch in, of 256 in a turn */
+		} enemy_wander;
+		/* what the object that puts in enemies wave by wave keeps. pad_: the bytes of the object that this view does
+		   not name */
+		struct
+		{
+			uint8_t pad_1[1];
+			uint8_t wave;                      /* number of the wave it is on, from 0 */
+			uint8_t pad_2[8];
+			uint8_t next_wave_enemies;         /* the spawn's state as it starts, the list's number; then the enemies
+			                                      left at which the next wave comes */
+			uint8_t pad_3[16];
+			uint8_t end_enemies;               /* enemies left at which it goes away once the list has ended */
+			uint8_t pad_4[24];
+			uint16_t pad_5[31];
+			void *pad_6[3];
+			const struct timed_spawn *spawns;  /* the next enemy of its list */
+		} enemy_waves;
+		/* what a fat goon keeps while it grabs, slams or comes down. pad_: the bytes of the object that this view
+		   does not name */
+		struct
+		{
+			uint8_t pad_1[28];
+			int8_t direction;               /* the way its body slam goes, taken from the jump's speed across */
+			uint8_t pad_2[22];
+			uint8_t squeeze_step;           /* 0 holding no one, 1 holding, 2 when the held player takes a blow, 3
+			                                   while it squeezes again */
+			uint16_t pad_3[31];
+			void *pad_4[20];
+			struct object *carried_object;  /* the balloon it holds as it comes down */
+		} fat_goon;
+		/* what a fat goon that appears later keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t appear_wait;  /* frames before it appears */
+			uint8_t pad_2[1];
+			uint8_t direction;    /* the way it comes in */
+			uint8_t speed;        /* speed it comes in at; its body slam writes over it */
+		} fat_goon_delayed;
+		/* what a fat goon that drops in and walks keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t route_wait;   /* frames of walking before it takes the priority of the front */
+			uint8_t route_floor;  /* the floor it walks on, in pixels of height */
+		} fat_goon_drop;
+		/* what a fat goon that waits to come in keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t entrance_wait;  /* frames before it comes in */
+		} fat_goon_entrance;
+		/* what a fat goon that carries an obstacle to throw keeps. pad_: the bytes of the object that this view does
+		   not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t carry_time;             /* the spawn's state at first, handed to the obstacle as it takes it up;
+			                                   then 8, the steps of 16 frames it carries before throwing */
+			uint8_t pad_2[10];
+			uint8_t start_cell;             /* the floor cell it started on; it stops where the floor ahead differs */
+			uint8_t pad_3[14];
+			uint16_t pad_4[31];
+			void *pad_5[20];
+			struct object *carried_object;  /* the obstacle it carries on its head */
+		} fat_goon_thrower;
+		/* what a fireman goon keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t throw_count;  /* under spawn level 3 counts down at each throw, and the throw that brings it to a
+			                         multiple of 4 is skipped */
+			uint8_t pad_2[8];
+			uint8_t vanishes;     /* 1: beaten, it blinks out rather than get up as a plain goon */
+			uint8_t pad_3[16];
+			uint16_t pad_4[19];
+			uint16_t start_x;     /* screen x of its start record; 256 or more makes it face left */
+		} fireman_goon;
+		/* what the scenery that blocks the floor keeps of the floor it writes. pad_: the bytes of the object that
+		   this view does not name */
+		struct
+		{
+			uint8_t pad_1[4];
+			uint8_t floor_start;  /* where in the floor map its cells are written */
+			uint8_t pad_2[8];
+			uint8_t floor_cell;   /* written with the floor cell it stood on; nothing reads it */
+			uint8_t pad_3[4];
+			uint8_t part;         /* which of its floor shapes it writes next */
+			uint8_t pad_4[2];
+			uint8_t floor_row;    /* the floor row it is on */
+		} floor_blocker;
+		/* what a flying saxophone keeps: its bob, its heading, its shots and when it leaves. pad_: bytes between the
+		   members a flying saxophone keeps, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[18];
+			uint8_t bob_phase;          /* its step in its bob up and down */
+			uint8_t pad_2[5];
+			uint8_t sweep_rate;         /* how much its heading turns each frame, in 1/256 of a 16th of a turn */
+			uint8_t pad_3[1];
+			uint8_t shots_left;         /* shots left of the throw it is at, 4 as it starts it */
+			uint8_t sweep_way;          /* 0 its heading turns one way, adding to it; else the other */
+			uint8_t pad_4[24];
+			uint16_t pad_5[4];
+			uint16_t stay_time;         /* frames left before it leaves, 1200 as it starts */
+			uint16_t pad_6[1];
+			uint16_t heading;           /* direction it flies in: 16ths of a turn in the high byte, 1/256 of one in
+			                               the low */
+			uint16_t pad_7[12];
+			uint16_t descent_slowdown;  /* what its x speed loses each frame as it comes down to the height it flies
+			                               at */
+			uint16_t pad_8[5];
+			uint16_t throw_count;       /* its high byte counts down each throw; when its two low bits are not 0 a
+			                               volley, else one shot */
+			uint16_t pad_9[1];
+			int16_t kept_height;        /* its height, kept while a hit makes it shake */
+			int16_t descent_y_speed;    /* the y speed it takes once its leap in starts to fall */
+		} flying_saxophone;
+		/* what food that jumps out of the scenery keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t bounces_left;   /* bounces left before it comes to rest, 3 at the start */
+			uint8_t pad_2[25];
+			uint16_t pad_3[19];
+			uint16_t gravity;       /* its gravity, taken from its speed upwards every frame; the kind of food that
+			                           was shaken out sets it */
+			uint16_t pad_4[11];
+			void *pad_5[2];
+			struct object *source;  /* the player whose hit shook it out */
+		} food_jump_out;
+		/* what a piece of the charge's line keeps. pad_: bytes between the members a piece keeps, where it keeps
+		   nothing */
+		struct
+		{
+			uint8_t pad_1[9];
+			int8_t steps;         /* frames counted since it came in; at the fifth it puts in the next piece */
+			uint8_t pad_2[19];
+			uint8_t life_frames;  /* frames left before it goes, 19 from the start */
+		} football_line_piece;
+		/* what stage 4's boss keeps while it runs, tackles, throws and charges. pad_: bytes between the members
+		   stage 4's boss keeps, where it keeps nothing */
+		struct
+		{
+			uint8_t pad_1[8];
+			uint8_t phase;                /* what it does, one of FOOTBALL_PLAYER_ */
+			uint8_t wait;                 /* frames left of its present step */
+			uint8_t pad_2[2];
+			uint8_t direction;            /* direction it runs, in 256ths of a turn */
+			int8_t turn;                  /* added to its direction each frame it runs, the sign and size of its bend */
+			uint8_t pad_3[3];
+			uint8_t speed;                /* its running speed, in 1/32 of a pixel a frame, drawn anew now and then */
+			uint8_t wrong_way;            /* frames it has moved against the way it faces; at 16 it turns round */
+			uint8_t pad_4[7];
+			uint8_t runs_to_rest;         /* counted down as it stands or runs; at 0 it rests, and again every 256
+			                                 after */
+			uint8_t pad_5[1];
+			uint8_t hurt_pose;            /* not 0 until its health falls under 96, when it may strike its pose, once */
+			uint8_t charge_wait;          /* frames of standing and running left before it charges */
+			uint8_t pad_6[2];
+			uint8_t throw_wait;           /* frames of running left before it throws a football */
+			uint8_t pad_7[4];
+			uint8_t flinch_health;        /* its health when a blow last knocked it back: one more than 8 lower
+			                                 knocks it back again */
+			uint8_t attack_health;        /* its health at its last quick tackle: with 12 or more lost since, the
+			                                 next comes at once */
+			uint8_t pad_8[13];
+			uint16_t pad_9[31];
+			void *pad_10[12];
+			struct object *chase_target;  /* the player it runs at */
+		} football_player;
+		/* what the football stage 4's boss throws keeps. pad_: bytes before the football's count, where it keeps
+		   nothing */
+		struct
+		{
+			uint8_t pad_1[29];
+			uint8_t flight_frames;  /* frames left before the football goes, 21 from its throw */
+		} football_thrown;
+		/* what a ghost on a rope keeps to drop again and again about one place. pad_: bytes between the members a
+		   ghost on a rope keeps, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[27];
+			uint8_t drop_unused;    /* copied from its start as it is put in; nothing reads it */
+			uint8_t pad_2[24];
+			uint16_t pad_3[2];
+			uint16_t stage_x;       /* where it was put in along the stage, in pixels: its x plus the scroll */
+			uint16_t pad_4[16];
+			int16_t drop_x_offset;  /* how far from there it drops, in pixels, to the other side each time */
+		} ghost_on_rope;
+		/* what the girl with food keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[27];
+			uint8_t drop_asked;  /* false at the start and set by a player's touch; only then does the girl drop the
+			                        food and walk off */
+		} girl_with_food;
+		/* what a goon keeps of its entrance and of its hold on a player. pad_: bytes between the members a goon
+		   keeps, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[12];
+			int8_t not_behind_target;  /* 0 when close behind a target that faces away, and it grabs; else 0x80, and
+			                              it strikes quickly instead */
+			uint8_t pad_2[13];
+			uint8_t entrance_wait;     /* frames left before it comes in, or goes on with its entrance */
+			uint8_t pad_3[24];
+			uint8_t squeeze_step;      /* 1 while it holds a player, 2 when the held player takes a blow, 3 while it
+			                              plays the squeeze; 0 free */
+			uint16_t pad_4[19];
+			uint16_t trigger_x;        /* screen x the scroll has to bring it left of before it comes in, in pixels */
+		} goon;
+		/* what a goon that comes in after a wait keeps of its entrance. pad_: bytes between the members it keeps,
+		   that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t entrance_wait;  /* frames left before it comes in */
+			uint8_t pad_2[1];
+			uint8_t direction;      /* direction it comes in by, of 256 in a turn */
+			uint8_t speed;          /* speed it comes in at, in 1/32 of a pixel a frame */
+		} goon_delayed;
+		/* what a goon that floats down under a balloon keeps of its entrance. pad_: bytes before its member, that
+		   this view does not name */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[31];
+			void *pad_3[20];
+			struct object *balloon;  /* the balloon it hangs from, told to go as the goon lands */
+		} goon_descent;
+		/* what a thrown hat keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[11];
+			uint8_t flight;  /* 32 while the hat flies; 0 once its thrower reacts, which ends the flight */
+		} goon_hat;
+		/* what a part of the goon lift keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t wait;       /* frames from the part's first change of look to its next one */
+			uint8_t lift_step;  /* the lift's state at which the part starts to change */
+		} goon_lift_part;
+		/* what a gorilla keeps of its entrance and its end. pad_: bytes between the members a gorilla keeps, that
+		   this view does not name */
+		struct
+		{
+			uint8_t pad_1[35];
+			uint8_t vanishes;     /* set to 1 as it starts: beaten, it blinks out instead of getting up as a goon */
+			uint8_t pad_2[16];
+			uint16_t pad_3[19];
+			uint16_t entrance_x;  /* screen x the scroll has to bring it left of before it comes in, in pixels */
+		} gorilla;
+		/* what a player's routines see and set in whoever holds them: a goon, a fat goon or a zombie. pad_: bytes
+		   before its member, that belong to the holder's own view */
+		struct
+		{
+			uint8_t pad_1[51];
+			uint8_t squeeze_step;  /* 1 as it gets hold of a player, 2 when the held player takes a blow, 0 when the
+			                          player gets free or is beaten */
+		} grabber;
+		/* what a grabbing zombie keeps of its end. pad_: bytes between the members a grabbing zombie keeps, that
+		   this view does not name */
+		struct
+		{
+			uint8_t pad_1[35];
+			uint8_t vanishes;      /* set to 1 as it starts: beaten, it blinks out instead of getting up as a goon */
+			uint8_t pad_2[16];
+			uint16_t pad_3[26];
+			uint16_t frame_sound;  /* sound played on the marked frame while it lies defeated */
+		} grabbing_zombie;
+		/* what a hat goon that jumps in keeps of its entrance. pad_: bytes between the members it keeps, that this
+		   view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t entrance_wait;  /* frames left before it comes in */
+			uint8_t pad_2[25];
+			uint16_t pad_3[19];
+			uint16_t trigger_x;     /* screen x the scroll has to bring it left of before it comes in, in pixels */
+		} hat_goon;
+		/* what a hat goon keeps while its hat flies. pad_: bytes before its member, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[31];
+			void *pad_3[20];
+			struct object *hat;  /* the hat it threw: it catches it 48 frames on, and is done once the hat is gone */
+		} hat_goon_throw;
+		/* what a hat goon that waits for the players keeps of its entrance. pad_: bytes between the members it
+		   keeps, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[27];
+			uint8_t start_flags;  /* bits of its start: 0x80 shown at once, 1 no pose before it goes */
+			uint8_t pad_2[24];
+			uint16_t pad_3[19];
+			uint16_t trigger_x;   /* screen x the scroll has to bring it left of before it goes on, in pixels */
+		} hat_goon_waiting;
+		/* what the HURRY UP that comes for a player who lingers keeps. pad_: the bytes of the object that this view
+		   does not name */
+		struct
+		{
+			uint8_t pad_1[1];
+			uint8_t tries;          /* players tried so far; at the fifth it vanishes */
+			uint8_t pad_2[5];
+			uint8_t step;           /* what it is doing: coming in, picking a player, flying at it, hitting or
+			                           vanishing */
+			uint8_t pad_3[44];
+			uint16_t pad_4[1];
+			uint16_t scroll_x;      /* camera x as it came out; when the camera moves on it vanishes */
+			uint16_t pad_5[4];
+			uint16_t time;          /* frames left of the step it is on */
+			uint16_t pad_6[2];
+			int16_t player_y;       /* its own depth, kept while it hits and put back after */
+			uint16_t pad_7[1];
+			int16_t player_height;  /* its own height, kept while it hits and put back after */
+			uint16_t pad_8[19];
+			void *pad_9[4];
+			struct object *player;  /* the player it goes for */
+		} hurry_up;
+		/* what someone who carries an item keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[27];
+			uint8_t drop_asked;  /* cleared as it starts and set by a player's touch, which makes it put its item
+			                        down; the carrier does not read it */
+		} item_carrier;
+		/* what Kent Brockman keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t hits_left;  /* hits left before it breaks for good, 6 at the start */
+		} kent_brockman;
+		/* what a knight keeps: its two forms and its entrance. pad_: bytes between the members a knight keeps, that
+		   this view does not name */
+		struct
+		{
+			uint8_t pad_1[35];
+			uint8_t vanishes;            /* set to 1 as it starts: beaten in the end, it blinks out instead of
+			                                getting up as a goon */
+			uint8_t first_form;          /* nonzero in its first form: beaten, it falls and gets up as fighting_kind
+			                                with 1 of life */
+			uint8_t pad_2[7];
+			uint8_t second_form_kind;    /* the kind it takes, for its animations, once its first form is beaten */
+			uint8_t pad_3[7];
+			uint16_t pad_4[19];
+			uint16_t entrance_slowdown;  /* what its x speed loses each frame as it comes in */
+		} knight;
+		/* what stage 2's boss keeps: its step, its target, the hits it has taken and its throwing. pad_: bytes
+		   between the members the Krusty balloon keeps, where it keeps nothing */
+		struct
+		{
+			uint8_t pad_1[1];
+			uint8_t step;                  /* the step of what it is doing in its state, 0 as a state starts */
+			uint8_t balloon_timer;         /* frames left of its present step */
+			uint8_t target_time;           /* frames of chasing left before it takes the nearest player as its target
+			                                  again, 64 each time */
+			uint8_t pad_2[3];
+			uint8_t direction;             /* direction, in 256ths of a turn, to a spot 64 pixels beside its target
+			                                  on the balloon's side: the way it chases */
+			uint8_t target_heading;        /* direction to the target itself, written as it takes aim; nothing reads
+			                                  it */
+			uint8_t last_attack_health;    /* its health the last time it attacked at once: 12 lost since then make
+			                                  it attack at once again */
+			uint8_t hits;                  /* hits it has taken since it last flew off or was knocked up */
+			uint8_t throws;                /* shots it has counted in this throwing: the twelfth ends it */
+			uint8_t throw_side;            /* which way the next shot goes: 0 to the right, 1 spread, 2 to the left */
+			uint8_t saved_state;           /* the state it was in as it lost its target: a stomp is gone back to,
+			                                  anything else starts the chase */
+			uint8_t saved_step;            /* the step it was at as it lost its target, taken up again with a stomp */
+			uint8_t pad_3[1];
+			uint8_t squash_step;           /* the step of its squash as it flinches, or of its rebound off the floor */
+			uint8_t volleys;               /* rounds of throwing finished, counted and cleared; nothing reads it */
+			uint8_t pad_4[34];
+			uint16_t pad_5[31];
+			void *pad_6[4];
+			struct object *target;         /* the player's object it goes after */
+			void *pad_7[10];
+			struct object *attack_object;  /* the object made at its place to strike with while it attacks, freed
+			                                  after it; NULL with none */
+		} krusty_balloon;
+		/* what one of the shots the Krusty balloon throws keeps. pad_: bytes between the members a shot keeps, where
+		   it keeps nothing */
+		struct
+		{
+			uint8_t pad_1[1];
+			uint8_t shot_timer;      /* frames left of its drifting before it bursts open */
+			uint8_t pad_2[50];
+			uint16_t pad_3[31];
+			void *pad_4[1];
+			struct object *thrower;  /* the balloon that threw it; written as it is thrown, nothing reads it */
+		} krusty_balloon_shot;
+		/* what the Krustyland door that lets enemies out keeps. pad_: the bytes of the object that this view does
+		   not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t open_time;                           /* frames the door stays open, 96 */
+			uint8_t list_ended;                          /* set when its openings run out; the door then goes away */
+			uint8_t pad_2[24];
+			uint16_t pad_3[19];
+			uint16_t unused_x;                           /* written as it starts from its record; nothing reads it */
+			uint16_t pad_4[11];
+			void *pad_5[3];
+			const struct door_release *release;          /* its next opening: the players needed and the frames to
+			                                                the one after */
+			void *pad_6[12];
+			const struct child_object *released_object;  /* who it lets out */
+		} krustyland_door;
+		/* what a lumberjack keeps of its axe swings. pad_: bytes between the members a lumberjack keeps, that this
+		   view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t pause_loops;  /* loops of the pause's animation left after the swings */
+			uint8_t swings;       /* counted down at each swing of the axe; when it comes out odd the swing is
+			                         followed by a pause */
+			uint8_t pad_2[7];
+			uint8_t vanishes;     /* set to 1 as it starts: beaten, it blinks out instead of getting up as a goon */
+		} lumberjack;
+		/* what Marge's cloud keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[8];
+			uint8_t phase;     /* what it is doing, from waiting for a player to leaving and vanishing */
+			uint8_t wait;      /* frames left of its phase */
+			uint8_t pad_2[2];
+			uint8_t actions;   /* actions made since it appeared; past 3 it leaves */
+			uint8_t pad_3[39];
+			uint16_t pad_4[10];
+			int16_t wander_x;  /* level x it wanders to, in pixels */
+		} marge_cloud;
+		/* what Moe keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[27];
+			uint8_t stopped;  /* set 1 when Moe stops; nothing reads it */
+		} moe;
+		/* what the piece of Moe's street that drops keeps of the floor it writes. pad_: the bytes of the object that
+		   this view does not name */
+		struct
+		{
+			uint8_t pad_1[4];
+			uint8_t floor_start;  /* where in the floor map its cells are written */
+			uint8_t pad_2[8];
+			uint8_t floor_cell;   /* written with the floor cell it stood on; nothing reads it */
+			uint8_t pad_3[7];
+			uint8_t floor_row;    /* the floor row it is on */
+		} moes_street_scenery_dropper;
+		/* what the piece of Moe's street that rises keeps. pad_: the bytes of the object that this view does not
+		   name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t rise_steps;  /* steps left of its rise, 8 of them of 4 frames */
+		} moes_street_scenery_riser;
+		/* what Mr. Burns keeps once he is out of his beaten robot. pad_: bytes between the members Mr. Burns keeps,
+		   where he keeps nothing */
+		struct
+		{
+			uint8_t pad_1[5];
+			uint8_t wait_frames;    /* frames left before his next step */
+			uint8_t pad_2[18];
+			uint8_t maggie_landed;  /* counted up as Maggie drops beside him, which he waits for */
+			uint8_t pad_3[27];
+			uint16_t pad_4[31];
+			void *pad_5[1];
+			struct object *maggie;  /* the object that becomes Maggie */
+		} mr_burns;
+		/* what a ninja keeps of its jumps and runs. pad_: bytes between the members a ninja keeps, that this view
+		   does not name */
+		struct
+		{
+			uint8_t pad_1[16];
+			uint8_t jump_direction;  /* direction to its target as it crouched, that its jump attack goes in, of 256
+			                            in a turn */
+			uint8_t pad_2[9];
+			uint8_t loops;           /* runs of the animation left: 2 somersaults in the jump attack, 3 runs as it
+			                            dashes in */
+			uint8_t bounced;         /* nonzero once its leap bounced off the screen's edge, or it started off the
+			                            screen: it bounces no more */
+			uint8_t pad_3[7];
+			uint8_t vanishes;        /* set to 1 as it starts: beaten, it blinks out instead of getting up as a goon */
+		} ninja;
+		/* what an obstacle that raises the floor keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[11];
+			uint8_t floor_raised;  /* not 0 from its setup unless it starts carried: as it breaks or is knocked the
+			                          floor is then put back, if floor_taken */
+			uint8_t pad_2[1];
+			uint8_t floor_cell;    /* the floor cell value before it raised it */
+			uint8_t pad_3[1];
+			uint8_t floor_column;  /* the floor column it is on */
+			uint8_t pad_4[4];
+			uint8_t floor_row;     /* the floor row it is on */
+			uint8_t pad_5[2];
+			uint8_t floor_taken;   /* true once it has raised the floor there: only then does it have a floor to put
+			                          back */
+			uint8_t pad_6[15];
+			uint8_t height;        /* steps of height it raises the floor by */
+		} obstacle;
+		/* what the one-eared rabbit keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[35];
+			uint8_t vanishes;     /* 1: beaten, it blinks out rather than get up as a plain goon */
+			uint8_t setup_count;  /* counts up as it starts; nothing reads it */
+		} one_eared_rabbit;
+		/* what the scenery that serves as a platform keeps. pad_: the bytes of the object that this view does not
+		   name */
+		struct
+		{
+			uint8_t pad_1[4];
+			uint8_t floor_start;  /* where in the floor map its cells are written, two columns left of its own */
+			uint8_t pad_2[8];
+			uint8_t floor_cell;   /* the floor cell it stood on */
+			uint8_t pad_3[4];
+			uint8_t part;         /* which of its floor shapes it writes next */
+			uint8_t pad_4[2];
+			uint8_t floor_row;    /* the floor row it is on */
+			uint8_t pad_5[5];
+			uint8_t held_up;      /* 0x40 as it starts, 0 once launched, when it crashes instead of putting the floor
+			                         back */
+		} platform_scenery;
+		/* what a player keeps to move, fight, hold things, team up and get free. pad_: bytes between the members a
+		   player keeps, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[3];
+			int8_t blow_landed;           /* counts its blows that touched an enemy or a thing, for the spark to
+			                                 show; then cleared */
+			uint8_t pad_2[1];
+			uint8_t swings;               /* swings in a row: every third plain one is the harder blow; with quick
+			                                 joystick presses the eighth finishes */
+			int8_t blows_taken;           /* blows taken in a row; the third knocks it down */
+			uint8_t attack_facing;        /* how it faced as the attack started, 40 to the left, given back as the
+			                                 attack ends */
+			uint8_t controls;             /* its joystick and buttons as they are held */
+			uint8_t controls_pressed;     /* the joystick and buttons newly pressed this frame */
+			uint8_t player_state;         /* what the player is doing, a number of its states */
+			int8_t state_timer;           /* frames of its state, counted down or up as the state asks */
+			uint8_t pad_3[2];
+			uint8_t status;               /* 1 the bob of what it carries, 2 it comes back with its life, blinking,
+			                                 0x80 turn round after the reaction */
+			uint8_t pad_4[1];
+			int8_t team_move_number;      /* which move the team is making; from 2 on the attack button starts an
+			                                 attack in it */
+			int8_t team_lead;             /* whose joystick moves the team: negative both players', 0 the partner's,
+			                                 else this player's */
+			uint8_t team_spare;           /* cleared as a team is let go; nothing reads it */
+			uint8_t state_frames;         /* frames it has stood, from 1: at 160 it shows it is bored and counts
+			                                 again; 0 while it walks */
+			uint8_t pad_5[2];
+			int8_t teamed;                /* counts to 32 the frames standing still until it offers to team up;
+			                                 negative while in a team */
+			uint8_t pad_6[3];
+			uint8_t attack_started;       /* nonzero once an attack started in this jump or team move, that starts no
+			                                 other then */
+			uint8_t hold_presses;         /* presses of the button left to get free of who holds it; 255 as it joins
+			                                 a team */
+			uint8_t blink_frames;         /* frames left blinking, when nothing can hit it: 120 as it comes in */
+			uint8_t pad_7[1];
+			uint8_t weapon;               /* the kind of weapon it holds, 0 none */
+			uint8_t pad_8[1];
+			int8_t heavy_object_presses;  /* blows worked on a two player object, 3 counts it as a worker; in the
+			                                 second sprite, frames its balloon stays */
+			uint8_t pad_9[1];
+			uint8_t move_damage;          /* damage of the move it is doing */
+			uint8_t move_attack;          /* kind of hit of the move it is doing */
+			uint8_t pose_animation;       /* pose it holds when the blow that asks for one hits it on the floor, left
+			                                 by the hitter; 0 none */
+			int8_t attackers;             /* how many enemies go after this player, held to the share the stage gives
+			                                 each */
+			uint8_t sides_taken;          /* its sides that enemies hold to attack from: 80 the left one, 40 the
+			                                 right one */
+			uint8_t pad_10[2];
+			uint8_t combo_step;           /* which move of the combo comes next for a swing that touches an enemy */
+			uint8_t jump_attack;          /* set as an attack starts: in the air its blow is then live only one frame
+			                                 in 8, high enough up, until it lands one */
+			int8_t frames_since_press;    /* frames since the joystick was last pressed, counted up to 14 */
+			uint8_t quick_presses;        /* joystick presses one right after another, up to 4; with 4 an attack just
+			                                 after knocks back */
+			uint8_t pad_11[1];
+			uint8_t last_life;            /* its life the frame before, to share with its team what it loses */
+			uint8_t pad_12[2];
+			uint8_t voice_timer;          /* frames left before the team's run can shout again with the attack
+			                                 button, 3 */
+			uint8_t pad_13[2];
+			uint16_t pad_14[29];
+			uint16_t attack_gravity;      /* what its z speed loses each frame of a jump attack */
+			uint16_t pad_15[1];
+			void *pad_16[9];
+			struct object *partner;       /* the other player of its team */
+			void *pad_17[9];
+			struct object *held;          /* the object it carries or works at, NULL none */
+			void *pad_18[4];
+			struct object *object_hit;    /* the object its last blow touched */
+			struct object *holder;        /* the enemy or thing that holds it */
+		} player;
+		/* what the sprite that goes with a player keeps: its effect, its prompt and its blinking. pad_: bytes
+		   between the members it keeps, where it keeps nothing */
+		struct
+		{
+			uint8_t pad_1[10];
+			uint8_t player_state;   /* rank of the effect it shows: one of a lower rank is not shown over it */
+			uint8_t pad_2[16];
+			uint8_t prompt_frames;  /* counts 60 frames again and again, changing the prompt's balloon at 30 */
+			uint8_t blink_frames;   /* frames left of its blinking, before it goes away */
+		} player_second_sprite;
+		/* what a police car's door keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[19];
+			uint16_t unused_x;  /* written as it starts from its record; nothing reads it */
+		} police_car_door;
+		/* what a player's portrait keeps as it comes alive at the start of the game. pad_: bytes between the members
+		   of a portrait, where nothing is kept */
+		struct
+		{
+			uint8_t step;            /* what it does, one of PORTRAIT_ */
+			uint8_t frame_wait;      /* frames left of the present picture as it comes alive, 3 each */
+			uint8_t portrait_frame;  /* the animation it shows as it comes alive, from 17 up to 22 */
+			uint8_t pad_1[7];
+			uint8_t wait;            /* set to 32 as its player joins; counted once before it comes alive */
+		} portrait;
+		/* what a plain piece of the stage keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[19];
+			uint16_t leave_x;  /* screen x past which it is removed */
+		} prop;
+		/* what a figure that strikes poses keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[31];
+			void *pad_3[3];
+			const uint8_t *poses;  /* the four animations it picks among */
+		} random_pose_figure;
+		/* what the thing that falls from the robot and turns into Maggie keeps. pad_: bytes between the members
+		   Maggie keeps, where she keeps nothing */
+		struct
+		{
+			uint8_t pad_1[2];
+			uint8_t wait_frames;   /* frames left of her present step */
+			uint8_t pad_2[49];
+			uint16_t pad_3[31];
+			void *pad_4[2];
+			struct object *burns;  /* the object of Mr. Burns, beside whom she drops and toward whom she crawls */
+		} rescued_maggie;
+		/* a view of a results box's object that no code goes by. pad_: bytes of the object that this view does not
+		   use */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[21];
+			uint16_t text_place;  /* stands for a cell of the text layer; no code writes or reads it */
+		} results_box;
+		/* what the scenery that rises keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[19];
+			uint16_t trigger_x;  /* camera x it waits for before it rises */
+		} rising_scenery;
+		/* what a zombie that rises out of the ground keeps to drift toward a thing of the stage. pad_: bytes between
+		   the members it keeps, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[28];
+			uint8_t direction;            /* direction it drifts in, of 256 in a turn */
+			uint8_t pad_2[23];
+			uint16_t pad_3[31];
+			void *pad_4[20];
+			struct object *drift_target;  /* the object the stage keeps that it drifts toward */
+		} rising_zombie;
+		/* what a robot enemy keeps besides what every enemy does. pad_: bytes between the members a robot keeps,
+		   that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t spare_count;  /* set to 4 as the robot is set up; nothing reads it */
+			uint8_t hit_round;    /* counted down after each strike back, and picks the robot's next action among 8 */
+			uint8_t pad_2[7];
+			uint8_t flashing;     /* not 0 while it flashes between its colours, safe from blows */
+		} robot;
+		/* what a piece of the beaten robot keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[11];
+			uint8_t lying;  /* not 0 while it lies on its own; then it is not kept to the floor each frame */
+		} robot_scrap;
+		/* what a running animal keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[6];
+			uint8_t look_kind;       /* the kind it takes, which picks its sprites */
+			uint8_t look_animation;  /* its animation while carried; thrown or knocked it takes the next one */
+			uint8_t pad_2[18];
+			uint8_t stops_left;      /* times left it stops on its way, 2 at the start */
+			uint8_t pad_3[9];
+			uint8_t quiet;           /* not 0 makes it give no cry when thrown */
+			uint8_t pad_4[7];
+			uint8_t stop_frames;     /* frames it stays stopped */
+			uint8_t fast;            /* not 0 for a quick one; the others are thrown at half speed */
+			uint8_t pad_5[6];
+			uint16_t pad_6[19];
+			int16_t run_speed;       /* speed it runs at, in 1/256 of a pixel per frame */
+		} running_animal;
+		/* what a piece of scenery keeps of the floor it writes. pad_: the bytes of the object that this view does
+		   not name */
+		struct
+		{
+			uint8_t pad_1[4];
+			uint8_t floor_start;  /* where in the floor map its cells are written */
+			uint8_t pad_2[8];
+			uint8_t floor_cell;   /* written with the floor cell it stands on; nothing reads it */
+			uint8_t pad_3[7];
+			uint8_t floor_row;    /* written with the floor row it is on; nothing reads it */
+		} scenery;
+		/* what an object that acts by a script keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[14];
+			uint8_t wait;            /* frames before its script goes on */
+			uint8_t pad_2[11];
+			int8_t landing_floor;    /* height it waits to fall to before its script goes on; -1 when it waits for
+			                            none */
+			uint8_t zoom_flags;      /* the flag that draws it zoomed, added to its flags while not 0 */
+			int8_t zoom_step;        /* added to its zoom each frame while it is drawn zoomed */
+			uint8_t pad_3[23];
+			uint16_t pad_4[13];
+			int16_t acceleration_x;  /* added to its x speed each frame */
+			int16_t acceleration_y;  /* added to its y speed each frame */
+			int16_t acceleration_z;  /* added to its z speed each frame */
+			uint16_t pad_5[7];
+			int16_t wait_x;          /* screen x it waits to come left to before its script goes on; 0 for none */
+			uint16_t pad_6[7];
+			void *pad_7[10];
+			const uint8_t *script;   /* where its script goes on */
+		} scripted_object;
+		/* what the object that holds the scroll keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[10];
+			uint8_t enemies_left;  /* the scroll is held while more enemies than this are about; it is the spawn's
+			                          state */
+		} scroll_lock;
+		/* what a player's second sprite keeps for the weapon and the balloon. pad_: bytes before its members, where
+		   it keeps nothing */
+		struct
+		{
+			uint8_t pad_1[29];
+			uint8_t weapon_uses;  /* uses left of the weapon the player holds, 20 as it is picked up */
+			uint8_t balloon;      /* which balloon it is to show */
+		} second_sprite;
+		/* what the scenery that shakes keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t food_left;           /* shakes left that can give food, 5 at the start */
+			uint8_t standing_animation;  /* the animation it stands with between shakes */
+			uint8_t pad_2[11];
+			uint8_t food_flags;          /* the state its food takes when there are too few players */
+			uint8_t pad_3[4];
+			uint8_t shake_animation_1;   /* the animation of its first shake */
+			uint8_t shake_animation_2;   /* the animation of its second shake */
+			uint8_t shake_animation_3;   /* the animation of its third shake */
+			uint8_t shake_animation_4;   /* the animation of its fourth shake */
+			uint8_t kept_animation;      /* the animation it started with, taken again after shaking */
+			uint8_t pad_4[3];
+			uint16_t pad_5[31];
+			void *pad_6[18];
+			const uint8_t *pattern;      /* the state of the food of each shake, by food_left; a quarter of it is the
+			                                number of players there have to be more than */
+		} shaking_scenery;
+		/* what a shovel goon that steps out keeps of its entrance. pad_: bytes before its member, that this view
+		   does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t entrance_wait;  /* frames left before it strikes its pose */
+		} shovel_goon;
+		/* what Sideshow Bob keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[27];
+			uint8_t drop_asked;  /* set by a player's touch; without it no food is dropped */
+		} sideshow_bob;
+		/* what a speech balloon keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[1];
+			uint8_t time;            /* frames left before it goes away */
+			uint8_t pad_2[50];
+			uint16_t pad_3[31];
+			void *pad_4[1];
+			struct object *speaker;  /* who is speaking: the balloon goes along above */
+		} speech_balloon;
+		/* what each of stage 3's two bosses keeps, apart or one carrying the other. pad_: bytes between the members
+		   a stage 3 boss keeps, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[8];
+			uint8_t phase;                /* what it does, one of STAGE_3_BOSS_ */
+			uint8_t wait;                 /* frames left of its present step */
+			uint8_t second;               /* 0 for the first of the two, 1 for the second, which the first puts in */
+			uint8_t pad_2[1];
+			uint8_t direction;            /* direction it walks, in 256ths of a turn, turned toward its target */
+			uint8_t pad_3[4];
+			uint8_t walk_time;            /* counted down as it walks; at 0, every 256 frames of walking, it stops to
+			                                 push */
+			uint8_t pad_4[6];
+			uint8_t apart_time;           /* frames since the two last went to join, up to 255; they join again after
+			                                 100 less twice the rank */
+			uint8_t pad_5[5];
+			uint8_t join_wait;            /* frames counted down before the first looks to join again, 16 after a
+			                                 blow */
+			uint8_t pad_6[4];
+			uint8_t together;             /* true while one of the two carries the other */
+			uint8_t pad_7[16];
+			uint16_t pad_8[31];
+			void *pad_9[12];
+			struct object *chase_target;  /* the player it walks at */
+			void *pad_10[8];
+			struct object *partner;       /* the other of the two bosses */
+		} stage_3_boss;
+		/* what stage 7's boss keeps: its target, the blows it has taken, its charge and its four doors. pad_: bytes
+		   between the members stage 7's boss keeps, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[3];
+			uint8_t target_wait;       /* frames of walking left before it takes the nearest player as its target
+			                              again, 64 each time */
+			uint8_t pad_2[3];
+			uint8_t side_direction;    /* direction, in 256ths of a turn, to a spot 32 pixels beside its target on
+			                              the boss's side: the way it walks */
+			uint8_t direction;         /* direction from it to its target, in 256ths of a turn: it faces that way and
+			                              is flung the other way when knocked down */
+			uint8_t last_health;       /* its health the last time it attacked at once: 20 lost since then make it
+			                              attack at once again */
+			uint8_t hits;              /* hits it has flinched from: after 2 the next one is taken as a heavy one and
+			                              the count starts again */
+			uint8_t pad_3[1];
+			uint8_t charge_direction;  /* direction it charges in, in 256ths of a turn, turning one a frame toward
+			                              its target */
+			uint8_t pad_4[39];
+			uint16_t pad_5[16];
+			int16_t ninja_wait;        /* frames since it last had ninjas let in */
+			uint16_t pad_6[1];
+			int16_t walk_time;         /* frames it has walked without reaching its target since its last charge */
+			uint16_t pad_7[1];
+			uint16_t charge_time;      /* frames left of its charge */
+			uint16_t pad_8[10];
+			void *pad_9[4];
+			struct object *target;     /* the player's object it goes after */
+			void *pad_10[22];
+			struct object *doors[4];   /* its four doors, which it sets moving at its entrance and has ninjas let in
+			                              at as it fights */
+		} stage_7_boss;
+		/* how far a door of stage 7's boss has gone in its move. pad_: bytes between the members the door keeps,
+		   that this view does not name */
+		struct
+		{
+			uint8_t pad_1[5];
+			uint8_t distance_fraction;  /* 1/256 of a pixel over the whole pixels gone in its move */
+			uint8_t pad_2[46];
+			uint16_t pad_3[1];
+			uint16_t distance;          /* whole pixels gone in its move, less than 0 going back: at the move's
+			                               distance it stops */
+		} stage_7_boss_door;
+		/* what a link of the chain of stage 7's scene keeps. pad_: the bytes of the object that this view does not
+		   name */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[31];
+			struct object *pair;       /* the second object of the link, which moves with it */
+			void *pad_3[1];
+			struct object *next_link;  /* the next link of the ring of six */
+		} stage_7_link;
+		/* what stage 8's first boss keeps through its three phases. pad_: bytes between the members stage 8's first
+		   boss keeps, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[7];
+			uint8_t phases_left;           /* phases to go after this one: one less each time its health falls to 72,
+			                                  which gives it 128 again */
+			uint8_t phase;                 /* the state it runs, one of STAGE_8_BOSS_ */
+			uint8_t state_timer;           /* frames left of its state */
+			uint8_t pad_2[2];
+			uint8_t count_down;            /* frames before it throws in its first phase, or can be hurt again in its
+			                                  second; in a jump, frames since its last bomb */
+			uint8_t count;                 /* throws in a row in its first phase, blows taken in its second, times it
+			                                  has started to keep away in its last */
+			uint8_t steps_left;            /* frames left of its run in the second phase; in the last, the turns of
+			                                  64 frames before its next dash */
+			uint8_t pad_3[1];
+			uint8_t laughs;                /* counted up each time it laughs as it walks; nothing reads it */
+			uint8_t run_speed;             /* speed across of its run, in pixels a frame, negated at a wall */
+			uint8_t pad_4[8];
+			uint8_t laugh_frames;          /* frames walked since it last looked for a player who is down, to laugh
+			                                  at them every 120 */
+			uint8_t health_mark;           /* its health the last time a close attack found more than 16 lost since
+			                                  this mark; the wind-up's length goes by it */
+			uint8_t steps;                 /* counted at the marked frames of its run; the bombs it drops as it runs
+			                                  and walks go by it */
+			uint8_t pad_5[23];
+			uint16_t pad_6[14];
+			uint16_t random;               /* its own random number, stepped every frame, which picks the way it
+			                                  walks */
+			uint16_t pad_7[16];
+			void *pad_8[17];
+			struct object *marked_player;  /* the player it backs away from in its last phase */
+		} stage_8_boss;
+		/* what a bomb of stage 8's first boss keeps. pad_: bytes between the members a bomb keeps, where it keeps
+		   nothing */
+		struct
+		{
+			uint8_t pad_1[8];
+			uint8_t phase;           /* what the bomb does, one of STAGE_8_BOSS_BOMB_: thrown, flying, blast or
+			                            bouncing about */
+			uint8_t state_timer;     /* frames left of its bouncing about before it blows up, 160 from the start */
+			uint8_t pad_2[42];
+			uint16_t pad_3[31];
+			void *pad_4[20];
+			struct object *thrower;  /* the boss that threw it, whose phase and health say whether it bounces */
+		} stage_8_boss_bomb;
+		/* what a character of the scene after stage 8's last boss keeps. pad_: the bytes of the object that this
+		   view does not name */
+		struct
+		{
+			uint8_t pad_1[3];
+			uint8_t actor_wait;    /* frames before its next step */
+			uint8_t pad_2[3];
+			uint8_t actor_player;  /* the number of the player it is, which picks the shout */
+			uint8_t pad_3[44];
+			uint16_t pad_4[3];
+			uint16_t stop_offset;  /* added to its x to tell when it has reached its place by Maggie */
+		} stage_8_end;
+		/* what the bosses of stages 3, 4 and 5 keep in the same places. pad_: bytes before the boss's phase, where
+		   it keeps nothing */
+		struct
+		{
+			uint8_t pad_1[8];
+			uint8_t phase;  /* what the boss does, one of its own phases */
+			uint8_t wait;   /* frames left of its present step, also of its blinking out */
+		} stage_boss;
+		/* what a player jumping away in a stage's closing scene keeps. pad_: the bytes of the object that this view
+		   does not name */
+		struct
+		{
+			uint8_t pad_1[11];
+			uint8_t jump_wait;      /* frames before it jumps */
+			uint8_t jumper_player;  /* the number of the player; 4 is Smithers */
+			uint8_t legs_flown;     /* times it has flown off into the distance and shown again */
+		} stage_end_jumper;
+		/* what an actor of a story keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[7];
+			uint8_t wait;                  /* frames before its script goes on; another actor waiting for it goes on
+			                                  when it is down to 1 */
+			uint8_t pad_2[2];
+			uint8_t script_number;         /* which of story_scripts it runs */
+			uint8_t pad_3[11];
+			int8_t target_x_offset;        /* pixels across from its target at which it stops, right of it when
+			                                  positive; the four players instead head for spots this far apart around
+			                                  it */
+			uint8_t pad_4[1];
+			uint8_t walk_speed;            /* speed it walks to its target at */
+			uint8_t landing_height;        /* one more than the height it waits to come down to; 0 for none */
+			uint8_t pad_5[8];
+			uint8_t script_flags;          /* 1 walks without turning, 2 a car's sound every 16 frames, 4 halted, 8
+			                                  flipped by scripts and never read, 16 presses count */
+			uint8_t pad_6[17];
+			uint16_t pad_7[8];
+			int16_t acceleration_x;        /* added to its x speed each frame; for the story itself, the push that
+			                                  scrolls the view across */
+			uint16_t pad_8[1];
+			int16_t acceleration_y;        /* added to its y speed each frame; for the story itself, the push that
+			                                  scrolls the view up and down */
+			uint16_t pad_9[1];
+			int16_t acceleration_z;        /* added to its z speed each frame */
+			uint16_t pad_10[4];
+			int16_t camera_wait;           /* camera x the camera has to pass before its script goes on; 0 for none */
+			uint16_t pad_11[1];
+			int16_t x_wait;                /* one more than the level x it waits to reach going right; 0 for none */
+			uint16_t pad_12[11];
+			void *pad_13[2];
+			struct object *awaited;        /* the actor whose wait it waits for */
+			void *pad_14[5];
+			const uint8_t *script;         /* where its script goes on */
+			void *pad_15[5];
+			struct object *script_target;  /* the object it walks to; NULL when it walks to none */
+			void *pad_16[16];
+			struct object *children[11];   /* the actors it has put in and keeps, up to 11, which run after it */
+		} story_actor;
+		/* what a goon riding a teacup keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[12];
+			uint8_t frame_offset;   /* frames its animation is held back at the start, so that the riders differ */
+			uint8_t pad_2[5];
+			uint8_t approach_side;  /* which side of its target it comes from, in the top bit, switched before each
+			                           approach */
+			uint8_t pad_3[8];
+			uint8_t leave_turn;     /* 1 or 2; it leaps off once its arm has that few riders or fewer */
+			uint8_t angle;          /* where it is round its arm, 256 a full turn */
+			uint8_t radius;         /* how far it rides from its arm's middle, in pixels */
+			uint8_t pad_4[22];
+			uint16_t pad_5[31];
+			void *pad_6[2];
+			struct object *hub;     /* the hub of the ride, which counts the riders */
+		} teacup_goon;
+		/* what the teacup under a goon keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[27];
+			uint8_t second_look;  /* 1 gives it the other of its two looks */
+		} teacup_goon_piece;
+		/* what the hub of the teacup ride keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[11];
+			uint8_t riders_out;    /* goons that are off the ride and still alive */
+			uint8_t pad_2[12];
+			uint8_t arms;          /* arms the ride still has */
+			uint8_t pad_3[2];
+			uint8_t too_many_out;  /* 1 while more goons are off the ride than the number of players allows */
+		} teacup_goon_ride;
+		/* what an arm of the teacup ride keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[10];
+			uint8_t riders_on;        /* written only; nothing reads it */
+			uint8_t pad_2[1];
+			uint8_t frame_offset;     /* the frame offset its riders count from */
+			uint8_t pad_3[11];
+			uint8_t riders;           /* goons on it that have not come down yet */
+			uint8_t pad_4[1];
+			uint8_t turn_time;        /* frames left of the turning it does for a time, 64 */
+			uint8_t pad_5[1];
+			uint8_t angle;            /* where it is round the hub, 256 a full turn */
+			uint8_t radius;           /* how far it is from the hub, in pixels */
+			uint8_t pad_6[22];
+			uint16_t pad_7[31];
+			void *pad_8[15];
+			struct object *ride_hub;  /* the hub it turns round */
+		} teacup_goon_ride_arm;
+		/* what a thing that players pick up and throw keeps. pad_: the bytes of the object that this view does not
+		   name */
+		struct
+		{
+			uint8_t pad_1[51];
+			uint8_t carrier_kind;  /* kind of the player who picked it up plus 1, 0 while no one has */
+		} throwable;
+		/* what a wandering zombie keeps of its hidden wait and its walk. pad_: bytes between the members it keeps,
+		   that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t wait;       /* frames it waits hidden before it comes up */
+			uint8_t pad_2[1];
+			uint8_t direction;  /* direction it walks in, of 256 in a turn */
+		} wandering_zombie;
+		/* what the woman in an apron keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[19];
+			uint16_t home_x;        /* level x she keeps near, in pixels */
+			uint16_t pad_3[11];
+			void *pad_4[20];
+			struct object *device;  /* the device she works */
+		} woman_in_apron;
+		/* what the apron woman's device keeps. pad_: the bytes of the object that this view does not name */
+		struct
+		{
+			uint8_t pad_1[26];
+			uint8_t strikes_left;   /* counts down with each strike; an odd count makes that strike fling */
+			uint8_t pad_2[25];
+			uint16_t pad_3[31];
+			void *pad_4[20];
+			struct object *keeper;  /* the woman who works it, called over when a player hits it */
+		} woman_in_apron_device;
+		/* what the woman in green who carries an obstacle keeps. pad_: the bytes of the object that this view does
+		   not name */
+		struct
+		{
+			uint8_t pad_1[52];
+			uint16_t pad_2[31];
+			void *pad_3[20];
+			struct object *carried_obstacle;  /* the obstacle on her back */
+		} woman_in_green_carrier;
+		/* what stage 1's boss keeps: its target, the way to it, the blows it has taken and what came down with it.
+		   pad_: bytes between the members the wrestler keeps, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[3];
+			uint8_t target_wait;     /* frames of walking left before it takes the nearest player as its target
+			                            again, 64 each time */
+			uint8_t pad_2[3];
+			uint8_t side_direction;  /* direction, in 256ths of a turn, to a spot 32 pixels beside its target on the
+			                            wrestler's side: the way it walks */
+			uint8_t direction;       /* direction from it to its target, in 256ths of a turn: it faces that way and
+			                            is flung the other way when knocked down */
+			uint8_t last_health;     /* its health the last time it did more than wait and punch: 12 lost since then
+			                            make it act at once */
+			uint8_t hits;            /* blows it has flinched from: after 4 the next one knocks it down and the count
+			                            starts again */
+			uint8_t pad_3[41];
+			uint16_t pad_4[31];
+			void *pad_5[4];
+			struct object *target;   /* the player's object it goes after */
+			void *pad_6[6];
+			struct object *partner;  /* the object that comes down with it at its entrance, rises as it is beaten and
+			                            goes away with it */
+		} wrestler;
+		/* what the zombies keep of their end. pad_: bytes before its member, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[35];
+			uint8_t vanishes;  /* set to 1 as it starts: beaten, it blinks out instead of getting up as a goon */
+		} zombie;
+		/* what a zombie keeps of its hold on a player. pad_: bytes before its member, that this view does not name */
+		struct
+		{
+			uint8_t pad_1[51];
+			uint8_t squeeze_step;  /* 1 while it holds a player, 2 when the held player takes a blow, 3 while it
+			                          squeezes; 0 free */
+		} zombie_grab;
+	};
+};
+
+/* one player's recorded controls as a demo plays them back: demo_playbacks */
+struct demo_playback
+{
+	const struct demo_input *input;  /* the recorded record it is on: controls and how many frames they last */
+	uint8_t frames;                  /* frames left of that record */
+	uint8_t controls;                /* this frame's recorded controls, a bit for each pressed; inverted before
+	                                    update_controls takes them */
+	uint8_t controls_inverted;       /* the controls inverted, written as a new record starts; nothing reads it */
+};
+
 /* the program's data the game loads by name: records, one or from it on */
 extern const void *bonus_result_text_data;
 #define bonus_result_text ((const uint8_t *)bonus_result_text_data)
+/* the text typed into the result box of a player who got points */
 extern const void *bonus_result_player_text_data;
 #define bonus_result_player_text ((const uint8_t *)bonus_result_player_text_data)
-extern const void *bonus_result_absent_text_data;
-#define bonus_result_absent_text ((const uint8_t *)bonus_result_absent_text_data)
+/* the text typed into the result box of a player who got none */
+extern const void *bonus_result_no_points_text_data;
+#define bonus_result_no_points_text ((const uint8_t *)bonus_result_no_points_text_data)
+/* the tiles of the box under each sign of the results, 8 wide; 7 rows, or the first 4 with no points */
 extern const void *bonus_result_box_tiles_data;
 #define bonus_result_box_tiles ((const uint8_t *)bonus_result_box_tiles_data)
+/* the kind and animation of each of the wrestler's poses, by the pose's number */
 extern const void *wrestler_animations_data;
 #define wrestler_animations ((const struct story_kind_operands *)wrestler_animations_data)
+/* the kind and animation of each of the poses of stage 7's boss, by the pose's number */
 extern const void *stage_7_boss_animations_data;
 #define stage_7_boss_animations ((const struct story_kind_operands *)stage_7_boss_animations_data)
-extern const void *stage_7_boss_order_throw_child_data;
-#define stage_7_boss_order_throw_child ((const struct child_object *)stage_7_boss_order_throw_child_data)
+/* the ninja that comes in at a door of stage 7's boss */
+extern const void *stage_7_boss_door_ninja_child_data;
+#define stage_7_boss_door_ninja_child ((const struct child_object *)stage_7_boss_door_ninja_child_data)
+/* for each part of stage 5, the camera x where it starts and its sound */
 extern const void *stage_5_scroll_parts_data;
 #define stage_5_scroll_parts ((const uint16_t *)stage_5_scroll_parts_data)
-extern const void *krusty_balloon_knocked_up_actions_data;
-#define krusty_balloon_knocked_up_actions ((const uint8_t *)krusty_balloon_knocked_up_actions_data)
-extern const void *krusty_balloon_volley_actions_data;
-#define krusty_balloon_volley_actions ((const uint8_t *)krusty_balloon_volley_actions_data)
+/* the kind and animation of each of the poses of the Krusty balloon and of its shots, by the pose's number */
 extern const void *krusty_balloon_animations_data;
 #define krusty_balloon_animations ((const struct story_kind_operands *)krusty_balloon_animations_data)
+/* the text of stage 1's title card */
 extern const void *stage_1_title_text_data;
 #define stage_1_title_text ((const uint8_t *)stage_1_title_text_data)
+/* the text of stage 2's title card */
 extern const void *stage_2_title_text_data;
 #define stage_2_title_text ((const uint8_t *)stage_2_title_text_data)
+/* the text of stage 3's title card */
 extern const void *stage_3_title_text_data;
 #define stage_3_title_text ((const uint8_t *)stage_3_title_text_data)
+/* the text of stage 4's title card */
 extern const void *stage_4_title_text_data;
 #define stage_4_title_text ((const uint8_t *)stage_4_title_text_data)
+/* the text of stage 5's title card */
 extern const void *stage_5_title_text_data;
 #define stage_5_title_text ((const uint8_t *)stage_5_title_text_data)
+/* the text of stage 6's title card */
 extern const void *stage_6_title_text_data;
 #define stage_6_title_text ((const uint8_t *)stage_6_title_text_data)
+/* the text of stage 7's title card */
 extern const void *stage_7_title_text_data;
 #define stage_7_title_text ((const uint8_t *)stage_7_title_text_data)
+/* the text of stage 8's title card */
 extern const void *stage_8_title_text_data;
 #define stage_8_title_text ((const uint8_t *)stage_8_title_text_data)
+/* how Marge comes into the first story */
 extern const void *story_1_marge_start_data;
 #define story_1_marge_start ((const struct story_object_start *)story_1_marge_start_data)
+/* how Homer comes into the first story */
 extern const void *story_1_homer_start_data;
 #define story_1_homer_start ((const struct story_object_start *)story_1_homer_start_data)
+/* how Bart comes into the first story */
 extern const void *story_1_bart_start_data;
 #define story_1_bart_start ((const struct story_object_start *)story_1_bart_start_data)
+/* how Lisa comes into the first story */
 extern const void *story_1_lisa_start_data;
 #define story_1_lisa_start ((const struct story_object_start *)story_1_lisa_start_data)
+/* the text of the first story that shows with a sound */
 extern const void *story_1_text_start_data;
 #define story_1_text_start ((const struct story_object_start *)story_1_text_start_data)
+/* how Smithers runs into the first story */
 extern const void *story_1_smithers_start_data;
 #define story_1_smithers_start ((const struct story_object_start *)story_1_smithers_start_data)
+/* how the first goon of the first story appears */
 extern const void *story_1_first_goon_start_data;
 #define story_1_first_goon_start ((const struct story_object_start *)story_1_first_goon_start_data)
+/* how the second goon of the first story appears */
 extern const void *story_1_second_goon_start_data;
 #define story_1_second_goon_start ((const struct story_object_start *)story_1_second_goon_start_data)
+/* the first object of the first story's street scene */
 extern const void *story_1_street_object_start_1_data;
 #define story_1_street_object_start_1 ((const struct story_object_start *)story_1_street_object_start_1_data)
+/* the second object of the first story's street scene */
 extern const void *story_1_street_object_start_2_data;
 #define story_1_street_object_start_2 ((const struct story_object_start *)story_1_street_object_start_2_data)
+/* the text shown as the screen shakes in the first story */
 extern const void *story_1_street_text_start_data;
 #define story_1_street_text_start ((const struct story_object_start *)story_1_street_text_start_data)
+/* the text shown after the first story redraws the screen */
 extern const void *story_1_redraw_text_start_data;
 #define story_1_redraw_text_start ((const struct story_object_start *)story_1_redraw_text_start_data)
+/* the text shown while the first story pans */
 extern const void *story_1_pan_text_start_data;
 #define story_1_pan_text_start ((const struct story_object_start *)story_1_pan_text_start_data)
+/* the last text of the first story */
 extern const void *story_1_last_view_text_start_data;
 #define story_1_last_view_text_start ((const struct story_object_start *)story_1_last_view_text_start_data)
+/* what Smithers lets go of in the first story */
 extern const void *story_1_smithers_drop_start_data;
 #define story_1_smithers_drop_start ((const struct story_object_start *)story_1_smithers_drop_start_data)
+/* how the goon that grabs at close range fights: its ranges, attacks and moves */
 extern const void *goon_close_grabber_set_up_enemy_behaviour_data;
-#define goon_close_grabber_set_up_enemy_behaviour ((const uint8_t *)goon_close_grabber_set_up_enemy_behaviour_data)
+#define goon_close_grabber_set_up_enemy_behaviour ((const struct enemy_behaviour *)goon_close_grabber_set_up_enemy_behaviour_data)
+/* how the goon that never grabs fights: its ranges, attacks and moves */
 extern const void *goon_striker_set_up_enemy_behaviour_data;
-#define goon_striker_set_up_enemy_behaviour ((const uint8_t *)goon_striker_set_up_enemy_behaviour_data)
+#define goon_striker_set_up_enemy_behaviour ((const struct enemy_behaviour *)goon_striker_set_up_enemy_behaviour_data)
+/* how the goon that keeps its distance fights: its ranges, attacks and moves */
 extern const void *goon_keeps_away_set_up_enemy_behaviour_data;
-#define goon_keeps_away_set_up_enemy_behaviour ((const uint8_t *)goon_keeps_away_set_up_enemy_behaviour_data)
+#define goon_keeps_away_set_up_enemy_behaviour ((const struct enemy_behaviour *)goon_keeps_away_set_up_enemy_behaviour_data)
+/* how the brawler that looks like the hat goon fights: its ranges, attacks and moves */
 extern const void *hat_goon_brawler_set_up_enemy_behaviour_data;
-#define hat_goon_brawler_set_up_enemy_behaviour ((const uint8_t *)hat_goon_brawler_set_up_enemy_behaviour_data)
+#define hat_goon_brawler_set_up_enemy_behaviour ((const struct enemy_behaviour *)hat_goon_brawler_set_up_enemy_behaviour_data)
+/* what the brawler, striker, keeps away and close grabber goons start with: kind, animation, box, life, points */
 extern const void *goon_base_object_setup_data;
 #define goon_base_object_setup ((const struct object_setup *)goon_base_object_setup_data)
+/* a goon's hit box while it makes its entrance */
 extern const void *goon_entrance_body_box_data;
 #define goon_entrance_body_box ((const struct hit_box *)goon_entrance_body_box_data)
+/* the hat goon's hit box while it poses for its entrance */
 extern const void *hat_goon_entrance_box_data;
 #define hat_goon_entrance_box ((const struct hit_box *)hat_goon_entrance_box_data)
+/* the shovel's blow as a goon rushes in, on one frame in four */
 extern const void *shovel_goon_rush_in_swing_box_data;
 #define shovel_goon_rush_in_swing_box ((const struct hit_box *)shovel_goon_rush_in_swing_box_data)
+/* what the balloon that brings a goon down starts with */
 extern const void *goon_balloon_setup_data;
 #define goon_balloon_setup ((const struct object_setup *)goon_balloon_setup_data)
+/* the balloon a goon that floats down puts in play above itself */
 extern const void *goon_descent_child_data;
 #define goon_descent_child ((const struct child_object *)goon_descent_child_data)
+/* what a goon that walks in at a slant starts with */
 extern const void *goon_walk_in_setup_data;
 #define goon_walk_in_setup ((const struct object_setup *)goon_walk_in_setup_data)
+/* the blow of the plain goon's strike */
 extern const void *goon_strike_hit_box_data;
 #define goon_strike_hit_box ((const struct hit_box *)goon_strike_hit_box_data)
+/* the hit box with no blow that the plain goon takes back after its strikes and its jump */
 extern const void *goon_action_body_box_data;
 #define goon_action_body_box ((const struct hit_box *)goon_action_body_box_data)
+/* the blow of a goon's quick strike */
 extern const void *goon_quick_strike_hit_box_data;
 #define goon_quick_strike_hit_box ((const struct hit_box *)goon_quick_strike_hit_box_data)
-extern const void *goon_quick_strike_2_hit_box_data;
-#define goon_quick_strike_2_hit_box ((const struct hit_box *)goon_quick_strike_2_hit_box_data)
+/* the blow of a goon's second quick strike */
+extern const void *goon_other_quick_strike_hit_box_data;
+#define goon_other_quick_strike_hit_box ((const struct hit_box *)goon_other_quick_strike_hit_box_data)
+/* the blow of a goon's jump attack while it comes down */
 extern const void *goon_jump_attack_fall_box_data;
 #define goon_jump_attack_fall_box ((const struct hit_box *)goon_jump_attack_fall_box_data)
+/* the blow at the end of a goon's dash */
 extern const void *goon_dash_strike_hit_box_data;
 #define goon_dash_strike_hit_box ((const struct hit_box *)goon_dash_strike_hit_box_data)
+/* the blow of a goon that runs at its target and strikes from within 64 pixels without stopping */
 extern const void *goon_approach_strike_hit_box_data;
 #define goon_approach_strike_hit_box ((const struct hit_box *)goon_approach_strike_hit_box_data)
+/* how the goon with bombs fights: its ranges, attacks and moves */
 extern const void *bomb_goon_set_up_enemy_behaviour_data;
-#define bomb_goon_set_up_enemy_behaviour ((const uint8_t *)bomb_goon_set_up_enemy_behaviour_data)
+#define bomb_goon_set_up_enemy_behaviour ((const struct enemy_behaviour *)bomb_goon_set_up_enemy_behaviour_data)
+/* how the hat goon fights: its ranges, attacks and moves */
 extern const void *hat_goon_set_up_enemy_behaviour_data;
-#define hat_goon_set_up_enemy_behaviour ((const uint8_t *)hat_goon_set_up_enemy_behaviour_data)
+#define hat_goon_set_up_enemy_behaviour ((const struct enemy_behaviour *)hat_goon_set_up_enemy_behaviour_data)
+/* how the umbrella goon fights: its ranges, attacks and moves */
 extern const void *umbrella_goon_set_up_enemy_behaviour_data;
-#define umbrella_goon_set_up_enemy_behaviour ((const uint8_t *)umbrella_goon_set_up_enemy_behaviour_data)
+#define umbrella_goon_set_up_enemy_behaviour ((const struct enemy_behaviour *)umbrella_goon_set_up_enemy_behaviour_data)
+/* how the shovel goon fights: its ranges, attacks and moves */
 extern const void *shovel_goon_set_up_enemy_behaviour_data;
-#define shovel_goon_set_up_enemy_behaviour ((const uint8_t *)shovel_goon_set_up_enemy_behaviour_data)
+#define shovel_goon_set_up_enemy_behaviour ((const struct enemy_behaviour *)shovel_goon_set_up_enemy_behaviour_data)
+/* what the goon with bombs starts with: kind, animation, hit box, life and points */
 extern const void *bomb_goon_setup_data;
 #define bomb_goon_setup ((const struct object_setup *)bomb_goon_setup_data)
+/* what the hat goon starts with: kind, animation, hit box, life and points */
 extern const void *hat_goon_setup_data;
 #define hat_goon_setup ((const struct object_setup *)hat_goon_setup_data)
+/* what the umbrella goon starts with: kind, animation, hit box, life and points */
 extern const void *umbrella_goon_setup_data;
 #define umbrella_goon_setup ((const struct object_setup *)umbrella_goon_setup_data)
+/* what the shovel goon starts with: kind, animation, hit box, life and points */
 extern const void *shovel_goon_setup_data;
 #define shovel_goon_setup ((const struct object_setup *)shovel_goon_setup_data)
+/* the hit box with no blow that shovel and umbrella goons take back after their strikes */
 extern const void *armed_goon_body_box_data;
 #define armed_goon_body_box ((const struct hit_box *)armed_goon_body_box_data)
+/* the blow of the shovel at close range */
 extern const void *shovel_goon_close_hit_box_data;
 #define shovel_goon_close_hit_box ((const struct hit_box *)shovel_goon_close_hit_box_data)
+/* the blow of the shovel goon's plain strike */
 extern const void *shovel_goon_hit_box_data;
 #define shovel_goon_hit_box ((const struct hit_box *)shovel_goon_hit_box_data)
+/* the blow of the shovel's long strike */
 extern const void *shovel_goon_far_hit_box_data;
 #define shovel_goon_far_hit_box ((const struct hit_box *)shovel_goon_far_hit_box_data)
+/* the blow of a goon that strikes and runs on */
 extern const void *goon_strike_and_run_hit_box_data;
 #define goon_strike_and_run_hit_box ((const struct hit_box *)goon_strike_and_run_hit_box_data)
+/* the blow of the umbrella goon's plain strike */
 extern const void *umbrella_goon_hit_box_data;
 #define umbrella_goon_hit_box ((const struct hit_box *)umbrella_goon_hit_box_data)
+/* the blow of the umbrella goon's charge */
 extern const void *umbrella_goon_charge_hit_box_data;
 #define umbrella_goon_charge_hit_box ((const struct hit_box *)umbrella_goon_charge_hit_box_data)
+/* the blow of the umbrella goon's quick strike */
 extern const void *umbrella_goon_quick_hit_box_data;
 #define umbrella_goon_quick_hit_box ((const struct hit_box *)umbrella_goon_quick_hit_box_data)
+/* the blow of the umbrella goon's long strike */
 extern const void *umbrella_goon_long_hit_box_data;
 #define umbrella_goon_long_hit_box ((const struct hit_box *)umbrella_goon_long_hit_box_data)
+/* the bomb a goon lets go of as it throws */
 extern const void *bomb_goon_throw_release_child_data;
 #define bomb_goon_throw_release_child ((const struct child_object *)bomb_goon_throw_release_child_data)
+/* the hat a hat goon lets go of as it throws */
 extern const void *hat_goon_throw_release_child_data;
 #define hat_goon_throw_release_child ((const struct child_object *)hat_goon_throw_release_child_data)
-extern const void *goon_bomb_fly_box_data;
-#define goon_bomb_fly_box ((const struct hit_box *)goon_bomb_fly_box_data)
+/* the blow of a goon's bomb as it bursts on the ground */
+extern const void *goon_bomb_burst_box_data;
+#define goon_bomb_burst_box ((const struct hit_box *)goon_bomb_burst_box_data)
+/* what a goon's bomb starts with: its look, hit box and life */
 extern const void *goon_bomb_setup_data;
 #define goon_bomb_setup ((const struct object_setup *)goon_bomb_setup_data)
+/* the bomb thrown by a goon that runs in */
 extern const void *goon_bomb_run_in_throw_child_data;
 #define goon_bomb_run_in_throw_child ((const struct child_object *)goon_bomb_run_in_throw_child_data)
+/* a goon's hit box once it lands after coming up from below */
 extern const void *goon_from_below_body_box_data;
 #define goon_from_below_body_box ((const struct hit_box *)goon_from_below_body_box_data)
+/* a goon's hit box while it is still below and comes up */
 extern const void *goon_from_below_entrance_box_data;
 #define goon_from_below_entrance_box ((const struct hit_box *)goon_from_below_entrance_box_data)
+/* how a fat goon acts: the moves it picks among, by the player's distance */
 extern const void *fat_goon_behaviour_data;
-#define fat_goon_behaviour ((const uint8_t *)fat_goon_behaviour_data)
+#define fat_goon_behaviour ((const struct enemy_behaviour *)fat_goon_behaviour_data)
+/* what a plain fat goon starts as: kind, animation, hit box, life and points */
 extern const void *fat_goon_object_setup_data;
 #define fat_goon_object_setup ((const struct object_setup *)fat_goon_object_setup_data)
+/* how the fat goon that grabs and squeezes acts: its moves by the player's distance */
 extern const void *fat_goon_grabber_setup_enemy_behaviour_data;
-#define fat_goon_grabber_setup_enemy_behaviour ((const uint8_t *)fat_goon_grabber_setup_enemy_behaviour_data)
+#define fat_goon_grabber_setup_enemy_behaviour ((const struct enemy_behaviour *)fat_goon_grabber_setup_enemy_behaviour_data)
+/* how the fat goon that punches acts: its moves by the player's distance */
 extern const void *fat_goon_puncher_setup_enemy_behaviour_data;
-#define fat_goon_puncher_setup_enemy_behaviour ((const uint8_t *)fat_goon_puncher_setup_enemy_behaviour_data)
+#define fat_goon_puncher_setup_enemy_behaviour ((const struct enemy_behaviour *)fat_goon_puncher_setup_enemy_behaviour_data)
+/* how the fat goon that jumps acts: its moves by the player's distance */
 extern const void *fat_goon_jumper_setup_enemy_behaviour_data;
-#define fat_goon_jumper_setup_enemy_behaviour ((const uint8_t *)fat_goon_jumper_setup_enemy_behaviour_data)
+#define fat_goon_jumper_setup_enemy_behaviour ((const struct enemy_behaviour *)fat_goon_jumper_setup_enemy_behaviour_data)
+/* how the fat goon with a mallet acts: its moves by the player's distance */
 extern const void *mallet_goon_setup_enemy_behaviour_data;
-#define mallet_goon_setup_enemy_behaviour ((const uint8_t *)mallet_goon_setup_enemy_behaviour_data)
+#define mallet_goon_setup_enemy_behaviour ((const struct enemy_behaviour *)mallet_goon_setup_enemy_behaviour_data)
+/* what the fat goons that grab, punch, jump or swing a mallet start as, before their own setup changes it */
 extern const void *fat_goon_base_object_setup_data;
 #define fat_goon_base_object_setup ((const struct object_setup *)fat_goon_base_object_setup_data)
+/* the obstacle a fat goon that throws takes up, put in over its head */
 extern const void *fat_goon_thrower_pick_up_child_data;
 #define fat_goon_thrower_pick_up_child ((const struct child_object *)fat_goon_thrower_pick_up_child_data)
+/* the balloon that carries a fat goon down, put in with it */
 extern const void *fat_goon_descent_child_data;
 #define fat_goon_descent_child ((const struct child_object *)fat_goon_descent_child_data)
+/* what the balloon a fat goon comes down with starts as */
 extern const void *descent_balloon_setup_data;
 #define descent_balloon_setup ((const struct object_setup *)descent_balloon_setup_data)
+/* hit box of a fat goon's own body, taken back after a bump, a strike or a body slam */
 extern const void *fat_goon_body_box_data;
 #define fat_goon_body_box ((const struct hit_box *)fat_goon_body_box_data)
+/* hit box of a fat goon as it backs into a player to bump them */
 extern const void *fat_goon_bump_move_box_data;
 #define fat_goon_bump_move_box ((const struct hit_box *)fat_goon_bump_move_box_data)
+/* hit box of the blow a fat goon gives on walking up to a player */
 extern const void *fat_goon_walk_up_hit_box_data;
 #define fat_goon_walk_up_hit_box ((const struct hit_box *)fat_goon_walk_up_hit_box_data)
+/* hit box of a fat goon falling in its body slam */
 extern const void *fat_goon_body_slam_fall_box_data;
 #define fat_goon_body_slam_fall_box ((const struct hit_box *)fat_goon_body_slam_fall_box_data)
+/* hit box of a fat goon's plain strike */
 extern const void *fat_goon_strike_hit_box_data;
 #define fat_goon_strike_hit_box ((const struct hit_box *)fat_goon_strike_hit_box_data)
+/* hit box of a fat goon's reach strike: as far across as the plain strike's, and twice as tall */
 extern const void *fat_goon_reach_strike_hit_box_data;
 #define fat_goon_reach_strike_hit_box ((const struct hit_box *)fat_goon_reach_strike_hit_box_data)
+/* hit box of a fat goon's heavy strike */
 extern const void *fat_goon_heavy_strike_hit_box_data;
 #define fat_goon_heavy_strike_hit_box ((const struct hit_box *)fat_goon_heavy_strike_hit_box_data)
+/* the prop dropped in while a wave of enemies has to be cleared: it comes to the players and hits enemies once
+   knocked or thrown */
 extern const void *cleared_wave_child_1_data;
 #define cleared_wave_child_1 ((const struct child_object *)cleared_wave_child_1_data)
+/* the second bouncing thing of a wave that has to be cleared, put in from spawn level 3 */
 extern const void *cleared_wave_child_2_data;
 #define cleared_wave_child_2 ((const struct child_object *)cleared_wave_child_2_data)
+/* the first of the two goons put in once the wave is cleared */
 extern const void *cleared_wave_child_3_data;
 #define cleared_wave_child_3 ((const struct child_object *)cleared_wave_child_3_data)
+/* the second of the two goons put in once the wave is cleared */
 extern const void *cleared_wave_child_4_data;
 #define cleared_wave_child_4 ((const struct child_object *)cleared_wave_child_4_data)
+/* what the unseen object that puts Moe in once the camera gets there starts as */
 extern const void *moe_spawner_setup_data;
 #define moe_spawner_setup ((const struct object_setup *)moe_spawner_setup_data)
+/* Moe, put in to the left once the camera reaches 400 pixels */
 extern const void *moe_spawner_object_child_data;
 #define moe_spawner_object_child ((const struct child_object *)moe_spawner_object_child_data)
+/* what the burger eater of the diner starts as */
 extern const void *burger_eater_setup_data;
 #define burger_eater_setup ((const struct object_setup *)burger_eater_setup_data)
+/* the food the burger eater drops once a player has touched it and eaten */
 extern const void *burger_eater_drop_food_child_data;
 #define burger_eater_drop_food_child ((const struct child_object *)burger_eater_drop_food_child_data)
+/* what the drink vendor starts as */
 extern const void *drink_vendor_setup_data;
 #define drink_vendor_setup ((const struct object_setup *)drink_vendor_setup_data)
+/* the thing to pick up and throw that comes out of the drink vendor when it is hit */
 extern const void *drink_vendor_let_out_child_data;
 #define drink_vendor_let_out_child ((const struct child_object *)drink_vendor_let_out_child_data)
+/* what the Krustyland door that lets enemies out starts as */
 extern const void *krustyland_door_setup_data;
 #define krustyland_door_setup ((const struct object_setup *)krustyland_door_setup_data)
+/* the bear put in beside the gorilla, which leaps away when the bear starts off */
 extern const void *caged_gorilla_leaper_child_data;
 #define caged_gorilla_leaper_child ((const struct child_object *)caged_gorilla_leaper_child_data)
+/* what the gorilla that leaps away as its bear starts off starts as */
 extern const void *caged_gorilla_leaper_setup_data;
 #define caged_gorilla_leaper_setup ((const struct object_setup *)caged_gorilla_leaper_setup_data)
+/* what a plain piece of the stage starts as */
 extern const void *prop_setup_data;
 #define prop_setup ((const struct object_setup *)prop_setup_data)
+/* what the poster starts as */
 extern const void *poster_setup_data;
 #define poster_setup ((const struct object_setup *)poster_setup_data)
+/* what each of the two posters put in together starts as */
 extern const void *poster_pair_setup_data;
 #define poster_pair_setup ((const struct object_setup *)poster_pair_setup_data)
+/* the second poster, put in beside the first */
 extern const void *poster_pair_child_data;
 #define poster_pair_child ((const struct child_object *)poster_pair_child_data)
+/* what Bleeding Gums Murphy starts as */
 extern const void *bleeding_gums_murphy_setup_data;
 #define bleeding_gums_murphy_setup ((const struct object_setup *)bleeding_gums_murphy_setup_data)
+/* what a piece flung off the dreamland boss's balls starts as */
 extern const void *dream_ball_fling_setup_data;
 #define dream_ball_fling_setup ((const struct object_setup *)dream_ball_fling_setup_data)
+/* what a piece of the cemetery starts as */
 extern const void *cemetery_piece_setup_data;
 #define cemetery_piece_setup ((const struct object_setup *)cemetery_piece_setup_data)
+/* what the scenery that blocks the floor starts as */
 extern const void *floor_blocker_setup_data;
 #define floor_blocker_setup ((const struct object_setup *)floor_blocker_setup_data)
+/* floor cells the blocking scenery writes first, 4 columns by 3 rows */
 extern const void *floor_blocker_shape_1_data;
 #define floor_blocker_shape_1 ((const uint8_t *)floor_blocker_shape_1_data)
+/* floor cells the blocking scenery writes next, as it comes further left */
 extern const void *floor_blocker_shape_2_data;
 #define floor_blocker_shape_2 ((const uint8_t *)floor_blocker_shape_2_data)
+/* floor cells the blocking scenery writes last, further left still */
 extern const void *floor_blocker_shape_3_data;
 #define floor_blocker_shape_3 ((const uint8_t *)floor_blocker_shape_3_data)
+/* what the hat a goon throws starts as */
 extern const void *goon_hat_throw_setup_data;
 #define goon_hat_throw_setup ((const struct object_setup *)goon_hat_throw_setup_data)
+/* what a police car starts as */
 extern const void *police_car_setup_data;
 #define police_car_setup ((const struct object_setup *)police_car_setup_data)
+/* hit box of an obstacle once it has settled on the floor */
 extern const void *obstacle_settle_box_data;
 #define obstacle_settle_box ((const struct hit_box *)obstacle_settle_box_data)
+/* hit box of an obstacle that was knocked or thrown and flies or bounces */
 extern const void *obstacle_knocked_box_data;
 #define obstacle_knocked_box ((const struct hit_box *)obstacle_knocked_box_data)
+/* hit box of an obstacle flying after a fat goon threw it */
 extern const void *carried_obstacle_fly_box_data;
 #define carried_obstacle_fly_box ((const struct hit_box *)carried_obstacle_fly_box_data)
+/* hit box of a thing a player picked up as it flies */
 extern const void *throwable_throw_box_data;
 #define throwable_throw_box ((const struct hit_box *)throwable_throw_box_data)
+/* hit box of a thrown thing as it rebounds off what it hit */
 extern const void *throwable_rebound_box_data;
 #define throwable_rebound_box ((const struct hit_box *)throwable_rebound_box_data)
+/* hit box of a thrown thing with a time limit as it flies */
 extern const void *timed_throwable_throw_box_data;
 #define timed_throwable_throw_box ((const struct hit_box *)timed_throwable_throw_box_data)
+/* hit box of an obstacle as it smashes to pieces */
 extern const void *obstacle_smash_box_data;
 #define obstacle_smash_box ((const struct hit_box *)obstacle_smash_box_data)
+/* hit box of the platform scenery once it is launched */
 extern const void *platform_scenery_launch_box_data;
 #define platform_scenery_launch_box ((const struct hit_box *)platform_scenery_launch_box_data)
+/* hit box of a running animal thrown by a player */
 extern const void *running_animal_thrown_box_data;
 #define running_animal_thrown_box ((const struct hit_box *)running_animal_thrown_box_data)
+/* hit box of a thrown thing that bounces, as it flies */
 extern const void *bouncing_throwable_throw_box_data;
 #define bouncing_throwable_throw_box ((const struct hit_box *)bouncing_throwable_throw_box_data)
+/* the effect a cemetery obstacle puts out as it breaks, run as the fireman goon's effect is */
 extern const void *cemetery_obstacle_break_child_data;
 #define cemetery_obstacle_break_child ((const struct child_object *)cemetery_obstacle_break_child_data)
+/* what an obstacle of the cemetery starts as */
 extern const void *cemetery_obstacle_setup_data;
 #define cemetery_obstacle_setup ((const struct object_setup *)cemetery_obstacle_setup_data)
+/* what the piece of Moe's street that rises starts as */
 extern const void *moes_street_scenery_riser_setup_data;
 #define moes_street_scenery_riser_setup ((const struct object_setup *)moes_street_scenery_riser_setup_data)
+/* what the piece of Moe's street that drops starts as */
 extern const void *moes_street_scenery_dropper_setup_data;
 #define moes_street_scenery_dropper_setup ((const struct object_setup *)moes_street_scenery_dropper_setup_data)
+/* what the door of a police car starts as */
 extern const void *police_car_door_setup_data;
 #define police_car_door_setup ((const struct object_setup *)police_car_door_setup_data)
+/* what the obstacle a fat goon carries and throws starts as */
 extern const void *carried_obstacle_setup_data;
 #define carried_obstacle_setup ((const struct object_setup *)carried_obstacle_setup_data)
+/* what a thing on the floor that players pick up and throw starts as */
 extern const void *throwable_setup_data;
 #define throwable_setup ((const struct object_setup *)throwable_setup_data)
+/* what the scenery that serves as a platform starts as */
 extern const void *platform_scenery_setup_data;
 #define platform_scenery_setup ((const struct object_setup *)platform_scenery_setup_data)
+/* floor cells the platform scenery writes as it starts, 4 columns by 3 rows */
 extern const void *platform_scenery_shape_1_data;
 #define platform_scenery_shape_1 ((const uint8_t *)platform_scenery_shape_1_data)
+/* floor cells the platform scenery writes on passing screen x 432 */
 extern const void *platform_scenery_shape_2_data;
 #define platform_scenery_shape_2 ((const uint8_t *)platform_scenery_shape_2_data)
+/* floor cells the platform scenery writes on passing screen x 400 */
 extern const void *platform_scenery_shape_3_data;
 #define platform_scenery_shape_3 ((const uint8_t *)platform_scenery_shape_3_data)
+/* floor cells the platform scenery writes on passing screen x 368 */
 extern const void *platform_scenery_shape_4_data;
 #define platform_scenery_shape_4 ((const uint8_t *)platform_scenery_shape_4_data)
+/* floor cells the platform scenery writes on passing screen x 336 */
 extern const void *platform_scenery_shape_5_data;
 #define platform_scenery_shape_5 ((const uint8_t *)platform_scenery_shape_5_data)
+/* the first piece of debris of the platform that crashes */
 extern const void *platform_scenery_crash_debris_1_data;
 #define platform_scenery_crash_debris_1 ((const struct child_object *)platform_scenery_crash_debris_1_data)
+/* the second piece of debris of the platform that crashes */
 extern const void *platform_scenery_crash_debris_2_data;
 #define platform_scenery_crash_debris_2 ((const struct child_object *)platform_scenery_crash_debris_2_data)
+/* what a piece of the crashed platform's debris starts as */
 extern const void *scenery_debris_setup_data;
 #define scenery_debris_setup ((const struct object_setup *)scenery_debris_setup_data)
+/* floor cells the charging scenery writes first, 4 columns by 3 rows */
 extern const void *charging_scenery_shape_1_data;
 #define charging_scenery_shape_1 ((const uint8_t *)charging_scenery_shape_1_data)
+/* floor cells the charging scenery writes next, once left of screen x 384 */
 extern const void *charging_scenery_shape_2_data;
 #define charging_scenery_shape_2 ((const uint8_t *)charging_scenery_shape_2_data)
+/* floor cells the charging scenery writes last, right after the second */
 extern const void *charging_scenery_shape_3_data;
 #define charging_scenery_shape_3 ((const uint8_t *)charging_scenery_shape_3_data)
+/* plain floor, 4 columns by 3 rows, written back over the charging scenery's cells as it leaves */
 extern const void *plain_floor_shape_data;
 #define plain_floor_shape ((const uint8_t *)plain_floor_shape_data)
+/* what the scenery that charges in starts as */
 extern const void *charging_scenery_setup_data;
 #define charging_scenery_setup ((const struct object_setup *)charging_scenery_setup_data)
+/* the goon that comes out on the left of the charging scenery */
 extern const void *charging_scenery_goon_left_data;
 #define charging_scenery_goon_left ((const struct child_object *)charging_scenery_goon_left_data)
+/* the goon that comes out on its right, with more than two players */
 extern const void *charging_scenery_goon_right_data;
 #define charging_scenery_goon_right ((const struct child_object *)charging_scenery_goon_right_data)
-extern const void *heavy_obstacle_setup_data;
-#define heavy_obstacle_setup ((const struct object_setup *)heavy_obstacle_setup_data)
+/* what an obstacle that raises the floor under it starts as */
+extern const void *obstacle_setup_data;
+#define obstacle_setup ((const struct object_setup *)obstacle_setup_data)
+/* what a piece of solid scenery starts as */
 extern const void *solid_scenery_setup_data;
 #define solid_scenery_setup ((const struct object_setup *)solid_scenery_setup_data)
+/* what a boulder that falls in the gorge starts as */
 extern const void *boulder_setup_data;
 #define boulder_setup ((const struct object_setup *)boulder_setup_data)
+/* what a rock of the gorge starts as */
 extern const void *gorge_rock_setup_data;
 #define gorge_rock_setup ((const struct object_setup *)gorge_rock_setup_data)
+/* what a bit shaken off the shaking scenery starts as */
 extern const void *shaken_bit_setup_data;
 #define shaken_bit_setup ((const struct object_setup *)shaken_bit_setup_data)
+/* what the thing that falls off the shaking scenery starts as */
 extern const void *shaken_object_setup_data;
 #define shaken_object_setup ((const struct object_setup *)shaken_object_setup_data)
+/* the buzzing chaser let out as the fallen thing lands */
 extern const void *shaken_object_land_child_data;
 #define shaken_object_land_child ((const struct child_object *)shaken_object_land_child_data)
+/* the first of three things put in with a shaking scenery whose spawn's state has the top bit set and 1 in the rest */
 extern const void *shaking_scenery_child_1_data;
 #define shaking_scenery_child_1 ((const struct child_object *)shaking_scenery_child_1_data)
+/* the second of three things put in with a shaking scenery whose spawn's state has the top bit set and 1 in the rest */
 extern const void *shaking_scenery_child_2_data;
 #define shaking_scenery_child_2 ((const struct child_object *)shaking_scenery_child_2_data)
+/* the third of three things put in with a shaking scenery whose spawn's state has the top bit set and 1 in the rest */
 extern const void *shaking_scenery_child_3_data;
 #define shaking_scenery_child_3 ((const struct child_object *)shaking_scenery_child_3_data)
+/* the thing put in with a shaking scenery whose spawn's state has the top bit set and 2 or more in the rest */
 extern const void *shaking_scenery_child_4_data;
 #define shaking_scenery_child_4 ((const struct child_object *)shaking_scenery_child_4_data)
+/* what the scenery that shakes when hit starts as */
 extern const void *shaking_scenery_setup_data;
 #define shaking_scenery_setup ((const struct object_setup *)shaking_scenery_setup_data)
+/* the bit that flies off the shaking scenery of variants 0 to 3 when it is hit from high up */
 extern const void *shaking_scenery_bit_1_data;
 #define shaking_scenery_bit_1 ((const struct child_object *)shaking_scenery_bit_1_data)
+/* the bit that flies off the other things that shake */
 extern const void *shaking_scenery_bit_2_data;
 #define shaking_scenery_bit_2 ((const struct child_object *)shaking_scenery_bit_2_data)
+/* the food the shaking scenery drops */
 extern const void *shaking_scenery_drop_food_child_data;
 #define shaking_scenery_drop_food_child ((const struct child_object *)shaking_scenery_drop_food_child_data)
+/* what a running animal starts as */
 extern const void *running_animal_setup_data;
 #define running_animal_setup ((const struct object_setup *)running_animal_setup_data)
+/* what a thing that bounces and can be thrown starts as */
 extern const void *bouncing_throwable_setup_data;
 #define bouncing_throwable_setup ((const struct object_setup *)bouncing_throwable_setup_data)
+/* what a thing thrown into Dreamland starts as */
 extern const void *dreamland_obstacle_setup_data;
 #define dreamland_obstacle_setup ((const struct object_setup *)dreamland_obstacle_setup_data)
+/* what the bird that comes down as a thing to pick up starts as */
 extern const void *bird_item_setup_data;
 #define bird_item_setup ((const struct object_setup *)bird_item_setup_data)
-extern const void *woman_in_apron_body_box_data;
-#define woman_in_apron_body_box ((const struct hit_box *)woman_in_apron_body_box_data)
+/* the hit box the apron woman's device takes back after it strikes */
+extern const void *woman_in_apron_device_body_box_data;
+#define woman_in_apron_device_body_box ((const struct hit_box *)woman_in_apron_device_body_box_data)
+/* hit box of the device as it strikes */
 extern const void *woman_in_apron_device_strike_box_data;
 #define woman_in_apron_device_strike_box ((const struct hit_box *)woman_in_apron_device_strike_box_data)
+/* what the scenery that rises starts as */
 extern const void *rising_scenery_setup_data;
 #define rising_scenery_setup ((const struct object_setup *)rising_scenery_setup_data)
+/* what the device the apron woman works starts as */
 extern const void *woman_in_apron_device_setup_data;
 #define woman_in_apron_device_setup ((const struct object_setup *)woman_in_apron_device_setup_data)
+/* the device put in along with the woman in an apron */
 extern const void *woman_in_apron_child_data;
 #define woman_in_apron_child ((const struct child_object *)woman_in_apron_child_data)
+/* what the woman in an apron starts as */
 extern const void *woman_in_apron_setup_data;
 #define woman_in_apron_setup ((const struct object_setup *)woman_in_apron_setup_data)
+/* what the rabbit of stage 2 starts as */
 extern const void *rabbit_setup_data;
 #define rabbit_setup ((const struct object_setup *)rabbit_setup_data)
+/* what the scenery that loops by starts as */
 extern const void *looping_scenery_setup_data;
 #define looping_scenery_setup ((const struct object_setup *)looping_scenery_setup_data)
+/* what the unused walking donut starts as */
 extern const void *unused_walking_donut_setup_data;
 #define unused_walking_donut_setup ((const struct object_setup *)unused_walking_donut_setup_data)
+/* what the unused obstacle starts as */
 extern const void *unused_obstacle_setup_data;
 #define unused_obstacle_setup ((const struct object_setup *)unused_obstacle_setup_data)
+/* what food that jumps out when the scenery is hit starts as */
 extern const void *food_jump_out_setup_data;
 #define food_jump_out_setup ((const struct object_setup *)food_jump_out_setup_data)
+/* what a piece of food on the floor starts as */
 extern const void *food_setup_data;
 #define food_setup ((const struct object_setup *)food_setup_data)
+/* what the girl with food starts as */
 extern const void *girl_with_food_setup_data;
 #define girl_with_food_setup ((const struct object_setup *)girl_with_food_setup_data)
+/* what Sideshow Bob starts as */
 extern const void *sideshow_bob_setup_data;
 #define sideshow_bob_setup ((const struct object_setup *)sideshow_bob_setup_data)
+/* the food Sideshow Bob drops at a player's touch */
 extern const void *sideshow_bob_drop_food_child_data;
 #define sideshow_bob_drop_food_child ((const struct child_object *)sideshow_bob_drop_food_child_data)
+/* what the item an item carrier holds starts as */
 extern const void *carried_item_setup_data;
 #define carried_item_setup ((const struct object_setup *)carried_item_setup_data)
+/* what a bystander starts as */
 extern const void *bystander_setup_data;
 #define bystander_setup ((const struct object_setup *)bystander_setup_data)
+/* how the fireman goon acts: its moves by the player's distance */
 extern const void *fireman_goon_setup_enemy_behaviour_data;
-#define fireman_goon_setup_enemy_behaviour ((const uint8_t *)fireman_goon_setup_enemy_behaviour_data)
+#define fireman_goon_setup_enemy_behaviour ((const struct enemy_behaviour *)fireman_goon_setup_enemy_behaviour_data)
+/* what a fireman goon starts as: kind, animation, hit box, life and points */
 extern const void *fireman_goon_object_setup_data;
 #define fireman_goon_object_setup ((const struct object_setup *)fireman_goon_object_setup_data)
+/* the missile a fireman goon puts in to throw */
 extern const void *fireman_goon_put_in_missile_child_data;
 #define fireman_goon_put_in_missile_child ((const struct child_object *)fireman_goon_put_in_missile_child_data)
+/* what a fireman goon's missile starts as */
 extern const void *fireman_goon_missile_setup_data;
 #define fireman_goon_missile_setup ((const struct object_setup *)fireman_goon_missile_setup_data)
+/* what Kent Brockman starts as */
 extern const void *kent_brockman_setup_data;
 #define kent_brockman_setup ((const struct object_setup *)kent_brockman_setup_data)
+/* hit box of the one-eared rabbit's body */
 extern const void *one_eared_rabbit_body_box_data;
 #define one_eared_rabbit_body_box ((const struct hit_box *)one_eared_rabbit_body_box_data)
+/* hit box of the one-eared rabbit's strike */
 extern const void *one_eared_rabbit_strike_hit_box_data;
 #define one_eared_rabbit_strike_hit_box ((const struct hit_box *)one_eared_rabbit_strike_hit_box_data)
+/* hit box of the clown on a ball */
 extern const void *clown_on_ball_body_box_data;
 #define clown_on_ball_body_box ((const struct hit_box *)clown_on_ball_body_box_data)
+/* hit box of the clown's blows, as it strikes, jumps and charges */
 extern const void *clown_on_ball_strike_box_data;
 #define clown_on_ball_strike_box ((const struct hit_box *)clown_on_ball_strike_box_data)
+/* hit box of a goon riding a teacup */
 extern const void *teacup_goon_body_box_data;
 #define teacup_goon_body_box ((const struct hit_box *)teacup_goon_body_box_data)
+/* hit box of a teacup goon as it leaps off and as it charges */
 extern const void *teacup_goon_leap_off_box_data;
 #define teacup_goon_leap_off_box ((const struct hit_box *)teacup_goon_leap_off_box_data)
+/* how the one-eared rabbit acts: its moves by the player's distance */
 extern const void *one_eared_rabbit_behaviour_data;
-#define one_eared_rabbit_behaviour ((const uint8_t *)one_eared_rabbit_behaviour_data)
+#define one_eared_rabbit_behaviour ((const struct enemy_behaviour *)one_eared_rabbit_behaviour_data)
+/* how the clown on a ball acts: its moves by the player's distance */
 extern const void *clown_on_ball_start_enemy_behaviour_data;
-#define clown_on_ball_start_enemy_behaviour ((const uint8_t *)clown_on_ball_start_enemy_behaviour_data)
+#define clown_on_ball_start_enemy_behaviour ((const struct enemy_behaviour *)clown_on_ball_start_enemy_behaviour_data)
+/* an arm the teacup ride puts in around its hub */
 extern const void *teacup_goon_ride_put_in_arms_child_data;
 #define teacup_goon_ride_put_in_arms_child ((const struct child_object *)teacup_goon_ride_put_in_arms_child_data)
+/* the goon the ride puts in once it is over */
 extern const void *teacup_goon_ride_end_child_data;
 #define teacup_goon_ride_end_child ((const struct child_object *)teacup_goon_ride_end_child_data)
+/* what the teacup ride's hub and its arms start as */
 extern const void *teacup_goon_ride_setup_data;
 #define teacup_goon_ride_setup ((const struct object_setup *)teacup_goon_ride_setup_data)
+/* a goon the ride's arm puts in on a teacup */
 extern const void *teacup_goon_ride_arm_put_in_riders_child_data;
 #define teacup_goon_ride_arm_put_in_riders_child ((const struct child_object *)teacup_goon_ride_arm_put_in_riders_child_data)
+/* what the piece a beaten goon in a teacup sheds starts as */
 extern const void *teacup_goon_piece_setup_data;
 #define teacup_goon_piece_setup ((const struct object_setup *)teacup_goon_piece_setup_data)
+/* the teacup that flies off as its goon is beaten */
 extern const void *teacup_goon_beaten_child_data;
 #define teacup_goon_beaten_child ((const struct child_object *)teacup_goon_beaten_child_data)
+/* what a goon riding a teacup starts as */
 extern const void *teacup_goon_setup_data;
 #define teacup_goon_setup ((const struct object_setup *)teacup_goon_setup_data)
+/* what the one-eared rabbit starts as */
 extern const void *one_eared_rabbit_setup_data;
 #define one_eared_rabbit_setup ((const struct object_setup *)one_eared_rabbit_setup_data)
+/* what a clown's ball that flies up, falls and bursts starts as */
 extern const void *clown_ball_setup_data;
 #define clown_ball_setup ((const struct object_setup *)clown_ball_setup_data)
+/* what the clown on a ball starts as */
 extern const void *clown_on_ball_setup_data;
 #define clown_on_ball_setup ((const struct object_setup *)clown_on_ball_setup_data)
+/* hit box of the caged gorilla's body */
 extern const void *caged_gorilla_body_box_data;
 #define caged_gorilla_body_box ((const struct hit_box *)caged_gorilla_body_box_data)
+/* hit box of the caged gorilla's swipe */
 extern const void *caged_gorilla_hit_box_data;
 #define caged_gorilla_hit_box ((const struct hit_box *)caged_gorilla_hit_box_data)
+/* what the Krustyland bear starts as */
 extern const void *krustyland_bear_setup_data;
 #define krustyland_bear_setup ((const struct object_setup *)krustyland_bear_setup_data)
+/* what the caged gorilla starts as */
 extern const void *caged_gorilla_setup_data;
 #define caged_gorilla_setup ((const struct object_setup *)caged_gorilla_setup_data)
+/* what the buzzing thing that chases a player starts as */
 extern const void *buzzing_chaser_setup_data;
 #define buzzing_chaser_setup ((const struct object_setup *)buzzing_chaser_setup_data)
+/* what a bluebird starts as */
 extern const void *bluebird_setup_data;
 #define bluebird_setup ((const struct object_setup *)bluebird_setup_data)
+/* what a figure that strikes poses starts as, before its spawn's state picks its look */
 extern const void *random_pose_figure_setup_data;
 #define random_pose_figure_setup ((const struct object_setup *)random_pose_figure_setup_data)
+/* what the unused figure with Homer's sprites starts as */
 extern const void *unused_homer_object_setup_data;
 #define unused_homer_object_setup ((const struct object_setup *)unused_homer_object_setup_data)
+/* the lightning bolt a cloud devil drops below itself */
 extern const void *cloud_devil_drop_bolt_child_data;
 #define cloud_devil_drop_bolt_child ((const struct child_object *)cloud_devil_drop_bolt_child_data)
+/* a zombie's hit box with no blow, taken back after its swipe and its leap */
 extern const void *zombie_body_box_data;
 #define zombie_body_box ((const struct hit_box *)zombie_body_box_data)
+/* the blow of a zombie's swipe */
 extern const void *zombie_swipe_hit_box_data;
 #define zombie_swipe_hit_box ((const struct hit_box *)zombie_swipe_hit_box_data)
-extern const void *zombie_leap_rise_box_data;
-#define zombie_leap_rise_box ((const struct hit_box *)zombie_leap_rise_box_data)
+/* the blow of a zombie's leap once it starts to come down */
+extern const void *zombie_leap_fall_box_data;
+#define zombie_leap_fall_box ((const struct hit_box *)zombie_leap_fall_box_data)
+/* the ghost on a rope's hit box with no blow: the one it starts with and takes back as it climbs up again */
 extern const void *ghost_on_rope_body_box_data;
 #define ghost_on_rope_body_box ((const struct hit_box *)ghost_on_rope_body_box_data)
+/* the blow of a ghost on a rope while it hangs at the bottom of its drop */
 extern const void *ghost_on_rope_drop_box_data;
 #define ghost_on_rope_drop_box ((const struct hit_box *)ghost_on_rope_drop_box_data)
+/* how a zombie fights: its ranges, attacks and moves */
 extern const void *zombie_behaviour_data;
-#define zombie_behaviour ((const uint8_t *)zombie_behaviour_data)
+#define zombie_behaviour ((const struct enemy_behaviour *)zombie_behaviour_data)
+/* what a wandering zombie starts with: kind, animation, hit box, life and points */
 extern const void *wandering_zombie_object_setup_data;
 #define wandering_zombie_object_setup ((const struct object_setup *)wandering_zombie_object_setup_data)
+/* what a zombie starts with: kind, animation, hit box, life and points */
 extern const void *zombie_object_setup_data;
 #define zombie_object_setup ((const struct object_setup *)zombie_object_setup_data)
+/* what a ghost on a rope starts with: kind, animation, hit box, life and points */
 extern const void *ghost_on_rope_object_setup_data;
 #define ghost_on_rope_object_setup ((const struct object_setup *)ghost_on_rope_object_setup_data)
+/* what a zombie that rises out of the ground starts with: kind, animation, box, life and points */
 extern const void *rising_zombie_object_setup_data;
 #define rising_zombie_object_setup ((const struct object_setup *)rising_zombie_object_setup_data)
+/* how a grabbing zombie fights: its ranges, attacks and moves */
 extern const void *grabbing_zombie_behaviour_data;
-#define grabbing_zombie_behaviour ((const uint8_t *)grabbing_zombie_behaviour_data)
+#define grabbing_zombie_behaviour ((const struct enemy_behaviour *)grabbing_zombie_behaviour_data)
+/* what a grabbing zombie starts with: kind, animation, hit box, life and points */
 extern const void *grabbing_zombie_object_setup_data;
 #define grabbing_zombie_object_setup ((const struct object_setup *)grabbing_zombie_object_setup_data)
+/* the lumberjack's hit box with no blow */
 extern const void *lumberjack_body_box_data;
 #define lumberjack_body_box ((const struct hit_box *)lumberjack_body_box_data)
+/* the blow of the lumberjack's axe */
 extern const void *lumberjack_axe_swing_box_data;
 #define lumberjack_axe_swing_box ((const struct hit_box *)lumberjack_axe_swing_box_data)
+/* the gorilla's hit box with no blow */
 extern const void *gorilla_body_box_data;
 #define gorilla_body_box ((const struct hit_box *)gorilla_body_box_data)
+/* the blow of the gorilla's punch */
 extern const void *gorilla_punch_hit_box_data;
 #define gorilla_punch_hit_box ((const struct hit_box *)gorilla_punch_hit_box_data)
-extern const void *gorilla_leap_rise_box_data;
-#define gorilla_leap_rise_box ((const struct hit_box *)gorilla_leap_rise_box_data)
+/* the blow of the gorilla's leap, from 8 frames after it takes off until it lands */
+extern const void *gorilla_leap_box_data;
+#define gorilla_leap_box ((const struct hit_box *)gorilla_leap_box_data)
+/* how a lumberjack fights: its ranges, attacks and moves */
 extern const void *lumberjack_behaviour_data;
-#define lumberjack_behaviour ((const uint8_t *)lumberjack_behaviour_data)
+#define lumberjack_behaviour ((const struct enemy_behaviour *)lumberjack_behaviour_data)
+/* how a gorilla fights: its ranges, attacks and moves */
 extern const void *gorilla_behaviour_data;
-#define gorilla_behaviour ((const uint8_t *)gorilla_behaviour_data)
+#define gorilla_behaviour ((const struct enemy_behaviour *)gorilla_behaviour_data)
+/* what a lumberjack starts with: kind, animation, hit box, life and points */
 extern const void *lumberjack_object_setup_data;
 #define lumberjack_object_setup ((const struct object_setup *)lumberjack_object_setup_data)
+/* what a gorilla starts with: kind, animation, hit box, life and points */
 extern const void *gorilla_object_setup_data;
 #define gorilla_object_setup ((const struct object_setup *)gorilla_object_setup_data)
+/* the knight's hit box with no blow */
 extern const void *knight_body_box_data;
 #define knight_body_box ((const struct hit_box *)knight_body_box_data)
+/* the blow of the knight's strike */
 extern const void *knight_strike_hit_box_data;
 #define knight_strike_hit_box ((const struct hit_box *)knight_strike_hit_box_data)
+/* how a knight fights: its ranges, attacks and moves */
 extern const void *knight_behaviour_data;
-#define knight_behaviour ((const uint8_t *)knight_behaviour_data)
+#define knight_behaviour ((const struct enemy_behaviour *)knight_behaviour_data)
+/* what a knight leaves behind as its first form falls */
 extern const void *knight_fall_child_data;
 #define knight_fall_child ((const struct child_object *)knight_fall_child_data)
+/* what a knight starts with: kind, animation, hit box, life and points */
 extern const void *knight_object_setup_data;
 #define knight_object_setup ((const struct object_setup *)knight_object_setup_data)
+/* what a cloud devil's lightning bolt starts with: its look and hit box */
 extern const void *lightning_bolt_object_setup_data;
 #define lightning_bolt_object_setup ((const struct object_setup *)lightning_bolt_object_setup_data)
+/* what a cloud devil starts with: kind, animation, hit box, life and points */
 extern const void *cloud_devil_object_setup_data;
 #define cloud_devil_object_setup ((const struct object_setup *)cloud_devil_object_setup_data)
+/* what the shot a belly dancer throws starts as */
 extern const void *spark_shot_object_setup_data;
 #define spark_shot_object_setup ((const struct object_setup *)spark_shot_object_setup_data)
+/* what the belly dancer who throws shots starts as */
 extern const void *belly_dancer_thrower_object_setup_data;
 #define belly_dancer_thrower_object_setup ((const struct object_setup *)belly_dancer_thrower_object_setup_data)
+/* the shot the belly dancer puts in as it throws */
 extern const void *belly_dancer_thrower_throw_child_data;
 #define belly_dancer_thrower_throw_child ((const struct child_object *)belly_dancer_thrower_throw_child_data)
+/* what the walking woman in an apron of stage 4 starts as */
 extern const void *walking_woman_in_apron_object_setup_data;
 #define walking_woman_in_apron_object_setup ((const struct object_setup *)walking_woman_in_apron_object_setup_data)
+/* what Moe starts as in stage 4 */
 extern const void *moe_object_setup_data;
 #define moe_object_setup ((const struct object_setup *)moe_object_setup_data)
+/* what the belly dancer that only watches starts as */
 extern const void *belly_dancer_watcher_object_setup_data;
 #define belly_dancer_watcher_object_setup ((const struct object_setup *)belly_dancer_watcher_object_setup_data)
+/* what Barney standing by starts as */
 extern const void *barney_bystander_object_setup_data;
 #define barney_bystander_object_setup ((const struct object_setup *)barney_bystander_object_setup_data)
+/* what the woman in green who carries an obstacle in on her back starts as */
 extern const void *woman_in_green_carrier_object_setup_data;
 #define woman_in_green_carrier_object_setup ((const struct object_setup *)woman_in_green_carrier_object_setup_data)
+/* the obstacle she carries on her back and then tosses, put in as she picks it up */
 extern const void *woman_in_green_carrier_pick_up_child_data;
 #define woman_in_green_carrier_pick_up_child ((const struct child_object *)woman_in_green_carrier_pick_up_child_data)
+/* hit box of the bouncing thing once it rebounds off the screen's edge */
 extern const void *bouncing_prop_bounce_off_edge_box_data;
 #define bouncing_prop_bounce_off_edge_box ((const struct hit_box *)bouncing_prop_bounce_off_edge_box_data)
+/* hit box of the bouncing thing as it is knocked away */
 extern const void *bouncing_prop_bounce_start_box_data;
 #define bouncing_prop_bounce_start_box ((const struct hit_box *)bouncing_prop_bounce_start_box_data)
+/* what the bouncing prop that comes to the players and hits enemies once knocked or thrown starts as */
 extern const void *bouncing_prop_object_setup_data;
 #define bouncing_prop_object_setup ((const struct object_setup *)bouncing_prop_object_setup_data)
+/* the ninja's hit box with no blow */
 extern const void *ninja_body_box_data;
 #define ninja_body_box ((const struct hit_box *)ninja_body_box_data)
-extern const void *ninja_hop_strike_hit_box_data;
-#define ninja_hop_strike_hit_box ((const struct hit_box *)ninja_hop_strike_hit_box_data)
+/* the blow of a ninja's strike as it hops, and of its slash */
+extern const void *ninja_hop_strike_and_slash_hit_box_data;
+#define ninja_hop_strike_and_slash_hit_box ((const struct hit_box *)ninja_hop_strike_and_slash_hit_box_data)
+/* the blow of a ninja's dive at the end of its jump, and of its leap once it bounces off the screen's edge */
 extern const void *ninja_jump_attack_dive_box_data;
 #define ninja_jump_attack_dive_box ((const struct hit_box *)ninja_jump_attack_dive_box_data)
+/* the blow of the strike a ninja makes after crouching: a small box 56 pixels ahead of it and 32 up */
 extern const void *ninja_crouch_strike_hit_box_data;
 #define ninja_crouch_strike_hit_box ((const struct hit_box *)ninja_crouch_strike_hit_box_data)
+/* how the ninja that fights hand to hand fights: its ranges, attacks and moves */
 extern const void *ninja_fighter_behaviour_data;
-#define ninja_fighter_behaviour ((const uint8_t *)ninja_fighter_behaviour_data)
+#define ninja_fighter_behaviour ((const struct enemy_behaviour *)ninja_fighter_behaviour_data)
+/* how a plain ninja fights: its ranges, attacks and moves */
 extern const void *ninja_behaviour_data;
-#define ninja_behaviour ((const uint8_t *)ninja_behaviour_data)
+#define ninja_behaviour ((const struct enemy_behaviour *)ninja_behaviour_data)
+/* how the ninja that throws stars fights: its ranges, attacks and moves */
 extern const void *ninja_thrower_behaviour_data;
-#define ninja_thrower_behaviour ((const uint8_t *)ninja_thrower_behaviour_data)
+#define ninja_thrower_behaviour ((const struct enemy_behaviour *)ninja_thrower_behaviour_data)
+/* what a ninja starts with: kind, animation, hit box, life and points */
 extern const void *ninja_object_setup_data;
 #define ninja_object_setup ((const struct object_setup *)ninja_object_setup_data)
+/* the second ninja that one ninja splits into */
 extern const void *ninja_split_child_data;
 #define ninja_split_child ((const struct child_object *)ninja_split_child_data)
+/* the star a ninja lets go of as it throws */
 extern const void *ninja_throw_release_child_data;
 #define ninja_throw_release_child ((const struct child_object *)ninja_throw_release_child_data)
+/* what a ninja's star starts with: its look, hit box and life */
 extern const void *ninja_star_object_setup_data;
 #define ninja_star_object_setup ((const struct object_setup *)ninja_star_object_setup_data)
+/* hit box of a piece of the robot as it flies thrown */
 extern const void *robot_scrap_throw_box_data;
 #define robot_scrap_throw_box ((const struct hit_box *)robot_scrap_throw_box_data)
+/* what a piece of the robot that bursts starts with, and the scrap it leaves */
 extern const void *robot_piece_object_setup_data;
 #define robot_piece_object_setup ((const struct object_setup *)robot_piece_object_setup_data)
+/* the robot's hit box with no blow */
 extern const void *robot_body_box_data;
 #define robot_body_box ((const struct hit_box *)robot_body_box_data)
+/* the blow of the first half of the robot's punch */
 extern const void *robot_punch_first_hit_box_data;
 #define robot_punch_first_hit_box ((const struct hit_box *)robot_punch_first_hit_box_data)
+/* the blow of the second half of the robot's punch */
 extern const void *robot_punch_second_hit_box_data;
 #define robot_punch_second_hit_box ((const struct hit_box *)robot_punch_second_hit_box_data)
+/* how the robot fights: its ranges, attacks and moves */
 extern const void *robot_behaviour_data;
-#define robot_behaviour ((const uint8_t *)robot_behaviour_data)
+#define robot_behaviour ((const struct enemy_behaviour *)robot_behaviour_data)
+/* what a spark of the robot starts with */
 extern const void *robot_spark_object_setup_data;
 #define robot_spark_object_setup ((const struct object_setup *)robot_spark_object_setup_data)
+/* what the robot starts with: kind, animation, hit box, life and points */
 extern const void *robot_object_setup_data;
 #define robot_object_setup ((const struct object_setup *)robot_object_setup_data)
+/* the part the robot launches */
 extern const void *robot_launch_part_release_child_data;
 #define robot_launch_part_release_child ((const struct child_object *)robot_launch_part_release_child_data)
+/* what the part the robot launches starts with */
 extern const void *robot_part_object_setup_data;
 #define robot_part_object_setup ((const struct object_setup *)robot_part_object_setup_data)
+/* what the goon lift itself starts as */
 extern const void *goon_lift_object_setup_data;
 #define goon_lift_object_setup ((const struct object_setup *)goon_lift_object_setup_data)
+/* the first of the lift's two parts, put in as it starts */
 extern const void *goon_lift_part_child_1_data;
 #define goon_lift_part_child_1 ((const struct child_object *)goon_lift_part_child_1_data)
+/* the second of the lift's two parts, put in as it starts */
 extern const void *goon_lift_part_child_2_data;
 #define goon_lift_part_child_2 ((const struct child_object *)goon_lift_part_child_2_data)
+/* the first goon that comes down on the lift */
 extern const void *goon_lift_goon_1_data;
 #define goon_lift_goon_1 ((const struct child_object *)goon_lift_goon_1_data)
+/* the second goon that comes down on the lift */
 extern const void *goon_lift_goon_2_data;
 #define goon_lift_goon_2 ((const struct child_object *)goon_lift_goon_2_data)
+/* what a part of the goon lift starts as */
 extern const void *goon_lift_part_object_setup_data;
 #define goon_lift_part_object_setup ((const struct object_setup *)goon_lift_part_object_setup_data)
+/* the donut's hit box with no blow */
 extern const void *donut_body_box_data;
 #define donut_body_box ((const struct hit_box *)donut_body_box_data)
+/* the blow of the donut as it rolls */
 extern const void *donut_roll_go_box_data;
 #define donut_roll_go_box ((const struct hit_box *)donut_roll_go_box_data)
+/* how the donut fights: its ranges, attacks and moves */
 extern const void *donut_behaviour_data;
-#define donut_behaviour ((const uint8_t *)donut_behaviour_data)
+#define donut_behaviour ((const struct enemy_behaviour *)donut_behaviour_data)
+/* what the donut starts with: kind, animation, hit box, life and points */
 extern const void *donut_object_setup_data;
 #define donut_object_setup ((const struct object_setup *)donut_object_setup_data)
+/* the small donut the donut throws */
 extern const void *donut_throw_release_child_data;
 #define donut_throw_release_child ((const struct child_object *)donut_throw_release_child_data)
+/* what the small thrown donut starts with: its look, hit box and life */
 extern const void *donut_shot_object_setup_data;
 #define donut_shot_object_setup ((const struct object_setup *)donut_shot_object_setup_data)
+/* what a flying saxophone starts with: kind, animation, hit box, life and points */
 extern const void *flying_saxophone_object_setup_data;
 #define flying_saxophone_object_setup ((const struct object_setup *)flying_saxophone_object_setup_data)
+/* what a shot of the flying saxophone starts with: its look, hit box and life */
 extern const void *flying_saxophone_shot_object_setup_data;
 #define flying_saxophone_shot_object_setup ((const struct object_setup *)flying_saxophone_shot_object_setup_data)
+/* the hit box of stage 6's boss while it does not attack */
 extern const void *dreamland_boss_body_box_data;
 #define dreamland_boss_body_box ((const struct hit_box *)dreamland_boss_body_box_data)
+/* the hit box of stage 6's boss as it drops, charges or bounces on the players */
 extern const void *dreamland_boss_attack_box_data;
 #define dreamland_boss_attack_box ((const struct hit_box *)dreamland_boss_attack_box_data)
+/* the hit box of stage 6's boss once it has burst into balls */
 extern const void *dreamland_boss_defeat_burst_box_data;
 #define dreamland_boss_defeat_burst_box ((const struct hit_box *)dreamland_boss_defeat_burst_box_data)
+/* the hit box a spat ball takes as its time runs out after landing, for its burst */
 extern const void *boss_ball_land_box_data;
 #define boss_ball_land_box ((const struct hit_box *)boss_ball_land_box_data)
+/* what stage 6's boss starts with as it is set up */
 extern const void *dreamland_boss_object_setup_data;
 #define dreamland_boss_object_setup ((const struct object_setup *)dreamland_boss_object_setup_data)
+/* the shadow put under stage 6's boss as it takes the look of its second form */
 extern const void *dreamland_boss_second_change_flash_child_data;
 #define dreamland_boss_second_change_flash_child ((const struct child_object *)dreamland_boss_second_change_flash_child_data)
+/* the ball the third form of stage 6's boss spits */
 extern const void *dreamland_boss_spit_ball_child_data;
 #define dreamland_boss_spit_ball_child ((const struct child_object *)dreamland_boss_spit_ball_child_data)
+/* the first piece of the chain of balls, which stage 6's boss puts out in its last form and holds */
 extern const void *dreamland_boss_put_out_chain_child_data;
 #define dreamland_boss_put_out_chain_child ((const struct child_object *)dreamland_boss_put_out_chain_child_data)
+/* what a spat ball starts with */
 extern const void *boss_ball_object_setup_data;
 #define boss_ball_object_setup ((const struct object_setup *)boss_ball_object_setup_data)
+/* the puff of trail a spat ball leaves behind every other frame */
 extern const void *boss_ball_fly_out_child_data;
 #define boss_ball_fly_out_child ((const struct child_object *)boss_ball_fly_out_child_data)
+/* what a puff of a ball's trail starts with */
 extern const void *boss_ball_trail_object_setup_data;
 #define boss_ball_trail_object_setup ((const struct object_setup *)boss_ball_trail_object_setup_data)
+/* what the shadow of stage 6's boss starts with */
 extern const void *dreamland_boss_shadow_object_setup_data;
 #define dreamland_boss_shadow_object_setup ((const struct object_setup *)dreamland_boss_shadow_object_setup_data)
+/* the chain of balls the object that only holds a chain puts out */
 extern const void *chain_holder_put_out_chain_child_data;
 #define chain_holder_put_out_chain_child ((const struct child_object *)chain_holder_put_out_chain_child_data)
+/* what an object that holds a chain of balls and watches the players starts with */
 extern const void *chain_holder_object_setup_data;
 #define chain_holder_object_setup ((const struct object_setup *)chain_holder_object_setup_data)
+/* what the first piece and the links of the chain of balls start with */
 extern const void *dreamland_boss_chain_object_setup_data;
 #define dreamland_boss_chain_object_setup ((const struct object_setup *)dreamland_boss_chain_object_setup_data)
+/* a byte for each piece of the chain, from the first to the head: its look, and 0x80 for one that keeps its own
+   flags */
 extern const void *dreamland_boss_chain_link_parameters_data;
 #define dreamland_boss_chain_link_parameters ((const uint8_t *)dreamland_boss_chain_link_parameters_data)
+/* what the head of the chain of balls starts with */
 extern const void *dreamland_boss_chain_head_object_setup_data;
 #define dreamland_boss_chain_head_object_setup ((const struct object_setup *)dreamland_boss_chain_head_object_setup_data)
-extern const void *dreamland_boss_first_lash_path_data;
-#define dreamland_boss_first_lash_path ((const uint16_t *)dreamland_boss_first_lash_path_data)
-extern const void *dreamland_boss_dive_path_data;
-#define dreamland_boss_dive_path ((const uint16_t *)dreamland_boss_dive_path_data)
+/* the stretch of path the chain's head starts on; it goes on to further stretches and does not come back to this one */
+extern const void *dreamland_boss_first_swing_path_data;
+#define dreamland_boss_first_swing_path ((const struct path_step *)dreamland_boss_first_swing_path_data)
+/* the path the chain's head is put on as its boss is beaten: the same swing it starts with, repeated until the chain
+   pops */
+extern const void *dreamland_boss_beaten_path_data;
+#define dreamland_boss_beaten_path ((const struct path_step *)dreamland_boss_beaten_path_data)
+/* what the kid in sunglasses starts as */
 extern const void *kid_in_sunglasses_setup_data;
 #define kid_in_sunglasses_setup ((const struct object_setup *)kid_in_sunglasses_setup_data)
+/* what the doors of a car that enemies come out of start as */
 extern const void *car_doors_setup_data;
 #define car_doors_setup ((const struct object_setup *)car_doors_setup_data)
+/* what a glass door that lets enemies out starts as */
 extern const void *door_glass_setup_data;
 #define door_glass_setup ((const struct object_setup *)door_glass_setup_data)
+/* who comes out of the glass doors, one list for each opening; each comes only with more players in the stage than
+   its number */
 extern const void *door_glass_enemy_lists_data;
-#define door_glass_enemy_lists ((const uint8_t **)door_glass_enemy_lists_data)
+#define door_glass_enemy_lists ((const struct let_out **)door_glass_enemy_lists_data)
+/* what a shop door that lets enemies out starts as */
 extern const void *door_shop_setup_data;
 #define door_shop_setup ((const struct object_setup *)door_shop_setup_data)
+/* who comes out of the shop doors, one list for each opening; each comes only with more players in the stage than
+   its number */
 extern const void *door_shop_enemy_lists_data;
-#define door_shop_enemy_lists ((const uint8_t **)door_shop_enemy_lists_data)
+#define door_shop_enemy_lists ((const struct let_out **)door_shop_enemy_lists_data)
+/* what a street door that lets enemies out starts as */
 extern const void *door_street_setup_data;
 #define door_street_setup ((const struct object_setup *)door_street_setup_data)
+/* who comes out of the street doors, one list for each opening; each comes only with more players in the stage than
+   its number */
 extern const void *door_street_enemy_lists_data;
-#define door_street_enemy_lists ((const uint8_t **)door_street_enemy_lists_data)
+#define door_street_enemy_lists ((const struct let_out **)door_street_enemy_lists_data)
+/* where a thing is from the player as it picks it up, by character: pixels along the screen and up */
 extern const void *carry_offsets_picking_up_data;
 #define carry_offsets_picking_up ((const struct carried_offset *)carry_offsets_picking_up_data)
+/* two jump attacks, high and near the floor: hit, gravity, up speed and x speed to the right and left */
 extern const void *player_jump_attack_settings_data;
 #define player_jump_attack_settings ((const uint16_t *)player_jump_attack_settings_data)
+/* where the thing is from the player as it winds up its throw, by character: along the screen and up */
 extern const void *carry_offsets_throwing_data;
 #define carry_offsets_throwing ((const struct carried_offset *)carry_offsets_throwing_data)
+/* where the thing leaves the player's hands as it is thrown, by character: along the screen and up */
 extern const void *throw_release_offsets_data;
 #define throw_release_offsets ((const struct carried_offset *)throw_release_offsets_data)
+/* added to the player's height to place the spark of a blow it gives on the floor */
 extern const void *hit_spark_height_data;
 #define hit_spark_height ((const uint8_t *)hit_spark_height_data)
+/* added to the player's height to place the spark of a blow it gives from the air */
 extern const void *hit_spark_height_in_air_data;
 #define hit_spark_height_in_air ((const uint8_t *)hit_spark_height_in_air_data)
+/* where a thing carried is from a player who stands, jumps or falls, by its kind and the character */
 extern const void *carry_offsets_still_data;
 #define carry_offsets_still ((const struct xz_offset *)carry_offsets_still_data)
+/* where a thing carried is from a player who walks, by its kind and the character */
 extern const void *carry_offsets_walking_data;
 #define carry_offsets_walking ((const struct xz_offset *)carry_offsets_walking_data)
-extern const void *team_walk_velocities_data;
-#define team_walk_velocities ((const struct velocity *)team_walk_velocities_data)
+/* speeds by the joystick of a team on the frames one of the two presses attack in moves 0 and 1; a team that only
+   walks uses player_walk_velocities */
+extern const void *team_attack_move_velocities_data;
+#define team_attack_move_velocities ((const struct velocity *)team_attack_move_velocities_data)
+/* the speech balloon stage 8's first boss puts above itself as it speaks */
 extern const void *stage_8_boss_speak_child_data;
 #define stage_8_boss_speak_child ((const struct child_object *)stage_8_boss_speak_child_data)
+/* a bomb stage 8's first boss throws */
 extern const void *stage_8_boss_throw_child_1_data;
 #define stage_8_boss_throw_child_1 ((const struct child_object *)stage_8_boss_throw_child_1_data)
+/* the bomb put in another list of objects when the bombs' own list is full */
 extern const void *stage_8_boss_throw_child_2_data;
 #define stage_8_boss_throw_child_2 ((const struct child_object *)stage_8_boss_throw_child_2_data)
+/* a throwable that smashes after a while, left where stage 8's first boss stands as it throws from the floor */
 extern const void *stage_8_boss_throw_child_3_data;
 #define stage_8_boss_throw_child_3 ((const struct child_object *)stage_8_boss_throw_child_3_data)
+/* the hit box of stage 8's first boss as it fights */
 extern const void *stage_8_boss_box_data;
 #define stage_8_boss_box ((const struct boss_box *)stage_8_boss_box_data)
+/* the hit box of stage 8's first boss from the end of the wind-up of its close attack */
 extern const void *stage_8_boss_wind_up_box_data;
 #define stage_8_boss_wind_up_box ((const struct boss_box *)stage_8_boss_wind_up_box_data)
+/* the box inside which a bomb's blast hits */
 extern const void *stage_8_boss_bomb_blast_box_data;
 #define stage_8_boss_bomb_blast_box ((const struct boss_box *)stage_8_boss_bomb_blast_box_data)
+/* the looks of Mr. Burns' robot by number: the set of pictures and the animation of each form and action */
 extern const void *burns_robot_animations_data;
 #define burns_robot_animations ((const struct story_kind_operands *)burns_robot_animations_data)
+/* the object stage 4's boss puts in as it starts and keeps for the stage's story */
 extern const void *football_player_child_data;
 #define football_player_child ((const struct child_object *)football_player_child_data)
+/* the hit box of stage 4's boss, set each time it goes back to standing */
 extern const void *football_player_box_data;
 #define football_player_box ((const struct boss_box *)football_player_box_data)
+/* the health at or below which a blow beats stage 4's boss, by the players in the game */
 extern const void *football_player_beaten_vitality_data;
 #define football_player_beaten_vitality ((const uint8_t *)football_player_beaten_vitality_data)
+/* the health between one shade of stage 4's boss and the next, by the players in the game */
 extern const void *football_player_gauge_healths_data;
 #define football_player_gauge_healths ((const uint8_t *)football_player_gauge_healths_data)
+/* the football stage 4's boss throws */
 extern const void *football_player_throw_child_data;
 #define football_player_throw_child ((const struct child_object *)football_player_throw_child_data)
+/* the first piece of the line its charge puts in */
 extern const void *football_player_charge_child_data;
 #define football_player_charge_child ((const struct child_object *)football_player_charge_child_data)
+/* the hit box of a thrown football */
 extern const void *football_box_data;
 #define football_box ((const struct boss_box *)football_box_data)
+/* the hit box of the pieces of the line that hurt: the first, fourth and seventh */
 extern const void *football_line_piece_box_data;
 #define football_line_piece_box ((const struct boss_box *)football_line_piece_box_data)
+/* the next piece a piece of the charge's line puts in */
 extern const void *football_line_piece_child_data;
 #define football_line_piece_child ((const struct child_object *)football_line_piece_child_data)
+/* a third batch of cage parts, asked for when the other two have filled the 11, so that none is put in */
 extern const void *bear_start_child_1_data;
 #define bear_start_child_1 ((const struct child_object *)bear_start_child_1_data)
+/* a part of the cage of the first batch: eight asked for among the enemies, where the bear holds one place, so at
+   most seven go in */
 extern const void *bear_start_child_2_data;
 #define bear_start_child_2 ((const struct child_object *)bear_start_child_2_data)
+/* a part of the cage of the second batch, in list 1: as many as the first batch left short of eleven */
 extern const void *bear_start_child_3_data;
 #define bear_start_child_3 ((const struct child_object *)bear_start_child_3_data)
+/* the hit box of the bear as it walks and stands */
 extern const void *bear_box_data;
 #define bear_box ((const struct boss_box *)bear_box_data)
+/* a boulder the bear's steps and falls bring down */
 extern const void *bear_boulder_child_1_data;
 #define bear_boulder_child_1 ((const struct child_object *)bear_boulder_child_1_data)
+/* the boulder with parameter 1, brought down now and then while the bear's health is under 32 or 128 and up */
 extern const void *bear_boulder_child_2_data;
 #define bear_boulder_child_2 ((const struct child_object *)bear_boulder_child_2_data)
+/* the health at or below which a blow beats the bear, by the players in the game */
 extern const void *bear_beaten_vitality_data;
 #define bear_beaten_vitality ((const uint8_t *)bear_beaten_vitality_data)
+/* the health between one shade of the bear and the next, by the players in the game */
 extern const void *bear_gauge_healths_data;
 #define bear_gauge_healths ((const uint8_t *)bear_gauge_healths_data)
+/* the bear's walking speed by half the game's rank, in 1/32 of a pixel a frame */
 extern const void *bear_walk_speeds_data;
 #define bear_walk_speeds ((const uint8_t *)bear_walk_speeds_data)
+/* the hit box of the bear as it charges */
 extern const void *bear_charge_box_data;
 #define bear_charge_box ((const struct boss_box *)bear_charge_box_data)
+/* the burst put by the beaten bear as it changes into a fat goon */
 extern const void *bear_change_child_data;
 #define bear_change_child ((const struct child_object *)bear_change_child_data)
+/* the second of stage 3's bosses, which the first puts in */
 extern const void *stage_3_boss_child_data;
 #define stage_3_boss_child ((const struct child_object *)stage_3_boss_child_data)
+/* the speech balloon over the first of stage 3's bosses as it arrives */
 extern const void *stage_3_boss_arrive_child_data;
 #define stage_3_boss_arrive_child ((const struct child_object *)stage_3_boss_arrive_child_data)
+/* the hit box of a stage 3 boss as it walks: the second's, then the first's, then the first's carrying the other */
 extern const void *stage_3_boss_box_data;
 #define stage_3_boss_box ((const struct boss_box *)stage_3_boss_box_data)
+/* the hit box of a stage 3 boss as it attacks: the second's, then the first's, then the first's carrying the other */
 extern const void *stage_3_boss_attack_box_data;
 #define stage_3_boss_attack_box ((const struct boss_box *)stage_3_boss_attack_box_data)
+/* set as the first boss takes the other up and at once replaced by the third box of stage_3_boss_box, so no hit is
+   checked with it */
 extern const void *stage_3_bosses_joined_box_data;
 #define stage_3_bosses_joined_box ((const struct boss_box *)stage_3_bosses_joined_box_data)
+/* the hit box of the first boss in its follow-up strike */
 extern const void *stage_3_boss_strike_box_data;
 #define stage_3_boss_strike_box ((const struct boss_box *)stage_3_boss_strike_box_data)
+/* the health at or below which a blow beats a stage 3 boss, by the players in the game */
 extern const void *stage_3_boss_beaten_vitality_data;
 #define stage_3_boss_beaten_vitality ((const uint8_t *)stage_3_boss_beaten_vitality_data)
+/* walking speed of the first stage 3 boss by half the game's rank, in 1/32 of a pixel a frame; the speed across is
+   doubled as it walks */
 extern const void *stage_3_boss_walk_speeds_1_data;
 #define stage_3_boss_walk_speeds_1 ((const uint8_t *)stage_3_boss_walk_speeds_1_data)
+/* walking speed of the second stage 3 boss by half the game's rank, in 1/32 of a pixel a frame; the speed across is
+   doubled as it walks */
 extern const void *stage_3_boss_walk_speeds_2_data;
 #define stage_3_boss_walk_speeds_2 ((const uint8_t *)stage_3_boss_walk_speeds_2_data)
+/* hit box of Marge's cloud as it waits and takes blows */
 extern const void *marge_cloud_box_data;
 #define marge_cloud_box ((const struct boss_box *)marge_cloud_box_data)
-extern const void *marge_cloud_windup_box_data;
-#define marge_cloud_windup_box ((const struct boss_box *)marge_cloud_windup_box_data)
+/* hit box of Marge's cloud as it attacks */
+extern const void *marge_cloud_attack_box_data;
+#define marge_cloud_attack_box ((const struct boss_box *)marge_cloud_attack_box_data)
+/* the health at or under which a blow finishes Marge's cloud, by the number of players */
 extern const void *marge_cloud_beaten_vitality_data;
 #define marge_cloud_beaten_vitality ((const uint8_t *)marge_cloud_beaten_vitality_data)
+/* four orders of 4, one picked at random: how many of the script's height steps are added to the height of each
+   player it lines up */
 extern const void *player_line_up_orders_data;
 #define player_line_up_orders ((const uint8_t *)player_line_up_orders_data)
+/* where each of the four players stands from the place a script puts them at */
 extern const void *story_player_place_offsets_data;
 #define story_player_place_offsets ((const struct story_player_offset *)story_player_place_offsets_data)
+/* for each scene, the screen heights the players have to pass to push the view up or down */
 extern const void *story_scene_settings_data;
 #define story_scene_settings ((const uint8_t *)story_scene_settings_data)
+/* the picture the attract's opening zooms, with where it goes */
 extern const void *attract_opening_picture_data;
 #define attract_opening_picture ((const struct attract_picture *)attract_opening_picture_data)
+/* the moving picture of the attract's scene before Bart's profile, with where it starts */
 extern const void *attract_bart_scene_picture_data;
 #define attract_bart_scene_picture ((const struct attract_picture *)attract_bart_scene_picture_data)
+/* the picture of the attract's scene before Homer's profile, with where it goes */
 extern const void *attract_homer_scene_picture_data;
 #define attract_homer_scene_picture ((const struct attract_picture *)attract_homer_scene_picture_data)
+/* the first of the two pictures of the attract's scene before Lisa's profile, with where it goes */
 extern const void *attract_lisa_scene_picture_1_data;
 #define attract_lisa_scene_picture_1 ((const struct attract_picture *)attract_lisa_scene_picture_1_data)
+/* the second of the two pictures of the attract's scene before Lisa's profile, with where it goes */
 extern const void *attract_lisa_scene_picture_2_data;
 #define attract_lisa_scene_picture_2 ((const struct attract_picture *)attract_lisa_scene_picture_2_data)
+/* the second of the four still pictures of the attract's scene before Marge's profile, with where it goes */
 extern const void *attract_marge_scene_picture_2_data;
 #define attract_marge_scene_picture_2 ((const struct attract_picture *)attract_marge_scene_picture_2_data)
+/* the first of the four still pictures of the attract's scene before Marge's profile, with where it goes */
 extern const void *attract_marge_scene_picture_1_data;
 #define attract_marge_scene_picture_1 ((const struct attract_picture *)attract_marge_scene_picture_1_data)
+/* the picture that crosses the attract's scene before Marge's profile, with where it starts */
 extern const void *attract_marge_scene_moving_picture_data;
 #define attract_marge_scene_moving_picture ((const struct attract_picture *)attract_marge_scene_moving_picture_data)
+/* the second of the three pictures of the attract's leap scene, with where it goes */
 extern const void *attract_leap_picture_2_data;
 #define attract_leap_picture_2 ((const struct attract_picture *)attract_leap_picture_2_data)
+/* the third of the four still pictures of the attract's scene before Marge's profile, with where it goes */
 extern const void *attract_marge_scene_picture_3_data;
 #define attract_marge_scene_picture_3 ((const struct attract_picture *)attract_marge_scene_picture_3_data)
+/* the fourth of the four still pictures of the attract's scene before Marge's profile, with where it goes */
 extern const void *attract_marge_scene_picture_4_data;
 #define attract_marge_scene_picture_4 ((const struct attract_picture *)attract_marge_scene_picture_4_data)
+/* the first of the three pictures of the attract's leap scene, the one that rises, with where it starts */
 extern const void *attract_leap_picture_1_data;
 #define attract_leap_picture_1 ((const struct attract_picture *)attract_leap_picture_1_data)
+/* the third of the three pictures of the attract's leap scene, with where it goes */
 extern const void *attract_leap_picture_3_data;
 #define attract_leap_picture_3 ((const struct attract_picture *)attract_leap_picture_3_data)
+/* the two pictures of Bart's profile and where each starts: attract_profile_place */
 extern const void *attract_bart_profile_pictures_data;
 #define attract_bart_profile_pictures ((const struct attract_picture *)attract_bart_profile_pictures_data)
+/* the two pictures of Homer's profile and where each starts */
 extern const void *attract_homer_profile_pictures_data;
 #define attract_homer_profile_pictures ((const struct attract_picture *)attract_homer_profile_pictures_data)
+/* the two pictures of Lisa's profile and where each starts */
 extern const void *attract_lisa_profile_pictures_data;
 #define attract_lisa_profile_pictures ((const struct attract_picture *)attract_lisa_profile_pictures_data)
+/* the two pictures of Marge's profile and where each starts */
 extern const void *attract_marge_profile_pictures_data;
 #define attract_marge_profile_pictures ((const struct attract_picture *)attract_marge_profile_pictures_data)
+/* the two pictures of Maggie's profile and where each starts, put in with Marge's */
 extern const void *attract_maggie_profile_pictures_data;
 #define attract_maggie_profile_pictures ((const struct attract_picture *)attract_maggie_profile_pictures_data)
+/* blank picture that erases a digit of the continue's countdown */
 extern const void *continue_count_blank_picture_data;
 #define continue_count_blank_picture ((const uint8_t *)continue_count_blank_picture_data)
+/* picture of the word CONTINUE? as the continue is offered */
 extern const void *continue_picture_data;
 #define continue_picture ((const uint8_t *)continue_picture_data)
+/* picture of the words GAME OVER */
 extern const void *game_over_picture_data;
 #define game_over_picture ((const uint8_t *)game_over_picture_data)
+/* picture of the label of the credits, at the bottom of the screen */
 extern const void *credit_picture_data;
 #define credit_picture ((const uint8_t *)credit_picture_data)
+/* what each of a byte's 8 bits is worth in decimal digits, to show the byte as two digits */
 extern const void *bcd_bit_values_data;
 #define bcd_bit_values ((const uint8_t *)bcd_bit_values_data)
+/* the colours loaded at start into the palettes from 64 on */
 extern const void *palette_sets_0_1_data;
 #define palette_sets_0_1 ((const uint16_t *)palette_sets_0_1_data)
+/* the colours loaded at start into the palettes from 80 on */
 extern const void *palette_sets_0_2_data;
 #define palette_sets_0_2 ((const uint16_t *)palette_sets_0_2_data)
+/* the colours loaded at start into the palettes from 32 on */
 extern const void *palette_sets_0_0_data;
 #define palette_sets_0_0 ((const uint16_t *)palette_sets_0_0_data)
+/* the colours loaded at start into the first 15 palettes */
 extern const void *palette_sets_0_3_data;
 #define palette_sets_0_3 ((const uint16_t *)palette_sets_0_3_data)
+/* PLAYER as the test mode's options page prints it after the number of players */
 extern const void *test_text_player_data;
 #define test_text_player ((const uint8_t *)test_text_player_data)
+/* COIN as the test mode prints it in a coin setting */
 extern const void *test_text_coin_data;
 #define test_text_coin ((const uint8_t *)test_text_coin_data)
+/* CREDIT as the test mode prints it in a coin setting */
 extern const void *test_text_credit_data;
 #define test_text_credit ((const uint8_t *)test_text_credit_data)
+/* the test mode's word for a screen that is not turned over */
 extern const void *test_text_normal_data;
 #define test_text_normal ((const uint8_t *)test_text_normal_data)
+/* the test mode's word for one-channel sound */
 extern const void *test_text_monaural_data;
 #define test_text_monaural ((const uint8_t *)test_text_monaural_data)
+/* the test mode's word for two-channel sound */
 extern const void *test_text_stereo_data;
 #define test_text_stereo ((const uint8_t *)test_text_stereo_data)
+/* the text the test mode prints when the settings go back to the factory's */
 extern const void *test_text_factory_setting_data;
 #define test_text_factory_setting ((const uint8_t *)test_text_factory_setting_data)
+/* the test mode's words for a screen turned over */
 extern const void *test_text_upside_down_data;
 #define test_text_upside_down ((const uint8_t *)test_text_upside_down_data)
+/* ON as the test mode prints it: test_print_off_on */
 extern const void *test_text_on_data;
 #define test_text_on ((const uint8_t *)test_text_on_data)
+/* OFF as the test mode prints it: test_print_off_on */
 extern const void *test_text_off_data;
 #define test_text_off ((const uint8_t *)test_text_off_data)
+/* the factory's settings, written to the EEPROM from byte 104 on until a 255: eeprom_write_defaults */
 extern const void *eeprom_factory_settings_data;
 #define eeprom_factory_settings ((const uint8_t *)eeprom_factory_settings_data)
+/* the high score table the game starts with: 10 lines of 8 bytes, the initials, the score and the icon */
 extern const void *default_high_scores_data;
 #define default_high_scores ((const uint8_t *)default_high_scores_data)
+/* the sound commands of each scene's music, by the part of the stage */
 extern const void *stage_music_lists_data;
 #define stage_music_lists ((const uint16_t **)stage_music_lists_data)
+/* the same for the music after a continue */
 extern const void *resumed_stage_music_lists_data;
 #define resumed_stage_music_lists ((const uint16_t **)resumed_stage_music_lists_data)
-extern const void *fireman_goon_effect_setup_data;
-#define fireman_goon_effect_setup ((const struct object_setup *)fireman_goon_effect_setup_data)
-extern const void *fireman_goon_effect_child_data;
-#define fireman_goon_effect_child ((const struct child_object *)fireman_goon_effect_child_data)
+/* what the effect drawn with the fireman goon's pictures, shown once, starts as */
+extern const void *beaten_enemy_effect_setup_data;
+#define beaten_enemy_effect_setup ((const struct object_setup *)beaten_enemy_effect_setup_data)
+/* the effect, drawn with the fireman goon's pictures, that a beaten teacup goon and a fallen ghost on a rope put in */
+extern const void *beaten_enemy_effect_child_data;
+#define beaten_enemy_effect_child ((const struct child_object *)beaten_enemy_effect_child_data)
 
-/* the game's variables and its objects, in the order of their places (1840-5FFF); a pad is what no
-   variable of its own is at. A little-endian computer has them the other way round (game/memory.h).
-   Where the game gives some bytes several uses, each use is a member of a union, under the routines
-   it is of */
-#pragma pack(push, 1)
-struct work_ram
+
+
+/* The settings the EEPROM keeps, by their cells from 68 on: those the game reads */
+enum setting
 {
-#if GAME_BIG_ENDIAN
-	union
-	{
-		uint8_t stage_run_variables[32];    /* 1840 */
-		struct
-		{
-			uint16_t bonus_2_state_and_timer;    /* 1840 */
-			uint16_t bonus_results_state_and_timer;    /* 1842 */
-			uint8_t results_last_result;    /* 1844 */
-			uint8_t results_boxes_placed;    /* 1845 */
-			uint8_t results_place;    /* 1846 */
-			uint8_t pad_1[0x1];
-			uint16_t running_player_values;    /* 1848 */
-			uint8_t object_group_count;    /* 184A */
-			uint8_t players_stop_request;    /* 184B */
-			uint8_t players_idle_count;    /* 184C */
-			int8_t heavy_object_workers;    /* 184D */
-			uint8_t players_all_idle;    /* 184E */
-			uint8_t pad_2[0x1];
-			uint8_t unused_stage_flag;    /* 1850 */
-			uint8_t pad_3[0x1];
-			uint16_t stage_kept_object;    /* 1852 */
-			uint16_t stage_kept_object_2;    /* 1854 */
-			uint16_t unread_kept_word;    /* 1856 */
-			uint16_t player_drop_x;    /* 1858 */
-			uint8_t player_balloons_off;    /* 185A */
-		};
-		struct
-		{
-			uint8_t bonus_2_state;    /* 1840 */
-			uint8_t bonus_2_timer;    /* 1841 */
-			uint8_t bonus_results_state;    /* 1842 */
-			uint8_t bonus_results_timer;    /* 1843 */
-		};
-		/* player_request_scroll */
-		struct
-		{
-			int16_t lower_scroll_line_y;    /* 1840 */
-			int16_t upper_scroll_line_y;    /* 1842 */
-			int16_t upper_others_line_y;    /* 1844 */
-			int16_t lower_others_line_y;    /* 1846 */
-		};
-		/* stage_8_boss */
-		struct
-		{
-			uint8_t pad_4[0x12];
-			int16_t stage_8_boss_bomb_random;    /* 1852 */
-		};
-		/* stage_8_events */
-		struct
-		{
-			uint8_t pad_5[0x14];
-			uint8_t stage_8_events_wait;    /* 1854 */
-		};
-	};
-	union
-	{
-		uint8_t object_run_variables[128];    /* 1860 */
-		struct
-		{
-			uint8_t pad_6[0x10];
-			uint16_t least_attacked_player;    /* 1870 */
-			uint16_t nearest_player_found;    /* 1872 */
-			uint8_t stage_player_count;    /* 1874 */
-			uint8_t pad_7[0x1];
-			uint8_t enemies_present;    /* 1876 */
-			uint8_t attackers_per_player_limit;    /* 1877 */
-			uint8_t walk_delay_turn;    /* 1878 */
-			uint8_t list_1_objects_in_play;    /* 1879 */
-			uint8_t child_objects_in_play;    /* 187A */
-			uint8_t knockdown_turn;    /* 187B */
-			uint8_t girl_with_food_drop_count;    /* 187C */
-			uint8_t girl_with_food_leave_count;    /* 187D */
-			uint8_t ninjas_dismissed;    /* 187E */
-			uint8_t rising_scenery_cue;    /* 187F */
-			uint8_t enemies_present_last_frame;    /* 1880 */
-			uint8_t unread_teacup_byte;    /* 1881 */
-			uint8_t pad_8[0x1];
-			uint8_t enemies_entered;    /* 1883 */
-			uint8_t police_car_stop_signal;    /* 1884 */
-			uint8_t enemies_allowed;    /* 1885 */
-			int16_t enemy_walk_speed;    /* 1886 */
-			uint16_t dreamland_chain_x_offset;    /* 1888 */
-			uint8_t pad_9[0x1];
-			uint8_t floor_raise_height;    /* 188B */
-			uint8_t dreamland_boss_phase_vitality;    /* 188C */
-			uint8_t pad_10[0xF];
-			uint8_t hold_both_scrolls;    /* 189C */
-			uint8_t pad_11[0x1];
-			uint8_t enemy_random_number;    /* 189E */
-		};
-	};
-	union
-	{
-		uint8_t scene_variables[32];    /* 18E0 */
-		struct
-		{
-			uint8_t scene_state;    /* 18E0 */
-			uint8_t scene_substate;    /* 18E1 */
-			uint16_t scene_wait;    /* 18E2 */
-			uint16_t scene_palette_effect;    /* 18E4 */
-			uint16_t scene_second_palette_effect;    /* 18E6 */
-			uint8_t bonus_1_presses[4];    /* 18E8 */
-			uint8_t dream_wave_step;    /* 18EC */
-			uint8_t dream_wave_size;    /* 18ED */
-			uint8_t dream_wave_line_size;    /* 18EE */
-			uint16_t bonus_title_frames;    /* 18EF */
-			uint8_t bonus_title_step;    /* 18F1 */
-			uint16_t chain_end_link;    /* 18F2 */
-			uint16_t reunion_spot_x;    /* 18F4 */
-			int16_t reunion_spot_y;    /* 18F6 */
-			uint16_t reunion_camera_x;    /* 18F8 */
-			uint16_t reunion_camera_y;    /* 18FA */
-			uint8_t maggie_rescuer;    /* 18FC */
-		};
-		struct
-		{
-			uint8_t pad_12[0x2];
-			uint8_t scene_countdown;    /* 18E2 */
-			uint8_t scene_short_wait;    /* 18E3 */
-			uint8_t pad_13[0x1];
-			int16_t scene_layer_a_speed;    /* 18E5 */
-			uint16_t scene_second_wait;    /* 18E7 */
-			uint8_t pad_14[0x7];
-			uint16_t chain_lead_link;    /* 18F0 */
-			uint8_t pad_15[0x1];
-			uint8_t dream_wave_hold_frames;    /* 18F3 */
-		};
-		/* bonus_1 */
-		struct
-		{
-			uint8_t pad_16[0x4];
-			uint8_t bonus_1_flight_waits;    /* 18E4 */
-			uint8_t pad_17[0x7];
-			uint8_t bonus_1_balloons_gone;    /* 18EC */
-			uint8_t bonus_1_press_sound_frames;    /* 18ED */
-			uint8_t bonus_1_intro_player;    /* 18EE */
-		};
-		/* dream_wave */
-		struct
-		{
-			uint8_t pad_18[0xA];
-			uint8_t dream_wave_line;    /* 18EA */
-			uint8_t dream_wave_phase;    /* 18EB */
-			uint8_t pad_19[0x5];
-			uint16_t dream_wave_unread_word;    /* 18F1 */
-		};
-		/* ending */
-		struct
-		{
-			uint8_t pad_20[0x4];
-			uint8_t staff_roll_wait;    /* 18E4 */
-			uint8_t pad_21[0x1];
-			uint8_t staff_roll_line;    /* 18E6 */
-			uint16_t ending_family_frames;    /* 18E7 */
-			uint8_t ending_family_step;    /* 18E9 */
-			uint8_t ending_scroll_wait;    /* 18EA */
-		};
-		/* stage_1_end */
-		struct
-		{
-			uint8_t pad_22[0x1];
-			uint16_t police_car_part_1;    /* 18E1 */
-			uint16_t police_car_part_2;    /* 18E3 */
-			uint16_t police_car_part_3;    /* 18E5 */
-		};
-		/* stage_7_scene */
-		struct
-		{
-			uint8_t pad_23[0xD];
-			uint8_t chain_links_moved;    /* 18ED */
-			uint16_t chain_spacing;    /* 18EE */
-		};
-		/* stage_7_scene, stage_8_start */
-		struct
-		{
-			uint8_t pad_24[0xB];
-			int16_t scene_layer_b_speed;    /* 18EB */
-		};
-		/* story_1 */
-		struct
-		{
-			uint8_t pad_25[0x7];
-			uint16_t story_1_palette_effect;    /* 18E7 */
-		};
-	};
-	uint8_t pad_26[0x1F40];
-	union
-	{
-		uint8_t name_entry_variables[48];    /* 3840 */
-		struct
-		{
-			uint8_t name_entry_state;    /* 3840 */
-			uint8_t pad_27[0x1];
-			uint8_t name_entry_records[16];    /* 3842 */
-			uint8_t name_entry_initials[12];    /* 3852 */
-			int16_t name_entry_time;    /* 385E */
-			uint8_t name_entry_ranking[8];    /* 3860 */
-		};
-	};
-	uint8_t pad_28[0x390];
-	struct palette_job palette_job_slots[64];    /* 3C00 */
-	uint8_t pad_29[0x200];
-	uint8_t floor_map[2048];    /* 4000 */
-	uint8_t game_mode;    /* 4800 */
-	uint8_t mode_step;    /* 4801 */
-	uint8_t mode_phase;    /* 4802 */
-	uint8_t game_step;    /* 4803 */
-	uint8_t step_phase;    /* 4804 */
-	uint8_t step_subphase;    /* 4805 */
-	uint8_t step_countdown;    /* 4806 */
-	uint16_t unused_mode_word;    /* 4807 */
-	uint8_t attract_timer;    /* 4809 */
-	union
-	{
-		uint16_t scene_timer;    /* 480A */
-		struct
-		{
-			uint8_t page_wait;    /* 480A */
-			uint16_t step_timer;    /* 480B */
-		};
-		struct
-		{
-			uint8_t pad_30[0x1];
-			uint8_t step_wait;    /* 480B */
-		};
-	};
-	uint8_t unused_mode_byte;    /* 480D */
-	uint8_t window_bank;    /* 480E */
-	uint8_t pad_31[0x1];
-	uint8_t cabinet_outputs;    /* 4810 */
-	uint8_t in_attract;    /* 4811 */
-	uint8_t frame_busy;    /* 4812 */
-	uint8_t attract_sound;    /* 4813 */
-	uint8_t difficulty_setting;    /* 4814 */
-	uint16_t frame_count;    /* 4815 */
-	uint16_t slot_credits;    /* 4817 */
-	uint8_t slot_1_coins;    /* 4819 */
-	uint8_t slot_1_counter_pulses;    /* 481A */
-	uint8_t slot_1_counter_time;    /* 481B */
-	uint8_t slot_1_coins_per_credit;    /* 481C */
-	uint8_t slot_1_credits_per_coins;    /* 481D */
-	uint8_t slot_1_credit_given;    /* 481E */
-	uint16_t slot_2_credits;    /* 481F */
-	uint8_t pad_32[0x1];
-	uint8_t slot_2_counter_pulses;    /* 4822 */
-	uint8_t slot_2_counter_time;    /* 4823 */
-	uint8_t slot_2_coins_per_credit;    /* 4824 */
-	uint8_t slot_2_credits_per_coins;    /* 4825 */
-	uint8_t pad_33[0x1];
-	uint16_t slot_3_credits;    /* 4827 */
-	uint8_t pad_34[0x6];
-	uint16_t slot_4_credits;    /* 482F */
-	uint8_t pad_35[0x6];
-	uint16_t credits;    /* 4837 */
-	uint8_t four_coin_slots;    /* 4839 */
-	uint8_t first_credit_extra_coins;    /* 483A */
-	uint8_t separate_coin_slots;    /* 483B */
-	uint8_t pad_36[0x1];
-	uint8_t coin_inputs;    /* 483D */
-	uint8_t coin_inputs_last;    /* 483E */
-	uint8_t coin_inputs_before;    /* 483F */
-	uint8_t player_controls[16];    /* 4840 */
-	uint8_t players_playing;    /* 4850 */
-	uint8_t coins_inserted;    /* 4851 */
-	uint8_t pad_37[0x4];
-	uint8_t sprites_pending;    /* 4856 */
-	uint8_t player_count;    /* 4857 */
-	union
-	{
-		uint8_t random_number;    /* 4858 */
-		/* next_random */
-		int16_t random_state;    /* 4858 */
-	};
-	uint8_t lives_per_credit;    /* 485A */
-	uint8_t players_joined;    /* 485B */
-	uint8_t pad_38[0x1];
-	uint8_t layer_clear_pending;    /* 485D */
-	uint8_t demo_number;    /* 485E */
-	uint8_t flip_screen;    /* 485F */
-	union
-	{
-		uint8_t play_variables[160];    /* 4860 */
-		struct
-		{
-			uint8_t pad_39[0x1];
-			uint8_t rank;    /* 4861 */
-			uint8_t rank_time_step;    /* 4862 */
-			uint16_t rank_frames;    /* 4863 */
-			uint16_t camera_wait_frames;    /* 4865 */
-			uint8_t scene;    /* 4867 */
-			uint8_t pad_40[0x2];
-			uint8_t gauges_shown;    /* 486A */
-			uint8_t difficulty;    /* 486B */
-			uint8_t pad_41[0x4];
-			uint8_t stage_variables[144];    /* 4870 */
-		};
-		struct
-		{
-			uint8_t pad_42[0x11];
-			uint8_t text_colour;    /* 4871 */
-			uint8_t scene_running;    /* 4872 */
-			uint16_t spawn_next;    /* 4873 */
-			uint8_t map_scene;    /* 4875 */
-			uint8_t map_area;    /* 4876 */
-			uint8_t title_card_step;    /* 4877 */
-			uint8_t skip_wait;    /* 4878 */
-			uint8_t objects_frozen;    /* 4879 */
-			uint8_t bonus_seconds;    /* 487A */
-			uint8_t bonus_frames;    /* 487B */
-			uint8_t boss_arrived;    /* 487C */
-			uint8_t boss_beaten;    /* 487D */
-			uint8_t palette_request_kind;    /* 487E */
-			uint8_t palette_jobs_left;    /* 487F */
-			uint8_t stage_part;    /* 4880 */
-			uint8_t stage_cue;    /* 4881 */
-			uint8_t stage_cue_timer;    /* 4882 */
-			uint8_t profile_typed;    /* 4883 */
-			uint8_t profile_alias_typed;    /* 4884 */
-			uint8_t players_present;    /* 4885 */
-			uint16_t sprite_scroll_x;    /* 4886 */
-			uint8_t sprite_scroll_x_pad;    /* 4888 */
-			uint16_t sprite_scroll_y;    /* 4889 */
-			uint8_t sprite_scroll_y_pad;    /* 488B */
-			uint8_t pad_43[0x1];
-			uint8_t in_cemetery;    /* 488D */
-			uint8_t cemetery_layer_offset_step;    /* 488E */
-			uint8_t hurry_up_out;    /* 488F */
-			uint16_t hurry_up_object;    /* 4890 */
-			uint8_t stage_scrolls_on;    /* 4892 */
-			uint16_t hurry_up_frames;    /* 4893 */
-			uint8_t screen_shake_frame;    /* 4895 */
-			uint8_t screen_shake_step;    /* 4896 */
-			uint8_t screen_shake_on;    /* 4897 */
-			uint8_t screen_shake_kind;    /* 4898 */
-			uint8_t draw_all_layer_edges;    /* 4899 */
-			uint8_t layer_columns_to_draw;    /* 489A */
-			uint8_t layer_rows_to_draw;    /* 489B */
-			uint8_t layer_columns_on;    /* 489C */
-			uint8_t layer_rows_on;    /* 489D */
-			uint8_t map_bank;    /* 489E */
-			uint16_t entry_start_camera_y;    /* 489F */
-			int8_t floor_pattern_offset;    /* 48A1 */
-			uint8_t floor_pattern;    /* 48A2 */
-			uint8_t block_cells_left;    /* 48A3 */
-			uint16_t stage_record_entry;    /* 48A4 */
-			uint8_t camera_main_layer;    /* 48A6 */
-			uint8_t camera_x_held;    /* 48A7 */
-			uint8_t camera_y_held;    /* 48A8 */
-			uint8_t layer_a_edges_on;    /* 48A9 */
-			uint8_t layer_b_edges_on;    /* 48AA */
-			uint8_t stage_scroll_step;    /* 48AB */
-			uint16_t camera_x;    /* 48AC */
-			uint8_t camera_x_fraction;    /* 48AE */
-			uint16_t last_stage_scroll_x;    /* 48AF */
-			uint8_t last_stage_scroll_x_fraction;    /* 48B1 */
-			uint16_t camera_y;    /* 48B2 */
-			uint8_t camera_y_fraction;    /* 48B4 */
-			uint16_t last_stage_scroll_y;    /* 48B5 */
-			uint8_t last_stage_scroll_y_fraction;    /* 48B7 */
-			uint16_t cemetery_scroll;    /* 48B8 */
-			uint8_t cemetery_scroll_fraction;    /* 48BA */
-			uint16_t last_cemetery_scroll;    /* 48BB */
-			uint8_t last_cemetery_scroll_fraction;    /* 48BD */
-			uint16_t layer_a_scroll_x;    /* 48BE */
-			uint8_t layer_a_scroll_x_fraction;    /* 48C0 */
-			uint16_t layer_a_last_scroll_x;    /* 48C1 */
-			uint16_t layer_a_offset_x;    /* 48C3 */
-			uint16_t layer_a_scroll_y;    /* 48C5 */
-			uint8_t layer_a_scroll_y_fraction;    /* 48C7 */
-			uint16_t layer_a_last_scroll_y;    /* 48C8 */
-			int16_t layer_a_offset_y;    /* 48CA */
-			uint16_t layer_a_offset_y2;    /* 48CC */
-			uint16_t layer_b_scroll_x;    /* 48CE */
-			uint8_t layer_b_scroll_x_fraction;    /* 48D0 */
-			uint16_t layer_b_last_scroll_x;    /* 48D1 */
-			uint16_t layer_b_offset_x;    /* 48D3 */
-			uint16_t layer_b_scroll_y;    /* 48D5 */
-			uint8_t layer_b_scroll_y_fraction;    /* 48D7 */
-			uint16_t layer_b_last_scroll_y;    /* 48D8 */
-			uint16_t layer_b_offset_y;    /* 48DA */
-			uint8_t pad_44[0x2];
-			int16_t camera_x_speed;    /* 48DE */
-			int16_t camera_y_speed;    /* 48E0 */
-			int16_t cemetery_scroll_speed;    /* 48E2 */
-			int16_t players_push_x;    /* 48E4 */
-			int16_t players_push_y;    /* 48E6 */
-		};
-		/* attract_type_profile_text */
-		struct
-		{
-			uint8_t pad_45[0x90];
-			uint8_t profile_letter_colour;    /* 48F0 */
-			uint16_t profile_letter_place;    /* 48F1 */
-			uint16_t profile_count_address;    /* 48F3 */
-		};
-		/* award_enemy_points */
-		struct
-		{
-			uint8_t pad_46[0x90];
-			uint8_t points_objects_left;    /* 48F0 */
-			uint8_t enemy_points;    /* 48F1 */
-		};
-		/* bear_boulder */
-		struct
-		{
-			uint8_t pad_47[0x93];
-			int16_t boulder_bounce_speed;    /* 48F3 */
-		};
-		/* bear_put_parts, bear_start */
-		struct
-		{
-			uint8_t pad_48[0x90];
-			uint8_t cage_parts_left;    /* 48F0 */
-			int8_t cage_part_number;    /* 48F1 */
-			uint8_t pad_49[0x6];
-			uint16_t cage_part_offsets;    /* 48F8 */
-		};
-		/* bear_walk, burns_robot_decide, burns_robot_target, football_player, football_player_run, marge_cloud, stage_8_boss_check_close_player, stage_8_boss_player_is_close, stage_boss_player_is_near */
-		struct
-		{
-			uint8_t pad_50[0x98];
-			int16_t reach_x;    /* 48F8 */
-			int16_t reach_y;    /* 48FA */
-		};
-		/* blank_absent_player */
-		struct
-		{
-			uint8_t pad_51[0x88];
-			uint8_t blank_width;    /* 48E8 */
-			uint8_t blank_columns_left;    /* 48E9 */
-			uint8_t blank_rows_left;    /* 48EA */
-			uint8_t blank_player;    /* 48EB */
-		};
-		/* bonus_1_blow */
-		struct
-		{
-			uint8_t pad_52[0x93];
-			uint8_t blowing_player;    /* 48F3 */
-		};
-		/* bonus_1_blow, bonus_1_stretch */
-		struct
-		{
-			uint8_t pad_53[0x92];
-			uint8_t balloon_growing;    /* 48F2 */
-		};
-		/* bonus_1_blow_all */
-		struct
-		{
-			uint8_t pad_54[0x91];
-			uint8_t blowing_player_number;    /* 48F1 */
-		};
-		/* bonus_1_blow_until_done, bonus_1_contest, bonus_2, bonus_2_show_portraits, bonus_show_player_portraits, bonus_timer_tick, unused_bonus */
-		struct
-		{
-			uint8_t pad_55[0x98];
-			uint16_t bonus_draw_x;    /* 48F8 */
-			int16_t bonus_draw_y;    /* 48FA */
-		};
-		/* bonus_1_contest, bonus_2_show_portraits, bonus_show_player_portraits */
-		struct
-		{
-			uint8_t pad_56[0x90];
-			uint8_t portrait_animation;    /* 48F0 */
-		};
-		/* bonus_1_intro_set_up */
-		struct
-		{
-			uint8_t pad_57[0x91];
-			uint8_t intro_player_number;    /* 48F1 */
-			uint8_t intro_player_shown;    /* 48F2 */
-		};
-		/* bonus_1_put_players */
-		struct
-		{
-			uint8_t pad_58[0x90];
-			uint8_t balloon_player_number;    /* 48F0 */
-			uint8_t balloon_part;    /* 48F1 */
-		};
-		/* bonus_1_results */
-		struct
-		{
-			uint8_t pad_59[0x90];
-			uint8_t results_places;    /* 48F0 */
-		};
-		/* bonus_1_set_absent_rates */
-		struct
-		{
-			uint8_t pad_60[0x90];
-			uint8_t absent_player_seen;    /* 48F0 */
-		};
-		/* bonus_1_top_up_balloons */
-		struct
-		{
-			uint8_t pad_61[0x90];
-			uint8_t balloons_growing;    /* 48F0 */
-		};
-		/* bonus_2 */
-		struct
-		{
-			uint8_t pad_62[0x91];
-			uint8_t bonus_2_player_bits;    /* 48F1 */
-		};
-		/* bonus_2, bonus_2_player */
-		struct
-		{
-			uint8_t pad_63[0x90];
-			uint8_t bonus_2_player_number;    /* 48F0 */
-			uint8_t pad_64[0x1];
-			int8_t bonus_2_meter_offset;    /* 48F2 */
-		};
-		/* bonus_2_move_player */
-		struct
-		{
-			uint8_t pad_65[0x98];
-			uint16_t bonus_2_move_amount;    /* 48F8 */
-		};
-		/* bonus_2_player */
-		struct
-		{
-			uint8_t pad_66[0x91];
-			uint8_t bonus_2_player_bit;    /* 48F1 */
-			uint8_t pad_67[0x6];
-			uint16_t bonus_2_player_variables;    /* 48F8 */
-		};
-		/* bonus_first_player_in_game */
-		struct
-		{
-			uint8_t pad_68[0x90];
-			uint8_t first_player_slots_left;    /* 48F0 */
-		};
-		/* bonus_results_animate */
-		struct
-		{
-			uint8_t pad_69[0x91];
-			uint8_t results_typed_boxes_left;    /* 48F1 */
-		};
-		/* bonus_results_animate, bonus_results_type_text */
-		struct
-		{
-			uint8_t pad_70[0x90];
-			uint8_t results_number;    /* 48F0 */
-		};
-		/* bonus_results_count_points */
-		struct
-		{
-			uint8_t pad_71[0x91];
-			uint8_t results_counts_done;    /* 48F1 */
-		};
-		/* bonus_results_count_points, bonus_results_print_number, bonus_results_start, bonus_results_type_text */
-		struct
-		{
-			uint8_t pad_72[0x98];
-			uint16_t results_print_place;    /* 48F8 */
-		};
-		/* bonus_results_count_points, bonus_results_start */
-		struct
-		{
-			uint8_t pad_73[0x90];
-			uint8_t results_boxes_left;    /* 48F0 */
-		};
-		/* bonus_results_place_next */
-		struct
-		{
-			uint8_t pad_74[0x90];
-			uint8_t placed_count;    /* 48F0 */
-			uint8_t placed_result;    /* 48F1 */
-			uint8_t pad_75[0x6];
-			uint16_t placed_sign;    /* 48F8 */
-		};
-		/* bonus_results_read_places */
-		struct
-		{
-			uint8_t pad_76[0x90];
-			uint8_t results_marge_place;    /* 48F0 */
-			uint8_t results_homer_place;    /* 48F1 */
-			uint8_t results_bart_place;    /* 48F2 */
-			uint8_t results_lisa_place;    /* 48F3 */
-		};
-		/* bonus_show_player_portraits */
-		struct
-		{
-			uint8_t pad_77[0x91];
-			uint8_t bonus_portrait_player;    /* 48F1 */
-		};
-		/* boss_shade_by_vitality */
-		struct
-		{
-			uint8_t pad_78[0x88];
-			uint16_t shade_arguments;    /* 48E8 */
-			uint8_t shade_new_level;    /* 48EA */
-			uint8_t pad_79[0x3];
-			uint8_t shade_vitality_over;    /* 48EE */
-		};
-		struct
-		{
-			uint8_t pad_80[0x88];
-			uint8_t shade_vitality_step;    /* 48E8 */
-			uint8_t shade_effect_row;    /* 48E9 */
-		};
-		/* boxes_overlap */
-		struct
-		{
-			uint8_t pad_81[0x94];
-			int16_t box_x_offset;    /* 48F4 */
-			uint16_t box_distance;    /* 48F6 */
-		};
-		/* brighten_colour, darken_colour */
-		struct
-		{
-			uint8_t pad_82[0x88];
-			uint16_t fade_steps;    /* 48E8 */
-			uint16_t fade_colour;    /* 48EA */
-		};
-		struct
-		{
-			uint8_t pad_83[0x88];
-			uint8_t fade_steps_high;    /* 48E8 */
-			uint8_t fade_steps_low;    /* 48E9 */
-			uint8_t fade_colour_high;    /* 48EA */
-			uint8_t fade_colour_low;    /* 48EB */
-		};
-		/* burns_breakout_break_wall */
-		struct
-		{
-			uint8_t pad_84[0x90];
-			uint8_t wall_rows_left;    /* 48F0 */
-			uint8_t wall_tiles_left;    /* 48F1 */
-		};
-		/* burns_held_part_run */
-		struct
-		{
-			uint8_t pad_85[0x90];
-			int16_t held_part_dx;    /* 48F0 */
-		};
-		/* burns_robot_decide, burns_robot_start_attack */
-		struct
-		{
-			uint8_t pad_86[0x90];
-			uint8_t chosen_attack;    /* 48F0 */
-		};
-		/* burns_robot_fire_shot */
-		struct
-		{
-			uint8_t pad_87[0x90];
-			int16_t shot_speed;    /* 48F0 */
-		};
-		/* burns_robot_lob_throw */
-		struct
-		{
-			uint8_t pad_88[0x92];
-			int16_t lob_speed;    /* 48F2 */
-		};
-		/* burns_robot_place_part */
-		struct
-		{
-			uint8_t pad_89[0x88];
-			int8_t placed_part_number;    /* 48E8 */
-			uint8_t pad_90[0x1];
-			int16_t part_dx;    /* 48EA */
-		};
-		struct
-		{
-			uint8_t pad_91[0x8B];
-			uint8_t part_dx_low;    /* 48EB */
-		};
-		/* burns_robot_run */
-		struct
-		{
-			uint8_t pad_92[0x90];
-			int16_t wall_probe_dx;    /* 48F0 */
-		};
-		/* burns_robot_run, floor */
-		struct
-		{
-			uint8_t pad_93[0x98];
-			int16_t floor_probe_dx;    /* 48F8 */
-			int16_t floor_probe_dy;    /* 48FA */
-		};
-		/* burns_robot_walk_to_maggie */
-		struct
-		{
-			uint8_t pad_94[0x90];
-			int16_t stagger_speed;    /* 48F0 */
-		};
-		/* camera */
-		struct
-		{
-			uint8_t pad_95[0x90];
-			int16_t camera_scaled_move;    /* 48F0 */
-			uint8_t pad_96[0xC];
-			uint8_t camera_entry_advance;    /* 48FE */
-		};
-		/* camera, layer_scroll_move */
-		struct
-		{
-			uint8_t pad_97[0x92];
-			int16_t layer_move_x;    /* 48F2 */
-			int16_t layer_move_y;    /* 48F4 */
-		};
-		/* cap_fall_and_land, dreamland_boss_fall */
-		struct
-		{
-			uint8_t pad_98[0x88];
-			uint16_t land_at_height;    /* 48E8 */
-		};
-		/* carried_obstacle_check_floor, robot_scrap_keep_on_floor, throwable_follow_floor */
-		struct
-		{
-			uint8_t pad_99[0x90];
-			uint8_t thrown_cell_here;    /* 48F0 */
-			uint8_t thrown_cell_ahead;    /* 48F1 */
-			uint8_t thrown_cell_priority;    /* 48F2 */
-		};
-		/* cemetery_scroll_slow_down */
-		struct
-		{
-			uint8_t pad_100[0x90];
-			uint8_t cemetery_floor_rows_left;    /* 48F0 */
-			uint8_t cemetery_floor_cells_left;    /* 48F1 */
-		};
-		/* chain_link_offset */
-		struct
-		{
-			uint8_t pad_101[0x88];
-			uint8_t chain_link_dx_high;    /* 48E8 */
-			uint8_t chain_link_dx_low;    /* 48E9 */
-			uint8_t chain_link_dz_high;    /* 48EA */
-			uint8_t chain_link_dz_low;    /* 48EB */
-			uint16_t chain_direction_and_distance;    /* 48EC */
-			uint8_t pad_102[0x1];
-			uint8_t chain_quarter_direction;    /* 48EF */
-		};
-		struct
-		{
-			uint8_t pad_103[0x8C];
-			uint8_t chain_direction;    /* 48EC */
-			uint8_t chain_distance;    /* 48ED */
-		};
-		/* chain_link_offset, dreamland_boss_chain_lead */
-		struct
-		{
-			uint8_t pad_104[0x88];
-			int16_t chain_link_dx;    /* 48E8 */
-			int16_t chain_link_dz;    /* 48EA */
-		};
-		/* charging_scenery_start, moes_street_scenery_dropper_start, platform_scenery */
-		struct
-		{
-			uint8_t pad_105[0x90];
-			uint8_t scenery_floor_column;    /* 48F0 */
-		};
-		/* check_floor */
-		struct
-		{
-			uint8_t pad_106[0x90];
-			uint8_t floor_cell_here;    /* 48F0 */
-			uint8_t floor_cell_ahead;    /* 48F1 */
-			uint8_t floor_cell_probe;    /* 48F2 */
-		};
-		/* check_hits_with_enemies, collide_players_with_enemies */
-		struct
-		{
-			uint8_t pad_107[0x91];
-			uint8_t hit_check_enemies_left;    /* 48F1 */
-		};
-		/* check_skip */
-		struct
-		{
-			uint8_t pad_108[0x90];
-			uint8_t skip_player;    /* 48F0 */
-		};
-		/* clear_child_objects, clear_enemy_objects, clear_list_1_objects */
-		struct
-		{
-			uint8_t pad_109[0x88];
-			uint8_t cleared_objects_left;    /* 48E8 */
-			uint8_t cleared_object_words_left;    /* 48E9 */
-		};
-		/* clear_object_sprites */
-		struct
-		{
-			uint8_t pad_110[0x88];
-			uint8_t clear_slots_left;    /* 48E8 */
-		};
-		/* clear_objects */
-		struct
-		{
-			uint8_t pad_111[0x88];
-			uint8_t cleared_words_left;    /* 48E8 */
-		};
-		/* cloud_devil_steer, flying_saxophone_steer */
-		struct
-		{
-			uint8_t pad_112[0x90];
-			int8_t steer_dy_high;    /* 48F0 */
-		};
-		/* collide_players_with_child_objects */
-		struct
-		{
-			uint8_t pad_113[0x93];
-			uint8_t hit_check_children_left;    /* 48F3 */
-		};
-		/* collide_players_with_child_objects, collide_players_with_enemies, collide_players_with_list_1_objects, collide_players_with_players */
-		struct
-		{
-			uint8_t pad_114[0x90];
-			uint8_t hit_check_players_left;    /* 48F0 */
-		};
-		/* collide_players_with_list_1_objects, unused_collide_with_list_1_objects */
-		struct
-		{
-			uint8_t pad_115[0x92];
-			uint8_t hit_check_list_1_left;    /* 48F2 */
-		};
-		/* demo */
-		struct
-		{
-			uint8_t pad_116[0x90];
-			uint8_t demo_player;    /* 48F0 */
-			uint8_t demo_player_bits;    /* 48F1 */
-		};
-		/* descent_balloon_release, fat_goon_jump_in_jump, fat_goon_reach, fat_goon_walk_in_steps, fireman_goon, goon_balloon_set_up, goon_follow_floor, goon_hat_floor_priority, goon_reach_floor_level, goon_walk_in_set_up, goon_walk_up_reach_floor, hat_goon_jump_in_fly, stage_8_boss_move, stage_boss_follow_floor, umbrella_goon_float_down_set_up, zombie_setup */
-		struct
-		{
-			uint8_t pad_117[0x90];
-			uint8_t priority_bits;    /* 48F0 */
-		};
-		/* direction_to */
-		struct
-		{
-			uint8_t pad_118[0x88];
-			uint16_t direction_dx;    /* 48E8 */
-			uint16_t direction_dy;    /* 48EA */
-			int8_t direction_dx_sign;    /* 48EC */
-			int8_t direction_dy_sign;    /* 48ED */
-		};
-		struct
-		{
-			uint8_t pad_119[0x88];
-			uint8_t direction_dx_high;    /* 48E8 */
-			uint8_t direction_dx_low;    /* 48E9 */
-			uint8_t direction_dy_high;    /* 48EA */
-			uint8_t direction_dy_low;    /* 48EB */
-		};
-		/* draw_map_column, draw_map_row, fill_floor_map_column, fill_floor_map_row, find_layer_column, find_layer_row */
-		struct
-		{
-			uint8_t pad_120[0x98];
-			uint16_t map_draw_scroll;    /* 48F8 */
-		};
-		/* draw_map_column, fill_floor_map_column */
-		struct
-		{
-			uint8_t pad_121[0x90];
-			uint8_t map_column_blocks_left;    /* 48F0 */
-			uint8_t block_tile_column;    /* 48F1 */
-			uint16_t column_map_cell;    /* 48F2 */
-		};
-		/* draw_map_row, fill_floor_map_row */
-		struct
-		{
-			uint8_t pad_122[0x90];
-			uint8_t block_tile_row;    /* 48F0 */
-			uint8_t map_row_blocks_left;    /* 48F1 */
-			uint8_t pad_123[0x2];
-			uint16_t map_next_scroll;    /* 48F4 */
-		};
-		/* draw_map_row, fill_floor_map_row, find_layer_row */
-		struct
-		{
-			uint8_t pad_124[0x9C];
-			uint16_t map_strip_step;    /* 48FC */
-		};
-		/* draw_object */
-		struct
-		{
-			uint8_t pad_125[0x91];
-			uint8_t frame_marked;    /* 48F1 */
-			uint8_t pad_126[0x4];
-			uint8_t drawn_animation_flags;    /* 48F6 */
-		};
-		/* draw_object, write_object_sprites */
-		struct
-		{
-			uint8_t pad_127[0x92];
-			int8_t frame_sprites_left;    /* 48F2 */
-			uint8_t sprite_slot;    /* 48F3 */
-			uint8_t frame_attributes;    /* 48F4 */
-			uint8_t pad_128[0x2];
-			uint8_t draw_shadow_sprite;    /* 48F7 */
-		};
-		/* draw_tile_picture */
-		struct
-		{
-			uint8_t pad_129[0x90];
-			uint8_t picture_width;    /* 48F0 */
-			uint8_t picture_columns_left;    /* 48F1 */
-			uint8_t picture_rows_left;    /* 48F2 */
-			uint8_t picture_colour;    /* 48F3 */
-			uint8_t picture_blank;    /* 48F4 */
-		};
-		/* dreamland_boss_chain_head_choose_lash */
-		struct
-		{
-			uint8_t pad_130[0x90];
-			uint8_t lash_number;    /* 48F0 */
-		};
-		/* dreamland_boss_chain_head_follow_path */
-		struct
-		{
-			uint8_t pad_131[0x91];
-			uint8_t path_distance;    /* 48F1 */
-		};
-		/* dreamland_boss_chain_setup */
-		struct
-		{
-			uint8_t pad_132[0x92];
-			uint16_t chain_head_link;    /* 48F2 */
-			uint8_t chain_pieces_left;    /* 48F4 */
-		};
-		/* dreamland_boss_chain_shift_offset */
-		struct
-		{
-			uint8_t pad_133[0x90];
-			uint16_t chain_offset_biased;    /* 48F0 */
-		};
-		/* eeprom */
-		struct
-		{
-			uint8_t pad_134[0x90];
-			uint16_t eeprom_total;    /* 48F0 */
-			uint8_t eeprom_sum_address;    /* 48F2 */
-		};
-		struct
-		{
-			uint8_t pad_135[0x90];
-			uint8_t eeprom_total_high;    /* 48F0 */
-			uint8_t eeprom_total_low;    /* 48F1 */
-		};
-		/* end_game */
-		struct
-		{
-			uint8_t pad_136[0x90];
-			uint8_t players_going_on;    /* 48F0 */
-		};
-		/* enemy_look_at_target */
-		struct
-		{
-			uint8_t pad_137[0x90];
-			uint8_t target_left_bit;    /* 48F0 */
-		};
-		/* enemy_target_nearest_player, find_nearest_player */
-		struct
-		{
-			uint8_t pad_138[0x8C];
-			uint16_t nearest_player_distance;    /* 48EC */
-		};
-		/* enemy_think */
-		struct
-		{
-			uint8_t pad_139[0x90];
-			uint16_t previous_target;    /* 48F0 */
-		};
-		/* fat_goon_grab, goon_grab_try, zombie_grab_reach */
-		struct
-		{
-			uint8_t pad_140[0x90];
-			uint8_t grab_facing;    /* 48F0 */
-		};
-		/* fat_goon_reach, fat_goon_walk_in_steps, goon_follow_floor, goon_reach_floor_level, goon_walk_up_reach_floor */
-		struct
-		{
-			uint8_t pad_141[0x91];
-			uint8_t cell_seen;    /* 48F1 */
-		};
-		/* fill_floor_map_column, fill_floor_map_row, find_layer_column, find_layer_row */
-		struct
-		{
-			uint8_t pad_142[0x9A];
-			uint16_t floor_map_place;    /* 48FA */
-		};
-		/* find_free_object_from_4d40, take_free_object */
-		struct
-		{
-			uint8_t pad_143[0x88];
-			uint16_t free_slot_sprites;    /* 48E8 */
-		};
-		/* find_layer_a_block, find_layer_b_block, find_map_block */
-		struct
-		{
-			uint8_t pad_144[0x9E];
-			uint16_t map_block;    /* 48FE */
-		};
-		/* find_layer_column */
-		struct
-		{
-			uint8_t pad_145[0x9C];
-			uint16_t map_column_cell;    /* 48FC */
-		};
-		/* find_layer_column, find_layer_row */
-		struct
-		{
-			uint8_t pad_146[0x90];
-			uint16_t map_place_offset;    /* 48F0 */
-		};
-		/* find_layer_column, find_layer_row, find_map_block */
-		struct
-		{
-			uint8_t pad_147[0x88];
-			uint8_t map_layer;    /* 48E8 */
-		};
-		/* find_nearest_player */
-		struct
-		{
-			uint8_t pad_148[0x8C];
-			uint8_t nearest_player_distance_high;    /* 48EC */
-		};
-		/* floor */
-		struct
-		{
-			uint8_t pad_149[0x89];
-			int8_t floor_offset_x_pixels;    /* 48E9 */
-			uint8_t floor_offset_x_fraction;    /* 48EA */
-			uint8_t pad_150[0x2];
-			int8_t floor_offset_y_pixels;    /* 48ED */
-			uint8_t floor_offset_y_fraction;    /* 48EE */
-		};
-		/* floor, floor_cell_at */
-		struct
-		{
-			uint8_t pad_151[0x89];
-			int16_t floor_offset_x;    /* 48E9 */
-			uint8_t pad_152[0x2];
-			int16_t floor_offset_y;    /* 48ED */
-		};
-		/* floor_blocker_write_cells, moes_street_scenery_dropper_write_floor, obstacle_raise_floor, obstacle_restore_floor, platform_scenery, scenery_block_floor */
-		struct
-		{
-			uint8_t pad_153[0x94];
-			uint8_t floor_columns_left;    /* 48F4 */
-		};
-		/* floor_cell_at */
-		struct
-		{
-			uint8_t pad_154[0x88];
-			uint16_t floor_cell_column;    /* 48E8 */
-			uint8_t pad_155[0x2];
-			uint16_t floor_place_y;    /* 48EC */
-		};
-		struct
-		{
-			uint8_t pad_156[0x88];
-			uint8_t floor_offset_x_sign;    /* 48E8 */
-			uint8_t floor_cell_column_low;    /* 48E9 */
-			uint8_t pad_157[0x2];
-			uint8_t floor_offset_y_sign;    /* 48EC */
-		};
-		/* football_player_run, football_player_start_charge */
-		struct
-		{
-			uint8_t pad_158[0x90];
-			uint8_t players_share;    /* 48F0 */
-		};
-		/* game_finish */
-		struct
-		{
-			uint8_t pad_159[0x90];
-			uint8_t finish_scores_left;    /* 48F0 */
-		};
-		/* game_start_draw_portraits */
-		struct
-		{
-			uint8_t pad_160[0x90];
-			uint8_t portrait_number;    /* 48F0 */
-			uint8_t portrait_columns_left;    /* 48F1 */
-			uint8_t portrait_rows_left;    /* 48F2 */
-		};
-		/* game_start_join_players */
-		struct
-		{
-			uint8_t pad_161[0x90];
-			uint8_t join_bit_or_slots;    /* 48F0 */
-			uint8_t join_slot_bit;    /* 48F1 */
-		};
-		/* game_start_portraits */
-		struct
-		{
-			uint8_t pad_162[0x91];
-			uint8_t portrait_players_left;    /* 48F1 */
-		};
-		/* game_start_portraits, game_start_run_portraits */
-		struct
-		{
-			uint8_t pad_163[0x90];
-			uint8_t portrait_player_bit;    /* 48F0 */
-		};
-		/* give_hit */
-		struct
-		{
-			uint8_t pad_164[0x88];
-			uint8_t hit_damage;    /* 48E8 */
-		};
-		/* heavy_obstacle_update, obstacle_update */
-		struct
-		{
-			uint8_t pad_165[0x90];
-			uint8_t points_player_bits;    /* 48F0 */
-		};
-		/* high_score_rank */
-		struct
-		{
-			uint8_t pad_166[0x88];
-			uint16_t ranked_score;    /* 48E8 */
-			uint8_t high_score_place_found;    /* 48EA */
-		};
-		/* high_scores_print_entries */
-		struct
-		{
-			uint8_t pad_167[0x90];
-			uint8_t table_place;    /* 48F0 */
-			uint8_t table_entries_left;    /* 48F1 */
-			uint8_t table_characters_left;    /* 48F2 */
-			uint8_t table_digit_shown;    /* 48F3 */
-		};
-		/* high_scores_print_entries, name_entry_edit_initials, name_entry_set_up, name_entry_type_initials, put_sprite */
-		struct
-		{
-			uint8_t pad_168[0x98];
-			uint16_t sprite_text_x;    /* 48F8 */
-		};
-		/* high_scores_print_entries, name_entry_set_up, name_entry_type_initials, put_sprite */
-		struct
-		{
-			uint8_t pad_169[0x9A];
-			uint16_t sprite_text_y;    /* 48FA */
-		};
-		/* high_scores_wave_out */
-		struct
-		{
-			uint8_t pad_170[0x90];
-			uint8_t wave_lines_left;    /* 48F0 */
-			uint8_t table_wave_offset;    /* 48F1 */
-		};
-		/* insert_high_score */
-		struct
-		{
-			uint8_t pad_171[0x88];
-			int8_t new_high_score_place;    /* 48E8 */
-			int8_t high_score_moved_place;    /* 48E9 */
-			uint8_t high_score_words_left;    /* 48EA */
-		};
-		/* insert_high_score, name_entry_save, player_join */
-		struct
-		{
-			uint8_t pad_172[0x90];
-			uint16_t new_high_score;    /* 48F0 */
-		};
-		/* krusty_balloon_keep_in_arena_x, stage_7_boss_keep_in_x, wrestler_keep_in_area */
-		struct
-		{
-			uint8_t pad_173[0x90];
-			uint16_t area_next_x;    /* 48F0 */
-			uint8_t area_next_x_fraction;    /* 48F2 */
-		};
-		struct
-		{
-			uint8_t pad_174[0x91];
-			uint16_t area_next_stage_x_low;    /* 48F1 */
-		};
-		/* krusty_balloon_keep_in_arena_y */
-		struct
-		{
-			uint8_t pad_175[0x90];
-			uint16_t area_next_y;    /* 48F0 */
-			uint8_t area_next_y_fraction;    /* 48F2 */
-		};
-		struct
-		{
-			uint8_t pad_176[0x91];
-			uint16_t area_next_screen_y_low;    /* 48F1 */
-		};
-		/* layer_scroll_move */
-		struct
-		{
-			uint8_t pad_177[0x92];
-			int8_t layer_move_x_high;    /* 48F2 */
-			uint8_t pad_178[0x1];
-			int8_t layer_move_y_high;    /* 48F4 */
-		};
-		/* load_palettes */
-		struct
-		{
-			uint8_t pad_179[0x88];
-			uint8_t palettes_to_load;    /* 48E8 */
-			uint8_t palette_colours_left;    /* 48E9 */
-		};
-		/* move_objects */
-		struct
-		{
-			uint8_t pad_180[0x90];
-			int16_t camera_move_x;    /* 48F0 */
-			int16_t camera_move_y;    /* 48F2 */
-			uint8_t pad_181[0x2];
-			uint8_t move_slots_left;    /* 48F6 */
-			uint8_t pad_182[0x5];
-			int16_t sprite_move;    /* 48FC */
-			int16_t shadow_move_y;    /* 48FE */
-		};
-		/* name_entry_edit_initials */
-		struct
-		{
-			uint8_t pad_183[0x91];
-			uint8_t initials_left;    /* 48F1 */
-		};
-		/* name_entry_edit_initials, name_entry_set_up */
-		struct
-		{
-			uint8_t pad_184[0x9C];
-			uint16_t entry_player_record;    /* 48FC */
-		};
-		/* name_entry_rank_players */
-		struct
-		{
-			uint8_t pad_185[0x88];
-			uint8_t rank_place;    /* 48E8 */
-			uint8_t rank_other_place;    /* 48E9 */
-			uint16_t rank_other_score;    /* 48EA */
-		};
-		/* name_entry_save, player_join */
-		struct
-		{
-			uint8_t pad_186[0x90];
-			uint8_t new_high_score_initial_1;    /* 48F0 */
-			uint8_t new_high_score_initial_2;    /* 48F1 */
-			uint8_t new_high_score_initial_3;    /* 48F2 */
-			uint16_t new_high_score_points;    /* 48F3 */
-			uint8_t new_high_score_player;    /* 48F5 */
-		};
-		/* name_entry_set_up */
-		struct
-		{
-			uint8_t pad_187[0x91];
-			uint8_t entry_digit_state;    /* 48F1 */
-			uint16_t maggie_x_offset;    /* 48F2 */
-			uint8_t players_ranked;    /* 48F4 */
-			uint8_t pad_188[0x9];
-			uint16_t entry_score;    /* 48FE */
-		};
-		/* name_entry_set_up, name_entry_type_initials */
-		struct
-		{
-			uint8_t pad_189[0x90];
-			uint8_t entry_player;    /* 48F0 */
-		};
-		/* obstacle_raise_floor */
-		struct
-		{
-			uint8_t pad_190[0x95];
-			uint8_t floor_raise_steps;    /* 48F5 */
-		};
-		/* obstacle_rebound_fall */
-		struct
-		{
-			uint8_t pad_191[0x90];
-			int8_t rebound_x_speed_high;    /* 48F0 */
-		};
-		/* orbit_offset */
-		struct
-		{
-			uint8_t pad_192[0x88];
-			uint8_t orbit_x_offset_high;    /* 48E8 */
-			uint8_t orbit_x_offset_low;    /* 48E9 */
-			uint8_t orbit_y_offset_high;    /* 48EA */
-			uint8_t orbit_y_offset_low;    /* 48EB */
-			uint16_t orbit_angle_and_radius;    /* 48EC */
-			uint8_t pad_193[0x1];
-			uint8_t orbit_quarter_angle;    /* 48EF */
-		};
-		struct
-		{
-			uint8_t pad_194[0x8C];
-			uint8_t orbit_angle;    /* 48EC */
-			uint8_t orbit_radius;    /* 48ED */
-		};
-		/* orbit_offset, teacup_goon */
-		struct
-		{
-			uint8_t pad_195[0x88];
-			int16_t orbit_x_offset;    /* 48E8 */
-			int16_t orbit_y_offset;    /* 48EA */
-		};
-		/* palette_effect */
-		struct
-		{
-			uint8_t pad_196[0x90];
-			uint8_t palette_effect_colours_left;    /* 48F0 */
-		};
-		/* palette_job */
-		struct
-		{
-			uint8_t pad_197[0x90];
-			uint8_t palette_fade_brightens;    /* 48F0 */
-			uint8_t palette_fade_colours_left;    /* 48F1 */
-		};
-		/* palette_job_clear */
-		struct
-		{
-			uint8_t pad_198[0x90];
-			uint8_t palette_clear_range;    /* 48F0 */
-			uint8_t palette_clear_bits;    /* 48F1 */
-		};
-		/* palette_job_load_sets */
-		struct
-		{
-			uint8_t pad_199[0x90];
-			uint8_t palette_loads_wanted;    /* 48F0 */
-			uint8_t palette_loads_left;    /* 48F1 */
-		};
-		/* place_child_object */
-		struct
-		{
-			uint8_t pad_200[0x88];
-			int16_t child_dx;    /* 48E8 */
-		};
-		/* player_check_motion */
-		struct
-		{
-			uint8_t pad_201[0x98];
-			int16_t player_x_limit;    /* 48F8 */
-		};
-		/* player_check_motion, player_floor_against_height */
-		struct
-		{
-			uint8_t pad_202[0x92];
-			uint8_t player_floor_priority;    /* 48F2 */
-		};
-		/* player_check_screen_edges */
-		struct
-		{
-			uint8_t pad_203[0x90];
-			uint8_t edge_floor_priority;    /* 48F0 */
-			uint8_t pad_204[0x7];
-			int16_t screen_left_edge;    /* 48F8 */
-			int16_t screen_right_edge;    /* 48FA */
-		};
-		/* player_find_entry_floor */
-		struct
-		{
-			uint8_t pad_205[0x92];
-			uint8_t entry_places_left;    /* 48F2 */
-		};
-		/* player_find_entry_floor, player_run, player_start_jump_in */
-		struct
-		{
-			uint8_t pad_206[0x93];
-			int8_t entry_floor_height;    /* 48F3 */
-		};
-		/* player_next_height_against_floor */
-		struct
-		{
-			uint8_t pad_207[0x92];
-			int8_t z_speed_sign;    /* 48F2 */
-		};
-		/* player_run, player_start_drop_in */
-		struct
-		{
-			uint8_t pad_208[0x91];
-			uint8_t entry_tries_left;    /* 48F1 */
-		};
-		/* player_team */
-		struct
-		{
-			uint8_t pad_209[0x92];
-			uint8_t team_animation_base;    /* 48F2 */
-		};
-		/* player_team_walk */
-		struct
-		{
-			uint8_t pad_210[0x90];
-			uint8_t team_attack_pressed;    /* 48F0 */
-		};
-		/* player_walk */
-		struct
-		{
-			uint8_t pad_211[0x93];
-			uint8_t walk_facing;    /* 48F3 */
-		};
-		/* players_update_second_sprites */
-		struct
-		{
-			uint8_t pad_212[0x90];
-			uint8_t second_sprites_left;    /* 48F0 */
-		};
-		/* post_bonus_2_scene_show, stage_end_show_players */
-		struct
-		{
-			uint8_t pad_213[0x90];
-			uint8_t shown_player;    /* 48F0 */
-			uint8_t shown_player_bit;    /* 48F1 */
-		};
-		/* print_game_text */
-		struct
-		{
-			uint8_t pad_214[0x88];
-			uint8_t game_text_colour;    /* 48E8 */
-		};
-		/* print_sprite_letter, put_sprite, unused_print_sprite_code */
-		struct
-		{
-			uint8_t pad_215[0x88];
-			uint16_t sprite_text_code;    /* 48E8 */
-		};
-		/* request */
-		struct
-		{
-			uint8_t pad_216[0x8A];
-			uint8_t palette_request_saved_bank;    /* 48EA */
-		};
-		/* request, request_palette_fade, request_white_flash */
-		struct
-		{
-			uint8_t pad_217[0x88];
-			uint16_t palette_request_word;    /* 48E8 */
-		};
-		struct
-		{
-			uint8_t pad_218[0x88];
-			uint8_t palette_request_bits;    /* 48E8 */
-			uint8_t palette_request_argument;    /* 48E9 */
-		};
-		/* request_palette_fade */
-		struct
-		{
-			uint8_t pad_219[0x8A];
-			uint16_t palette_fade_ranges;    /* 48EA */
-		};
-		struct
-		{
-			uint8_t pad_220[0x8A];
-			uint8_t palette_fade_ranges_high;    /* 48EA */
-			uint8_t palette_fade_ranges_low;    /* 48EB */
-		};
-		/* request_white_flash */
-		struct
-		{
-			uint8_t pad_221[0x8A];
-			uint16_t white_flash_priorities;    /* 48EA */
-		};
-		struct
-		{
-			uint8_t pad_222[0x8A];
-			uint8_t white_flash_priorities_high;    /* 48EA */
-			uint8_t white_flash_priorities_low;    /* 48EB */
-		};
-		/* robot_put_in_pieces */
-		struct
-		{
-			uint8_t pad_223[0x94];
-			uint8_t robot_pieces_left;    /* 48F4 */
-		};
-		/* scaled_sine_from_table, walk_sine_from_table */
-		struct
-		{
-			uint8_t pad_224[0x8C];
-			int8_t sine_direction;    /* 48EC */
-		};
-		/* set_object_priority, set_step_sprite_priority */
-		struct
-		{
-			uint8_t pad_225[0x9A];
-			uint8_t step_sprite_priority;    /* 48FA */
-		};
-		/* set_object_priority, write_object_sprites, write_shadow_sprite */
-		struct
-		{
-			uint8_t pad_226[0x9B];
-			uint8_t object_sprite_priority;    /* 48FB */
-		};
-		/* shaking_scenery_drop_food */
-		struct
-		{
-			uint8_t pad_227[0x90];
-			uint8_t food_state;    /* 48F0 */
-		};
-		/* sort_objects_by_depth */
-		struct
-		{
-			uint8_t pad_228[0x90];
-			uint8_t depth_rows_left;    /* 48F0 */
-			uint8_t next_sprite_number;    /* 48F1 */
-			uint8_t sort_slots_left;    /* 48F2 */
-		};
-		/* stage_2_end_players_look_around, stage_2_end_put_players, stage_end_put_jumpers */
-		struct
-		{
-			uint8_t pad_229[0x90];
-			uint8_t scene_player_bit;    /* 48F0 */
-			uint8_t scene_player;    /* 48F1 */
-		};
-		/* stage_3_boss_move, stage_boss_turn_toward */
-		struct
-		{
-			uint8_t pad_230[0x90];
-			uint8_t turning_direction;    /* 48F0 */
-		};
-		/* stage_7_boss_keep_in_y */
-		struct
-		{
-			uint8_t pad_231[0x90];
-			uint8_t area_next_y_high;    /* 48F0 */
-			uint16_t area_next_y_low;    /* 48F1 */
-		};
-		struct
-		{
-			uint8_t pad_232[0x91];
-			uint8_t area_next_y_pixels;    /* 48F1 */
-		};
-		/* stage_7_boss_order_throws */
-		struct
-		{
-			uint8_t pad_233[0x90];
-			uint8_t throw_helper;    /* 48F0 */
-			uint8_t helper_throws_left;    /* 48F1 */
-		};
-		/* stage_7_boss_put_in */
-		struct
-		{
-			uint8_t pad_234[0x90];
-			uint8_t boss_helper_number;    /* 48F0 */
-		};
-		/* stage_7_end_board, stage_7_end_take_off, stage_8_start_show */
-		struct
-		{
-			uint8_t pad_235[0x90];
-			uint8_t scene_riders_left;    /* 48F0 */
-			uint8_t rider_bits;    /* 48F1 */
-		};
-		/* stage_7_end_move_riders, stage_7_end_zoom_riders, stage_8_start_descend, stage_8_start_stop */
-		struct
-		{
-			uint8_t pad_236[0x90];
-			uint8_t scene_objects_left;    /* 48F0 */
-		};
-		/* stage_7_scene_lift */
-		struct
-		{
-			uint8_t pad_237[0x90];
-			uint8_t lift_items_left;    /* 48F0 */
-		};
-		/* stage_7_scene_move_chain, stage_7_scene_put_chain */
-		struct
-		{
-			uint8_t pad_238[0x90];
-			uint8_t chain_links_left;    /* 48F0 */
-		};
-		/* stage_7_scene_put_chain */
-		struct
-		{
-			uint8_t pad_239[0x9A];
-			uint16_t chain_last_link;    /* 48FA */
-		};
-		/* stage_7_scene_set_up */
-		struct
-		{
-			uint8_t pad_240[0x90];
-			int16_t scene_x_offset;    /* 48F0 */
-		};
-		/* stage_8_boss_bomb_throw */
-		struct
-		{
-			uint8_t pad_241[0x90];
-			int8_t bomb_spread;    /* 48F0 */
-			uint8_t pad_242[0x7];
-			int16_t bomb_distance;    /* 48F8 */
-		};
-		/* stage_8_boss_run_around, stage_8_boss_throw */
-		struct
-		{
-			uint8_t pad_243[0x90];
-			uint8_t bombs_left;    /* 48F0 */
-		};
-		/* stage_8_end_reunion */
-		struct
-		{
-			uint8_t pad_244[0x90];
-			uint8_t reunion_player;    /* 48F0 */
-			uint8_t reunion_player_bits;    /* 48F1 */
-			uint8_t pad_245[0x6];
-			uint16_t reunion_standing_x;    /* 48F8 */
-			uint16_t reunion_walker_x;    /* 48FA */
-			uint16_t reunion_walker_stop_offset;    /* 48FC */
-		};
-		/* stage_8_start_show */
-		struct
-		{
-			uint8_t pad_246[0x92];
-			uint8_t rider_kind;    /* 48F2 */
-		};
-		/* stage_end_put_jumpers */
-		struct
-		{
-			uint8_t pad_247[0x92];
-			uint8_t jumper_order;    /* 48F2 */
-		};
-		/* start_object_from_setup */
-		struct
-		{
-			uint8_t pad_248[0x90];
-			uint8_t setup_attributes;    /* 48F0 */
-		};
-		/* story */
-		struct
-		{
-			uint8_t pad_249[0x90];
-			uint8_t story_players_left;    /* 48F0 */
-			uint8_t story_player_bits;    /* 48F1 */
-		};
-		/* story_actor_place_players */
-		struct
-		{
-			uint8_t pad_250[0x98];
-			uint16_t place_players_x;    /* 48F8 */
-			uint16_t place_players_y;    /* 48FA */
-		};
-		/* story_actor_run */
-		struct
-		{
-			uint8_t pad_251[0x98];
-			uint16_t actor_reach;    /* 48F8 */
-			uint16_t actor_reach_centre_x;    /* 48FA */
-		};
-		/* teacup_goon */
-		struct
-		{
-			uint8_t pad_252[0x90];
-			uint8_t ride_parts_left;    /* 48F0 */
-			uint8_t ride_part_angle;    /* 48F1 */
-		};
-		/* test_options_open, test_print_coinage */
-		struct
-		{
-			uint8_t pad_253[0x90];
-			uint8_t test_coinage_line;    /* 48F0 */
-		};
-		/* unused_print_sprite_code */
-		struct
-		{
-			uint8_t pad_254[0x8A];
-			uint8_t sprite_code_index;    /* 48EA */
-		};
-		/* unused_show_debug_values */
-		struct
-		{
-			uint8_t pad_255[0x90];
-			uint16_t debug_value;    /* 48F0 */
-		};
-		struct
-		{
-			uint8_t pad_256[0x90];
-			uint8_t debug_value_high;    /* 48F0 */
-			uint8_t debug_value_low;    /* 48F1 */
-		};
-		/* unused_take_floor_height_and_priority, unused_take_floor_priority */
-		struct
-		{
-			uint8_t pad_257[0x88];
-			uint8_t floor_priority_bits;    /* 48E8 */
-		};
-		/* wave_sine */
-		struct
-		{
-			uint8_t pad_258[0x88];
-			uint8_t wave_sine_angle;    /* 48E8 */
-			uint8_t wave_sine_size;    /* 48E9 */
-			uint8_t wave_sine_quarter;    /* 48EA */
-			uint8_t pad_259[0x1];
-			int16_t wave_sine_value;    /* 48EC */
-		};
-		struct
-		{
-			uint8_t pad_260[0x8C];
-			uint8_t wave_sine_high;    /* 48EC */
-			uint8_t wave_sine_low;    /* 48ED */
-		};
-		/* wrestler_approach */
-		struct
-		{
-			uint8_t pad_261[0x90];
-			uint8_t attack_roll;    /* 48F0 */
-		};
-		/* write_object_sprites */
-		struct
-		{
-			uint8_t pad_262[0x89];
-			uint16_t zoomed_object;    /* 48E9 */
-			uint8_t zoom_offset;    /* 48EB */
-			uint8_t pad_263[0x4];
-			uint8_t zoom_offset_negative;    /* 48F0 */
-			uint8_t pad_264[0x4];
-			uint8_t sprite_flipped;    /* 48F5 */
-			uint8_t pad_265[0x8];
-			uint16_t zoomed_offset;    /* 48FE */
-		};
-	};
-	uint16_t sound_queue_write;    /* 4900 */
-	uint16_t sound_queue_read;    /* 4902 */
-	uint16_t sound_queue[30];    /* 4904 */
-	uint16_t job_queue_write;    /* 4940 */
-	uint16_t job_queue_read;    /* 4942 */
-	uint16_t job_queue[30];    /* 4944 */
-	uint8_t high_scores[80];    /* 4980 */
-	union
-	{
-		uint16_t marge_lives;    /* 49D0 */
-		uint8_t player_variables;    /* 49D0 */
-	};
-	uint8_t pad_266[0x1];
-	uint8_t marge_entry_status;    /* 49D3 */
-	uint16_t marge_score;    /* 49D4 */
-	uint8_t marge_grab_hints;    /* 49D6 */
-	uint8_t marge_state;    /* 49D7 */
-	uint16_t homer_lives;    /* 49D8 */
-	uint8_t pad_267[0x1];
-	uint8_t homer_entry_status;    /* 49DB */
-	uint16_t homer_score;    /* 49DC */
-	uint8_t homer_grab_hints;    /* 49DE */
-	uint8_t homer_state;    /* 49DF */
-	uint16_t bart_lives;    /* 49E0 */
-	uint8_t pad_268[0x1];
-	uint8_t bart_entry_status;    /* 49E3 */
-	uint16_t bart_score;    /* 49E4 */
-	uint8_t bart_grab_hints;    /* 49E6 */
-	uint8_t bart_state;    /* 49E7 */
-	uint16_t lisa_lives;    /* 49E8 */
-	uint8_t pad_269[0x1];
-	uint8_t lisa_entry_status;    /* 49EB */
-	uint16_t lisa_score;    /* 49EC */
-	uint8_t lisa_grab_hints;    /* 49EE */
-	uint8_t lisa_state;    /* 49EF */
-	uint8_t marge_play_status;    /* 49F0 */
-	uint8_t homer_play_status;    /* 49F1 */
-	uint8_t bart_play_status;    /* 49F2 */
-	uint8_t lisa_play_status;    /* 49F3 */
-	uint8_t pad_270[0xE];
-	uint8_t marge_gauge_step;    /* 4A02 */
-	uint8_t marge_gauge_delay;    /* 4A03 */
-	uint16_t unused_marge_word_2;    /* 4A04 */
-	uint8_t unused_marge_byte;    /* 4A06 */
-	uint8_t pad_271[0x2];
-	uint8_t homer_gauge_step;    /* 4A09 */
-	uint8_t homer_gauge_delay;    /* 4A0A */
-	uint16_t unused_homer_word_2;    /* 4A0B */
-	uint8_t unused_homer_byte;    /* 4A0D */
-	uint8_t pad_272[0x2];
-	uint8_t bart_gauge_step;    /* 4A10 */
-	uint8_t bart_gauge_delay;    /* 4A11 */
-	uint16_t unused_bart_word_2;    /* 4A12 */
-	uint8_t unused_bart_byte;    /* 4A14 */
-	uint8_t pad_273[0x2];
-	uint8_t lisa_gauge_step;    /* 4A17 */
-	uint8_t lisa_gauge_delay;    /* 4A18 */
-	uint16_t unused_lisa_word_2;    /* 4A19 */
-	uint8_t unused_lisa_byte;    /* 4A1B */
-	uint8_t continue_seconds;    /* 4A1C */
-	uint8_t continue_player;    /* 4A1D */
-	uint8_t pad_274[0x3];
-	uint8_t continue_seconds_heard;    /* 4A21 */
-	uint8_t continue_frames;    /* 4A22 */
-	uint8_t pad_275[0x1D];
-	struct object objects[33];    /* 4A40 */
-	uint8_t pad_276[0x160];
-	union
-	{
-		uint8_t demo_variables[256];    /* 5800 */
-		struct
-		{
-			uint16_t demo_frames;    /* 5800 */
-			uint8_t pad_277[0x11];
-			uint8_t marge_demo_controls;    /* 5813 */
-			uint8_t pad_278[0xF];
-			uint8_t homer_demo_controls;    /* 5823 */
-			uint8_t pad_279[0xF];
-			uint8_t bart_demo_controls;    /* 5833 */
-			uint8_t pad_280[0xF];
-			uint8_t lisa_demo_controls;    /* 5843 */
-		};
-	};
-	union
-	{
-		uint8_t test_mode_variables[240];    /* 5900 */
-		struct
-		{
-			uint8_t pad_281[0x8];
-			uint8_t test_page;    /* 5908 */
-			uint8_t test_page_step;    /* 5909 */
-			int8_t test_menu_length;    /* 590A */
-			uint16_t test_menu_cursor_variable;    /* 590B */
-			uint16_t test_menu_lines;    /* 590D */
-			uint8_t pad_282[0x3];
-			uint8_t test_check_cursor;    /* 5912 */
-			uint8_t test_cursor;    /* 5913 */
-			uint8_t test_cursor_repeat;    /* 5914 */
-			uint8_t pad_283[0x5];
-			uint8_t test_print_down;    /* 591A */
-			uint8_t test_premium_start;    /* 591B */
-			uint8_t test_premium_coins;    /* 591C */
-		};
-	};
-	uint8_t pad_284[0x1];
-	uint8_t coin_setting;    /* 59F1 */
-	uint8_t pad_285[0x2];
-	uint8_t difficulty_option;    /* 59F4 */
-	uint8_t lives_option;    /* 59F5 */
-	uint8_t attract_sound_option;    /* 59F6 */
-	uint8_t screen_flip_option;    /* 59F7 */
-	uint8_t coin_slots_setting;    /* 59F8 */
-	uint8_t sound_output_option;    /* 59F9 */
-	uint8_t first_credit_coins_option;    /* 59FA */
-	uint8_t pad_286[0x5];
-	uint8_t eeprom_address;    /* 5A00 */
-	uint8_t eeprom_data;    /* 5A01 */
-	uint8_t eeprom_read_data;    /* 5A02 */
-	uint8_t pad_287[0x5FD];
-#else
-	uint8_t pad_1[0x5FD];
-	uint8_t eeprom_read_data;    /* 5A02 */
-	uint8_t eeprom_data;    /* 5A01 */
-	uint8_t eeprom_address;    /* 5A00 */
-	uint8_t pad_2[0x5];
-	uint8_t first_credit_coins_option;    /* 59FA */
-	uint8_t sound_output_option;    /* 59F9 */
-	uint8_t coin_slots_setting;    /* 59F8 */
-	uint8_t screen_flip_option;    /* 59F7 */
-	uint8_t attract_sound_option;    /* 59F6 */
-	uint8_t lives_option;    /* 59F5 */
-	uint8_t difficulty_option;    /* 59F4 */
-	uint8_t pad_3[0x2];
-	uint8_t coin_setting;    /* 59F1 */
-	uint8_t pad_4[0x1];
-	union
-	{
-		uint8_t test_mode_variables[240];    /* 5900 */
-		struct
-		{
-			uint8_t pad_5[0xD3];
-			uint8_t test_premium_coins;    /* 591C */
-			uint8_t test_premium_start;    /* 591B */
-			uint8_t test_print_down;    /* 591A */
-			uint8_t pad_6[0x5];
-			uint8_t test_cursor_repeat;    /* 5914 */
-			uint8_t test_cursor;    /* 5913 */
-			uint8_t test_check_cursor;    /* 5912 */
-			uint8_t pad_7[0x3];
-			uint16_t test_menu_lines;    /* 590D */
-			uint16_t test_menu_cursor_variable;    /* 590B */
-			int8_t test_menu_length;    /* 590A */
-			uint8_t test_page_step;    /* 5909 */
-			uint8_t test_page;    /* 5908 */
-		};
-	};
-	union
-	{
-		uint8_t demo_variables[256];    /* 5800 */
-		struct
-		{
-			uint8_t pad_8[0xBC];
-			uint8_t lisa_demo_controls;    /* 5843 */
-			uint8_t pad_9[0xF];
-			uint8_t bart_demo_controls;    /* 5833 */
-			uint8_t pad_10[0xF];
-			uint8_t homer_demo_controls;    /* 5823 */
-			uint8_t pad_11[0xF];
-			uint8_t marge_demo_controls;    /* 5813 */
-			uint8_t pad_12[0x11];
-			uint16_t demo_frames;    /* 5800 */
-		};
-	};
-	uint8_t pad_13[0x160];
-	struct object objects[33];    /* 4A40 */
-	uint8_t pad_14[0x1D];
-	uint8_t continue_frames;    /* 4A22 */
-	uint8_t continue_seconds_heard;    /* 4A21 */
-	uint8_t pad_15[0x3];
-	uint8_t continue_player;    /* 4A1D */
-	uint8_t continue_seconds;    /* 4A1C */
-	uint8_t unused_lisa_byte;    /* 4A1B */
-	uint16_t unused_lisa_word_2;    /* 4A19 */
-	uint8_t lisa_gauge_delay;    /* 4A18 */
-	uint8_t lisa_gauge_step;    /* 4A17 */
-	uint8_t pad_16[0x2];
-	uint8_t unused_bart_byte;    /* 4A14 */
-	uint16_t unused_bart_word_2;    /* 4A12 */
-	uint8_t bart_gauge_delay;    /* 4A11 */
-	uint8_t bart_gauge_step;    /* 4A10 */
-	uint8_t pad_17[0x2];
-	uint8_t unused_homer_byte;    /* 4A0D */
-	uint16_t unused_homer_word_2;    /* 4A0B */
-	uint8_t homer_gauge_delay;    /* 4A0A */
-	uint8_t homer_gauge_step;    /* 4A09 */
-	uint8_t pad_18[0x2];
-	uint8_t unused_marge_byte;    /* 4A06 */
-	uint16_t unused_marge_word_2;    /* 4A04 */
-	uint8_t marge_gauge_delay;    /* 4A03 */
-	uint8_t marge_gauge_step;    /* 4A02 */
-	uint8_t pad_19[0xE];
-	uint8_t lisa_play_status;    /* 49F3 */
-	uint8_t bart_play_status;    /* 49F2 */
-	uint8_t homer_play_status;    /* 49F1 */
-	uint8_t marge_play_status;    /* 49F0 */
-	uint8_t lisa_state;    /* 49EF */
-	uint8_t lisa_grab_hints;    /* 49EE */
-	uint16_t lisa_score;    /* 49EC */
-	uint8_t lisa_entry_status;    /* 49EB */
-	uint8_t pad_20[0x1];
-	uint16_t lisa_lives;    /* 49E8 */
-	uint8_t bart_state;    /* 49E7 */
-	uint8_t bart_grab_hints;    /* 49E6 */
-	uint16_t bart_score;    /* 49E4 */
-	uint8_t bart_entry_status;    /* 49E3 */
-	uint8_t pad_21[0x1];
-	uint16_t bart_lives;    /* 49E0 */
-	uint8_t homer_state;    /* 49DF */
-	uint8_t homer_grab_hints;    /* 49DE */
-	uint16_t homer_score;    /* 49DC */
-	uint8_t homer_entry_status;    /* 49DB */
-	uint8_t pad_22[0x1];
-	uint16_t homer_lives;    /* 49D8 */
-	uint8_t marge_state;    /* 49D7 */
-	uint8_t marge_grab_hints;    /* 49D6 */
-	uint16_t marge_score;    /* 49D4 */
-	uint8_t marge_entry_status;    /* 49D3 */
-	uint8_t pad_23[0x1];
-	union
-	{
-		uint16_t marge_lives;    /* 49D0 */
-		struct
-		{
-			uint8_t pad_24[0x1];
-			uint8_t player_variables;    /* 49D0 */
-		};
-	};
-	uint8_t high_scores[80];    /* 4980 */
-	uint16_t job_queue[30];    /* 4944 */
-	uint16_t job_queue_read;    /* 4942 */
-	uint16_t job_queue_write;    /* 4940 */
-	uint16_t sound_queue[30];    /* 4904 */
-	uint16_t sound_queue_read;    /* 4902 */
-	uint16_t sound_queue_write;    /* 4900 */
-	union
-	{
-		uint8_t play_variables[160];    /* 4860 */
-		struct
-		{
-			uint8_t stage_variables[144];    /* 4870 */
-			uint8_t pad_25[0x4];
-			uint8_t difficulty;    /* 486B */
-			uint8_t gauges_shown;    /* 486A */
-			uint8_t pad_26[0x2];
-			uint8_t scene;    /* 4867 */
-			uint16_t camera_wait_frames;    /* 4865 */
-			uint16_t rank_frames;    /* 4863 */
-			uint8_t rank_time_step;    /* 4862 */
-			uint8_t rank;    /* 4861 */
-		};
-		struct
-		{
-			uint8_t pad_27[0x18];
-			int16_t players_push_y;    /* 48E6 */
-			int16_t players_push_x;    /* 48E4 */
-			int16_t cemetery_scroll_speed;    /* 48E2 */
-			int16_t camera_y_speed;    /* 48E0 */
-			int16_t camera_x_speed;    /* 48DE */
-			uint8_t pad_28[0x2];
-			uint16_t layer_b_offset_y;    /* 48DA */
-			uint16_t layer_b_last_scroll_y;    /* 48D8 */
-			uint8_t layer_b_scroll_y_fraction;    /* 48D7 */
-			uint16_t layer_b_scroll_y;    /* 48D5 */
-			uint16_t layer_b_offset_x;    /* 48D3 */
-			uint16_t layer_b_last_scroll_x;    /* 48D1 */
-			uint8_t layer_b_scroll_x_fraction;    /* 48D0 */
-			uint16_t layer_b_scroll_x;    /* 48CE */
-			uint16_t layer_a_offset_y2;    /* 48CC */
-			int16_t layer_a_offset_y;    /* 48CA */
-			uint16_t layer_a_last_scroll_y;    /* 48C8 */
-			uint8_t layer_a_scroll_y_fraction;    /* 48C7 */
-			uint16_t layer_a_scroll_y;    /* 48C5 */
-			uint16_t layer_a_offset_x;    /* 48C3 */
-			uint16_t layer_a_last_scroll_x;    /* 48C1 */
-			uint8_t layer_a_scroll_x_fraction;    /* 48C0 */
-			uint16_t layer_a_scroll_x;    /* 48BE */
-			uint8_t last_cemetery_scroll_fraction;    /* 48BD */
-			uint16_t last_cemetery_scroll;    /* 48BB */
-			uint8_t cemetery_scroll_fraction;    /* 48BA */
-			uint16_t cemetery_scroll;    /* 48B8 */
-			uint8_t last_stage_scroll_y_fraction;    /* 48B7 */
-			uint16_t last_stage_scroll_y;    /* 48B5 */
-			uint8_t camera_y_fraction;    /* 48B4 */
-			uint16_t camera_y;    /* 48B2 */
-			uint8_t last_stage_scroll_x_fraction;    /* 48B1 */
-			uint16_t last_stage_scroll_x;    /* 48AF */
-			uint8_t camera_x_fraction;    /* 48AE */
-			uint16_t camera_x;    /* 48AC */
-			uint8_t stage_scroll_step;    /* 48AB */
-			uint8_t layer_b_edges_on;    /* 48AA */
-			uint8_t layer_a_edges_on;    /* 48A9 */
-			uint8_t camera_y_held;    /* 48A8 */
-			uint8_t camera_x_held;    /* 48A7 */
-			uint8_t camera_main_layer;    /* 48A6 */
-			uint16_t stage_record_entry;    /* 48A4 */
-			uint8_t block_cells_left;    /* 48A3 */
-			uint8_t floor_pattern;    /* 48A2 */
-			int8_t floor_pattern_offset;    /* 48A1 */
-			uint16_t entry_start_camera_y;    /* 489F */
-			uint8_t map_bank;    /* 489E */
-			uint8_t layer_rows_on;    /* 489D */
-			uint8_t layer_columns_on;    /* 489C */
-			uint8_t layer_rows_to_draw;    /* 489B */
-			uint8_t layer_columns_to_draw;    /* 489A */
-			uint8_t draw_all_layer_edges;    /* 4899 */
-			uint8_t screen_shake_kind;    /* 4898 */
-			uint8_t screen_shake_on;    /* 4897 */
-			uint8_t screen_shake_step;    /* 4896 */
-			uint8_t screen_shake_frame;    /* 4895 */
-			uint16_t hurry_up_frames;    /* 4893 */
-			uint8_t stage_scrolls_on;    /* 4892 */
-			uint16_t hurry_up_object;    /* 4890 */
-			uint8_t hurry_up_out;    /* 488F */
-			uint8_t cemetery_layer_offset_step;    /* 488E */
-			uint8_t in_cemetery;    /* 488D */
-			uint8_t pad_29[0x1];
-			uint8_t sprite_scroll_y_pad;    /* 488B */
-			uint16_t sprite_scroll_y;    /* 4889 */
-			uint8_t sprite_scroll_x_pad;    /* 4888 */
-			uint16_t sprite_scroll_x;    /* 4886 */
-			uint8_t players_present;    /* 4885 */
-			uint8_t profile_alias_typed;    /* 4884 */
-			uint8_t profile_typed;    /* 4883 */
-			uint8_t stage_cue_timer;    /* 4882 */
-			uint8_t stage_cue;    /* 4881 */
-			uint8_t stage_part;    /* 4880 */
-			uint8_t palette_jobs_left;    /* 487F */
-			uint8_t palette_request_kind;    /* 487E */
-			uint8_t boss_beaten;    /* 487D */
-			uint8_t boss_arrived;    /* 487C */
-			uint8_t bonus_frames;    /* 487B */
-			uint8_t bonus_seconds;    /* 487A */
-			uint8_t objects_frozen;    /* 4879 */
-			uint8_t skip_wait;    /* 4878 */
-			uint8_t title_card_step;    /* 4877 */
-			uint8_t map_area;    /* 4876 */
-			uint8_t map_scene;    /* 4875 */
-			uint16_t spawn_next;    /* 4873 */
-			uint8_t scene_running;    /* 4872 */
-			uint8_t text_colour;    /* 4871 */
-		};
-		/* attract_type_profile_text */
-		struct
-		{
-			uint8_t pad_30[0xB];
-			uint16_t profile_count_address;    /* 48F3 */
-			uint16_t profile_letter_place;    /* 48F1 */
-			uint8_t profile_letter_colour;    /* 48F0 */
-		};
-		/* award_enemy_points */
-		struct
-		{
-			uint8_t pad_31[0xE];
-			uint8_t enemy_points;    /* 48F1 */
-			uint8_t points_objects_left;    /* 48F0 */
-		};
-		/* bear_boulder */
-		struct
-		{
-			uint8_t pad_32[0xB];
-			int16_t boulder_bounce_speed;    /* 48F3 */
-		};
-		/* bear_put_parts, bear_start */
-		struct
-		{
-			uint8_t pad_33[0x6];
-			uint16_t cage_part_offsets;    /* 48F8 */
-			uint8_t pad_34[0x6];
-			int8_t cage_part_number;    /* 48F1 */
-			uint8_t cage_parts_left;    /* 48F0 */
-		};
-		/* bear_walk, burns_robot_decide, burns_robot_target, football_player, football_player_run, marge_cloud, stage_8_boss_check_close_player, stage_8_boss_player_is_close, stage_boss_player_is_near */
-		struct
-		{
-			uint8_t pad_35[0x4];
-			int16_t reach_y;    /* 48FA */
-			int16_t reach_x;    /* 48F8 */
-		};
-		/* blank_absent_player */
-		struct
-		{
-			uint8_t pad_36[0x14];
-			uint8_t blank_player;    /* 48EB */
-			uint8_t blank_rows_left;    /* 48EA */
-			uint8_t blank_columns_left;    /* 48E9 */
-			uint8_t blank_width;    /* 48E8 */
-		};
-		/* bonus_1_blow */
-		struct
-		{
-			uint8_t pad_37[0xC];
-			uint8_t blowing_player;    /* 48F3 */
-		};
-		/* bonus_1_blow, bonus_1_stretch */
-		struct
-		{
-			uint8_t pad_38[0xD];
-			uint8_t balloon_growing;    /* 48F2 */
-		};
-		/* bonus_1_blow_all */
-		struct
-		{
-			uint8_t pad_39[0xE];
-			uint8_t blowing_player_number;    /* 48F1 */
-		};
-		/* bonus_1_blow_until_done, bonus_1_contest, bonus_2, bonus_2_show_portraits, bonus_show_player_portraits, bonus_timer_tick, unused_bonus */
-		struct
-		{
-			uint8_t pad_40[0x4];
-			int16_t bonus_draw_y;    /* 48FA */
-			uint16_t bonus_draw_x;    /* 48F8 */
-		};
-		/* bonus_1_contest, bonus_2_show_portraits, bonus_show_player_portraits */
-		struct
-		{
-			uint8_t pad_41[0xF];
-			uint8_t portrait_animation;    /* 48F0 */
-		};
-		/* bonus_1_intro_set_up */
-		struct
-		{
-			uint8_t pad_42[0xD];
-			uint8_t intro_player_shown;    /* 48F2 */
-			uint8_t intro_player_number;    /* 48F1 */
-		};
-		/* bonus_1_put_players */
-		struct
-		{
-			uint8_t pad_43[0xE];
-			uint8_t balloon_part;    /* 48F1 */
-			uint8_t balloon_player_number;    /* 48F0 */
-		};
-		/* bonus_1_results */
-		struct
-		{
-			uint8_t pad_44[0xF];
-			uint8_t results_places;    /* 48F0 */
-		};
-		/* bonus_1_set_absent_rates */
-		struct
-		{
-			uint8_t pad_45[0xF];
-			uint8_t absent_player_seen;    /* 48F0 */
-		};
-		/* bonus_1_top_up_balloons */
-		struct
-		{
-			uint8_t pad_46[0xF];
-			uint8_t balloons_growing;    /* 48F0 */
-		};
-		/* bonus_2 */
-		struct
-		{
-			uint8_t pad_47[0xE];
-			uint8_t bonus_2_player_bits;    /* 48F1 */
-		};
-		/* bonus_2, bonus_2_player */
-		struct
-		{
-			uint8_t pad_48[0xD];
-			int8_t bonus_2_meter_offset;    /* 48F2 */
-			uint8_t pad_49[0x1];
-			uint8_t bonus_2_player_number;    /* 48F0 */
-		};
-		/* bonus_2_move_player */
-		struct
-		{
-			uint8_t pad_50[0x6];
-			uint16_t bonus_2_move_amount;    /* 48F8 */
-		};
-		/* bonus_2_player */
-		struct
-		{
-			uint8_t pad_51[0x6];
-			uint16_t bonus_2_player_variables;    /* 48F8 */
-			uint8_t pad_52[0x6];
-			uint8_t bonus_2_player_bit;    /* 48F1 */
-		};
-		/* bonus_first_player_in_game */
-		struct
-		{
-			uint8_t pad_53[0xF];
-			uint8_t first_player_slots_left;    /* 48F0 */
-		};
-		/* bonus_results_animate */
-		struct
-		{
-			uint8_t pad_54[0xE];
-			uint8_t results_typed_boxes_left;    /* 48F1 */
-		};
-		/* bonus_results_animate, bonus_results_type_text */
-		struct
-		{
-			uint8_t pad_55[0xF];
-			uint8_t results_number;    /* 48F0 */
-		};
-		/* bonus_results_count_points */
-		struct
-		{
-			uint8_t pad_56[0xE];
-			uint8_t results_counts_done;    /* 48F1 */
-		};
-		/* bonus_results_count_points, bonus_results_print_number, bonus_results_start, bonus_results_type_text */
-		struct
-		{
-			uint8_t pad_57[0x6];
-			uint16_t results_print_place;    /* 48F8 */
-		};
-		/* bonus_results_count_points, bonus_results_start */
-		struct
-		{
-			uint8_t pad_58[0xF];
-			uint8_t results_boxes_left;    /* 48F0 */
-		};
-		/* bonus_results_place_next */
-		struct
-		{
-			uint8_t pad_59[0x6];
-			uint16_t placed_sign;    /* 48F8 */
-			uint8_t pad_60[0x6];
-			uint8_t placed_result;    /* 48F1 */
-			uint8_t placed_count;    /* 48F0 */
-		};
-		/* bonus_results_read_places */
-		struct
-		{
-			uint8_t pad_61[0xC];
-			uint8_t results_lisa_place;    /* 48F3 */
-			uint8_t results_bart_place;    /* 48F2 */
-			uint8_t results_homer_place;    /* 48F1 */
-			uint8_t results_marge_place;    /* 48F0 */
-		};
-		/* bonus_show_player_portraits */
-		struct
-		{
-			uint8_t pad_62[0xE];
-			uint8_t bonus_portrait_player;    /* 48F1 */
-		};
-		/* boss_shade_by_vitality */
-		struct
-		{
-			uint8_t pad_63[0x11];
-			uint8_t shade_vitality_over;    /* 48EE */
-			uint8_t pad_64[0x3];
-			uint8_t shade_new_level;    /* 48EA */
-			uint16_t shade_arguments;    /* 48E8 */
-		};
-		struct
-		{
-			uint8_t pad_65[0x16];
-			uint8_t shade_effect_row;    /* 48E9 */
-			uint8_t shade_vitality_step;    /* 48E8 */
-		};
-		/* boxes_overlap */
-		struct
-		{
-			uint8_t pad_66[0x8];
-			uint16_t box_distance;    /* 48F6 */
-			int16_t box_x_offset;    /* 48F4 */
-		};
-		/* brighten_colour, darken_colour */
-		struct
-		{
-			uint8_t pad_67[0x14];
-			uint16_t fade_colour;    /* 48EA */
-			uint16_t fade_steps;    /* 48E8 */
-		};
-		struct
-		{
-			uint8_t pad_68[0x14];
-			uint8_t fade_colour_low;    /* 48EB */
-			uint8_t fade_colour_high;    /* 48EA */
-			uint8_t fade_steps_low;    /* 48E9 */
-			uint8_t fade_steps_high;    /* 48E8 */
-		};
-		/* burns_breakout_break_wall */
-		struct
-		{
-			uint8_t pad_69[0xE];
-			uint8_t wall_tiles_left;    /* 48F1 */
-			uint8_t wall_rows_left;    /* 48F0 */
-		};
-		/* burns_held_part_run */
-		struct
-		{
-			uint8_t pad_70[0xE];
-			int16_t held_part_dx;    /* 48F0 */
-		};
-		/* burns_robot_decide, burns_robot_start_attack */
-		struct
-		{
-			uint8_t pad_71[0xF];
-			uint8_t chosen_attack;    /* 48F0 */
-		};
-		/* burns_robot_fire_shot */
-		struct
-		{
-			uint8_t pad_72[0xE];
-			int16_t shot_speed;    /* 48F0 */
-		};
-		/* burns_robot_lob_throw */
-		struct
-		{
-			uint8_t pad_73[0xC];
-			int16_t lob_speed;    /* 48F2 */
-		};
-		/* burns_robot_place_part */
-		struct
-		{
-			uint8_t pad_74[0x14];
-			int16_t part_dx;    /* 48EA */
-			uint8_t pad_75[0x1];
-			int8_t placed_part_number;    /* 48E8 */
-		};
-		struct
-		{
-			uint8_t pad_76[0x14];
-			uint8_t part_dx_low;    /* 48EB */
-		};
-		/* burns_robot_run */
-		struct
-		{
-			uint8_t pad_77[0xE];
-			int16_t wall_probe_dx;    /* 48F0 */
-		};
-		/* burns_robot_run, floor */
-		struct
-		{
-			uint8_t pad_78[0x4];
-			int16_t floor_probe_dy;    /* 48FA */
-			int16_t floor_probe_dx;    /* 48F8 */
-		};
-		/* burns_robot_walk_to_maggie */
-		struct
-		{
-			uint8_t pad_79[0xE];
-			int16_t stagger_speed;    /* 48F0 */
-		};
-		/* camera */
-		struct
-		{
-			uint8_t pad_80[0x1];
-			uint8_t camera_entry_advance;    /* 48FE */
-			uint8_t pad_81[0xC];
-			int16_t camera_scaled_move;    /* 48F0 */
-		};
-		/* camera, layer_scroll_move */
-		struct
-		{
-			uint8_t pad_82[0xA];
-			int16_t layer_move_y;    /* 48F4 */
-			int16_t layer_move_x;    /* 48F2 */
-		};
-		/* cap_fall_and_land, dreamland_boss_fall */
-		struct
-		{
-			uint8_t pad_83[0x16];
-			uint16_t land_at_height;    /* 48E8 */
-		};
-		/* carried_obstacle_check_floor, robot_scrap_keep_on_floor, throwable_follow_floor */
-		struct
-		{
-			uint8_t pad_84[0xD];
-			uint8_t thrown_cell_priority;    /* 48F2 */
-			uint8_t thrown_cell_ahead;    /* 48F1 */
-			uint8_t thrown_cell_here;    /* 48F0 */
-		};
-		/* cemetery_scroll_slow_down */
-		struct
-		{
-			uint8_t pad_85[0xE];
-			uint8_t cemetery_floor_cells_left;    /* 48F1 */
-			uint8_t cemetery_floor_rows_left;    /* 48F0 */
-		};
-		/* chain_link_offset */
-		struct
-		{
-			uint8_t pad_86[0x10];
-			uint8_t chain_quarter_direction;    /* 48EF */
-			uint8_t pad_87[0x1];
-			uint16_t chain_direction_and_distance;    /* 48EC */
-			uint8_t chain_link_dz_low;    /* 48EB */
-			uint8_t chain_link_dz_high;    /* 48EA */
-			uint8_t chain_link_dx_low;    /* 48E9 */
-			uint8_t chain_link_dx_high;    /* 48E8 */
-		};
-		struct
-		{
-			uint8_t pad_88[0x12];
-			uint8_t chain_distance;    /* 48ED */
-			uint8_t chain_direction;    /* 48EC */
-		};
-		/* chain_link_offset, dreamland_boss_chain_lead */
-		struct
-		{
-			uint8_t pad_89[0x14];
-			int16_t chain_link_dz;    /* 48EA */
-			int16_t chain_link_dx;    /* 48E8 */
-		};
-		/* charging_scenery_start, moes_street_scenery_dropper_start, platform_scenery */
-		struct
-		{
-			uint8_t pad_90[0xF];
-			uint8_t scenery_floor_column;    /* 48F0 */
-		};
-		/* check_floor */
-		struct
-		{
-			uint8_t pad_91[0xD];
-			uint8_t floor_cell_probe;    /* 48F2 */
-			uint8_t floor_cell_ahead;    /* 48F1 */
-			uint8_t floor_cell_here;    /* 48F0 */
-		};
-		/* check_hits_with_enemies, collide_players_with_enemies */
-		struct
-		{
-			uint8_t pad_92[0xE];
-			uint8_t hit_check_enemies_left;    /* 48F1 */
-		};
-		/* check_skip */
-		struct
-		{
-			uint8_t pad_93[0xF];
-			uint8_t skip_player;    /* 48F0 */
-		};
-		/* clear_child_objects, clear_enemy_objects, clear_list_1_objects */
-		struct
-		{
-			uint8_t pad_94[0x16];
-			uint8_t cleared_object_words_left;    /* 48E9 */
-			uint8_t cleared_objects_left;    /* 48E8 */
-		};
-		/* clear_object_sprites */
-		struct
-		{
-			uint8_t pad_95[0x17];
-			uint8_t clear_slots_left;    /* 48E8 */
-		};
-		/* clear_objects */
-		struct
-		{
-			uint8_t pad_96[0x17];
-			uint8_t cleared_words_left;    /* 48E8 */
-		};
-		/* cloud_devil_steer, flying_saxophone_steer */
-		struct
-		{
-			uint8_t pad_97[0xF];
-			int8_t steer_dy_high;    /* 48F0 */
-		};
-		/* collide_players_with_child_objects */
-		struct
-		{
-			uint8_t pad_98[0xC];
-			uint8_t hit_check_children_left;    /* 48F3 */
-		};
-		/* collide_players_with_child_objects, collide_players_with_enemies, collide_players_with_list_1_objects, collide_players_with_players */
-		struct
-		{
-			uint8_t pad_99[0xF];
-			uint8_t hit_check_players_left;    /* 48F0 */
-		};
-		/* collide_players_with_list_1_objects, unused_collide_with_list_1_objects */
-		struct
-		{
-			uint8_t pad_100[0xD];
-			uint8_t hit_check_list_1_left;    /* 48F2 */
-		};
-		/* demo */
-		struct
-		{
-			uint8_t pad_101[0xE];
-			uint8_t demo_player_bits;    /* 48F1 */
-			uint8_t demo_player;    /* 48F0 */
-		};
-		/* descent_balloon_release, fat_goon_jump_in_jump, fat_goon_reach, fat_goon_walk_in_steps, fireman_goon, goon_balloon_set_up, goon_follow_floor, goon_hat_floor_priority, goon_reach_floor_level, goon_walk_in_set_up, goon_walk_up_reach_floor, hat_goon_jump_in_fly, stage_8_boss_move, stage_boss_follow_floor, umbrella_goon_float_down_set_up, zombie_setup */
-		struct
-		{
-			uint8_t pad_102[0xF];
-			uint8_t priority_bits;    /* 48F0 */
-		};
-		/* direction_to */
-		struct
-		{
-			uint8_t pad_103[0x12];
-			int8_t direction_dy_sign;    /* 48ED */
-			int8_t direction_dx_sign;    /* 48EC */
-			uint16_t direction_dy;    /* 48EA */
-			uint16_t direction_dx;    /* 48E8 */
-		};
-		struct
-		{
-			uint8_t pad_104[0x14];
-			uint8_t direction_dy_low;    /* 48EB */
-			uint8_t direction_dy_high;    /* 48EA */
-			uint8_t direction_dx_low;    /* 48E9 */
-			uint8_t direction_dx_high;    /* 48E8 */
-		};
-		/* draw_map_column, draw_map_row, fill_floor_map_column, fill_floor_map_row, find_layer_column, find_layer_row */
-		struct
-		{
-			uint8_t pad_105[0x6];
-			uint16_t map_draw_scroll;    /* 48F8 */
-		};
-		/* draw_map_column, fill_floor_map_column */
-		struct
-		{
-			uint8_t pad_106[0xC];
-			uint16_t column_map_cell;    /* 48F2 */
-			uint8_t block_tile_column;    /* 48F1 */
-			uint8_t map_column_blocks_left;    /* 48F0 */
-		};
-		/* draw_map_row, fill_floor_map_row */
-		struct
-		{
-			uint8_t pad_107[0xA];
-			uint16_t map_next_scroll;    /* 48F4 */
-			uint8_t pad_108[0x2];
-			uint8_t map_row_blocks_left;    /* 48F1 */
-			uint8_t block_tile_row;    /* 48F0 */
-		};
-		/* draw_map_row, fill_floor_map_row, find_layer_row */
-		struct
-		{
-			uint8_t pad_109[0x2];
-			uint16_t map_strip_step;    /* 48FC */
-		};
-		/* draw_object */
-		struct
-		{
-			uint8_t pad_110[0x9];
-			uint8_t drawn_animation_flags;    /* 48F6 */
-			uint8_t pad_111[0x4];
-			uint8_t frame_marked;    /* 48F1 */
-		};
-		/* draw_object, write_object_sprites */
-		struct
-		{
-			uint8_t pad_112[0x8];
-			uint8_t draw_shadow_sprite;    /* 48F7 */
-			uint8_t pad_113[0x2];
-			uint8_t frame_attributes;    /* 48F4 */
-			uint8_t sprite_slot;    /* 48F3 */
-			int8_t frame_sprites_left;    /* 48F2 */
-		};
-		/* draw_tile_picture */
-		struct
-		{
-			uint8_t pad_114[0xB];
-			uint8_t picture_blank;    /* 48F4 */
-			uint8_t picture_colour;    /* 48F3 */
-			uint8_t picture_rows_left;    /* 48F2 */
-			uint8_t picture_columns_left;    /* 48F1 */
-			uint8_t picture_width;    /* 48F0 */
-		};
-		/* dreamland_boss_chain_head_choose_lash */
-		struct
-		{
-			uint8_t pad_115[0xF];
-			uint8_t lash_number;    /* 48F0 */
-		};
-		/* dreamland_boss_chain_head_follow_path */
-		struct
-		{
-			uint8_t pad_116[0xE];
-			uint8_t path_distance;    /* 48F1 */
-		};
-		/* dreamland_boss_chain_setup */
-		struct
-		{
-			uint8_t pad_117[0xB];
-			uint8_t chain_pieces_left;    /* 48F4 */
-			uint16_t chain_head_link;    /* 48F2 */
-		};
-		/* dreamland_boss_chain_shift_offset */
-		struct
-		{
-			uint8_t pad_118[0xE];
-			uint16_t chain_offset_biased;    /* 48F0 */
-		};
-		/* eeprom */
-		struct
-		{
-			uint8_t pad_119[0xD];
-			uint8_t eeprom_sum_address;    /* 48F2 */
-			uint16_t eeprom_total;    /* 48F0 */
-		};
-		struct
-		{
-			uint8_t pad_120[0xE];
-			uint8_t eeprom_total_low;    /* 48F1 */
-			uint8_t eeprom_total_high;    /* 48F0 */
-		};
-		/* end_game */
-		struct
-		{
-			uint8_t pad_121[0xF];
-			uint8_t players_going_on;    /* 48F0 */
-		};
-		/* enemy_look_at_target */
-		struct
-		{
-			uint8_t pad_122[0xF];
-			uint8_t target_left_bit;    /* 48F0 */
-		};
-		/* enemy_target_nearest_player, find_nearest_player */
-		struct
-		{
-			uint8_t pad_123[0x12];
-			uint16_t nearest_player_distance;    /* 48EC */
-		};
-		/* enemy_think */
-		struct
-		{
-			uint8_t pad_124[0xE];
-			uint16_t previous_target;    /* 48F0 */
-		};
-		/* fat_goon_grab, goon_grab_try, zombie_grab_reach */
-		struct
-		{
-			uint8_t pad_125[0xF];
-			uint8_t grab_facing;    /* 48F0 */
-		};
-		/* fat_goon_reach, fat_goon_walk_in_steps, goon_follow_floor, goon_reach_floor_level, goon_walk_up_reach_floor */
-		struct
-		{
-			uint8_t pad_126[0xE];
-			uint8_t cell_seen;    /* 48F1 */
-		};
-		/* fill_floor_map_column, fill_floor_map_row, find_layer_column, find_layer_row */
-		struct
-		{
-			uint8_t pad_127[0x4];
-			uint16_t floor_map_place;    /* 48FA */
-		};
-		/* find_free_object_from_4d40, take_free_object */
-		struct
-		{
-			uint8_t pad_128[0x16];
-			uint16_t free_slot_sprites;    /* 48E8 */
-		};
-		/* find_layer_a_block, find_layer_b_block, find_map_block */
-		uint16_t map_block;    /* 48FE */
-		/* find_layer_column */
-		struct
-		{
-			uint8_t pad_129[0x2];
-			uint16_t map_column_cell;    /* 48FC */
-		};
-		/* find_layer_column, find_layer_row */
-		struct
-		{
-			uint8_t pad_130[0xE];
-			uint16_t map_place_offset;    /* 48F0 */
-		};
-		/* find_layer_column, find_layer_row, find_map_block */
-		struct
-		{
-			uint8_t pad_131[0x17];
-			uint8_t map_layer;    /* 48E8 */
-		};
-		/* find_nearest_player */
-		struct
-		{
-			uint8_t pad_132[0x13];
-			uint8_t nearest_player_distance_high;    /* 48EC */
-		};
-		/* floor */
-		struct
-		{
-			uint8_t pad_133[0x11];
-			uint8_t floor_offset_y_fraction;    /* 48EE */
-			int8_t floor_offset_y_pixels;    /* 48ED */
-			uint8_t pad_134[0x2];
-			uint8_t floor_offset_x_fraction;    /* 48EA */
-			int8_t floor_offset_x_pixels;    /* 48E9 */
-		};
-		/* floor, floor_cell_at */
-		struct
-		{
-			uint8_t pad_135[0x11];
-			int16_t floor_offset_y;    /* 48ED */
-			uint8_t pad_136[0x2];
-			int16_t floor_offset_x;    /* 48E9 */
-		};
-		/* floor_blocker_write_cells, moes_street_scenery_dropper_write_floor, obstacle_raise_floor, obstacle_restore_floor, platform_scenery, scenery_block_floor */
-		struct
-		{
-			uint8_t pad_137[0xB];
-			uint8_t floor_columns_left;    /* 48F4 */
-		};
-		/* floor_cell_at */
-		struct
-		{
-			uint8_t pad_138[0x12];
-			uint16_t floor_place_y;    /* 48EC */
-			uint8_t pad_139[0x2];
-			uint16_t floor_cell_column;    /* 48E8 */
-		};
-		struct
-		{
-			uint8_t pad_140[0x13];
-			uint8_t floor_offset_y_sign;    /* 48EC */
-			uint8_t pad_141[0x2];
-			uint8_t floor_cell_column_low;    /* 48E9 */
-			uint8_t floor_offset_x_sign;    /* 48E8 */
-		};
-		/* football_player_run, football_player_start_charge */
-		struct
-		{
-			uint8_t pad_142[0xF];
-			uint8_t players_share;    /* 48F0 */
-		};
-		/* game_finish */
-		struct
-		{
-			uint8_t pad_143[0xF];
-			uint8_t finish_scores_left;    /* 48F0 */
-		};
-		/* game_start_draw_portraits */
-		struct
-		{
-			uint8_t pad_144[0xD];
-			uint8_t portrait_rows_left;    /* 48F2 */
-			uint8_t portrait_columns_left;    /* 48F1 */
-			uint8_t portrait_number;    /* 48F0 */
-		};
-		/* game_start_join_players */
-		struct
-		{
-			uint8_t pad_145[0xE];
-			uint8_t join_slot_bit;    /* 48F1 */
-			uint8_t join_bit_or_slots;    /* 48F0 */
-		};
-		/* game_start_portraits */
-		struct
-		{
-			uint8_t pad_146[0xE];
-			uint8_t portrait_players_left;    /* 48F1 */
-		};
-		/* game_start_portraits, game_start_run_portraits */
-		struct
-		{
-			uint8_t pad_147[0xF];
-			uint8_t portrait_player_bit;    /* 48F0 */
-		};
-		/* give_hit */
-		struct
-		{
-			uint8_t pad_148[0x17];
-			uint8_t hit_damage;    /* 48E8 */
-		};
-		/* heavy_obstacle_update, obstacle_update */
-		struct
-		{
-			uint8_t pad_149[0xF];
-			uint8_t points_player_bits;    /* 48F0 */
-		};
-		/* high_score_rank */
-		struct
-		{
-			uint8_t pad_150[0x15];
-			uint8_t high_score_place_found;    /* 48EA */
-			uint16_t ranked_score;    /* 48E8 */
-		};
-		/* high_scores_print_entries */
-		struct
-		{
-			uint8_t pad_151[0xC];
-			uint8_t table_digit_shown;    /* 48F3 */
-			uint8_t table_characters_left;    /* 48F2 */
-			uint8_t table_entries_left;    /* 48F1 */
-			uint8_t table_place;    /* 48F0 */
-		};
-		/* high_scores_print_entries, name_entry_edit_initials, name_entry_set_up, name_entry_type_initials, put_sprite */
-		struct
-		{
-			uint8_t pad_152[0x6];
-			uint16_t sprite_text_x;    /* 48F8 */
-		};
-		/* high_scores_print_entries, name_entry_set_up, name_entry_type_initials, put_sprite */
-		struct
-		{
-			uint8_t pad_153[0x4];
-			uint16_t sprite_text_y;    /* 48FA */
-		};
-		/* high_scores_wave_out */
-		struct
-		{
-			uint8_t pad_154[0xE];
-			uint8_t table_wave_offset;    /* 48F1 */
-			uint8_t wave_lines_left;    /* 48F0 */
-		};
-		/* insert_high_score */
-		struct
-		{
-			uint8_t pad_155[0x15];
-			uint8_t high_score_words_left;    /* 48EA */
-			int8_t high_score_moved_place;    /* 48E9 */
-			int8_t new_high_score_place;    /* 48E8 */
-		};
-		/* insert_high_score, name_entry_save, player_join */
-		struct
-		{
-			uint8_t pad_156[0xE];
-			uint16_t new_high_score;    /* 48F0 */
-		};
-		/* krusty_balloon_keep_in_arena_x, stage_7_boss_keep_in_x, wrestler_keep_in_area */
-		struct
-		{
-			uint8_t pad_157[0xD];
-			uint16_t area_next_stage_x_low;    /* 48F1 */
-		};
-		struct
-		{
-			uint8_t pad_158[0xD];
-			uint8_t area_next_x_fraction;    /* 48F2 */
-			uint16_t area_next_x;    /* 48F0 */
-		};
-		/* krusty_balloon_keep_in_arena_y */
-		struct
-		{
-			uint8_t pad_159[0xD];
-			uint16_t area_next_screen_y_low;    /* 48F1 */
-		};
-		struct
-		{
-			uint8_t pad_160[0xD];
-			uint8_t area_next_y_fraction;    /* 48F2 */
-			uint16_t area_next_y;    /* 48F0 */
-		};
-		/* layer_scroll_move */
-		struct
-		{
-			uint8_t pad_161[0xB];
-			int8_t layer_move_y_high;    /* 48F4 */
-			uint8_t pad_162[0x1];
-			int8_t layer_move_x_high;    /* 48F2 */
-		};
-		/* load_palettes */
-		struct
-		{
-			uint8_t pad_163[0x16];
-			uint8_t palette_colours_left;    /* 48E9 */
-			uint8_t palettes_to_load;    /* 48E8 */
-		};
-		/* move_objects */
-		struct
-		{
-			int16_t shadow_move_y;    /* 48FE */
-			int16_t sprite_move;    /* 48FC */
-			uint8_t pad_164[0x5];
-			uint8_t move_slots_left;    /* 48F6 */
-			uint8_t pad_165[0x2];
-			int16_t camera_move_y;    /* 48F2 */
-			int16_t camera_move_x;    /* 48F0 */
-		};
-		/* name_entry_edit_initials */
-		struct
-		{
-			uint8_t pad_166[0xE];
-			uint8_t initials_left;    /* 48F1 */
-		};
-		/* name_entry_edit_initials, name_entry_set_up */
-		struct
-		{
-			uint8_t pad_167[0x2];
-			uint16_t entry_player_record;    /* 48FC */
-		};
-		/* name_entry_rank_players */
-		struct
-		{
-			uint8_t pad_168[0x14];
-			uint16_t rank_other_score;    /* 48EA */
-			uint8_t rank_other_place;    /* 48E9 */
-			uint8_t rank_place;    /* 48E8 */
-		};
-		/* name_entry_save, player_join */
-		struct
-		{
-			uint8_t pad_169[0xA];
-			uint8_t new_high_score_player;    /* 48F5 */
-			uint16_t new_high_score_points;    /* 48F3 */
-			uint8_t new_high_score_initial_3;    /* 48F2 */
-			uint8_t new_high_score_initial_2;    /* 48F1 */
-			uint8_t new_high_score_initial_1;    /* 48F0 */
-		};
-		/* name_entry_set_up */
-		struct
-		{
-			uint16_t entry_score;    /* 48FE */
-			uint8_t pad_170[0x9];
-			uint8_t players_ranked;    /* 48F4 */
-			uint16_t maggie_x_offset;    /* 48F2 */
-			uint8_t entry_digit_state;    /* 48F1 */
-		};
-		/* name_entry_set_up, name_entry_type_initials */
-		struct
-		{
-			uint8_t pad_171[0xF];
-			uint8_t entry_player;    /* 48F0 */
-		};
-		/* obstacle_raise_floor */
-		struct
-		{
-			uint8_t pad_172[0xA];
-			uint8_t floor_raise_steps;    /* 48F5 */
-		};
-		/* obstacle_rebound_fall */
-		struct
-		{
-			uint8_t pad_173[0xF];
-			int8_t rebound_x_speed_high;    /* 48F0 */
-		};
-		/* orbit_offset */
-		struct
-		{
-			uint8_t pad_174[0x10];
-			uint8_t orbit_quarter_angle;    /* 48EF */
-			uint8_t pad_175[0x1];
-			uint16_t orbit_angle_and_radius;    /* 48EC */
-			uint8_t orbit_y_offset_low;    /* 48EB */
-			uint8_t orbit_y_offset_high;    /* 48EA */
-			uint8_t orbit_x_offset_low;    /* 48E9 */
-			uint8_t orbit_x_offset_high;    /* 48E8 */
-		};
-		struct
-		{
-			uint8_t pad_176[0x12];
-			uint8_t orbit_radius;    /* 48ED */
-			uint8_t orbit_angle;    /* 48EC */
-		};
-		/* orbit_offset, teacup_goon */
-		struct
-		{
-			uint8_t pad_177[0x14];
-			int16_t orbit_y_offset;    /* 48EA */
-			int16_t orbit_x_offset;    /* 48E8 */
-		};
-		/* palette_effect */
-		struct
-		{
-			uint8_t pad_178[0xF];
-			uint8_t palette_effect_colours_left;    /* 48F0 */
-		};
-		/* palette_job */
-		struct
-		{
-			uint8_t pad_179[0xE];
-			uint8_t palette_fade_colours_left;    /* 48F1 */
-			uint8_t palette_fade_brightens;    /* 48F0 */
-		};
-		/* palette_job_clear */
-		struct
-		{
-			uint8_t pad_180[0xE];
-			uint8_t palette_clear_bits;    /* 48F1 */
-			uint8_t palette_clear_range;    /* 48F0 */
-		};
-		/* palette_job_load_sets */
-		struct
-		{
-			uint8_t pad_181[0xE];
-			uint8_t palette_loads_left;    /* 48F1 */
-			uint8_t palette_loads_wanted;    /* 48F0 */
-		};
-		/* place_child_object */
-		struct
-		{
-			uint8_t pad_182[0x16];
-			int16_t child_dx;    /* 48E8 */
-		};
-		/* player_check_motion */
-		struct
-		{
-			uint8_t pad_183[0x6];
-			int16_t player_x_limit;    /* 48F8 */
-		};
-		/* player_check_motion, player_floor_against_height */
-		struct
-		{
-			uint8_t pad_184[0xD];
-			uint8_t player_floor_priority;    /* 48F2 */
-		};
-		/* player_check_screen_edges */
-		struct
-		{
-			uint8_t pad_185[0x4];
-			int16_t screen_right_edge;    /* 48FA */
-			int16_t screen_left_edge;    /* 48F8 */
-			uint8_t pad_186[0x7];
-			uint8_t edge_floor_priority;    /* 48F0 */
-		};
-		/* player_find_entry_floor */
-		struct
-		{
-			uint8_t pad_187[0xD];
-			uint8_t entry_places_left;    /* 48F2 */
-		};
-		/* player_find_entry_floor, player_run, player_start_jump_in */
-		struct
-		{
-			uint8_t pad_188[0xC];
-			int8_t entry_floor_height;    /* 48F3 */
-		};
-		/* player_next_height_against_floor */
-		struct
-		{
-			uint8_t pad_189[0xD];
-			int8_t z_speed_sign;    /* 48F2 */
-		};
-		/* player_run, player_start_drop_in */
-		struct
-		{
-			uint8_t pad_190[0xE];
-			uint8_t entry_tries_left;    /* 48F1 */
-		};
-		/* player_team */
-		struct
-		{
-			uint8_t pad_191[0xD];
-			uint8_t team_animation_base;    /* 48F2 */
-		};
-		/* player_team_walk */
-		struct
-		{
-			uint8_t pad_192[0xF];
-			uint8_t team_attack_pressed;    /* 48F0 */
-		};
-		/* player_walk */
-		struct
-		{
-			uint8_t pad_193[0xC];
-			uint8_t walk_facing;    /* 48F3 */
-		};
-		/* players_update_second_sprites */
-		struct
-		{
-			uint8_t pad_194[0xF];
-			uint8_t second_sprites_left;    /* 48F0 */
-		};
-		/* post_bonus_2_scene_show, stage_end_show_players */
-		struct
-		{
-			uint8_t pad_195[0xE];
-			uint8_t shown_player_bit;    /* 48F1 */
-			uint8_t shown_player;    /* 48F0 */
-		};
-		/* print_game_text */
-		struct
-		{
-			uint8_t pad_196[0x17];
-			uint8_t game_text_colour;    /* 48E8 */
-		};
-		/* print_sprite_letter, put_sprite, unused_print_sprite_code */
-		struct
-		{
-			uint8_t pad_197[0x16];
-			uint16_t sprite_text_code;    /* 48E8 */
-		};
-		/* request */
-		struct
-		{
-			uint8_t pad_198[0x15];
-			uint8_t palette_request_saved_bank;    /* 48EA */
-		};
-		/* request, request_palette_fade, request_white_flash */
-		struct
-		{
-			uint8_t pad_199[0x16];
-			uint16_t palette_request_word;    /* 48E8 */
-		};
-		struct
-		{
-			uint8_t pad_200[0x16];
-			uint8_t palette_request_argument;    /* 48E9 */
-			uint8_t palette_request_bits;    /* 48E8 */
-		};
-		/* request_palette_fade */
-		struct
-		{
-			uint8_t pad_201[0x14];
-			uint16_t palette_fade_ranges;    /* 48EA */
-		};
-		struct
-		{
-			uint8_t pad_202[0x14];
-			uint8_t palette_fade_ranges_low;    /* 48EB */
-			uint8_t palette_fade_ranges_high;    /* 48EA */
-		};
-		/* request_white_flash */
-		struct
-		{
-			uint8_t pad_203[0x14];
-			uint16_t white_flash_priorities;    /* 48EA */
-		};
-		struct
-		{
-			uint8_t pad_204[0x14];
-			uint8_t white_flash_priorities_low;    /* 48EB */
-			uint8_t white_flash_priorities_high;    /* 48EA */
-		};
-		/* robot_put_in_pieces */
-		struct
-		{
-			uint8_t pad_205[0xB];
-			uint8_t robot_pieces_left;    /* 48F4 */
-		};
-		/* scaled_sine_from_table, walk_sine_from_table */
-		struct
-		{
-			uint8_t pad_206[0x13];
-			int8_t sine_direction;    /* 48EC */
-		};
-		/* set_object_priority, set_step_sprite_priority */
-		struct
-		{
-			uint8_t pad_207[0x5];
-			uint8_t step_sprite_priority;    /* 48FA */
-		};
-		/* set_object_priority, write_object_sprites, write_shadow_sprite */
-		struct
-		{
-			uint8_t pad_208[0x4];
-			uint8_t object_sprite_priority;    /* 48FB */
-		};
-		/* shaking_scenery_drop_food */
-		struct
-		{
-			uint8_t pad_209[0xF];
-			uint8_t food_state;    /* 48F0 */
-		};
-		/* sort_objects_by_depth */
-		struct
-		{
-			uint8_t pad_210[0xD];
-			uint8_t sort_slots_left;    /* 48F2 */
-			uint8_t next_sprite_number;    /* 48F1 */
-			uint8_t depth_rows_left;    /* 48F0 */
-		};
-		/* stage_2_end_players_look_around, stage_2_end_put_players, stage_end_put_jumpers */
-		struct
-		{
-			uint8_t pad_211[0xE];
-			uint8_t scene_player;    /* 48F1 */
-			uint8_t scene_player_bit;    /* 48F0 */
-		};
-		/* stage_3_boss_move, stage_boss_turn_toward */
-		struct
-		{
-			uint8_t pad_212[0xF];
-			uint8_t turning_direction;    /* 48F0 */
-		};
-		/* stage_7_boss_keep_in_y */
-		struct
-		{
-			uint8_t pad_213[0xD];
-			uint16_t area_next_y_low;    /* 48F1 */
-			uint8_t area_next_y_high;    /* 48F0 */
-		};
-		struct
-		{
-			uint8_t pad_214[0xE];
-			uint8_t area_next_y_pixels;    /* 48F1 */
-		};
-		/* stage_7_boss_order_throws */
-		struct
-		{
-			uint8_t pad_215[0xE];
-			uint8_t helper_throws_left;    /* 48F1 */
-			uint8_t throw_helper;    /* 48F0 */
-		};
-		/* stage_7_boss_put_in */
-		struct
-		{
-			uint8_t pad_216[0xF];
-			uint8_t boss_helper_number;    /* 48F0 */
-		};
-		/* stage_7_end_board, stage_7_end_take_off, stage_8_start_show */
-		struct
-		{
-			uint8_t pad_217[0xE];
-			uint8_t rider_bits;    /* 48F1 */
-			uint8_t scene_riders_left;    /* 48F0 */
-		};
-		/* stage_7_end_move_riders, stage_7_end_zoom_riders, stage_8_start_descend, stage_8_start_stop */
-		struct
-		{
-			uint8_t pad_218[0xF];
-			uint8_t scene_objects_left;    /* 48F0 */
-		};
-		/* stage_7_scene_lift */
-		struct
-		{
-			uint8_t pad_219[0xF];
-			uint8_t lift_items_left;    /* 48F0 */
-		};
-		/* stage_7_scene_move_chain, stage_7_scene_put_chain */
-		struct
-		{
-			uint8_t pad_220[0xF];
-			uint8_t chain_links_left;    /* 48F0 */
-		};
-		/* stage_7_scene_put_chain */
-		struct
-		{
-			uint8_t pad_221[0x4];
-			uint16_t chain_last_link;    /* 48FA */
-		};
-		/* stage_7_scene_set_up */
-		struct
-		{
-			uint8_t pad_222[0xE];
-			int16_t scene_x_offset;    /* 48F0 */
-		};
-		/* stage_8_boss_bomb_throw */
-		struct
-		{
-			uint8_t pad_223[0x6];
-			int16_t bomb_distance;    /* 48F8 */
-			uint8_t pad_224[0x7];
-			int8_t bomb_spread;    /* 48F0 */
-		};
-		/* stage_8_boss_run_around, stage_8_boss_throw */
-		struct
-		{
-			uint8_t pad_225[0xF];
-			uint8_t bombs_left;    /* 48F0 */
-		};
-		/* stage_8_end_reunion */
-		struct
-		{
-			uint8_t pad_226[0x2];
-			uint16_t reunion_walker_stop_offset;    /* 48FC */
-			uint16_t reunion_walker_x;    /* 48FA */
-			uint16_t reunion_standing_x;    /* 48F8 */
-			uint8_t pad_227[0x6];
-			uint8_t reunion_player_bits;    /* 48F1 */
-			uint8_t reunion_player;    /* 48F0 */
-		};
-		/* stage_8_start_show */
-		struct
-		{
-			uint8_t pad_228[0xD];
-			uint8_t rider_kind;    /* 48F2 */
-		};
-		/* stage_end_put_jumpers */
-		struct
-		{
-			uint8_t pad_229[0xD];
-			uint8_t jumper_order;    /* 48F2 */
-		};
-		/* start_object_from_setup */
-		struct
-		{
-			uint8_t pad_230[0xF];
-			uint8_t setup_attributes;    /* 48F0 */
-		};
-		/* story */
-		struct
-		{
-			uint8_t pad_231[0xE];
-			uint8_t story_player_bits;    /* 48F1 */
-			uint8_t story_players_left;    /* 48F0 */
-		};
-		/* story_actor_place_players */
-		struct
-		{
-			uint8_t pad_232[0x4];
-			uint16_t place_players_y;    /* 48FA */
-			uint16_t place_players_x;    /* 48F8 */
-		};
-		/* story_actor_run */
-		struct
-		{
-			uint8_t pad_233[0x4];
-			uint16_t actor_reach_centre_x;    /* 48FA */
-			uint16_t actor_reach;    /* 48F8 */
-		};
-		/* teacup_goon */
-		struct
-		{
-			uint8_t pad_234[0xE];
-			uint8_t ride_part_angle;    /* 48F1 */
-			uint8_t ride_parts_left;    /* 48F0 */
-		};
-		/* test_options_open, test_print_coinage */
-		struct
-		{
-			uint8_t pad_235[0xF];
-			uint8_t test_coinage_line;    /* 48F0 */
-		};
-		/* unused_print_sprite_code */
-		struct
-		{
-			uint8_t pad_236[0x15];
-			uint8_t sprite_code_index;    /* 48EA */
-		};
-		/* unused_show_debug_values */
-		struct
-		{
-			uint8_t pad_237[0xE];
-			uint16_t debug_value;    /* 48F0 */
-		};
-		struct
-		{
-			uint8_t pad_238[0xE];
-			uint8_t debug_value_low;    /* 48F1 */
-			uint8_t debug_value_high;    /* 48F0 */
-		};
-		/* unused_take_floor_height_and_priority, unused_take_floor_priority */
-		struct
-		{
-			uint8_t pad_239[0x17];
-			uint8_t floor_priority_bits;    /* 48E8 */
-		};
-		/* wave_sine */
-		struct
-		{
-			uint8_t pad_240[0x12];
-			int16_t wave_sine_value;    /* 48EC */
-			uint8_t pad_241[0x1];
-			uint8_t wave_sine_quarter;    /* 48EA */
-			uint8_t wave_sine_size;    /* 48E9 */
-			uint8_t wave_sine_angle;    /* 48E8 */
-		};
-		struct
-		{
-			uint8_t pad_242[0x12];
-			uint8_t wave_sine_low;    /* 48ED */
-			uint8_t wave_sine_high;    /* 48EC */
-		};
-		/* wrestler_approach */
-		struct
-		{
-			uint8_t pad_243[0xF];
-			uint8_t attack_roll;    /* 48F0 */
-		};
-		/* write_object_sprites */
-		struct
-		{
-			uint16_t zoomed_offset;    /* 48FE */
-			uint8_t pad_244[0x8];
-			uint8_t sprite_flipped;    /* 48F5 */
-			uint8_t pad_245[0x4];
-			uint8_t zoom_offset_negative;    /* 48F0 */
-			uint8_t pad_246[0x4];
-			uint8_t zoom_offset;    /* 48EB */
-			uint16_t zoomed_object;    /* 48E9 */
-		};
-	};
-	uint8_t flip_screen;    /* 485F */
-	uint8_t demo_number;    /* 485E */
-	uint8_t layer_clear_pending;    /* 485D */
-	uint8_t pad_247[0x1];
-	uint8_t players_joined;    /* 485B */
-	uint8_t lives_per_credit;    /* 485A */
-	union
-	{
-		struct
-		{
-			uint8_t pad_248[0x1];
-			uint8_t random_number;    /* 4858 */
-		};
-		/* next_random */
-		int16_t random_state;    /* 4858 */
-	};
-	uint8_t player_count;    /* 4857 */
-	uint8_t sprites_pending;    /* 4856 */
-	uint8_t pad_249[0x4];
-	uint8_t coins_inserted;    /* 4851 */
-	uint8_t players_playing;    /* 4850 */
-	uint8_t player_controls[16];    /* 4840 */
-	uint8_t coin_inputs_before;    /* 483F */
-	uint8_t coin_inputs_last;    /* 483E */
-	uint8_t coin_inputs;    /* 483D */
-	uint8_t pad_250[0x1];
-	uint8_t separate_coin_slots;    /* 483B */
-	uint8_t first_credit_extra_coins;    /* 483A */
-	uint8_t four_coin_slots;    /* 4839 */
-	uint16_t credits;    /* 4837 */
-	uint8_t pad_251[0x6];
-	uint16_t slot_4_credits;    /* 482F */
-	uint8_t pad_252[0x6];
-	uint16_t slot_3_credits;    /* 4827 */
-	uint8_t pad_253[0x1];
-	uint8_t slot_2_credits_per_coins;    /* 4825 */
-	uint8_t slot_2_coins_per_credit;    /* 4824 */
-	uint8_t slot_2_counter_time;    /* 4823 */
-	uint8_t slot_2_counter_pulses;    /* 4822 */
-	uint8_t pad_254[0x1];
-	uint16_t slot_2_credits;    /* 481F */
-	uint8_t slot_1_credit_given;    /* 481E */
-	uint8_t slot_1_credits_per_coins;    /* 481D */
-	uint8_t slot_1_coins_per_credit;    /* 481C */
-	uint8_t slot_1_counter_time;    /* 481B */
-	uint8_t slot_1_counter_pulses;    /* 481A */
-	uint8_t slot_1_coins;    /* 4819 */
-	uint16_t slot_credits;    /* 4817 */
-	uint16_t frame_count;    /* 4815 */
-	uint8_t difficulty_setting;    /* 4814 */
-	uint8_t attract_sound;    /* 4813 */
-	uint8_t frame_busy;    /* 4812 */
-	uint8_t in_attract;    /* 4811 */
-	uint8_t cabinet_outputs;    /* 4810 */
-	uint8_t pad_255[0x1];
-	uint8_t window_bank;    /* 480E */
-	uint8_t unused_mode_byte;    /* 480D */
-	union
-	{
-		struct
-		{
-			uint16_t step_timer;    /* 480B */
-			uint8_t page_wait;    /* 480A */
-		};
-		struct
-		{
-			uint8_t pad_256[0x1];
-			uint16_t scene_timer;    /* 480A */
-		};
-		struct
-		{
-			uint8_t pad_257[0x1];
-			uint8_t step_wait;    /* 480B */
-		};
-	};
-	uint8_t attract_timer;    /* 4809 */
-	uint16_t unused_mode_word;    /* 4807 */
-	uint8_t step_countdown;    /* 4806 */
-	uint8_t step_subphase;    /* 4805 */
-	uint8_t step_phase;    /* 4804 */
-	uint8_t game_step;    /* 4803 */
-	uint8_t mode_phase;    /* 4802 */
-	uint8_t mode_step;    /* 4801 */
-	uint8_t game_mode;    /* 4800 */
-	uint8_t floor_map[2048];    /* 4000 */
-	uint8_t pad_258[0x200];
-	struct palette_job palette_job_slots[64];    /* 3C00 */
-	uint8_t pad_259[0x390];
-	union
-	{
-		uint8_t name_entry_variables[48];    /* 3840 */
-		struct
-		{
-			uint8_t pad_260[0x8];
-			uint8_t name_entry_ranking[8];    /* 3860 */
-			int16_t name_entry_time;    /* 385E */
-			uint8_t name_entry_initials[12];    /* 3852 */
-			uint8_t name_entry_records[16];    /* 3842 */
-			uint8_t pad_261[0x1];
-			uint8_t name_entry_state;    /* 3840 */
-		};
-	};
-	uint8_t pad_262[0x1F40];
-	union
-	{
-		uint8_t scene_variables[32];    /* 18E0 */
-		struct
-		{
-			uint8_t pad_263[0x3];
-			uint8_t maggie_rescuer;    /* 18FC */
-			uint16_t reunion_camera_y;    /* 18FA */
-			uint16_t reunion_camera_x;    /* 18F8 */
-			int16_t reunion_spot_y;    /* 18F6 */
-			uint16_t reunion_spot_x;    /* 18F4 */
-			uint16_t chain_end_link;    /* 18F2 */
-			uint16_t chain_lead_link;    /* 18F0 */
-			uint8_t pad_264[0x1];
-			uint8_t dream_wave_line_size;    /* 18EE */
-			uint8_t dream_wave_size;    /* 18ED */
-			uint8_t dream_wave_step;    /* 18EC */
-			uint8_t bonus_1_presses[4];    /* 18E8 */
-			uint16_t scene_second_palette_effect;    /* 18E6 */
-			uint16_t scene_palette_effect;    /* 18E4 */
-			uint16_t scene_wait;    /* 18E2 */
-			uint8_t scene_substate;    /* 18E1 */
-			uint8_t scene_state;    /* 18E0 */
-		};
-		struct
-		{
-			uint8_t pad_265[0xC];
-			uint8_t dream_wave_hold_frames;    /* 18F3 */
-			uint8_t pad_266[0x1];
-			uint8_t bonus_title_step;    /* 18F1 */
-			uint16_t bonus_title_frames;    /* 18EF */
-			uint8_t pad_267[0x6];
-			uint16_t scene_second_wait;    /* 18E7 */
-			int16_t scene_layer_a_speed;    /* 18E5 */
-			uint8_t pad_268[0x1];
-			uint8_t scene_short_wait;    /* 18E3 */
-			uint8_t scene_countdown;    /* 18E2 */
-		};
-		/* bonus_1 */
-		struct
-		{
-			uint8_t pad_269[0x11];
-			uint8_t bonus_1_intro_player;    /* 18EE */
-			uint8_t bonus_1_press_sound_frames;    /* 18ED */
-			uint8_t bonus_1_balloons_gone;    /* 18EC */
-			uint8_t pad_270[0x7];
-			uint8_t bonus_1_flight_waits;    /* 18E4 */
-		};
-		/* dream_wave */
-		struct
-		{
-			uint8_t pad_271[0xD];
-			uint16_t dream_wave_unread_word;    /* 18F1 */
-			uint8_t pad_272[0x5];
-			uint8_t dream_wave_phase;    /* 18EB */
-			uint8_t dream_wave_line;    /* 18EA */
-		};
-		/* ending */
-		struct
-		{
-			uint8_t pad_273[0x15];
-			uint8_t ending_scroll_wait;    /* 18EA */
-			uint8_t ending_family_step;    /* 18E9 */
-			uint16_t ending_family_frames;    /* 18E7 */
-			uint8_t staff_roll_line;    /* 18E6 */
-			uint8_t pad_274[0x1];
-			uint8_t staff_roll_wait;    /* 18E4 */
-		};
-		/* stage_1_end */
-		struct
-		{
-			uint8_t pad_275[0x19];
-			uint16_t police_car_part_3;    /* 18E5 */
-			uint16_t police_car_part_2;    /* 18E3 */
-			uint16_t police_car_part_1;    /* 18E1 */
-		};
-		/* stage_7_scene */
-		struct
-		{
-			uint8_t pad_276[0x10];
-			uint16_t chain_spacing;    /* 18EE */
-			uint8_t chain_links_moved;    /* 18ED */
-		};
-		/* stage_7_scene, stage_8_start */
-		struct
-		{
-			uint8_t pad_277[0x13];
-			int16_t scene_layer_b_speed;    /* 18EB */
-		};
-		/* story_1 */
-		struct
-		{
-			uint8_t pad_278[0x17];
-			uint16_t story_1_palette_effect;    /* 18E7 */
-		};
-	};
-	union
-	{
-		uint8_t object_run_variables[128];    /* 1860 */
-		struct
-		{
-			uint8_t pad_279[0x41];
-			uint8_t enemy_random_number;    /* 189E */
-			uint8_t pad_280[0x1];
-			uint8_t hold_both_scrolls;    /* 189C */
-			uint8_t pad_281[0xF];
-			uint8_t dreamland_boss_phase_vitality;    /* 188C */
-			uint8_t floor_raise_height;    /* 188B */
-			uint8_t pad_282[0x1];
-			uint16_t dreamland_chain_x_offset;    /* 1888 */
-			int16_t enemy_walk_speed;    /* 1886 */
-			uint8_t enemies_allowed;    /* 1885 */
-			uint8_t police_car_stop_signal;    /* 1884 */
-			uint8_t enemies_entered;    /* 1883 */
-			uint8_t pad_283[0x1];
-			uint8_t unread_teacup_byte;    /* 1881 */
-			uint8_t enemies_present_last_frame;    /* 1880 */
-			uint8_t rising_scenery_cue;    /* 187F */
-			uint8_t ninjas_dismissed;    /* 187E */
-			uint8_t girl_with_food_leave_count;    /* 187D */
-			uint8_t girl_with_food_drop_count;    /* 187C */
-			uint8_t knockdown_turn;    /* 187B */
-			uint8_t child_objects_in_play;    /* 187A */
-			uint8_t list_1_objects_in_play;    /* 1879 */
-			uint8_t walk_delay_turn;    /* 1878 */
-			uint8_t attackers_per_player_limit;    /* 1877 */
-			uint8_t enemies_present;    /* 1876 */
-			uint8_t pad_284[0x1];
-			uint8_t stage_player_count;    /* 1874 */
-			uint16_t nearest_player_found;    /* 1872 */
-			uint16_t least_attacked_player;    /* 1870 */
-		};
-	};
-	union
-	{
-		uint8_t stage_run_variables[32];    /* 1840 */
-		struct
-		{
-			uint8_t pad_285[0x5];
-			uint8_t player_balloons_off;    /* 185A */
-			uint16_t player_drop_x;    /* 1858 */
-			uint16_t unread_kept_word;    /* 1856 */
-			uint16_t stage_kept_object_2;    /* 1854 */
-			uint16_t stage_kept_object;    /* 1852 */
-			uint8_t pad_286[0x1];
-			uint8_t unused_stage_flag;    /* 1850 */
-			uint8_t pad_287[0x1];
-			uint8_t players_all_idle;    /* 184E */
-			int8_t heavy_object_workers;    /* 184D */
-			uint8_t players_idle_count;    /* 184C */
-			uint8_t players_stop_request;    /* 184B */
-			uint8_t object_group_count;    /* 184A */
-			uint16_t running_player_values;    /* 1848 */
-			uint8_t pad_288[0x1];
-			uint8_t results_place;    /* 1846 */
-			uint8_t results_boxes_placed;    /* 1845 */
-			uint8_t results_last_result;    /* 1844 */
-			uint16_t bonus_results_state_and_timer;    /* 1842 */
-			uint16_t bonus_2_state_and_timer;    /* 1840 */
-		};
-		struct
-		{
-			uint8_t pad_289[0x1C];
-			uint8_t bonus_results_timer;    /* 1843 */
-			uint8_t bonus_results_state;    /* 1842 */
-			uint8_t bonus_2_timer;    /* 1841 */
-			uint8_t bonus_2_state;    /* 1840 */
-		};
-		/* player_request_scroll */
-		struct
-		{
-			uint8_t pad_290[0x18];
-			int16_t lower_others_line_y;    /* 1846 */
-			int16_t upper_others_line_y;    /* 1844 */
-			int16_t upper_scroll_line_y;    /* 1842 */
-			int16_t lower_scroll_line_y;    /* 1840 */
-		};
-		/* stage_8_boss */
-		struct
-		{
-			uint8_t pad_291[0xC];
-			int16_t stage_8_boss_bomb_random;    /* 1852 */
-		};
-		/* stage_8_events */
-		struct
-		{
-			uint8_t pad_292[0xB];
-			uint8_t stage_8_events_wait;    /* 1854 */
-		};
-	};
-#endif
+	SETTING_COINAGE = 1,
+	SETTING_DIFFICULTY = 4,
+	SETTING_LIVES = 5,
+	SETTING_ATTRACT_SOUND = 6,
+	SETTING_SCREEN_FLIP = 7,
+	SETTING_COIN_SLOTS = 8,
+	SETTING_SOUND_OUTPUT = 9,
+	SETTING_FIRST_CREDIT_COINS = 10,
 };
-#pragma pack(pop)
 
-_Static_assert(sizeof(struct work_ram) == 0x47C0, "struct work_ram is the game's memory from its first variable on");
+/* The game's state, in the order the original has it in: a new game and a stage clear stretches of it. What the original has at
+   one place by turns, now one thing and now another, is a union if the two are of a kind and variables apart if not */
+struct game
+{
+	/* what a stage has of its own while it runs */
+	int16_t back_scroll_line_y;                           /* a player walking toward larger y past this y asks the
+	                                                         screen to follow: player_request_scroll */
+	uint8_t bonus_2_state;                                /* which step bonus 2 is on (BONUS_2_...) */
+	uint8_t bonus_2_timer;                                /* frames left of the step bonus 2 is on: after its set up,
+	                                                         its yell and before its results */
+	uint8_t bonus_results_state;                          /* which step the bonuses' results are on
+	                                                         (BONUS_RESULTS_...): each place in turn, the waits and
+	                                                         the point count */
+	int16_t front_scroll_line_y;                          /* a player walking toward smaller y past this y asks the
+	                                                         screen to follow: player_request_scroll */
+	uint8_t bonus_results_timer;                          /* frames to wait before the next step of the bonuses'
+	                                                         results */
+	int16_t front_others_line_y;                          /* every player in play must be under this y for the screen
+	                                                         to follow toward smaller y */
+	uint8_t results_last_result;                          /* the result of the players placed last, the next ones
+	                                                         being the best under it; 255 before the first */
+	uint8_t results_boxes_placed;                         /* how many result boxes have been shown */
+	int16_t back_others_line_y;                           /* every player in play must be past this y for the screen
+	                                                         to follow toward larger y */
+	uint8_t results_place;                                /* the place the next result gets, from 1 */
+	struct player_values *running_player_values;          /* the player_variables of the player player_run_all is
+	                                                         running */
+	uint8_t object_group_count;                           /* how many of a group of objects there are so far: the
+	                                                         bear cage's parts phase, the football line's pieces */
+	uint8_t players_stop_request;                         /* not 0 stops the players taking controls, as a story or a
+	                                                         boss waits for them */
+	uint8_t players_idle_count;                           /* how many players stood idle this frame */
+	int8_t heavy_object_workers;                          /* how many players are working at a heavy object this
+	                                                         frame; with 2 they lift it */
+	uint8_t players_all_idle;                             /* 4 once all four are idle while a stop was asked for;
+	                                                         stories also write it */
+	uint8_t unused_stage_flag;                            /* cleared as a scene's settings load and as the football
+	                                                         player is beaten; nothing reads it */
+	int16_t stage_8_boss_bomb_random;                     /* a random number for the spread and speed of the stage 8
+	                                                         boss's bombs */
+	struct object *stage_kept_object;                     /* an object kept to reach it later: a boss's door, the
+	                                                         football marker, Krusty's balloon, Mr. Burns, a story's
+	                                                         actor */
+	uint8_t stage_8_door_order;                           /* written by stage 8's script; stage_8_events passes it,
+	                                                         less 1, to the door kept in stage_kept_object */
+	struct object *stage_kept_object_2;                   /* a second object kept: a story's actor or the last boss's
+	                                                         robot; rising zombies drift toward it */
+	uint16_t player_drop_x;                               /* the x where a player dropping in was first tried, to
+	                                                         search on from there */
+	uint8_t player_balloons_off;                          /* true turns off the balloons of the players' second
+	                                                         sprites */
 
-#define ram (*(struct work_ram *)memory_at(MEMORY_RAM_START, MEMORY_RAM_SIZE))
-#define OBJECT_NUMBER(n) (&ELEMENT(ram.objects, (n)))    /* one of them, from 0 */
+	/* what the objects of a stage count and share */
+	struct object *least_attacked_player;
+	struct object *nearest_player_found;                  /* the player the last search for the nearest one found,
+	                                                         enemy_target_nearest_player's or a boss's
+	                                                         find_nearest_player's, kept for when there is none */
+	uint8_t stage_player_count;                           /* the players in the game, as taken for the stage's
+	                                                         objects */
+	uint8_t enemies_present;                              /* how many enemies this frame counted, those whose class
+	                                                         is not negative */
+	uint8_t attackers_per_player_limit;                   /* how many enemies may go after one player:
+	                                                         share_out_attackers */
+	uint8_t walk_delay_turn;                              /* counts the enemies that start to walk this frame, each
+	                                                         waiting that many frames */
+	uint8_t list_1_objects_in_play;                       /* how many objects of the second object list ran this
+	                                                         frame; nothing reads it */
+	uint8_t child_objects_in_play;                        /* how many child objects ran this frame; nothing reads it */
+	uint8_t knockdown_turn;                               /* counts down at each hit on an enemy in the air or out of
+	                                                         life: even knocks it down, odd sends it flying */
+	uint8_t girl_with_food_drop_count;                    /* how many of the girls with food have dropped theirs */
+	uint8_t girl_with_food_leave_count;                   /* counts the girls with food as they walk off; with bit 7
+	                                                         of each one's parameter it picks the side: the second
+	                                                         leaves the same way as the first, left, or right when
+	                                                         the partner left first */
+	uint8_t ninjas_dismissed;                             /* not 0 once the stage 7 boss falls: the ninjas leave */
+	uint8_t rising_scenery_cue;                           /* the frames left of the rising scenery's wait; not 0
+	                                                         signals the belly dancer's watcher */
+	uint8_t enemies_present_last_frame;                   /* how many enemies there were last frame */
+	uint8_t enemies_entered;                              /* how many enemies this frame have finished their
+	                                                         entrance; while any, HURRY UP does not count */
+	uint8_t police_car_stop_signal;                       /* 192 once the police car has stopped; its doors, the
+	                                                         bystanders and the teacup ride wait for it */
+	uint8_t enemies_allowed;                              /* how many enemies the stage holds at most; with more, the
+	                                                         camera's x is held in most scenes */
+	int16_t enemy_walk_speed;                             /* the speed enemies line up in depth at, in 1/256 of a
+	                                                         pixel a frame, by the rank */
+	uint16_t dreamland_chain_x_offset;                    /* the Dreamland boss's chain's x offset from its holder,
+	                                                         -16 to 15, growing 1 a frame while the boss faces left
+	                                                         and falling while it faces right */
+	uint8_t floor_raise_height;                           /* how many steps of 8 pixels an obstacle raises the floor
+	                                                         cells under it */
+	uint8_t dreamland_boss_phase_vitality;                /* the vitality at or under which the Dreamland boss goes
+	                                                         to its next phase */
+	uint8_t hold_both_scrolls;                            /* would hold the camera across and in y at every enemy
+	                                                         check; nothing writes it */
+	uint8_t enemy_random_number;                          /* a running sum of random bytes: enemy_random gives it */
 
-/* ---- links: a record that holds where another one is ----
-   The game keeps a link as the 16-bit place of the record, which its state has byte for byte, and only what is here knows:
-   X_of(record) is the record a link leads to, set_X(record, other) makes it lead to another. A link to none is 0, a place
-   as any other to the game, which follows it now and then: NO_X, and not NULL. */
+	/* a scene's */
+	uint8_t scene_state;
+	struct object *police_car_part_1;                     /* the first of the three objects of the police car of
+	                                                         stage 1's closing scene */
+	uint8_t scene_substate;                               /* the step within the current step of a scene or of bonus
+	                                                         1 */
+	uint8_t scene_countdown;                              /* frames left of bonus 1's ready and of stage 6's closing
+	                                                         effect; story 1 counts its views in it */
+	uint16_t scene_wait;                                  /* frames left before the scene's next step */
+	struct object *police_car_part_2;                     /* the second of the three objects of the police car of
+	                                                         stage 1's closing scene */
+	uint8_t scene_short_wait;                             /* frames left of story 1's current part */
+	uint8_t bonus_1_flight_waits[4];                      /* frames each player's balloon waits before flying off, by
+	                                                         their place in the results */
+	struct palette_job *scene_palette_effect;             /* the palette job of a closing scene's first effect, to
+	                                                         stop it */
+	uint8_t staff_roll_wait;                              /* frames left before the next name of the staff roll */
+	struct object *police_car_part_3;                     /* the third of the three objects of the police car of
+	                                                         stage 1's closing scene */
+	int16_t scene_layer_a_speed;                          /* how fast story 1 moves layer A in y, in 1/256 of a pixel
+	                                                         a frame */
+	struct palette_job *scene_second_palette_effect;      /* the palette job of a closing scene's second effect, to
+	                                                         stop it */
+	uint8_t staff_roll_line;                              /* which line of the staff roll is on the screen */
+	union
+	{
+		uint16_t ending_family_frames;  /* frames counted toward the next animation of the family in the ending */
+		uint16_t scene_second_wait;     /* frames left of the step of stage 1's closing scene */
+	};
+	struct palette_job *story_1_palette_effect;           /* the palette job of story 1's street effect, to stop it */
+	uint8_t bonus_1_presses[4];                           /* each player's buttons of this frame in bonus 1's
+	                                                         contest, real or played for them */
+	uint8_t ending_family_step;                           /* which wait of ending_family_waits the ending is on */
+	union
+	{
+		uint8_t dream_wave_line;     /* the screen line the dream's wave is setting, counting round all 256 */
+		uint8_t ending_scroll_wait;  /* frames counted toward the ending's next pixel of rise, 104 each */
+	};
+	uint8_t dream_wave_phase;                             /* the dream's wave's place in its cycle, 128 to a cycle;
+	                                                         it goes 2 back a frame */
+	int16_t scene_layer_b_speed;                          /* how fast a scene of stages 7 and 8 moves layer B in y,
+	                                                         in 1/256 of a pixel a frame */
+	union
+	{
+		uint8_t bonus_1_balloons_gone;  /* how many balloons have flown off; at 4 bonus 1 goes on */
+		uint8_t dream_wave_step;        /* which step the dream's wave, or the closing scene that uses it, is on */
+	};
+	union
+	{
+		uint8_t bonus_1_press_sound_frames;  /* frames since bonus 1's last blowing sound; the next needs more than
+		                                        32 */
+		uint8_t chain_links_moved;           /* how many links of stage 7's chain have taken their place in its
+		                                        scene; at 6 it stops */
+		uint8_t dream_wave_size;             /* the size of the dream's wave, 0 to 192; its swing is up to half of it
+		                                        in pixels */
+	};
+	union
+	{
+		uint8_t bonus_1_intro_player;  /* the player whose balloon bonus 1's intro blows to show how */
+		uint8_t dream_wave_line_size;  /* the size the dream's wave's lines are being set with */
+	};
+	uint16_t chain_spacing;                               /* the stage x stage 7's chain is measured from: with its
+	                                                         head link 96 past it, the next link starts */
+	uint16_t bonus_title_frames;                          /* frames left of a bonus's title */
+	struct object *chain_lead_link;                       /* the link of stage 7's chain at its head */
+	uint8_t bonus_title_step;                             /* which step of a bonus's title is running */
+	uint16_t dream_wave_unread_word;                      /* cleared as the dream's wave starts; nothing reads it */
+	struct object *chain_end_link;                        /* the last link of stage 7's chain; where it is stops the
+	                                                         chain */
+	uint8_t dream_wave_hold_frames;                       /* frames the dream's wave stays at full size before it
+	                                                         shrinks */
+	uint16_t reunion_spot_x;                              /* where Mr. Burns saw Maggie, across: the reunion of stage
+	                                                         8 is laid out from there */
+	int16_t reunion_spot_y;                               /* where Mr. Burns saw Maggie, its y: the reunion of stage
+	                                                         8 is laid out from there */
+	uint16_t reunion_camera_x;                            /* the camera's x as Mr. Burns saw Maggie, for the
+	                                                         reunion's layer scroll */
+	uint16_t reunion_camera_y;                            /* the camera's y as Mr. Burns saw Maggie, for the
+	                                                         reunion's layer scroll */
+	uint8_t maggie_rescuer;                               /* who hit Mr. Burns, the player's number in the high 4
+	                                                         bits; the reunion turns it into their bit */
 
-#define NO_OBJECT OBJECT(0)
-#define NO_PALETTE_JOB PALETTE_JOB(0)
-#define COIN_SLOT_NUMBER(n) AFTER(COIN_SLOT(ADDRESS(&ram.slot_credits)), (n))    /* one of the coin slots, from 0 */
-#define DEMO_PLAYBACK_NUMBER(n) AFTER(DEMO_PLAYBACK(ADDRESS(&ram.demo_frames)), (n))    /* the controls a demo plays */
-#define DEPTH_ROW_NUMBER(n) AFTER(DEPTH_ROW(MEMORY_DEPTH_ROWS), (n))    /* what is drawn from two lines of depth, from 0 */
-#define FLOOR_MAP_CELL_NUMBER(n) AFTER(FLOOR_MAP_CELL(ADDRESS(&ram.floor_map)), (n))    /* a cell of the floor's map, from 0 */
-#define HIGH_SCORE_RECORD_NUMBER(n) AFTER(HIGH_SCORE_RECORD(ADDRESS(&ram.high_scores)), (n))    /* a line of the high scores, from 0 */
-#define NAME_ENTRY_RANK_NUMBER(n) AFTER(NAME_ENTRY_RANK(ADDRESS(&ram.name_entry_ranking)), (n))    /* a player by the score, from 0, the best */
-#define NAME_ENTRY_SLOT_NUMBER(n) AFTER(NAME_ENTRY_SLOT(ADDRESS(&ram.name_entry_records)), (n))    /* a player's name entry, from 0 */
-#define NAME_INITIALS_NUMBER(n) AFTER(NAME_INITIALS(ADDRESS(&ram.name_entry_initials)), (n))    /* the initials a player types, from 0 */
-#define PALETTE_JOB_NUMBER(n) AFTER(PALETTE_JOB(palette_jobs), (n))    /* one of the palettes' jobs, from 0 */
-#define PLAYER_INPUT_NUMBER(n) AFTER(PLAYER_INPUT(ADDRESS(&ram.player_controls)), (n))    /* the controls of a player, from 0 */
-#define PLAYER_VALUES_NUMBER(n) AFTER(PLAYER_VALUES(ADDRESS(&ram.player_variables)), (n))    /* the variables of a player, from 0 */
-#define QUEUED_JOB_NUMBER(n) AFTER(QUEUED_JOB(ADDRESS(&ram.job_queue)), (n))    /* a job of the queue, from 0 */
-#define QUEUED_SOUND_NUMBER(n) AFTER(QUEUED_SOUND(ADDRESS(&ram.sound_queue)), (n))    /* a sound command of the queue, from 0 */
-#define SPRITE_ENTRY_NUMBER(n) AFTER(SPRITE_ENTRY(MEMORY_SPRITES), (n))    /* one of the sprites, from 0 */
+	/* the screen's sprites, and the first object of each depth: each leads to the next */
+	struct sprite_entry sprites[256];
+	struct depth_row depth_rows[192];                     /* the 192 rows of 2 lines of y that objects are linked in
+	                                                         to order their sprites */
+
+	/* the entry of the names */
+	uint8_t name_entry_state;
+	struct name_entry_slot name_entry_records[4];         /* each player's place and the initial they are choosing */
+	struct name_initials name_entry_initials[4];          /* each player's three letters as they choose them */
+	int16_t name_entry_time;                              /* frames of the name entry so far; it ends at 1,792, and
+	                                                         counts again for the linger */
+	struct name_entry_rank name_entry_ranking[4];         /* the four players ordered by score, and each one's place
+	                                                         in the table */
+	uint8_t name_entry_repeat_waits[4];                   /* frames until a held direction moves each player's letter
+	                                                         again */
+
+	/* the palettes' jobs */
+	struct palette_job palette_job_slots[64];
+
+	/* the floor's height at each cell of layer A */
+	uint8_t floor_map[2048];
+
+	/* the game's mode and its steps */
+	uint8_t game_mode;
+	uint8_t mode_step;                                    /* which step of the game's mode is running: the attract's
+	                                                         or the test mode's */
+	uint8_t mode_phase;                                   /* the phase within mode_step */
+	uint8_t game_step;                                    /* which step of a game or of an attract scene is running:
+	                                                         the stories, stages and bonuses in order */
+	uint8_t step_phase;                                   /* the phase within game_step */
+	uint8_t step_subphase;                                /* the step within step_phase; a stage's title card counts
+	                                                         its frames in it */
+	uint8_t step_countdown;                               /* frames left of the second picture of stage 7's title;
+	                                                         elsewhere it is only written */
+	uint16_t unused_mode_word;                            /* cleared as a game starts from the attract; nothing reads
+	                                                         it */
+	uint8_t attract_timer;                                /* frames left of the attract's current wait: the warnings,
+	                                                         the title's notices, the high scores */
+	uint8_t page_wait;                                    /* frames left of the current step of the high score page */
+	uint16_t scene_timer;                                 /* frames left of the game over or of a bonus's
+	                                                         instructions, and what a skip left of them */
+	uint16_t step_timer;                                  /* frames left of the portraits, 32 seconds; after a press
+	                                                         its high byte counts 64 more */
+	uint8_t step_wait;                                    /* frames left of the current step of an attract intro's
+	                                                         scene */
+	uint8_t unused_mode_byte;                             /* cleared as a game starts from the attract; nothing reads
+	                                                         it */
+
+	/* the cabinet, its coins and its controls */
+	uint8_t cabinet_outputs;
+	uint8_t in_attract;                                   /* true while the attract runs: controls are not read, no
+	                                                         points, sounds only with attract_sound */
+	uint8_t frame_busy;                                   /* true while a frame's work runs; a frame that comes
+	                                                         meanwhile does only its first part */
+	uint8_t attract_sound;                                /* the setting for sound during the attract; 0 is silent */
+	uint8_t difficulty_setting;                           /* the difficulty set in the test mode, added to the
+	                                                         spawns' level and picking the rank's base */
+	uint16_t frame_count;                                 /* frames run, for things that blink, take turns or move
+	                                                         every few frames */
+	struct coin_slot coin_slots[4];                       /* each coin slot: the coins in it, what a credit takes,
+	                                                         its counter and its own credits */
+	uint16_t credits;                                     /* the credits all players share */
+	uint8_t four_coin_slots;                              /* true on a cabinet set up with 4 coin slots */
+	uint8_t first_credit_extra_coins;                     /* the coins a slot's first credit takes beyond the others */
+	uint8_t separate_coin_slots;                          /* true when each player has their own coin slot and
+	                                                         credits */
+	uint8_t coin_inputs;                                  /* the coin and service switches this frame, a bit set for
+	                                                         each closed */
+	uint8_t coin_inputs_last;                             /* the coin and service switches of last frame */
+	uint8_t coin_inputs_before;                           /* the coin and service switches of the frame before last */
+	struct player_input player_controls[4];               /* each player's controls: this frame's, last frame's, the
+	                                                         newly pressed and the held */
+
+	/* who plays */
+	uint8_t players_playing;
+	uint8_t coins_inserted;                               /* coins taken this frame */
+	uint8_t sprites_pending;                              /* true until the screen has taken the sprites; the boot
+	                                                         waits on it */
+	uint8_t player_count;                                 /* the players in the game, at least 1 */
+	int16_t random_state;                                 /* where the random number generator is */
+	uint8_t lives_per_credit;                             /* the lives a credit gives, from the settings */
+	uint8_t players_joined;                               /* a bit for each player joining in at the portraits of a
+	                                                         game's start */
+	uint8_t layer_clear_pending;                          /* screen clears queued and not done yet; many screens wait
+	                                                         for 0 */
+	uint8_t demo_number;                                  /* which of the three demos plays next */
+	uint8_t flip_screen;                                  /* true when the settings turn the screen over */
+
+	/* a play's */
+	uint8_t rank;
+	uint8_t rank_time_step;                               /* what time spent adds to the rank, 0 to 5; 0 again when a
+	                                                         player dies */
+	uint16_t rank_frames;                                 /* frames toward the rank's next time step; 0 again when a
+	                                                         life is lost */
+	uint16_t camera_wait_frames;                          /* frames counted while the camera waits to pass an entry's
+	                                                         x; nothing reads it */
+	uint8_t scene;                                        /* the scene being played (SCENE_...), by game_step */
+	uint8_t gauges_shown;                                 /* true once a game's frame shows the gauges; false in the
+	                                                         attract */
+	uint8_t difficulty;                                   /* the level of the stage's spawns and enemy limits: the
+	                                                         players less 1, plus the difficulty setting */
+
+	/* a stage's */
+	uint8_t text_colour;
+	uint8_t scene_running;                                /* not 0 while a scene or a stage goes on; 0 ends it */
+	const struct spawn *spawn_next;                       /* the next record of the stage's spawns */
+	uint8_t map_scene;                                    /* the scene of the map the layers draw (MAP_...) */
+	uint8_t map_area;                                     /* which area of that scene's map */
+	uint8_t title_card_step;                              /* which step of the stage's title card is running */
+	uint8_t skip_wait;                                    /* frames counted in a scene; a button skips it once they
+	                                                         pass the wait asked */
+	uint8_t objects_frozen;                               /* true while the continue screen holds the objects still */
+	uint8_t bonus_seconds;                                /* seconds left of a bonus's timer, two decimal digits */
+	uint8_t bonus_frames;                                 /* what is left of the current second, two decimal digits
+	                                                         that go down 2 a frame */
+	uint8_t boss_arrived;                                 /* not 0 once the stage's boss is in */
+	uint8_t boss_beaten;                                  /* true once the boss is beaten: the enemies stop and the
+	                                                         scene's music is left alone */
+	uint8_t palette_request_kind;                         /* the kind of the palette job being asked for */
+	uint8_t palette_jobs_left;                            /* the job slots left to go through, running them or
+	                                                         looking for a free one; 0 none free */
+	uint8_t stage_part;                                   /* which part of the stage it is in: it picks the scene's
+	                                                         music */
+	uint8_t stage_cue;                                    /* set by a story's script or a stage for the stage or the
+	                                                         last boss to go on */
+	uint8_t stage_cue_timer;                              /* frames left of a wait of stage 3's forest; stage 7's
+	                                                         scene waits for it to be 0 */
+	uint8_t profile_typed;                                /* letters shown so far of a profile's first text */
+	uint8_t profile_alias_typed;                          /* letters shown so far of a profile's second text */
+	uint8_t players_present;                              /* the players playing, a bit each, as last noted at a
+	                                                         stage's start or at a stage's or bonus's end; the scenes
+	                                                         that follow put these in */
+	uint16_t sprite_scroll_x;                             /* the x the sprites are placed by; the screen shake moves
+	                                                         it */
+	uint8_t sprite_scroll_x_pad;                          /* written 0 with the settings; nothing reads it */
+	uint16_t sprite_scroll_y;                             /* the y the sprites are placed by; Dreamland's scroll
+	                                                         moves it */
+	uint8_t sprite_scroll_y_pad;                          /* written 0 with the settings; nothing reads it */
+	uint8_t in_cemetery;                                  /* true once stage 3's cemetery begins: it has its own
+	                                                         enemy limits and spawns */
+	uint8_t cemetery_layer_offset_step;                   /* which of stage_3_part_2_layer_offsets the cemetery's
+	                                                         climb is on */
+	uint8_t hurry_up_out;                                 /* true while HURRY UP is out */
+	struct object *hurry_up_object;                       /* HURRY UP's object, to free it */
+	uint8_t stage_scrolls_on;                             /* whether the camera's entry lets the stage scroll; some
+	                                                         bosses come in once it stops */
+	uint16_t hurry_up_frames;                             /* frames in a row with nothing going on; at 256 HURRY UP
+	                                                         comes out */
+	uint8_t screen_shake_frame;                           /* 0 as a shake starts and 1 from then on: the first frame
+	                                                         only sets it, every later one steps the shake */
+	uint8_t screen_shake_step;                            /* the steps of the shake done */
+	uint8_t screen_shake_on;                              /* not 0 while the screen shakes */
+	uint8_t screen_shake_kind;                            /* which shake it is, 0 to 2: it picks its length in
+	                                                         screen_shake_lengths */
+	uint8_t draw_all_layer_edges;                         /* true draws every new column and row in the same frame,
+	                                                         not one a frame */
+	uint8_t layer_columns_to_draw;                        /* new columns to draw: bit 0 layer B's, bit 1 layer A's,
+	                                                         bit 2 the floor map's */
+	uint8_t layer_rows_to_draw;                           /* new rows to draw: bit 0 layer B's, bit 1 layer A's, bit
+	                                                         2 the floor map's */
+	uint8_t layer_columns_on;                             /* whether new columns are drawn as the layers scroll
+	                                                         across */
+	uint8_t layer_rows_on;                                /* whether new rows are drawn as the layers scroll in y */
+	uint16_t entry_start_camera_y;                        /* the camera's y as a camera entry going up starts;
+	                                                         nothing reads it */
+	int8_t floor_pattern_offset;                          /* the column of a block's floor pattern being copied to
+	                                                         the floor map */
+	uint8_t floor_pattern;                                /* the floor pattern of the block being copied */
+	uint8_t block_cells_left;                             /* cells left of the column of a block being drawn or
+	                                                         copied */
+	const struct camera_entry *stage_record_entry;        /* the camera entry of the stage's path the camera is in */
+	uint8_t camera_main_layer;                            /* the layer that moves with the camera, 0 A or 1 B; the
+	                                                         other moves by the entry's ratio */
+	uint8_t camera_x_held;                                /* not 0 stops the players moving the camera across:
+	                                                         enemies, bosses and events set it */
+	uint8_t camera_y_held;                                /* not 0 stops the players moving the camera in y */
+	uint8_t layer_a_edges_on;                             /* whether layer A draws new tiles as it scrolls */
+	uint8_t layer_b_edges_on;                             /* whether layer B draws new tiles as it scrolls */
+	uint8_t stage_scroll_step;                            /* which step of the stage's own scroll is running, in the
+	                                                         cemetery and stages 5 and 7; in stage 6 a frame count
+	                                                         that bobs Dreamland */
+	uint16_t camera_x;                                    /* how far across the stage the screen is, in pixels */
+	uint8_t camera_x_fraction;                            /* the fraction of camera_x, in 1/256 of a pixel */
+	uint16_t last_stage_scroll_x;                         /* camera_x of last frame; the objects move back by what it
+	                                                         changed */
+	uint8_t last_stage_scroll_x_fraction;                 /* camera_x_fraction of last frame; nothing reads it */
+	uint16_t camera_y;                                    /* how far up the stage the screen is, in pixels */
+	uint8_t camera_y_fraction;                            /* the fraction of camera_y, in 1/256 of a pixel */
+	uint16_t last_stage_scroll_y;                         /* camera_y of last frame; the objects move by what it
+	                                                         changed */
+	uint8_t last_stage_scroll_y_fraction;                 /* camera_y_fraction of last frame; nothing reads it */
+	uint16_t cemetery_scroll;                             /* how far up the cemetery's climb is, in pixels; 1,280 at
+	                                                         the top */
+	uint8_t cemetery_scroll_fraction;                     /* the fraction of cemetery_scroll, in 1/256 of a pixel */
+	uint16_t last_cemetery_scroll;                        /* cemetery_scroll of last frame; nothing reads it */
+	uint8_t last_cemetery_scroll_fraction;                /* cemetery_scroll_fraction of last frame; nothing reads it */
+	uint16_t layer_a_scroll_x;                            /* layer A's x scroll, in pixels */
+	uint8_t layer_a_scroll_x_fraction;                    /* the fraction of layer A's x scroll, in 1/256 of a pixel */
+	uint16_t layer_a_last_scroll_x;                       /* layer A's x scroll of last frame, to see when a new
+	                                                         column comes in */
+	uint16_t layer_a_offset_x;                            /* added to layer A's x scroll for the columns being drawn:
+	                                                         0 or 352 by the side the camera goes to; the cemetery
+	                                                         and Bart's scene of the attract set their own */
+	uint16_t layer_a_scroll_y;                            /* layer A's y scroll, in pixels */
+	uint8_t layer_a_scroll_y_fraction;                    /* the fraction of layer A's y scroll, in 1/256 of a pixel */
+	uint16_t layer_a_last_scroll_y;                       /* layer A's y scroll of last frame, to see when a new row
+	                                                         comes in */
+	uint16_t layer_a_offset_y;                            /* added to layer A's y scroll for the rows being drawn: 0
+	                                                         or 224 by the camera's way; the cemetery sets its own */
+	uint16_t layer_a_offset_y2;                           /* added to the y layer A's map is read at; -256 as the
+	                                                         camera goes on after the cemetery */
+	uint16_t layer_b_scroll_x;                            /* layer B's x scroll, in pixels */
+	uint8_t layer_b_scroll_x_fraction;                    /* the fraction of layer B's x scroll, in 1/256 of a pixel */
+	uint16_t layer_b_last_scroll_x;                       /* layer B's x scroll of last frame, to see when a new
+	                                                         column comes in */
+	uint16_t layer_b_offset_x;                            /* added to layer B's x scroll for the columns being drawn:
+	                                                         0 or 352 by the side the camera goes to; the cemetery
+	                                                         and stage 2 after its boss set their own */
+	uint16_t layer_b_scroll_y;                            /* layer B's y scroll, in pixels */
+	uint8_t layer_b_scroll_y_fraction;                    /* the fraction of layer B's y scroll, in 1/256 of a pixel */
+	uint16_t layer_b_last_scroll_y;                       /* layer B's y scroll of last frame, to see when a new row
+	                                                         comes in */
+	uint16_t layer_b_offset_y;                            /* added to layer B's y scroll for the rows being drawn: 0
+	                                                         or 224, the side the camera goes to */
+	uint16_t layer_b_offset_y2;                           /* added to the y layer B's map is read at; only the resets
+	                                                         write it */
+	int16_t camera_x_speed;                               /* the camera's x move this frame, in 1/256 of a pixel */
+	int16_t camera_y_speed;                               /* the camera's y move this frame, in 1/256 of a pixel */
+	int16_t cemetery_scroll_speed;                        /* how fast the cemetery climbs, in 1/256 of a pixel a
+	                                                         frame; things there take it as z speed */
+	int16_t players_push_x;                               /* the x move the players, or a story, ask of the camera
+	                                                         this frame, in 1/256 of a pixel */
+	int16_t players_push_y;                               /* the y move the players, or a story, ask of the camera
+	                                                         this frame, in 1/256 of a pixel */
+
+	/* the queues of the sounds and of the jobs */
+	struct queued_sound *sound_queue_write;
+	struct queued_sound *sound_queue_read;                /* the next sound command to send */
+	struct queued_sound sound_queue[30];                  /* the 30 sound commands waiting, a ring, one sent a frame;
+	                                                         FFFF is empty */
+	struct queued_job *job_queue_write;                   /* where the next job goes */
+	struct queued_job *job_queue_read;                    /* the next job the main loop runs */
+	struct queued_job job_queue[30];                      /* the 30 jobs waiting for the main loop, a ring */
+
+	/* the high scores, and what each player has */
+	struct high_score_record high_scores[10];
+	struct player_values player_variables[4];             /* what each player has: lives, health, score, state */
+	uint8_t play_statuses[4];                             /* each player's play: out, continuing or playing
+	                                                         (PLAY_STATUS_...) */
+	struct player_counters player_gauges[4];              /* each player's continue countdown and the step of their
+	                                                         gauges' drawing */
+	uint8_t continue_seconds;                             /* the continue count on the screen, two decimal digits,
+	                                                         from 20 */
+	uint8_t continue_player;                              /* the player whose countdown the screen follows: the last
+	                                                         to run out of lives */
+	uint8_t continue_seconds_heard;                       /* the count the last counting sound was for */
+	uint8_t continue_frames;                              /* frames gone of the current second of the continue count,
+	                                                         60 to a second */
+
+	/* the objects */
+	struct object objects[33];
+
+	/* the demo's */
+	uint16_t demo_frames;
+	struct demo_playback demo_playbacks[4];               /* each player's recorded controls as a demo plays them */
+
+	/* the test mode's */
+	uint8_t test_page;
+	uint8_t test_page_step;                               /* which step of the test mode's page is running */
+	int8_t test_menu_length;                              /* 3 for each line of the test page's menu */
+	uint8_t *test_menu_cursor_variable;                   /* the cursor the test page's menu moves, one of the test
+	                                                         mode's cursors */
+	const uint8_t *test_menu_lines;                       /* the test page's menu lines, 3 bytes each: the cell and
+	                                                         the page it goes to */
+
+	/* ... and its cursors */
+	uint8_t test_menu_cursor;
+	uint8_t test_options_cursor;                          /* the second of the cursors a test page may name for its
+	                                                         menu */
+	uint8_t test_check_cursor;                            /* the third of the cursors a test page may name for its
+	                                                         menu; 0 as a page opens */
+	uint8_t test_cursor;                                  /* the cursor of a page that names none of the others; 0 as
+	                                                         a page is chosen */
+	uint8_t test_cursor_repeat;                           /* frames before a held direction moves the test cursor
+	                                                         again */
+	uint8_t test_print_down;                              /* not 0 makes test_print go down the screen instead of
+	                                                         across */
+	uint8_t test_premium_start;                           /* the premium start choice the test mode's page holds */
+	uint8_t test_premium_coins;                           /* the premium start's coins as the test mode's page counts
+	                                                         its choices: the coins less 2 */
+
+	/* the settings the EEPROM keeps */
+	uint8_t settings[22];
+	uint8_t eeprom_address;                               /* which byte of the EEPROM is being written or read */
+	uint8_t eeprom_data;                                  /* the byte being written to the EEPROM */
+	uint8_t eeprom_read_data;                             /* the byte being read from the EEPROM, a bit at a time */
+
+	/* what a routine leaves for the ones it calls, or finds from them */
+	int16_t chain_link_dx;
+	uint16_t floor_cell_column;                           /* the floor map column of the last cell floor_cell_at
+	                                                         looked up */
+	uint8_t map_layer;                                    /* which layer's map block find_map_block gets */
+	int16_t orbit_x_offset;                               /* where something going round a centre is from it, across,
+	                                                         in pixels: orbit_offset */
+	uint16_t palette_request_word;                        /* the number of the palette effect being started */
+	uint16_t sprite_text_code;                            /* the picture of the letter print_sprite_letter puts */
+	int16_t floor_offset_x;                               /* how far across from the object the floor is looked at,
+	                                                         in 1/256 of a pixel */
+	uint8_t shade_effect_row;                             /* which row of hurt_effect_rows the boss being shaded
+	                                                         takes */
+	int16_t chain_link_dz;                                /* how far up or down the next link of the Dreamland boss's
+	                                                         chain goes from this one */
+	uint8_t high_score_place_found;                       /* the place in the table high_score_rank gives a score, 0
+	                                                         to 9, 10 if none */
+	int16_t orbit_y_offset;                               /* where something going round a centre is from it, in y,
+	                                                         in pixels: orbit_offset */
+	uint8_t shade_new_level;                              /* the shade the boss's vitality gives it now: 5 nearly
+	                                                         whole, then 4 down to 1 as it falls, 0 with none left */
+	uint8_t sprite_code_index;                            /* which of sprite_codes unused_print_sprite_code puts;
+	                                                         nothing writes it */
+	int16_t floor_offset_y;                               /* how far from the object in y the floor is looked at, in
+	                                                         1/256 of a pixel */
+	uint8_t bonus_2_player_number;                        /* which player bonus 2 is putting in or showing how to
+	                                                         play */
+	uint8_t cage_parts_left;                              /* parts of the bear's cage still to put in */
+	int16_t camera_scaled_move;                           /* the camera's move that camera_scale_move scales, for the
+	                                                         other axis or layer */
+	uint8_t chosen_attack;                                /* which attack Mr. Burns' robot starts, 0 the first or 1
+	                                                         the second */
+	uint16_t eeprom_total;                                /* the sum of the settings' bytes in the EEPROM, to write
+	                                                         or to check them by */
+	uint8_t entry_player;                                 /* the player the name entry is working on; a count of
+	                                                         objects in its loops */
+	uint8_t floor_cell_here;                              /* the floor cell under the object check_floor is moving */
+	uint8_t new_high_score_initial_1;                     /* the first letter of the score insert_high_score puts in
+	                                                         the table */
+	uint8_t palette_fade_brightens;                       /* whether the fade job running darkens or brightens */
+	uint8_t portrait_animation;                           /* the animation the bonuses' player portraits take */
+	uint8_t results_number;                               /* the number a results box's text prints at its percent
+	                                                         sign */
+	uint8_t story_players_left;                           /* players or actors left in a story's loop over them */
+	uint8_t test_coinage_line;                            /* which of the two coin settings' lines is being printed,
+	                                                         0 or 1 */
+	uint8_t thrown_cell_here;                             /* the floor cell under a carried or thrown obstacle, or
+	                                                         its carrier's priority */
+	uint8_t turning_direction;                            /* the direction of the boss being turned, 256 to a turn */
+	uint8_t zoom_offset_negative;                         /* not 0 when the offset being zoomed is taken from the
+	                                                         object instead of added */
+	uint8_t bonus_2_player_bits;                          /* the bits of who plays bonus 2, shifted out as each is
+	                                                         put in */
+	uint8_t bonus_portrait_player;                        /* the player whose portrait is being put in */
+	int8_t cage_part_number;                              /* the number of the next part of the bear's cage */
+	uint8_t entry_digit_state;                            /* the place in the table in decimal digits, then a count
+	                                                         that blanks a score's leading zeros */
+	uint8_t floor_cell_ahead;                             /* the floor cell where the object check_floor is moving
+	                                                         goes next */
+	uint8_t new_high_score_initial_2;                     /* the second letter of the score insert_high_score puts in
+	                                                         the table */
+	uint8_t thrown_cell_ahead;                            /* the floor cell ahead of a carried or thrown obstacle */
+	uint8_t balloon_shrinking;                            /* not 0 while the balloon being stretched is shrinking
+	                                                         instead of growing */
+	int8_t bonus_2_meter_offset;                          /* how far across bonus 2's level meter moves from its
+	                                                         place as it hops */
+	struct object *chain_head_link;                       /* the object taken for the head of the Dreamland boss's
+	                                                         chain, its last piece, while the chain is built */
+	uint8_t floor_cell_probe;                             /* the floor cell check_floor is trying against the one
+	                                                         under the object, or its priority */
+	int8_t frame_sprites_left;                            /* sprites of the object's frame still to write, less 1 */
+	int16_t layer_move_x;                                 /* the x move to add to the layer being scrolled, in 1/256
+	                                                         of a pixel */
+	uint8_t new_high_score_initial_3;                     /* the third letter of the score insert_high_score puts in
+	                                                         the table */
+	uint8_t player_floor_priority;                        /* the priority bits of the floor under the player */
+	int8_t entry_floor_height;                            /* the highest floor found where a player comes in jumping */
+	uint16_t new_high_score_points;                       /* the score insert_high_score puts in the table */
+	uint8_t sprite_slot;                                  /* which of the object's 8 sprites is being written */
+	uint8_t chain_pieces_left;                            /* pieces of the Dreamland boss's chain still to build */
+	uint8_t frame_attributes;                             /* the form of the sprites of the frame being written:
+	                                                         shown, turned */
+	int16_t layer_move_y;                                 /* the y move to add to the layer being scrolled, in 1/256
+	                                                         of a pixel; draw_tile_picture draws blank tiles while
+	                                                         its high byte, left by this or by a join, is not 0 */
+	uint8_t new_high_score_player;                        /* the player, 0 to 3, of the score going into the table */
+	uint8_t draw_shadow_sprite;                           /* not 0 when the object being drawn has a shadow sprite
+	                                                         too */
+	struct player_values *bonus_2_player_variables;       /* the variables of the player bonus 2 is running; nothing
+	                                                         reads it */
+	uint16_t bonus_draw_x;                                /* where across a bonus's timer, sign or portraits are
+	                                                         being drawn */
+	const struct cage_part_offset *cage_part_offsets;     /* the next offset from the bear of its cage's parts */
+	int16_t floor_probe_dx;                               /* how far across Mr. Burns' robot looks for the floor, in
+	                                                         1/256 of a pixel */
+	uint16_t map_draw_scroll;                             /* the scroll of the layer whose column or row of map is
+	                                                         being drawn */
+	uint8_t placed_kind;                                  /* the kind of the place sign the bonuses' results are
+	                                                         showing */
+	int16_t reach_x;                                      /* how near across a player is within a boss's reach, in
+	                                                         pixels */
+	uint16_t sprite_text_x;                               /* where the next sprite letter goes, across, in pixels */
+	uint8_t placed_animation;                             /* the animation of the place sign the bonuses' results are
+	                                                         showing */
+	int16_t bonus_draw_y;                                 /* where in y a bonus's timer, sign or portraits are being
+	                                                         drawn */
+	int16_t floor_probe_dy;                               /* how far in y Mr. Burns' robot looks for the floor, in
+	                                                         1/256 of a pixel */
+	int16_t reach_y;                                      /* how near in y a player is within a boss's reach, in
+	                                                         pixels */
+	uint16_t sprite_text_y;                               /* where the next sprite letter goes, its y, in pixels */
+	uint8_t step_sprite_priority;                         /* the priority game_step gives the sprites of objects that
+	                                                         have none of their own */
+	uint8_t object_sprite_priority;                       /* the priority of the sprites of the object being drawn */
+	const struct name_entry_player *entry_player_record;  /* the name entry's record of the player whose column is
+	                                                         being drawn */
+	int16_t sprite_move;                                  /* how many pixels the sprites of an object are being
+	                                                         shifted as it moves */
+	uint16_t entry_score;                                 /* the score of the player whose column the name entry is
+	                                                         drawing */
+	uint16_t map_block;                                   /* the number of the map block wanted from the area's
+	                                                         blocks */
+	int16_t shadow_move_y;                                /* how far the object moved in y this frame, what its
+	                                                         shadow moves by */
+	uint16_t zoomed_offset;                               /* a sprite's offset from its object scaled by the zoom */
+	uint8_t results_places[4];                            /* each player's place in bonus 1's results, for how long
+	                                                         their balloon waits */
+	uint8_t floor_map_column;                             /* the floor map column being filled */
+	uint8_t floor_map_row;                                /* the floor map row being filled */
+	uint8_t results_print_column;                         /* the column a results box's number prints by */
+	uint8_t results_print_row;                            /* the row a results box's number prints on */
+};
+
+extern struct game game;  /* the game's variables in one structure: what a stage, a scene, the players and the
+                             cabinet have, each by its name */
+
+/* What comes after the last object of a list (0 enemies, 1, 2 child objects, 3 the stage's event) */
+static inline struct object *object_list_end(uint8_t list)
+{
+	return &game.objects[object_lists[list] + object_list_sizes[list]];
+}
+
+/* The high byte of the random number, which is the one the game goes by */
+static inline uint8_t random_byte(void)
+{
+	return game.random_state >> 8;
+}
 
 /* Which one of theirs a record is, from 0; -1 of one before them */
 static inline int object_number(const struct object *object)
 {
-	const uint16_t place = ADDRESS(object), first = ADDRESS(OBJECT_NUMBER(0));
-
-	return place < first ? -1 : (place - first) / (int)sizeof *object;
-}
-
-/* Which one of theirs a record is, from 0; -1 of one before them */
-static inline int queued_job_number(const struct queued_job *queued_job)
-{
-	const uint16_t place = ADDRESS(queued_job), first = ADDRESS(QUEUED_JOB_NUMBER(0));
-
-	return place < first ? -1 : (place - first) / (int)sizeof *queued_job;
-}
-
-/* Which one of theirs a record is, from 0; -1 of one before them */
-static inline int queued_sound_number(const struct queued_sound *queued_sound)
-{
-	const uint16_t place = ADDRESS(queued_sound), first = ADDRESS(QUEUED_SOUND_NUMBER(0));
-
-	return place < first ? -1 : (place - first) / (int)sizeof *queued_sound;
+	return object != NULL ? (int)(object - game.objects) : -1;
 }
 
 /* Whether an object is one of the enemies' */
@@ -17929,1043 +12920,354 @@ static inline int is_player(const struct object *object)
 /* The whole record to 0 */
 static inline void clear_object(struct object *object)
 {
-	fill_words(ADDRESS(object), 0u, 0x30u);
+	memset(object, 0, sizeof(*object));
 }
 
 /* Whether what a player holds is an object: a weapon of theirs is held as its number */
 static inline int holds_object(const struct object *object)
 {
-	return (object->player.held >> 8) != 0u;
+	return object->player.held != NULL;
 }
 
-static inline void set_bonus_2_player_variables(const struct player_values *player_values)
+/* Whether a player holds neither an object nor a weapon */
+static inline int holds_nothing(const struct object *object)
 {
-	ram.bonus_2_player_variables = ADDRESS(player_values);
+	return object->player.held == NULL && object->player.weapon == 0;
 }
 
-static inline struct object *chain_end_link(void)
+/* Which player one is, from its bit: 1, 2, 4 or 8 */
+static inline int bonus_player_number(const struct bonus_player *bonus_player)
 {
-	return OBJECT(ram.chain_end_link);
+	return bonus_player->bit == 8 ? 3 : bonus_player->bit >> 1;
 }
 
-static inline void set_chain_end_link(const struct object *object)
+static inline uint8_t *bonus_player_controls_pressed_of(const struct bonus_player *bonus_player)
 {
-	ram.chain_end_link = ADDRESS(object);
-}
-
-static inline struct object *chain_head_link(void)
-{
-	return OBJECT(ram.chain_head_link);
-}
-
-static inline void set_chain_head_link(const struct object *object)
-{
-	ram.chain_head_link = ADDRESS(object);
-}
-
-static inline struct object *chain_last_link(void)
-{
-	return OBJECT(ram.chain_last_link);
-}
-
-static inline void set_chain_last_link(const struct object *object)
-{
-	ram.chain_last_link = ADDRESS(object);
-}
-
-static inline struct object *chain_lead_link(void)
-{
-	return OBJECT(ram.chain_lead_link);
-}
-
-static inline void set_chain_lead_link(const struct object *object)
-{
-	ram.chain_lead_link = ADDRESS(object);
-}
-
-static inline struct floor_map_cell *floor_map_place(void)
-{
-	return FLOOR_MAP_CELL(ram.floor_map_place);
-}
-
-static inline void set_floor_map_place(const struct floor_map_cell *floor_map_cell)
-{
-	ram.floor_map_place = ADDRESS(floor_map_cell);
-}
-
-static inline struct sprite_entry *free_slot_sprites(void)
-{
-	return SPRITE_ENTRY(ram.free_slot_sprites);
-}
-
-static inline void set_free_slot_sprites(const struct sprite_entry *sprite_entry)
-{
-	ram.free_slot_sprites = ADDRESS(sprite_entry);
-}
-
-static inline struct object *hurry_up_object(void)
-{
-	return OBJECT(ram.hurry_up_object);
-}
-
-static inline void set_hurry_up_object(const struct object *to)
-{
-	ram.hurry_up_object = ADDRESS(to);
-}
-
-static inline struct queued_job *job_queue_read(void)
-{
-	return QUEUED_JOB(ram.job_queue_read);
-}
-
-static inline void set_job_queue_read(const struct queued_job *queued_job)
-{
-	ram.job_queue_read = ADDRESS(queued_job);
-}
-
-static inline struct queued_job *job_queue_write(void)
-{
-	return QUEUED_JOB(ram.job_queue_write);
-}
-
-static inline void set_job_queue_write(const struct queued_job *queued_job)
-{
-	ram.job_queue_write = ADDRESS(queued_job);
-}
-
-static inline struct object *least_attacked_player(void)
-{
-	return OBJECT(ram.least_attacked_player);
-}
-
-static inline void set_least_attacked_player(const struct object *object)
-{
-	ram.least_attacked_player = ADDRESS(object);
-}
-
-static inline struct object *nearest_player_found(void)
-{
-	return OBJECT(ram.nearest_player_found);
-}
-
-static inline void set_nearest_player_found(const struct object *object)
-{
-	ram.nearest_player_found = ADDRESS(object);
-}
-
-static inline struct object *police_car_part_1(void)
-{
-	return OBJECT(ram.police_car_part_1);
-}
-
-static inline void set_police_car_part_1(const struct object *object)
-{
-	ram.police_car_part_1 = ADDRESS(object);
-}
-
-static inline struct object *police_car_part_2(void)
-{
-	return OBJECT(ram.police_car_part_2);
-}
-
-static inline void set_police_car_part_2(const struct object *object)
-{
-	ram.police_car_part_2 = ADDRESS(object);
-}
-
-static inline struct object *police_car_part_3(void)
-{
-	return OBJECT(ram.police_car_part_3);
-}
-
-static inline void set_police_car_part_3(const struct object *object)
-{
-	ram.police_car_part_3 = ADDRESS(object);
-}
-
-static inline struct object *previous_target(void)
-{
-	return OBJECT(ram.previous_target);
-}
-
-static inline void set_previous_target(const struct object *object)
-{
-	ram.previous_target = ADDRESS(object);
-}
-
-static inline struct byte_variable *profile_count_address(void)
-{
-	return BYTE_VARIABLE(ram.profile_count_address);
-}
-
-static inline struct player_values *running_player_values(void)
-{
-	return PLAYER_VALUES(ram.running_player_values);
-}
-
-static inline void set_running_player_values(const struct player_values *to)
-{
-	ram.running_player_values = ADDRESS(to);
-}
-
-static inline struct palette_job *scene_palette_effect(void)
-{
-	return PALETTE_JOB(ram.scene_palette_effect);
-}
-
-static inline void set_scene_palette_effect(const struct palette_job *palette_job)
-{
-	ram.scene_palette_effect = ADDRESS(palette_job);
-}
-
-static inline struct palette_job *scene_second_palette_effect(void)
-{
-	return PALETTE_JOB(ram.scene_second_palette_effect);
-}
-
-static inline void set_scene_second_palette_effect(const struct palette_job *palette_job)
-{
-	ram.scene_second_palette_effect = ADDRESS(palette_job);
-}
-
-static inline struct queued_sound *sound_queue_read(void)
-{
-	return QUEUED_SOUND(ram.sound_queue_read);
-}
-
-static inline void set_sound_queue_read(const struct queued_sound *queued_sound)
-{
-	ram.sound_queue_read = ADDRESS(queued_sound);
-}
-
-static inline struct queued_sound *sound_queue_write(void)
-{
-	return QUEUED_SOUND(ram.sound_queue_write);
-}
-
-static inline void set_sound_queue_write(const struct queued_sound *queued_sound)
-{
-	ram.sound_queue_write = ADDRESS(queued_sound);
-}
-
-static inline struct object *stage_kept_object(void)
-{
-	return OBJECT(ram.stage_kept_object);
-}
-
-static inline void set_stage_kept_object(const struct object *to)
-{
-	ram.stage_kept_object = ADDRESS(to);
-}
-
-static inline struct object *stage_kept_object_2(void)
-{
-	return OBJECT(ram.stage_kept_object_2);
-}
-
-static inline void set_stage_kept_object_2(const struct object *to)
-{
-	ram.stage_kept_object_2 = ADDRESS(to);
-}
-
-static inline struct palette_job *story_1_palette_effect(void)
-{
-	return PALETTE_JOB(ram.story_1_palette_effect);
-}
-
-static inline void set_story_1_palette_effect(const struct palette_job *palette_job)
-{
-	ram.story_1_palette_effect = ADDRESS(palette_job);
-}
-
-static inline struct byte_variable *test_menu_cursor_variable(void)
-{
-	return BYTE_VARIABLE(ram.test_menu_cursor_variable);
-}
-
-static inline struct object *zoomed_object(void)
-{
-	return OBJECT(ram.zoomed_object);
-}
-
-static inline void set_zoomed_object(const struct object *to)
-{
-	ram.zoomed_object = ADDRESS(to);
-}
-
-static inline struct byte_variable *bonus_player_controls_pressed_of(const struct bonus_player *bonus_player)
-{
-	return BYTE_VARIABLE(bonus_player->controls_pressed);
+	return &game.player_controls[bonus_player_number(bonus_player)].pressed;
 }
 
 static inline struct object *bonus_player_object_of(const struct bonus_player *bonus_player)
 {
-	return OBJECT(bonus_player->object);
+	return &game.objects[2 * bonus_player_number(bonus_player)];
 }
 
-static inline struct byte_variable *bonus_player_presses_of(const struct bonus_player *bonus_player)
+static inline uint8_t *bonus_player_presses_of(const struct bonus_player *bonus_player)
 {
-	return BYTE_VARIABLE(bonus_player->presses);
-}
-
-static inline struct object *first_object_of(const struct depth_row *depth_row)
-{
-	return OBJECT(depth_row->first);
-}
-
-static inline void set_first_object(struct depth_row *depth_row, const struct object *object)
-{
-	depth_row->first = ADDRESS(object);
+	return &game.bonus_1_presses[bonus_player_number(bonus_player)];
 }
 
 static inline struct player_counters *gauge_player_counters_of(const struct gauge_player *gauge_player)
 {
-	return PLAYER_COUNTERS(gauge_player->counters);
+	return &game.player_gauges[gauge_player->number];
 }
 
-static inline struct byte_variable *gauge_player_health_of(const struct gauge_player *gauge_player)
+static inline uint8_t *gauge_player_health_of(const struct gauge_player *gauge_player)
 {
-	return BYTE_VARIABLE(gauge_player->health);
+	return &game.player_variables[gauge_player->number].kept_life;
 }
 
 static inline struct player_values *gauge_player_lives_of(const struct gauge_player *gauge_player)
 {
-	return PLAYER_VALUES(gauge_player->lives);
+	return &game.player_variables[gauge_player->number];
 }
 
-static inline struct word_variable *gauge_player_score_of(const struct gauge_player *gauge_player)
+static inline uint16_t *gauge_player_score_of(const struct gauge_player *gauge_player)
 {
-	return WORD_VARIABLE(gauge_player->score);
+	return &game.player_variables[gauge_player->number].score;
 }
 
-static inline struct byte_variable *gauge_player_status_of(const struct gauge_player *gauge_player)
+static inline uint8_t *gauge_player_status_of(const struct gauge_player *gauge_player)
 {
-	return BYTE_VARIABLE(gauge_player->status);
+	return &game.player_variables[gauge_player->number].state;
 }
 
-static inline struct map_offset *layer_map_offset_x_of(const struct layer_map *layer_map)
+static inline uint8_t *name_entry_player_controls_held_of(const struct name_entry_player *name_entry_player)
 {
-	return MAP_OFFSET(layer_map->offset_x);
+	return &game.player_controls[name_entry_player->colour].held;
 }
 
-static inline struct map_offset *layer_map_offset_y_of(const struct layer_map *layer_map)
+static inline uint8_t *name_entry_player_controls_pressed_of(const struct name_entry_player *name_entry_player)
 {
-	return MAP_OFFSET(layer_map->offset_y);
-}
-
-static inline struct map_offset *layer_map_offset_y2_of(const struct layer_map *layer_map)
-{
-	return MAP_OFFSET(layer_map->offset_y2);
-}
-
-static inline struct scroll_axis *layer_map_scroll_x_of(const struct layer_map *layer_map)
-{
-	return SCROLL_AXIS(layer_map->scroll_x);
-}
-
-static inline struct scroll_axis *layer_map_scroll_y_of(const struct layer_map *layer_map)
-{
-	return SCROLL_AXIS(layer_map->scroll_y);
-}
-
-static inline struct scroll_axis *layer_scroll_x_of(const struct layer_scroll *layer_scroll)
-{
-	return SCROLL_AXIS(layer_scroll->x);
-}
-
-static inline struct scroll_axis *layer_scroll_y_of(const struct layer_scroll *layer_scroll)
-{
-	return SCROLL_AXIS(layer_scroll->y);
-}
-
-static inline struct byte_variable *name_entry_player_controls_held_of(const struct name_entry_player *name_entry_player)
-{
-	return BYTE_VARIABLE(name_entry_player->controls_held);
-}
-
-static inline struct byte_variable *name_entry_player_controls_pressed_of(const struct name_entry_player *name_entry_player)
-{
-	return BYTE_VARIABLE(name_entry_player->controls_pressed);
+	return &game.player_controls[name_entry_player->colour].pressed;
 }
 
 static inline struct name_initials *name_entry_player_initials_of(const struct name_entry_player *name_entry_player)
 {
-	return NAME_INITIALS(name_entry_player->initials);
+	return &game.name_entry_initials[name_entry_player->colour];
 }
 
-static inline struct byte_variable *name_entry_player_repeat_wait_of(const struct name_entry_player *name_entry_player)
+static inline uint8_t *name_entry_player_repeat_wait_of(const struct name_entry_player *name_entry_player)
 {
-	return BYTE_VARIABLE(name_entry_player->repeat_wait);
+	return &game.name_entry_repeat_waits[name_entry_player->colour];
 }
 
-static inline struct word_variable *name_entry_player_score_of(const struct name_entry_player *name_entry_player)
+static inline uint16_t *name_entry_player_score_of(const struct name_entry_player *name_entry_player)
 {
-	return WORD_VARIABLE(name_entry_player->score);
+	return &game.player_variables[name_entry_player->colour].score;
 }
 
 static inline struct sprite_entry *name_entry_player_sprites_of(const struct name_entry_player *name_entry_player)
 {
-	return SPRITE_ENTRY(name_entry_player->sprites);
-}
-
-static inline void set_name_entry_slot_sprites(struct name_entry_slot *name_entry_slot, const struct sprite_entry *sprite_entry)
-{
-	name_entry_slot->sprites = ADDRESS(sprite_entry);
-}
-
-static inline struct palette_job *palette_effect_job_of(const struct object *object)
-{
-	return PALETTE_JOB(object->attract_marge_profile.palette_effect_job);
-}
-
-static inline void set_palette_effect_job(struct object *object, const struct palette_job *palette_job)
-{
-	object->attract_marge_profile.palette_effect_job = ADDRESS(palette_job);
-}
-
-static inline struct object *bear_chase_target_of(const struct object *object)
-{
-	return OBJECT(object->bear.chase_target);
-}
-
-static inline void set_bear_chase_target(struct object *object, const struct object *to)
-{
-	object->bear.chase_target = ADDRESS(to);
-}
-
-static inline struct object *blower_of(const struct object *object)
-{
-	return OBJECT(object->bonus_1.blower);
-}
-
-static inline struct object *flyer_of(const struct object *object)
-{
-	return OBJECT(object->bonus_1.flyer);
-}
-
-static inline struct object *middle_part_of(const struct object *object)
-{
-	return OBJECT(object->bonus_1.middle_part);
-}
-
-static inline struct object *other_half_of(const struct object *object)
-{
-	return OBJECT(object->boss_door.other_half);
-}
-
-static inline void set_other_half(struct object *object, const struct object *to)
-{
-	object->boss_door.other_half = ADDRESS(to);
-}
-
-static inline struct palette_job *shade_job_of(const struct object *object)
-{
-	return PALETTE_JOB(object->boss_shade.shade_job);
-}
-
-static inline void set_shade_job(struct object *object, const struct palette_job *palette_job)
-{
-	object->boss_shade.shade_job = ADDRESS(palette_job);
-}
-
-static inline struct object *owner_of(const struct object *object)
-{
-	return OBJECT(object->bouncing_prop.owner);
-}
-
-static inline struct object *piece_of(const struct object *object)
-{
-	return OBJECT(object->burns_breakout.piece);
-}
-
-static inline void set_piece(struct object *object, const struct object *to)
-{
-	object->burns_breakout.piece = ADDRESS(to);
-}
-
-static inline struct object *robot_of(const struct object *object)
-{
-	return OBJECT(object->burns_held_part.robot);
-}
-
-static inline void set_robot(struct object *object, const struct object *to)
-{
-	object->burns_held_part.robot = ADDRESS(to);
-}
-
-static inline struct object *held_part_of(const struct object *object)
-{
-	return OBJECT(object->burns_robot.held_part);
-}
-
-static inline void set_held_part(struct object *object, const struct object *to)
-{
-	object->burns_robot.held_part = ADDRESS(to);
-}
-
-static inline struct object *burns_robot_maggie_of(const struct object *object)
-{
-	return OBJECT(object->burns_robot.maggie);
-}
-
-static inline void set_burns_robot_maggie(struct object *object, const struct object *to)
-{
-	object->burns_robot.maggie = ADDRESS(to);
-}
-
-static inline struct object *target_player_of(const struct object *object)
-{
-	return OBJECT(object->burns_robot.target_player);
-}
-
-static inline void set_target_player(struct object *object, const struct object *to)
-{
-	object->burns_robot.target_player = ADDRESS(to);
-}
-
-static inline struct object *draw_next_of(const struct object *object)
-{
-	return OBJECT(object->draw_next);
-}
-
-static inline void set_draw_next(struct object *object, const struct object *to)
-{
-	object->draw_next = ADDRESS(to);
-}
-
-static inline struct object *chain_of(const struct object *object)
-{
-	return OBJECT(object->dreamland_boss.chain);
-}
-
-static inline void set_chain(struct object *object, const struct object *to)
-{
-	object->dreamland_boss.chain = ADDRESS(to);
-}
-
-static inline void set_chain_base(struct object *object, const struct object *to)
-{
-	object->dreamland_boss_chain.chain_base = ADDRESS(to);
-}
-
-static inline struct object *chain_head_of(const struct object *object)
-{
-	return OBJECT(object->dreamland_boss_chain.chain_head);
-}
-
-static inline void set_chain_head(struct object *object, const struct object *to)
-{
-	object->dreamland_boss_chain.chain_head = ADDRESS(to);
-}
-
-static inline struct object *dreamland_boss_chain_next_link_of(const struct object *object)
-{
-	return OBJECT(object->dreamland_boss_chain.next_link);
-}
-
-static inline void set_dreamland_boss_chain_next_link(struct object *object, const struct object *to)
-{
-	object->dreamland_boss_chain.next_link = ADDRESS(to);
-}
-
-static inline struct object *previous_link_of(const struct object *object)
-{
-	return OBJECT(object->dreamland_boss_chain.previous_link);
-}
-
-static inline void set_previous_link(struct object *object, const struct object *to)
-{
-	object->dreamland_boss_chain.previous_link = ADDRESS(to);
-}
-
-static inline struct object *chain_head_base_of(const struct object *object)
-{
-	return OBJECT(object->dreamland_boss_chain_head.chain_base);
-}
-
-static inline struct object *fat_goon_carried_object_of(const struct object *object)
-{
-	return OBJECT(object->fat_goon.carried_object);
-}
-
-static inline void set_fat_goon_carried_object(struct object *object, const struct object *to)
-{
-	object->fat_goon.carried_object = ADDRESS(to);
-}
-
-static inline struct object *fat_goon_thrower_carried_object_of(const struct object *object)
-{
-	return OBJECT(object->fat_goon_thrower.carried_object);
-}
-
-static inline void set_fat_goon_thrower_carried_object(struct object *object, const struct object *to)
-{
-	object->fat_goon_thrower.carried_object = ADDRESS(to);
-}
-
-static inline struct object *source_of(const struct object *object)
-{
-	return OBJECT(object->food_jump_out.source);
-}
-
-static inline void set_source(struct object *object, const struct object *to)
-{
-	object->food_jump_out.source = ADDRESS(to);
-}
-
-static inline struct object *football_player_chase_target_of(const struct object *object)
-{
-	return OBJECT(object->football_player.chase_target);
-}
-
-static inline void set_football_player_chase_target(struct object *object, const struct object *to)
-{
-	object->football_player.chase_target = ADDRESS(to);
-}
-
-static inline struct object *balloon_of(const struct object *object)
-{
-	return OBJECT(object->goon_descent.balloon);
-}
-
-static inline void set_balloon(struct object *object, const struct object *to)
-{
-	object->goon_descent.balloon = ADDRESS(to);
-}
-
-static inline struct object *hat_of(const struct object *object)
-{
-	return OBJECT(object->hat_goon_throw.hat);
-}
-
-static inline void set_hat(struct object *object, const struct object *to)
-{
-	object->hat_goon_throw.hat = ADDRESS(to);
-}
-
-static inline struct object *hitter_of(const struct object *object)
-{
-	return OBJECT(object->hit_by);
-}
-
-static inline void set_hitter(struct object *object, const struct object *to)
-{
-	object->hit_by = ADDRESS(to);
-}
-
-static inline struct object *player_of(const struct object *object)
-{
-	return OBJECT(object->hurry_up.player);
-}
-
-static inline void set_player(struct object *object, const struct object *to)
-{
-	object->hurry_up.player = ADDRESS(to);
-}
-
-static inline struct object *attack_object_of(const struct object *object)
-{
-	return OBJECT(object->krusty_balloon.attack_object);
-}
-
-static inline void set_attack_object(struct object *object, const struct object *to)
-{
-	object->krusty_balloon.attack_object = ADDRESS(to);
-}
-
-static inline struct object *krusty_balloon_target_of(const struct object *object)
-{
-	return OBJECT(object->krusty_balloon.target);
-}
-
-static inline void set_krusty_balloon_target(struct object *object, const struct object *to)
-{
-	object->krusty_balloon.target = ADDRESS(to);
-}
-
-static inline void set_krusty_balloon_shot_thrower(struct object *object, const struct object *to)
-{
-	object->krusty_balloon_shot.thrower = ADDRESS(to);
-}
-
-static inline struct object *mr_burns_maggie_of(const struct object *object)
-{
-	return OBJECT(object->mr_burns.maggie);
-}
-
-static inline void set_mr_burns_maggie(struct object *object, const struct object *to)
-{
-	object->mr_burns.maggie = ADDRESS(to);
-}
-
-static inline struct object *parent_of(const struct object *object)
-{
-	return OBJECT(object->parent);
-}
-
-static inline void set_parent(struct object *object, const struct object *to)
-{
-	object->parent = ADDRESS(to);
-}
-
-static inline struct object *held_object_of(const struct object *object)
-{
-	return OBJECT(object->player.held);
-}
-
-static inline void set_held_object(struct object *object, const struct object *to)
-{
-	object->player.held = ADDRESS(to);
-}
-
-static inline struct object *holder_of(const struct object *object)
-{
-	return OBJECT(object->player.holder);
-}
-
-static inline void set_holder(struct object *object, const struct object *to)
-{
-	object->player.holder = ADDRESS(to);
-}
-
-static inline struct object *object_hit_by(const struct object *object)
-{
-	return OBJECT(object->player.object_hit);
-}
-
-static inline void set_object_hit(struct object *object, const struct object *to)
-{
-	object->player.object_hit = ADDRESS(to);
-}
-
-static inline struct object *player_partner_of(const struct object *object)
-{
-	return OBJECT(object->player.partner);
-}
-
-static inline void set_player_partner(struct object *object, const struct object *to)
-{
-	object->player.partner = ADDRESS(to);
-}
-
-static inline struct object *burns_of(const struct object *object)
-{
-	return OBJECT(object->rescued_maggie.burns);
-}
-
-static inline void set_burns(struct object *object, const struct object *to)
-{
-	object->rescued_maggie.burns = ADDRESS(to);
-}
-
-static inline struct object *drift_target_of(const struct object *object)
-{
-	return OBJECT(object->rising_zombie.drift_target);
-}
-
-static inline void set_drift_target(struct object *object, const struct object *to)
-{
-	object->rising_zombie.drift_target = ADDRESS(to);
-}
-
-static inline struct object *speaker_of(const struct object *object)
-{
-	return OBJECT(object->speech_balloon.speaker);
-}
-
-static inline void set_speaker(struct object *object, const struct object *to)
-{
-	object->speech_balloon.speaker = ADDRESS(to);
-}
-
-static inline struct sprite_entry *sprites_of(const struct object *object)
-{
-	return SPRITE_ENTRY(object->sprites);
-}
-
-static inline void set_sprites(struct object *object, const struct sprite_entry *sprite_entry)
-{
-	object->sprites = ADDRESS(sprite_entry);
-}
-
-static inline struct object *stage_3_boss_chase_target_of(const struct object *object)
-{
-	return OBJECT(object->stage_3_boss.chase_target);
-}
-
-static inline void set_stage_3_boss_chase_target(struct object *object, const struct object *to)
-{
-	object->stage_3_boss.chase_target = ADDRESS(to);
-}
-
-static inline struct object *stage_3_boss_partner_of(const struct object *object)
-{
-	return OBJECT(object->stage_3_boss.partner);
-}
-
-static inline void set_stage_3_boss_partner(struct object *object, const struct object *to)
-{
-	object->stage_3_boss.partner = ADDRESS(to);
-}
-
-static inline struct object *helper_1_of(const struct object *object)
-{
-	return OBJECT(object->stage_7_boss.helper_1);
-}
-
-static inline struct object *helper_2_of(const struct object *object)
-{
-	return OBJECT(object->stage_7_boss.helper_2);
-}
-
-static inline struct object *helper_3_of(const struct object *object)
-{
-	return OBJECT(object->stage_7_boss.helper_3);
-}
-
-static inline struct object *helper_4_of(const struct object *object)
-{
-	return OBJECT(object->stage_7_boss.helper_4);
-}
-
-static inline struct object *stage_7_boss_target_of(const struct object *object)
-{
-	return OBJECT(object->stage_7_boss.target);
-}
-
-static inline void set_stage_7_boss_target(struct object *object, const struct object *to)
-{
-	object->stage_7_boss.target = ADDRESS(to);
-}
-
-static inline struct object *stage_7_link_next_link_of(const struct object *object)
-{
-	return OBJECT(object->stage_7_link.next_link);
-}
-
-static inline void set_stage_7_link_next_link(struct object *object, const struct object *to)
-{
-	object->stage_7_link.next_link = ADDRESS(to);
-}
-
-static inline struct object *pair_of(const struct object *object)
-{
-	return OBJECT(object->stage_7_link.pair);
-}
-
-static inline void set_pair(struct object *object, const struct object *to)
-{
-	object->stage_7_link.pair = ADDRESS(to);
-}
-
-static inline struct object *marked_player_of(const struct object *object)
-{
-	return OBJECT(object->stage_8_boss.marked_player);
-}
-
-static inline void set_marked_player(struct object *object, const struct object *to)
-{
-	object->stage_8_boss.marked_player = ADDRESS(to);
-}
-
-static inline struct object *stage_8_boss_bomb_thrower_of(const struct object *object)
-{
-	return OBJECT(object->stage_8_boss_bomb.thrower);
-}
-
-static inline struct object *child_actor_1_of(const struct object *object)
-{
-	return OBJECT(object->story_actor.child_actor_1);
-}
-
-static inline struct object *child_actor_2_of(const struct object *object)
-{
-	return OBJECT(object->story_actor.child_actor_2);
-}
-
-static inline void set_child_actor_2(struct object *object, const struct object *to)
-{
-	object->story_actor.child_actor_2 = ADDRESS(to);
-}
-
-static inline struct object *child_actor_3_of(const struct object *object)
-{
-	return OBJECT(object->story_actor.child_actor_3);
-}
-
-static inline struct object *script_target_of(const struct object *object)
-{
-	return OBJECT(object->story_actor.script_target);
-}
-
-static inline void set_script_target(struct object *object, const struct object *to)
-{
-	object->story_actor.script_target = ADDRESS(to);
-}
-
-static inline struct object *target_of(const struct object *object)
-{
-	return OBJECT(object->target);
-}
-
-static inline void set_target(struct object *object, const struct object *to)
-{
-	object->target = ADDRESS(to);
-}
-
-static inline struct object *hub_of(const struct object *object)
-{
-	return OBJECT(object->teacup_goon.hub);
-}
-
-static inline void set_hub(struct object *object, const struct object *to)
-{
-	object->teacup_goon.hub = ADDRESS(to);
-}
-
-static inline struct object *ride_hub_of(const struct object *object)
-{
-	return OBJECT(object->teacup_goon_ride_arm.ride_hub);
-}
-
-static inline void set_ride_hub(struct object *object, const struct object *to)
-{
-	object->teacup_goon_ride_arm.ride_hub = ADDRESS(to);
-}
-
-static inline struct object *device_of(const struct object *object)
-{
-	return OBJECT(object->woman_in_apron.device);
-}
-
-static inline void set_device(struct object *object, const struct object *to)
-{
-	object->woman_in_apron.device = ADDRESS(to);
-}
-
-static inline struct object *keeper_of(const struct object *object)
-{
-	return OBJECT(object->woman_in_apron_device.keeper);
-}
-
-static inline struct object *carried_goon_of(const struct object *object)
-{
-	return OBJECT(object->woman_in_green_carrier.carried_goon);
-}
-
-static inline void set_carried_goon(struct object *object, const struct object *to)
-{
-	object->woman_in_green_carrier.carried_goon = ADDRESS(to);
-}
-
-static inline struct object *wrestler_partner_of(const struct object *object)
-{
-	return OBJECT(object->wrestler.partner);
-}
-
-static inline void set_wrestler_partner(struct object *object, const struct object *to)
-{
-	object->wrestler.partner = ADDRESS(to);
-}
-
-static inline struct object *wrestler_target_of(const struct object *object)
-{
-	return OBJECT(object->wrestler.target);
-}
-
-static inline void set_wrestler_target(struct object *object, const struct object *to)
-{
-	object->wrestler.target = ADDRESS(to);
-}
-
-static inline struct object *object_in(const struct object_variable *object_variable)
-{
-	return OBJECT(object_variable->object);
-}
-
-static inline void set_object_in(struct object_variable *object_variable, const struct object *to)
-{
-	object_variable->object = ADDRESS(to);
-}
-
-static inline struct object *placement_object_of(const struct placement *placement)
-{
-	return OBJECT(placement->object);
+	return &game.sprites[16 * name_entry_player->colour];
 }
 
 static inline struct player_counters *player_countdown_of(const struct player *player)
 {
-	return PLAYER_COUNTERS(player->countdown);
+	return &game.player_gauges[player->number];
 }
 
-static inline struct byte_variable *player_credit_given_of(const struct player *player)
+static inline uint8_t *player_credit_given_of(const struct player *player)
 {
-	return BYTE_VARIABLE(player->credit_given);
+	return &game.coin_slots[player->number].credit_given;
 }
 
-static inline struct byte_variable *player_life_of(const struct player *player)
+static inline uint8_t *player_life_of(const struct player *player)
 {
-	return BYTE_VARIABLE(player->life);
+	return &game.player_variables[player->number].kept_life;
 }
 
-static inline struct byte_variable *player_lives_of(const struct player *player)
+static inline uint8_t *player_lives_of(const struct player *player)
 {
-	return BYTE_VARIABLE(player->lives);
+	return &LOW_BYTE(game.player_variables[player->number].lives);
 }
 
-static inline struct byte_variable *player_object_kind_of(const struct player *player)
+static inline uint8_t *player_play_status_of(const struct player *player)
 {
-	return BYTE_VARIABLE(player->object_kind);
+	return &game.play_statuses[player->number];
 }
 
-static inline struct byte_variable *player_object_life_of(const struct player *player)
+static inline uint8_t *player_pressed_of(const struct player *player)
 {
-	return BYTE_VARIABLE(player->object_life);
+	return &game.player_controls[player->number].pressed;
 }
 
-static inline struct byte_variable *player_play_status_of(const struct player *player)
+static inline uint16_t *player_score_of(const struct player *player)
 {
-	return BYTE_VARIABLE(player->play_status);
+	return &game.player_variables[player->number].score;
 }
 
-static inline struct byte_variable *player_pressed_of(const struct player *player)
+static inline uint8_t *player_state_of(const struct player *player)
 {
-	return BYTE_VARIABLE(player->pressed);
+	return &game.player_variables[player->number].state;
 }
 
-static inline struct word_variable *player_score_of(const struct player *player)
+/* the height of a cell of the floor map: its low four bits count steps of eight pixels */
+#define FLOOR_HEIGHT(cell) (((cell) & 0xF) * 8)
+
+/* Whether an object is farther left than another; one past the screen's left edge is left of all on it */
+static inline bool is_left_of(const struct object *object, const struct object *other)
 {
-	return WORD_VARIABLE(player->score);
+	return (int16_t)object->x < (int16_t)other->x;
 }
 
-static inline struct byte_variable *player_state_of(const struct player *player)
+/* A tile layer's scroll, by which one it is (0 A, 1 B), and what is added to it where its map's columns and rows are looked for */
+static inline uint16_t layer_scroll_x(uint8_t layer)
 {
-	return BYTE_VARIABLE(player->state);
+	return layer == 0 ? game.layer_a_scroll_x : game.layer_b_scroll_x;
 }
 
-static inline struct object *borrowed_object_of(const struct sprite_entry *sprite_entry)
+static inline uint16_t layer_scroll_y(uint8_t layer)
 {
-	return OBJECT(sprite_entry->borrowed_object);
+	return layer == 0 ? game.layer_a_scroll_y : game.layer_b_scroll_y;
 }
 
-static inline void set_borrowed_object(struct sprite_entry *sprite_entry, const struct object *to)
+static inline uint16_t *layer_offset_x(uint8_t layer)
 {
-	sprite_entry->borrowed_object = ADDRESS(to);
+	return layer == 0 ? &game.layer_a_offset_x : &game.layer_b_offset_x;
 }
 
-static inline struct object *child_in(const struct story_child_slot *story_child_slot)
+static inline uint16_t *layer_offset_y(uint8_t layer)
 {
-	return OBJECT(story_child_slot->child);
+	return layer == 0 ? &game.layer_a_offset_y : &game.layer_b_offset_y;
 }
 
-static inline void set_child_in(struct story_child_slot *story_child_slot, const struct object *object)
+static inline uint16_t *layer_offset_y2(uint8_t layer)
 {
-	story_child_slot->child = ADDRESS(object);
+	return layer == 0 ? &game.layer_a_offset_y2 : &game.layer_b_offset_y2;
 }
 
-static inline struct object *story_object_start_object_of(const struct story_object_start *story_object_start)
+/* which of the 256 a sprite is */
+static inline uint32_t sprite_number(const struct sprite_entry *sprite)
 {
-	return OBJECT(story_object_start->object);
+	return (uint32_t)(sprite - game.sprites);
+}
+
+/* What the original reads and writes of an object that is none, by where its record has it: it goes to its place 0 for it, where the
+   colours of the text's cells are, one after another */
+static inline uint8_t nobody_byte(uint32_t at)
+{
+	return cell_colours(LAYER_TEXT, at, at / LAYER_COLUMNS);
+}
+
+static inline uint16_t nobody_word(uint32_t at)
+{
+	return (uint16_t)(nobody_byte(at) << 8 | nobody_byte(at + 1u));
+}
+
+static inline void set_nobody_byte(uint32_t at, uint32_t value)
+{
+	set_cell_colours(LAYER_TEXT, at, at / LAYER_COLUMNS, (uint8_t)value);
+}
+
+static inline void set_nobody_word(uint32_t at, uint32_t value)
+{
+	set_nobody_byte(at, value >> 8);
+	set_nobody_byte(at + 1u, value);
+}
+
+/* The step of an effect that a slot of the palette jobs still has, when another job goes over the high byte of its place: the low byte stays */
+static inline void leave_palette_step(struct palette_job *job)
+{
+	if (job->effect.step != NULL)
+		job->last_effect.step = job->effect.step;
+	job->effect.step = NULL;
+}
+
+/* Starts a job of a kind in a free slot. Nobody reads what the last job left there (but for a fade, the range it goes on from), and the
+   original has the new job's things over some of its bytes: what they go over is no longer there */
+static inline void start_palette_job(struct palette_job *job, uint8_t kind)
+{
+	switch (kind)
+	{
+	case PALETTE_JOB_LOAD_SETS:
+		leave_palette_step(job);
+		job->fade.ranges = 0;
+		break;
+	case PALETTE_JOB_EFFECT:
+		job->last_effect.step = NULL;
+		job->fade.ranges = job->fade.frames_left = job->fade.ranges_left = 0;
+		job->flash.frames_left = job->flash.background_sprites_text = 0;
+		break;
+	case PALETTE_JOB_BACKGROUND_COLOUR:
+		leave_palette_step(job);
+		job->sets.loads = job->sets.set = 0;
+		break;
+	case PALETTE_JOB_DARKEN:
+	case PALETTE_JOB_BRIGHTEN:
+		job->effect.step = job->last_effect.step = NULL;
+		job->flash.flash_layers = job->flash.frames_left = job->flash.background_sprites_text = 0;
+		job->effect.frames_waited = job->effect.delay = job->effect.extra_colours = 0;
+		break;
+	case PALETTE_JOB_WHITE_FLASH:
+		job->effect.step = job->last_effect.step = NULL;
+		job->fade.ranges = job->fade.frames_left = 0;
+		break;
+	case PALETTE_JOB_CLEAR:
+		/* (it goes over the first byte of the two: the other stays) */
+		if (job->fade.ranges != 0)
+			job->flash.frames_left = (uint8_t)job->fade.ranges;
+		job->fade.ranges = 0;
+		break;
+	}
+	job->kind = kind;
+}
+
+/* A player's object, by its variables' record */
+static inline struct object *player_object_of(const struct player *player)
+{
+	return &game.objects[2 * player->number];
+}
+
+/* What the text's colours have from a place on, as a sprite's entry (its lender is not looked at) */
+static inline struct sprite_entry *sprite_in_colours(uint32_t place)
+{
+	static struct sprite_entry nobodys;
+
+	nobodys.flags = nobody_byte(place);
+	nobodys.depth = nobody_byte(place + 1u);
+	nobodys.code = nobody_word(place + 2u);
+	nobodys.y = nobody_word(place + 4u);
+	nobodys.x = nobody_word(place + 6u);
+	nobodys.zoom_y = nobody_word(place + 8u);
+	nobodys.zoom_x = nobody_word(place + 10u);
+	nobodys.priority_and_colour = nobody_word(place + 12u);
+	return &nobodys;
+}
+
+/* ... and what is written of it, in those colours */
+static inline void leave_sprite_in_colours(const struct sprite_entry *sprite, uint32_t place)
+{
+	set_nobody_byte(place, sprite->flags);
+	set_nobody_byte(place + 1u, sprite->depth);
+	set_nobody_word(place + 2u, sprite->code);
+	set_nobody_word(place + 4u, sprite->y);
+	set_nobody_word(place + 6u, sprite->x);
+	set_nobody_word(place + 8u, sprite->zoom_y);
+	set_nobody_word(place + 10u, sprite->zoom_x);
+	set_nobody_word(place + 12u, sprite->priority_and_colour);
+}
+
+/* A choice of the test mode's that is no setting of the EEPROM's: the two of the premium start */
+#define PREMIUM_START_CHOICE 0
+#define PREMIUM_COINS_CHOICE 1
+
+/* What the original finds where it follows a link that leads to none, at place 0: the first tiles' colours, as the fields that
+   are looked at, and as the two that are changed */
+extern struct object nobody_object;
+
+static inline struct object *object_in_colours(void)
+{
+	nobody_object.flags = nobody_byte(0x00u);
+	nobody_object.state = nobody_byte(0x02u);
+	nobody_object.attributes = nobody_byte(0x09u);
+	nobody_object.x = nobody_word(0x0Cu);
+	nobody_object.x_speed = (int16_t)nobody_word(0x0Fu);
+	nobody_object.y = (int16_t)nobody_word(0x11u);
+	nobody_object.z = (int16_t)nobody_word(0x16u);
+	nobody_object.vitality = nobody_byte(0x1Bu);
+	nobody_object.player.hold_presses = nobody_byte(0x3Du);
+	nobody_object.player.blink_frames = nobody_byte(0x3Eu);
+	nobody_object.player.attackers = (int8_t)nobody_byte(0x45u);
+	nobody_object.player.sides_taken = nobody_byte(0x46u);
+	nobody_object.shadow_player = nobody_byte(0x5Bu);
+	nobody_object.floor_z = (int16_t)nobody_word(0x5Cu);
+	return &nobody_object;
+}
+
+static inline void leave_in_colours(const struct object *nobody)
+{
+	set_nobody_byte(0x45u, (uint8_t)nobody->player.attackers);
+	set_nobody_byte(0x46u, nobody->player.sides_taken);
+}
+
+static inline struct object *object_or_nobody(struct object *object)
+{
+	return object != NULL ? object : object_in_colours();
+}
+
+/* The link an enemy has to the player it goes for: four bosses have it in one of their own */
+static inline struct object **enemy_target(struct object *object)
+{
+	switch (object->type & 0x7F)
+	{
+	case ENEMY_TYPE_KRUSTY_BALLOON:
+		return &object->krusty_balloon.target;
+	case ENEMY_TYPE_WRESTLER:
+		return &object->wrestler.target;
+	case ENEMY_TYPE_STAGE_7_BOSS:
+		return &object->stage_7_boss.target;
+	case ENEMY_TYPE_BURNS_ROBOT:
+		return &object->burns_robot.target_player;
+	default:
+		return &object->target;
+	}
+}
+
+/* A record's fields from one on, in the order the structure has them, to 0 */
+#define CLEAR_FROM(record, field) \
+	memset(&(record)->field, 0, (size_t)((const uint8_t *)((record) + 1) - (const uint8_t *)&(record)->field))
+
+
+
+/* A child's record in a story's script: its bytes, in the script's order */
+static inline void read_child_object(struct child_object *child_object, const uint8_t *script)
+{
+	child_object->dx = data_word(script);
+	child_object->dy = data_word(script + 2);
+	child_object->dz = script[4];
+	child_object->list = script[5];
+	child_object->state = script[6];
+	child_object->type = script[7];
 }
 
 #endif

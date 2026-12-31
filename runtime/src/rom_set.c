@@ -3,7 +3,7 @@
  *    Description: the player's ROM set into the board's memory (game/data.h), from a .zip or a folder
  *    Version:     0.1.0
  *    Created:     05-11-2026
- *    Modified:    05-11-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -91,7 +91,7 @@ static uint8_t *read_whole(const char *path, size_t *size)
 {
 	FILE *input = fopen(path, "rb");
 	uint8_t *data = NULL;
-	long length;
+	long length = 0;
 
 	if (!input)
 		return NULL;

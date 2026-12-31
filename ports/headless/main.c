@@ -14,13 +14,14 @@
  *    The game (game/game.h) from its assets (--assets, assets/ by default); it opens no ROM. The script is applied when
  *    each frame is done, where kref --timing frames applies it, and the hashes are the ones kref writes ("FRAME HASH":
  *    the state's, game/state.h; the picture's with --video-hashes), so the two compare line by line. --sound-hashes
- *    writes the sound engine's own (its samples, its state): they compare one build of the game with another, never
+ *    writes the game's sound's own (its samples, its state): they compare one build of the game with another, never
  *    with kref's, which are the arcade's chips' and sound computer's. --sound-wav writes the
  *    sound the ports play (game_audio: stereo, 16 bits), as kref --sound-wav writes the reference's. --service
  *    holds the test switch from the start. --dump writes the state at the end of those frames into --dump-dir's folder
  *    (FRAME_memory.bin, _settings.bin, _tiles.bin, _colours.bin), as kref --dump writes the reference's.
  *    The same port runs the translation scaffold (simpsons_headless, over runtime/src/scaffold_game.c).
  */
+#include "game/data_numbers.h"
 #include "game/game.h"
 #include "simpsons/script.h"
 
@@ -218,6 +219,11 @@ int main(int argc, char **argv)
 	if ((problem = game_load(assets)) != NULL)
 	{
 		fprintf(stderr, "The game's assets in %s cannot be read: %s\n", assets, problem);
+		return 1;
+	}
+	if ((g_hashes || g_dump_count) && (problem = data_numbers_load(DATA_NUMBERS_FILE)) != NULL)
+	{
+		fprintf(stderr, "The states do not compare with the original's: %s\n", problem);
 		return 1;
 	}
 	if ((problem = game_reset(service, g_video_hashes != NULL)) != NULL)

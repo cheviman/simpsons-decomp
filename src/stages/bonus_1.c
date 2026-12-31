@@ -3,7 +3,7 @@
  *    Description: bonus stage 1
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,8 +14,8 @@
 /* Step 3, bonus stage 1, by step_phase, the gauges hidden */
 void step_bonus_1(void)
 {
-	ram.gauges_shown = false;
-	switch (ram.step_phase & 0x7F)
+	game.gauges_shown = false;
+	switch (game.step_phase)
 	{
 	case BONUS_1_SETUP:
 		bonus_1_setup();
@@ -42,8 +42,7 @@ void bonus_clear_for_setup(void)
 	clear_sprites();
 	queue_job(0, 0);
 	reset_for_stage();
-	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request((0xF << 8) | 130);
+	request_palette_sets(0xF, 130);
 	set_scroll_x(-16);
 	set_scroll_y(0);
 }
@@ -53,21 +52,21 @@ void bonus_clear_for_setup(void)
 void bonus_1_setup(void)
 {
 	bonus_clear_for_setup();
-	ram.step_phase++;
+	game.step_phase++;
 }
 
-/* Once the layers are clear: the bonus start's music, map scene 83 on both layers and scene_timer set to
-   384 frames */
+/* Once the layers are clear: the bonus start's music, the MAP_BONUS_1 screen on both layers and
+   scene_timer set to 384 frames. */
 void bonus_1_draw(void)
 {
-	if (ram.layer_clear_pending)
+	if (game.layer_clear_pending)
 		return;
 	queue_sound_unless_attract(SONG_BONUS_START);
-	ram.map_scene = MAP_BONUS_1;
+	game.map_scene = MAP_BONUS_1;
 	draw_map_screen();
-	ram.layer_a_scroll_y = -208;
-	ram.scene_timer = 384;
-	ram.step_phase++;
+	game.layer_a_scroll_y = -208;
+	game.scene_timer = 384;
+	game.step_phase++;
 }
 
 /* Clears the instructions and draws the area where the bonus stage is played. */
@@ -78,7 +77,7 @@ void bonus_draw_playing_area(void)
 	clear_layer_b();
 	set_scroll_x(-16);
 	set_scroll_y(0);
-	ram.map_area = 1;
+	game.map_area = 1;
 	set_area_tile_banks();
 	draw_layer_columns(0, 38);
 	show_screen();
@@ -91,7 +90,7 @@ void bonus_1_intro_phase(void)
 	if (!check_skip(208))
 	{
 		show_screen();
-		if (--ram.scene_timer != 0)
+		if (--game.scene_timer != 0)
 		{
 			bonus_1_intro();
 			update_players();
@@ -99,9 +98,9 @@ void bonus_1_intro_phase(void)
 		}
 	}
 	bonus_draw_playing_area();
-	ram.scene_state = BONUS_1_CONTEST_START;
+	game.scene_state = BONUS_1_CONTEST_START;
 	queue_sound_always(SOUND_STOP);
-	ram.step_phase++;
+	game.step_phase++;
 }
 
 /* A frame of bonus stage 1's game. */
@@ -115,8 +114,8 @@ void bonus_1_run(void)
 void bonus_1_end_phase(void)
 {
 	clear_sprites();
-	ram.game_step++;
-	ram.step_phase = STAGE_2_SETUP;
-	ram.step_subphase = 0;
-	ram.step_countdown = 0;
+	game.game_step++;
+	game.step_phase = STAGE_2_SETUP;
+	game.step_subphase = 0;
+	game.step_countdown = 0;
 }

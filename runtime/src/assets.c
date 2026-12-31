@@ -1,9 +1,9 @@
 /**
  *    Name:        assets.c
  *    Description: the game's assets, each file loaded as it is, and for the tools as the board's memories (game/assets.h)
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     06-11-2026
- *    Modified:    06-11-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -17,21 +17,26 @@
  *                                             steps between them; PCM: its bytes with their sign bit flipped), the
  *                                             bytes no sample plays as they are, and 'bytes PLACE HEX' lines
  *                                             (tools/sound_assets.py)
- *      data/                                  the 053248 program's data: layout.txt (each piece's name, place,
- *                                             length and file), the files' [NAME] sections of typed lines
- *                                             (tools/data_assets.py's parse_lines: u8, s8, s16, u16, ref, sprite,
- *                                             frame, end, step, area, load, setup, picture, demo, loop, colours,
- *                                             text, record STRUCT, the last by structures.txt)
- *      sound_data/                            the Z80 program's data: layout.txt, the files' sections of u8 lines,
+ *      data/                                  the game's data: layout.txt (each piece's name, length and file, in
+ *                                             their order, a line with nothing where one does not follow the one
+ *                                             before it, "- LENGTH" where the original has so many bytes of its code
+ *                                             between two: 0 here), the files' [NAME] sections of typed lines
+ *                                             (tools/data_assets.py's parse_lines: u8, s8, s16, u16, object, name, unread, ref, set,
+ *                                             sprite, frame, end, step, area, load, setup, picture, demo, loop,
+ *                                             colours, text, record STRUCT, the last by structures.txt)
+ *      sound_data/                            the Z80 program's data: layout.txt, the files' sections of u8 lines (and of
+ *                                             "sample NAME PITCH" ones, the samples by their numbers: NAME is a WAV's),
  *                                             and the music (the songs' headers and tracks) from the songs' MIDI
  *                                             files in sound_data/music (tools/sound_data_assets.py,
  *                                             tools/sound_music.py; runtime/src/music.c reads them)
- *    A ref is a piece's name (+ a hex offset) or code_PLACE: the CPU's address of the place, in its bank's window
- *    (6000-7FFF) or the fixed program (8000-FFFF).
+ *    A ref is a piece's name (+ a hex offset): what the original has the address of there. It is kept as a link
+ *    (game_data_link); its two bytes are 0, but where a map's column can go past its end (put_link_numbers).
+ *    An object of the game's is its number, and a variable the number that game/data_names.h has for its name.
  */
 #include "game/assets.h"
 
 #include "game/data.h"
+#include "game/data_names.h"
 #include "game/pictures.h"
 #include "music.h"
 #include "png.h"
@@ -47,8 +52,7 @@
 #define SPRITE_COLUMNS  16
 #define TILE_BYTES      32
 #define SPRITE_BYTES    128
-#define FIXED_PLACE     0x78000u    /* the program's four banks the CPU sees at 8000-FFFF */
-#define BANK_BYTES      0x2000u     /* a bank of the window 6000-7FFF */
+#define MOST_FAMILIES   32          /* the files of a folder of data */
 #define MUSIC_FAMILY    "music"     /* the sound pieces the MIDI files give */
 
 static char g_problem[PROBLEM_SIZE];
@@ -58,7 +62,7 @@ static const struct
 	const char *name;
 	size_t size;
 } REGIONS[GAME_ASSETS_REGIONS] = {
-	{ "program", GAME_PROGRAM_SIZE }, { "sound", GAME_SOUND_SIZE }, { "tiles", GAME_TILES_SIZE },
+	{ "sound", GAME_SOUND_SIZE }, { "tiles", GAME_TILES_SIZE },
 	{ "sprites", GAME_SPRITES_SIZE }, { "samples", GAME_SAMPLES_SIZE }, { "eeprom", GAME_EEPROM_SIZE } };
 
 size_t game_assets_size(game_assets_region region)
@@ -101,12 +105,71 @@ static char *copy_text(const char *text, size_t length)
 	return copy;
 }
 
-/* ---- the programs' data as the game keeps it: its pieces, by the places the programs know them by ---- */
+/* ---- the game's data: its pieces, by name, in stretches of those that follow one another ---- */
 
-/* A piece of a program's data: its bytes, at the place the program knows them by (the addresses it keeps in its
-   state, resolved through its bank) */
+/* A name of layout.txt, and where its piece starts */
 typedef struct
 {
+	char *name;
+	uint32_t stretch, at;
+} named_piece;
+
+static game_data_stretch *g_data;
+static size_t g_data_count, g_data_capacity;
+static named_piece *g_names;                /* by name */
+static size_t g_name_count;
+
+static void forget_data(void)
+{
+	for (size_t index = 0; index < g_data_count; index++)
+	{
+		if (g_data[index].bytes)
+			free((uint8_t *)g_data[index].bytes - GAME_DATA_SLACK);
+		free((void *)g_data[index].links);
+		free((void *)g_data[index].ends);
+	}
+	for (size_t index = 0; index < g_name_count; index++)
+		free(g_names[index].name);
+	free(g_names);
+	g_names = NULL;
+	g_name_count = g_data_count = 0;
+}
+
+const game_data_stretch *game_assets_data(size_t *count)
+{
+	*count = g_data_count;
+	return g_data;
+}
+
+bool game_assets_piece(const char *name, uint32_t *stretch, uint32_t *at)
+{
+	size_t low = 0, high = g_name_count;
+
+	while (low < high)
+	{
+		const size_t middle = (low + high) / 2;
+		const int order = strcmp(name, g_names[middle].name);
+
+		if (!order)
+		{
+			*stretch = g_names[middle].stretch;
+			*at = g_names[middle].at;
+			return true;
+		}
+		if (order < 0)
+			high = middle;
+		else
+			low = middle + 1;
+	}
+	return false;
+}
+
+/* ---- the sound program's data as the game keeps it: its pieces, by the places that program knows them by ---- */
+
+/* A piece of the data: its name, and its bytes, at the place the original's program knows them by */
+typedef struct
+{
+	char *name;
 	uint32_t place, size;
 	uint8_t *data;
 } kept_piece;
@@ -117,17 +180,20 @@ typedef struct
 	size_t count, capacity;
 } kept_data;
 
-static kept_data g_kept[GAME_ASSETS_SOUND + 1];    /* the 053248 program's, the sound program's */
+static kept_data g_kept_sound;
 
 static void forget_kept(kept_data *kept)
 {
 	for (size_t index = 0; index < kept->count; index++)
+	{
+		free(kept->pieces[index].name);
 		free(kept->pieces[index].data);
+	}
 	free(kept->pieces);
 	memset(kept, 0, sizeof(*kept));
 }
 
-static int keep(kept_data *kept, uint32_t place, const uint8_t *data, size_t length)
+static int keep(kept_data *kept, const char *name, uint32_t place, const uint8_t *data, size_t length)
 {
 	kept_piece *added;
 
@@ -135,15 +201,16 @@ static int keep(kept_data *kept, uint32_t place, const uint8_t *data, size_t len
 		return 1;
 	kept->pieces = grow(kept->pieces, &kept->capacity, kept->count + 1, sizeof(kept_piece));
 	if (!kept->pieces)
-		return fail("no memory for the programs' data");
+		return fail("no memory for the sound program's data");
 	added = &kept->pieces[kept->count];
 	added->place = place;
 	added->size = (uint32_t)length;
+	added->name = copy_text(name, strlen(name));
 	added->data = malloc(length);
-	if (!added->data)
-		return fail("no memory for the programs' data");
-	memcpy(added->data, data, length);
 	kept->count++;
+	if (!added->name || !added->data)
+		return fail("no memory for the sound program's data");
+	memcpy(added->data, data, length);
 	return 1;
 }
 
@@ -164,120 +231,130 @@ static int order_kept(kept_data *kept, const char *what)
 	return 1;
 }
 
-static const uint8_t *kept_at(const kept_data *kept, uint32_t place)
+const uint8_t *game_assets_sound_piece(const char *name, uint32_t *size)
 {
-	size_t low = 0, high = kept->count;
-	const kept_piece *found;
+	for (size_t index = 0; index < g_kept_sound.count; index++)
+		if (!strcmp(g_kept_sound.pieces[index].name, name))
+		{
+			*size = g_kept_sound.pieces[index].size;
+			return g_kept_sound.pieces[index].data;
+		}
+	*size = 0;
+	return NULL;
+}
 
-	while (low < high)
+/* ---- the songs ---- */
+
+#define SONGS           48
+#define BANK_WINDOW     0x8000u     /* a song's address is in the window onto its bank of 16 KB, from there on */
+#define BANKS           0x10000u
+#define BANK_SIZE       0x4000u
+#define FIRST_BANK      2u
+#define SONG_HEADER     24u
+
+static music_songs g_music;             /* as music.txt has them */
+static game_song g_songs[SONGS];        /* by their numbers */
+
+static void forget_songs(void)
+{
+	music_forget(&g_music);
+	memset(g_songs, 0, sizeof(g_songs));
+}
+
+const game_song *game_assets_song(uint32_t number)
+{
+	return number < SONGS && g_songs[number].data ? &g_songs[number] : NULL;
+}
+
+/* The songs by their numbers: song_headers and song_banks say where the one of each begins */
+static int number_songs(void)
+{
+	uint32_t headers_size, banks_size;
+	const uint8_t *headers = game_assets_sound_piece("song_headers", &headers_size);
+	const uint8_t *banks = game_assets_sound_piece("song_banks", &banks_size);
+
+	if (headers_size < 2u * SONGS || banks_size < SONGS)
+		return fail("sound_data: no file gives song_headers or song_banks");
+	for (uint32_t number = 0; number < SONGS; number++)
 	{
-		const size_t middle = (low + high) / 2;
+		uint32_t place = headers[2 * number] | (uint32_t)headers[2 * number + 1] << 8;
+		game_song *song = &g_songs[number];
 
-		if (kept->pieces[middle].place <= place)
-			low = middle + 1;
-		else
-			high = middle;
+		if (place >= BANK_WINDOW)
+			place += BANKS - BANK_WINDOW + (banks[number] < FIRST_BANK ? 0u : banks[number] - FIRST_BANK) * BANK_SIZE;
+		for (size_t index = 0; index < g_music.count && !song->data; index++)
+			if (g_music.songs[index].place == place + SONG_HEADER)
+			{
+				song->data = g_music.songs[index].data;
+				song->size = g_music.songs[index].size;
+				memcpy(song->tracks, g_music.songs[index].tracks, sizeof(song->tracks));
+			}
+		if (!song->data)
+			return fail("sound_data/music: no file is the song %02X", (unsigned)(0x80u + number));
 	}
-	if (low == 0)
-		return NULL;
-	found = &kept->pieces[low - 1];
-	return place < found->place + found->size ? found->data + (place - found->place) : NULL;
+	return 1;
 }
 
-const uint8_t *game_assets_program_at(uint32_t place)
-{
-	return kept_at(&g_kept[GAME_ASSETS_PROGRAM], place);
-}
+/* ---- the samples as the game's sound keeps them ---- */
 
-const uint8_t *game_assets_sound_at(uint32_t place)
-{
-	return kept_at(&g_kept[GAME_ASSETS_SOUND], place);
-}
-
-/* ---- the samples and the songs' passes as the game's sound keeps them ---- */
-
+/* A sample's WAV, by its name in samples.txt, with where the original has its bytes and how many they are */
 typedef struct
 {
-	uint32_t place, count;
+	char *name;
+	uint32_t place, size, count;
+	bool packed;
 	int8_t *levels;
 } kept_sample;
 
-typedef struct
-{
-	uint32_t header, ns;
-} kept_song;
-
 static kept_sample *g_kept_samples;
 static size_t g_kept_sample_count, g_kept_sample_capacity;
-static kept_song *g_kept_songs;
-static size_t g_kept_song_count, g_kept_song_capacity;
+static game_sample *g_samples;          /* by their numbers */
+static size_t g_sample_count, g_sample_capacity;
 
 static void forget_sound(void)
 {
 	for (size_t index = 0; index < g_kept_sample_count; index++)
+	{
+		free(g_kept_samples[index].name);
 		free(g_kept_samples[index].levels);
-	g_kept_sample_count = 0;
-	g_kept_song_count = 0;
+	}
+	g_kept_sample_count = g_sample_count = 0;
 }
 
 /* A WAV's levels (as the file has them: unsigned, 80 the middle), signed */
-static int keep_sample(uint32_t place, const uint8_t *samples, size_t count)
+static int keep_sample(const char *name, uint32_t place, uint32_t size, bool packed, const uint8_t *samples, size_t count)
 {
-	int8_t *levels = malloc(count + 1);
+	kept_sample *added;
 
 	g_kept_samples = grow(g_kept_samples, &g_kept_sample_capacity, g_kept_sample_count + 1, sizeof(kept_sample));
-	if (!levels || !g_kept_samples)
-	{
-		free(levels);
+	if (!g_kept_samples)
 		return fail("no memory for the samples");
-	}
+	added = &g_kept_samples[g_kept_sample_count++];
+	added->name = copy_text(name, strlen(name));
+	added->place = place;
+	added->size = size;
+	added->packed = packed;
+	added->count = (uint32_t)count;
+	added->levels = malloc(count + 1);
+	if (!added->name || !added->levels)
+		return fail("no memory for the samples");
 	for (size_t index = 0; index < count; index++)
-		levels[index] = (int8_t)(samples[index] - 128);
-	g_kept_samples[g_kept_sample_count].place = place;
-	g_kept_samples[g_kept_sample_count].count = (uint32_t)count;
-	g_kept_samples[g_kept_sample_count++].levels = levels;
+		added->levels[index] = (int8_t)(samples[index] - 128);
 	return 1;
 }
 
-const int8_t *game_assets_sample_at(uint32_t place, uint32_t *count)
+const game_sample *game_assets_samples(uint32_t *count)
 {
-	for (size_t index = 0; index < g_kept_sample_count; index++)
-		if (g_kept_samples[index].place == place)
-		{
-			*count = g_kept_samples[index].count;
-			return g_kept_samples[index].levels;
-		}
-	*count = 0;
-	return NULL;
+	*count = (uint32_t)g_sample_count;
+	return g_samples;
 }
 
-static int keep_song_tick(void *host, uint32_t header, uint32_t ns)
-{
-	(void)host;
-	g_kept_songs = grow(g_kept_songs, &g_kept_song_capacity, g_kept_song_count + 1, sizeof(kept_song));
-	if (!g_kept_songs)
-		return 0;
-	g_kept_songs[g_kept_song_count].header = header;
-	g_kept_songs[g_kept_song_count++].ns = ns;
-	return 1;
-}
-
-uint32_t game_assets_song_tick(uint32_t header)
-{
-	for (size_t index = 0; index < g_kept_song_count; index++)
-		if (g_kept_songs[index].header == header)
-			return g_kept_songs[index].ns;
-	return 0;
-}
-
-/* 'data' at 'place' of a region, and its bytes given; a program's data is kept as a piece too */
+/* 'data' at 'place' of a region, and its bytes given */
 static int give(const game_assets_memory *into, game_assets_region region, uint32_t place, const uint8_t *data,
 	size_t length)
 {
 	if (place > REGIONS[region].size || length > REGIONS[region].size - place)
 		return fail("a piece past the %s region's end (%X)", REGIONS[region].name, (unsigned)place);
-	if ((region == GAME_ASSETS_PROGRAM || region == GAME_ASSETS_SOUND) && !keep(&g_kept[region], place, data, length))
-		return 0;
 	if (into && into[region].memory)
 		memcpy(into[region].memory + place, data, length);
 	if (into && into[region].given)
@@ -352,11 +429,6 @@ static char *next_line(char **cursor)
 static int space_char(char c)
 {
 	return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';
-}
-
-static int word_char(char c)
-{
-	return isalnum((unsigned char)c) || c == '_';
 }
 
 static int hex_char(char c)
@@ -458,7 +530,7 @@ static void sprite_bytes(const png_image *image, uint32_t left, uint32_t top, ui
 static int read_sheets(const char *folder, const char *sub, game_assets_region region, uint32_t size,
 	uint32_t columns, uint32_t cell_bytes, const game_assets_memory *into)
 {
-	static uint16_t numbers[TILE_NUMBERS > CELL_NUMBERS ? TILE_NUMBERS : CELL_NUMBERS];
+	static uint16_t numbers[TILE_NUMBERS > SPRITE_CELL_NUMBERS ? TILE_NUMBERS : SPRITE_CELL_NUMBERS];
 	const bool as_chips = into && (into[region].memory || into[region].given);
 	char path[1024], *text, *cursor, *line;
 	const uint32_t codes = (uint32_t)(REGIONS[region].size / cell_bytes);
@@ -687,7 +759,7 @@ static int read_samples(const char *folder, const game_assets_memory *into)
 		if (ok)
 			ok = give(into, GAME_ASSETS_SAMPLES, first, data, size);
 		if (ok && samples)
-			ok = keep_sample(first, samples, count);
+			ok = keep_sample(name, first, length, !strcmp(fourth, "kadpcm"), samples, count);
 		free(samples);
 		free(data);
 	}
@@ -697,7 +769,7 @@ static int read_samples(const char *folder, const game_assets_memory *into)
 
 /* ---- the record lines' structures (data/structures.txt, tools/data_assets.py's write_structures) ---- */
 
-enum { VALUE_S16, VALUE_S8, VALUE_U16, VALUE_U8 };
+enum { VALUE_S16, VALUE_S8, VALUE_U16, VALUE_U8, VALUE_OBJECT, VALUE_UNREAD, VALUE_TYPES };
 
 typedef struct
 {
@@ -733,10 +805,10 @@ static structure *structure_named(const structures *all, const char *name)
 
 static int value_type(const char *name, uint8_t *type)
 {
-	static const char *const NAMES[4] = { "s16", "s8", "u16", "u8" };
+	static const char *const TYPES[VALUE_TYPES] = { "s16", "s8", "u16", "u8", "object", "unread" };
 
-	for (int index = 0; index < 4; index++)
-		if (!strcmp(name, NAMES[index]))
+	for (int index = 0; index < VALUE_TYPES; index++)
+		if (!strcmp(name, TYPES[index]))
 		{
 			*type = (uint8_t)index;
 			return 1;
@@ -744,7 +816,7 @@ static int value_type(const char *name, uint8_t *type)
 	return 0;
 }
 
-/* data/structures.txt: a structure a line, its name and its values' types (u8 s8 u16 s16); '#' a comment */
+/* data/structures.txt: a structure a line, its name and its values' types (u8 s8 u16 s16 object unread); '#' a comment */
 static int read_structures(const char *folder, structures *all)
 {
 	char *text = read_asset(folder, "data/structures.txt"), *cursor = text, *line;
@@ -793,7 +865,8 @@ static int read_structures(const char *folder, structures *all)
 typedef struct
 {
 	char *name;
-	uint32_t place, length;
+	uint32_t place, length;     /* (of the game's data: from its stretch's start) */
+	uint32_t stretch;
 	char *family;
 	uint8_t *data;              /* the bytes its section gives (the sound program's text pieces) */
 	size_t size;
@@ -843,26 +916,49 @@ static piece *piece_named(const layout *all, const char *name)
 	return found ? *found : NULL;
 }
 
-/* 'data_folder'/layout.txt: "NAME PLACE LENGTH FAMILY" a piece */
-static int read_layout(const char *folder, const char *data_folder, layout *all)
+/* 'data_folder'/layout.txt: "NAME PLACE LENGTH FAMILY" a piece of the sound program's; "NAME LENGTH FAMILY" one of the
+   game's ('stretches', how many there are: a line with nothing starts another, and "- LENGTH" is what of one no piece gives) */
+static int read_layout(const char *folder, const char *data_folder, layout *all, uint32_t *stretches)
 {
 	char path[256], *text, *cursor, *line;
+	uint32_t at_in_stretch = 0;
 	int ok = 1;
 
 	memset(all, 0, sizeof(*all));
+	if (stretches)
+		*stretches = 1u;
 	snprintf(path, sizeof(path), "%s/layout.txt", data_folder);
 	if (!(text = read_asset(folder, path)))
 		return 0;
 	cursor = text;
 	while (ok && (line = next_line(&cursor)) != NULL)
 	{
-		char *at = line, *name = next_token(&at), *place = next_token(&at), *length = next_token(&at);
+		char *at = line, *name = next_token(&at), *place = stretches ? NULL : next_token(&at), *length = next_token(&at);
 		char *family = next_token(&at);
 		piece *added;
 		int32_t count;
 
 		if (!name)
+		{
+			if (stretches && at_in_stretch)
+			{
+				++*stretches;
+				at_in_stretch = 0;
+			}
 			continue;
+		}
+		/* (no stretch is longer than the original's program: a longer one is a mistake in the file) */
+		if (stretches && length && decimal_number(length, &count) && count > 0
+			&& (uint32_t)count > GAME_PROGRAM_SIZE - at_in_stretch)
+		{
+			ok = fail("%s: more data than the game has room for (%s, %s bytes)", path, name, length);
+			break;
+		}
+		if (stretches && !strcmp(name, "-") && length && !family && decimal_number(length, &count) && count > 0)
+		{
+			at_in_stretch += (uint32_t)count;
+			continue;
+		}
 		all->pieces = grow(all->pieces, &all->capacity, all->count + 1, sizeof(piece));
 		if (!all->pieces)
 		{
@@ -871,13 +967,19 @@ static int read_layout(const char *folder, const char *data_folder, layout *all)
 		}
 		added = &all->pieces[all->count];
 		memset(added, 0, sizeof(*added));
-		if (!family || next_token(&at) || !hex_number(place, &added->place) || !decimal_number(length, &count)
-			|| count < 0)
+		if (!family || next_token(&at) || (!stretches && !hex_number(place, &added->place))
+			|| !decimal_number(length, &count) || count < 0)
 		{
 			ok = fail("%s: a line it does not read (%s)", path, name);
 			break;
 		}
 		added->length = (uint32_t)count;
+		if (stretches)
+		{
+			added->stretch = *stretches - 1u;
+			added->place = at_in_stretch;
+			at_in_stretch += added->length;
+		}
 		added->name = copy_text(name, strlen(name));
 		added->family = copy_text(family, strlen(family));
 		all->count++;
@@ -929,6 +1031,8 @@ typedef int (*section_done)(void *context, piece *owner, writer *from, const cha
 static int read_sections(const char *folder, const char *data_folder, layout *all, void *context,
 	line_parser parse, section_done done)
 {
+	const char *families[MOST_FAMILIES];
+	size_t family_count = 0;
 	int ok = 1;
 
 	for (size_t index = 0; index < all->count && ok; index++)
@@ -939,10 +1043,13 @@ static int read_sections(const char *folder, const char *data_folder, layout *al
 		int in_section = 0, seen = 0;
 		writer into = { NULL, 0, 0 };
 
-		for (size_t before = 0; before < index && !seen; before++)
-			seen = !strcmp(all->pieces[before].family, family);
+		for (size_t before = 0; before < family_count && !seen; before++)
+			seen = !strcmp(families[before], family);
 		if (seen || !strcmp(family, MUSIC_FAMILY))
 			continue;
+		if (family_count == MOST_FAMILIES)
+			return fail("%s/layout.txt: more than %d files", data_folder, MOST_FAMILIES);
+		families[family_count++] = family;
 		snprintf(path, sizeof(path), "%s/%s.txt", data_folder, family);
 		if (!(text = read_asset(folder, path)))
 			return 0;
@@ -987,49 +1094,45 @@ static int read_sections(const char *folder, const char *data_folder, layout *al
 	return ok;
 }
 
-/* ---- the 053248 program's data ---- */
+/* ---- the game's data ---- */
 
 typedef struct
 {
 	const layout *pieces;
 	const structures *records;
-	const game_assets_memory *into;
-} program_context;
+	game_data_link *links;      /* of the section being read, each from its start */
+	size_t link_count, link_capacity;
+	size_t *link_capacities;    /* of each stretch */
+} data_context;
 
-/* A word item: 4 hex digits, or a ref (NAME[+N], code_PLACE): the CPU's address of the place */
-static int word_of(const program_context *context, const char *item, uint32_t *word, const char *where)
+/* A ref (NAME[+N]): two bytes of 0, and what they lead to */
+static int put_link(data_context *context, writer *into, const char *item, const char *where)
 {
 	const char *plus = strchr(item, '+');
 	const size_t length = plus ? (size_t)(plus - item) : strlen(item);
 	char name[256];
-	uint32_t place, offset = 0;
+	const piece *found;
+	game_data_link *added;
+	uint32_t offset = 0;
 
-	if (strlen(item) == 4 && hex_char(item[0]) && hex_char(item[1]) && hex_char(item[2]) && hex_char(item[3]))
-		return hex_number(item, word);
 	if (length >= sizeof(name))
 		return fail("%s: a name too long (%s)", where, item);
 	memcpy(name, item, length);
 	name[length] = 0;
-	if (!strncmp(name, "code_", 5))
-	{
-		if (!hex_number(name + 5, &place))
-			return fail("%s: %s is no place of code", where, item);
-	}
-	else
-	{
-		const piece *found = piece_named(context->pieces, name);
-
-		if (!found)
-			return fail("%s: %s is the name of no piece", where, item);
-		place = found->place;
-	}
+	if (!(found = piece_named(context->pieces, name)))
+		return fail("%s: %s is the name of no piece", where, item);
 	if (plus && plus[1] && !hex_number(plus + 1, &offset))
 		return fail("%s: %s has an offset that is not hex", where, item);
-	place += offset;
-	*word = place >= FIXED_PLACE ? 0x8000u + place - FIXED_PLACE : 0x6000u + place % BANK_BYTES;
-	if (*word > 0xFFFF)
-		return fail("%s: %s is past the CPU's addresses", where, item);
-	return 1;
+	if (offset > g_data[found->stretch].size - found->place)
+		return fail("%s: %s is past the end of the data it is in", where, item);
+	context->links = grow(context->links, &context->link_capacity, context->link_count + 1, sizeof(game_data_link));
+	if (!context->links)
+		return fail("no memory for the game's data");
+	added = &context->links[context->link_count++];
+	added->at = (uint32_t)into->size;
+	added->stretch = found->stretch;
+	added->to = found->place + offset;
+	return put(into, 0u, 2);
 }
 
 static int put_hex(writer *into, const char *item, uint32_t most, int bytes, const char *where)
@@ -1041,19 +1144,66 @@ static int put_hex(writer *into, const char *item, uint32_t most, int bytes, con
 	return put(into, value, bytes);
 }
 
-static int put_word(const program_context *context, writer *into, const char *item, const char *where)
+/* A word: 4 hex digits, or a ref */
+static int put_word(data_context *context, writer *into, const char *item, const char *where)
 {
 	uint32_t word;
 
-	return word_of(context, item, &word, where) && put(into, word, 2);
+	if (strlen(item) == 4 && hex_char(item[0]) && hex_char(item[1]) && hex_char(item[2]) && hex_char(item[3]))
+		return hex_number(item, &word) && put(into, word, 2);
+	return put_link(context, into, item, where);
 }
 
-/* the lines whose items are fields of a record: 'w' a word (4 hex digits or a ref), 'b' a byte; 'loop' after FFFF */
+/* An object of the game's: its number, or "callers" */
+static int put_object(writer *into, const char *item, const char *where)
+{
+	int32_t number = CALLERS_OBJECT;
+
+	if (strcmp(item, "callers") && (!decimal_number(item, &number) || number < 0 || number >= GAME_OBJECTS))
+		return fail("%s: there is no object %s", where, item);
+	return put(into, (uint32_t)number, 2);
+}
+
+/* The number of a variable's name, or of a field of an object's: objects[N].FIELD */
+static int name_number(const char *item, uint32_t *number)
+{
+	static const char *const VARIABLES[DATA_NAMES] = {
+		NULL, "stage_kept_object", "stage_kept_object_2", "police_car_part_1", "players_all_idle", "stage_8_door_order", "boss_beaten",
+		"stage_cue", "stage_cue_timer", "profile_typed", "profile_alias_typed", "test_menu_cursor", "test_options_cursor",
+		"test_check_cursor", "test_cursor", "test_music_number", "test_sound_number" };
+	static const char *const FIELDS[DATA_FIELD_NAMES] = {
+		"flags", "animation", "attributes", "y.low", "y_speed.low", "z.high", "z.low", "children[0]", "children[1]" };
+	uint32_t object = 0;
+	const char *at = item;
+
+	for (uint32_t name = NAME_NONE + 1; name < DATA_NAMES; name++)
+		if (!strcmp(item, VARIABLES[name]))
+		{
+			*number = name;
+			return 1;
+		}
+	if (strncmp(at, "objects[", 8))
+		return 0;
+	for (at += 8; *at >= '0' && *at <= '9' && object < GAME_OBJECTS; at++)
+		object = object * 10 + (uint32_t)(*at - '0');
+	if (at == item + 8 || object >= GAME_OBJECTS || strncmp(at, "].", 2))
+		return 0;
+	for (uint32_t field = 0; field < DATA_FIELD_NAMES; field++)
+		if (!strcmp(at + 2, FIELDS[field]))
+		{
+			*number = NAME_OF_FIELD(object, field);
+			return 1;
+		}
+	return 0;
+}
+
+/* the lines whose items are fields of a record: 'w' a word (4 hex digits or a ref), 'b' a byte, '-' a byte of the
+   original's record that the line leaves out; 'loop' after FFFF */
 static const struct
 {
 	const char *kind, *fields;
 } LINE_FIELDS[] = {
-	{ "area", "wbb" }, { "load", "wwb" }, { "setup", "wwbb" }, { "picture", "bww" }, { "demo", "bwbwwww" },
+	{ "area", "w-b" }, { "load", "wwb" }, { "setup", "wwbb" }, { "picture", "-ww" }, { "demo", "bwbwwww" },
 	{ "loop", "wwb" } };
 
 #define PATH_END 0xFFFFu
@@ -1061,7 +1211,7 @@ static const struct
 /* One typed line of a piece into its bytes (tools/data_assets.py's parse_lines) */
 static int program_line(void *data, writer *into, char *line, const char *where)
 {
-	const program_context *context = data;
+	data_context *context = data;
 	char *rest = line, *kind = next_token(&rest), *item, *items[8];
 	int count = 0;
 
@@ -1087,14 +1237,14 @@ static int program_line(void *data, writer *into, char *line, const char *where)
 		}
 		return 1;
 	}
-	if (!strcmp(kind, "s16") || !strcmp(kind, "u16") || !strcmp(kind, "ref"))
+	if (!strcmp(kind, "s16") || !strcmp(kind, "u16") || !strcmp(kind, "ref") || !strcmp(kind, "set"))
 	{
 		int32_t value;
 
 		item = next_token(&rest);
 		if (!item || next_token(&rest))
 			return fail("%s: a %s line holds one item", where, kind);
-		if (kind[0] == 's')
+		if (!strcmp(kind, "s16"))
 		{
 			if (!decimal_number(item, &value))
 				return fail("%s: %s is no number", where, item);
@@ -1102,7 +1252,20 @@ static int program_line(void *data, writer *into, char *line, const char *where)
 		}
 		if (kind[0] == 'u')
 			return put_hex(into, item, 0xFFFF, 2, where);
-		return put_word(context, into, item, where);
+		return put_link(context, into, item, where);
+	}
+	if (!strcmp(kind, "object") || !strcmp(kind, "name") || !strcmp(kind, "unread"))
+	{
+		uint32_t number = NAME_NONE;
+
+		item = next_token(&rest);
+		if (!item || next_token(&rest))
+			return fail("%s: a %s line holds one item", where, kind);
+		if (kind[0] == 'o')
+			return put_object(into, item, where);
+		if (kind[0] == 'n' && !name_number(item, &number))
+			return fail("%s: %s is no variable the data can name", where, item);
+		return put(into, number, 2);
 	}
 	if (!strcmp(kind, "sprite"))
 	{
@@ -1149,6 +1312,15 @@ static int program_line(void *data, writer *into, char *line, const char *where)
 					shape->values[value] == VALUE_S8 ? 1 : 2))
 					return 0;
 				break;
+			case VALUE_OBJECT:
+				if (!put_object(into, item, where))
+					return 0;
+				break;
+			case VALUE_UNREAD:
+				/* (a variable the game finds by the record's number: the name is for who reads the file) */
+				if (!put(into, NAME_NONE, 2))
+					return 0;
+				break;
 			default:
 				if (!put_word(context, into, item, where))
 					return 0;
@@ -1165,9 +1337,19 @@ static int program_line(void *data, writer *into, char *line, const char *where)
 			continue;
 		if (!strcmp(kind, "loop") && !put(into, PATH_END, 2))
 			return 0;
-		for (field = LINE_FIELDS[index].fields; *field && (item = next_token(&rest)) != NULL; field++)
+		for (field = LINE_FIELDS[index].fields; *field; field++)
+		{
+			if (*field == '-')
+			{
+				if (!put(into, 0u, 1))
+					return 0;
+				continue;
+			}
+			if (!(item = next_token(&rest)))
+				break;
 			if (*field == 'b' ? !put_hex(into, item, 0xFF, 1, where) : !put_word(context, into, item, where))
 				return 0;
+		}
 		return 1;
 	}
 	if (!strcmp(kind, "colours"))
@@ -1241,33 +1423,149 @@ static int program_line(void *data, writer *into, char *line, const char *where)
 
 static int program_section(void *data, piece *owner, writer *from, const char *file)
 {
-	const program_context *context = data;
+	data_context *context = data;
+	const size_t count = context->link_count;
+	game_data_stretch *stretch;
 
+	context->link_count = 0;
 	if (!owner)
 		return 1;
 	if (from->size != owner->length)
 		return fail("%s: %s gives %zu bytes, layout.txt says %u", file, owner->name, from->size,
 			(unsigned)owner->length);
 	owner->given = 1;
-	return give(context->into, GAME_ASSETS_PROGRAM, owner->place, from->data, from->size);
+	stretch = &g_data[owner->stretch];
+	if (from->size)
+		memcpy((uint8_t *)stretch->bytes + owner->place, from->data, from->size);
+	if (!count)
+		return 1;
+	stretch->links = grow((void *)stretch->links, &context->link_capacities[owner->stretch], stretch->link_count + count,
+		sizeof(game_data_link));
+	if (!stretch->links)
+		return fail("no memory for the game's data");
+	for (size_t index = 0; index < count; index++)
+	{
+		game_data_link *link = (game_data_link *)&stretch->links[stretch->link_count++];
+
+		*link = context->links[index];
+		link->at += owner->place;
+	}
+	return 1;
 }
 
-static int read_program_data(const char *folder, const game_assets_memory *into)
+static int by_link_place(const void *first, const void *second)
+{
+	const uint32_t a = ((const game_data_link *)first)->at, b = ((const game_data_link *)second)->at;
+
+	return a < b ? -1 : a > b;
+}
+
+/* The stretches of the layout, their bytes still 0, and its names */
+static int make_data(layout *pieces, uint32_t stretches)
+{
+	g_data = grow(g_data, &g_data_capacity, stretches, sizeof(game_data_stretch));
+	g_names = malloc((pieces->count + 1) * sizeof(named_piece));
+	if (!g_data || !g_names)
+		return fail("no memory for the game's data");
+	memset(g_data, 0, stretches * sizeof(game_data_stretch));
+	g_data_count = stretches;
+	for (size_t index = 0; index < pieces->count; index++)
+	{
+		/* (in their order: the last one's end is the stretch's) */
+		g_data[pieces->pieces[index].stretch].size = pieces->pieces[index].place + pieces->pieces[index].length;
+		g_data[pieces->pieces[index].stretch].piece_count++;
+	}
+	for (uint32_t index = 0; index < stretches; index++)
+	{
+		uint8_t *bytes = calloc(1, g_data[index].size + 2 * GAME_DATA_SLACK);
+
+		g_data[index].bytes = bytes ? bytes + GAME_DATA_SLACK : NULL;
+		g_data[index].ends = malloc((g_data[index].piece_count + 1) * sizeof(uint32_t));
+		g_data[index].piece_count = 0;
+		if (!bytes || !g_data[index].ends)
+			return fail("no memory for the game's data");
+	}
+	for (size_t index = 0; index < pieces->count; index++)
+	{
+		const piece *each = &pieces->pieces[index];
+		game_data_stretch *stretch = &g_data[each->stretch];
+
+		((uint32_t *)stretch->ends)[stretch->piece_count++] = each->place + each->length;
+	}
+	for (size_t index = 0; index < pieces->count; index++)
+	{
+		const piece *each = pieces->by_name[index];
+
+		if (index && !strcmp(each->name, pieces->by_name[index - 1]->name))
+			return fail("data/layout.txt: %s twice", each->name);
+		g_names[index].name = copy_text(each->name, strlen(each->name));
+		g_names[index].stretch = each->stretch;
+		g_names[index].at = each->place;
+		if (!g_names[index].name)
+			return fail("no memory for the game's data");
+		g_name_count = index + 1;
+	}
+	return 1;
+}
+
+/* In a whole set of the data and in the last one, the two bytes of a link are the ones the original has there, where what it
+   leads to is in its sight: a map's column that goes on past the end of the map takes them for blocks, and draws them */
+static void put_link_numbers(uint32_t last)
+{
+	for (uint32_t index = 0; index < g_data_count; index++)
+		for (uint32_t number = 0; number < g_data[index].link_count; number++)
+		{
+			const game_data_link *link = &g_data[index].links[number];
+			uint8_t *bytes = (uint8_t *)g_data[index].bytes + link->at;
+			const uint32_t seen = (link->stretch == last ? GAME_DATA_LAST_SET_SEEN : GAME_DATA_SET_SEEN) + link->to;
+
+			if ((index != last && g_data[index].size != GAME_DATA_SET) || (link->stretch != index && link->stretch != last))
+				continue;
+			bytes[0] = (uint8_t)(seen >> 8);
+			bytes[1] = (uint8_t)seen;
+		}
+}
+
+/* After each whole set of the data, the first bytes of the last one */
+static void put_after_sets(uint32_t last)
+{
+	if (g_data[last].size < GAME_DATA_SLACK)
+		return;
+	for (size_t index = 0; index < g_data_count; index++)
+		if (index != last && g_data[index].size == GAME_DATA_SET)
+			memcpy((uint8_t *)g_data[index].bytes + GAME_DATA_SET, g_data[last].bytes, GAME_DATA_SLACK);
+}
+
+static int read_program_data(const char *folder)
 {
 	layout pieces;
 	structures records;
-	program_context context;
+	data_context context;
+	uint32_t stretches = 0, last, at;
 	int ok;
 
 	memset(&pieces, 0, sizeof(pieces));
-	ok = read_structures(folder, &records) && read_layout(folder, "data", &pieces);
+	memset(&context, 0, sizeof(context));
+	ok = read_structures(folder, &records) && read_layout(folder, "data", &pieces, &stretches)
+		&& make_data(&pieces, stretches);
 	if (ok)
 	{
 		context.pieces = &pieces;
 		context.records = &records;
-		context.into = into;
-		ok = read_sections(folder, "data", &pieces, &context, program_line, program_section);
+		context.link_capacities = calloc(stretches, sizeof(size_t));
+		ok = context.link_capacities ? read_sections(folder, "data", &pieces, &context, program_line, program_section)
+			: fail("no memory for the game's data");
+		for (uint32_t index = 0; index < stretches && ok; index++)
+			if (g_data[index].link_count)
+				qsort((void *)g_data[index].links, g_data[index].link_count, sizeof(game_data_link), by_link_place);
+		if (ok && game_assets_piece(GAME_DATA_LAST_SET, &last, &at))
+		{
+			put_link_numbers(last);
+			put_after_sets(last);
+		}
 	}
+	free(context.links);
+	free(context.link_capacities);
 	free_layout(&pieces);
 	free_structures(&records);
 	return ok;
@@ -1275,13 +1573,44 @@ static int read_program_data(const char *folder, const game_assets_memory *into)
 
 /* ---- the Z80 program's data ---- */
 
+/* "sample NAME PITCH": the next of the samples, NAME its WAV. What its section gives is the record the original has of it (its
+   pitch, its bytes, where the one before them is and whether they are packed), for the tools that compare it with the ROM */
+static int sample_line(writer *into, char *rest, const char *where)
+{
+	const char *name = next_token(&rest), *pitch_text = next_token(&rest);
+	const kept_sample *found = NULL;
+	uint32_t pitch, start;
+
+	if (!pitch_text || next_token(&rest) || !hex_number(pitch_text, &pitch) || pitch > 0xFFFu)
+		return fail("%s: a sample's line it does not read (%s)", where, name ? name : "");
+	for (size_t index = 0; index < g_kept_sample_count && !found; index++)
+		if (!strcmp(g_kept_samples[index].name, name))
+			found = &g_kept_samples[index];
+	if (!found)
+		return fail("%s: sounds/samples.txt has no %s", where, name);
+	g_samples = grow(g_samples, &g_sample_capacity, g_sample_count + 1, sizeof(game_sample));
+	if (!g_samples)
+		return fail("no memory for the samples");
+	g_samples[g_sample_count].pitch = (uint16_t)pitch;
+	g_samples[g_sample_count].packed = found->packed;
+	g_samples[g_sample_count].levels = found->levels;
+	g_samples[g_sample_count++].count = found->count;
+	start = found->place - 1u;
+	return put(into, pitch & 0xFFu, 1) && put(into, pitch >> 8, 1)
+		&& put(into, found->size & 0xFFu, 1) && put(into, found->size >> 8 & 0xFFu, 1)
+		&& put(into, start & 0xFFu, 1) && put(into, start >> 8 & 0xFFu, 1) && put(into, start >> 16 & 0xFFu, 1)
+		&& put(into, found->packed, 1);
+}
+
 static int sound_line(void *data, writer *into, char *line, const char *where)
 {
-	char *rest = line, *item;
+	char *rest = line, *kind = next_token(&rest), *item;
 
 	(void)data;
-	if (!next_token(&rest))
+	if (!kind)
 		return 1;
+	if (!strcmp(kind, "sample"))
+		return sample_line(into, rest, where);
 	while ((item = next_token(&rest)) != NULL)
 		if (!put_hex(into, item, 0xFF, 1, where))
 			return 0;
@@ -1303,7 +1632,8 @@ static int sound_section(void *data, piece *owner, writer *from, const char *fil
 	memcpy(owner->data, from->data, from->size);
 	owner->size = from->size;
 	owner->given = 1;
-	return give(into, GAME_ASSETS_SOUND, owner->place, from->data, from->size);
+	return keep(&g_kept_sound, owner->name, owner->place, from->data, from->size)
+		&& give(into, GAME_ASSETS_SOUND, owner->place, from->data, from->size);
 }
 
 /* the music's places: the layout's music pieces, by name and by place */
@@ -1421,9 +1751,8 @@ static int read_music(const char *folder, layout *pieces, const game_assets_memo
 		places.length_count = lengths_piece->size / 2;
 		places.transpositions = transpositions;
 		places.transposition_count = transpositions_piece->size / 2;
-		places.tick_of = keep_song_tick;
 		snprintf(path, sizeof(path), "%s/sound_data/music", folder);
-		if ((problem = music_read(path, &places, image, given)) != NULL)
+		if ((problem = music_read(path, &places, image, given, &g_music)) != NULL)
 			ok = fail("sound_data/music: %s", problem);
 	}
 	for (size_t index = 0; index < names.count && ok; index++)
@@ -1450,7 +1779,8 @@ static int read_music(const char *folder, layout *pieces, const game_assets_memo
 			ok = fail("sound data: no MIDI file gives %s (%u bytes of %s)", name, (unsigned)missing, each->name);
 		}
 		else
-			ok = give(into, GAME_ASSETS_SOUND, each->place, image + each->place, each->length);
+			ok = keep(&g_kept_sound, each->name, each->place, image + each->place, each->length)
+				&& give(into, GAME_ASSETS_SOUND, each->place, image + each->place, each->length);
 	}
 	for (uint32_t at = 0; at < MUSIC_SPACE && ok; at++)
 		if (given[at] && !inside[at])
@@ -1468,10 +1798,12 @@ static int read_music(const char *folder, layout *pieces, const game_assets_memo
 static int read_sound_data(const char *folder, const game_assets_memory *into)
 {
 	layout pieces;
-	int ok = read_layout(folder, "sound_data", &pieces)
+	int ok = read_layout(folder, "sound_data", &pieces, NULL)
 		&& read_sections(folder, "sound_data", &pieces, (void *)into, sound_line, sound_section)
-		&& read_music(folder, &pieces, into);
+		&& read_music(folder, &pieces, into) && number_songs();
 
+	if (ok && !g_sample_count)
+		ok = fail("sound_data: no file gives the samples (sample NAME PITCH)");
 	free_layout(&pieces);
 	return ok;
 }
@@ -1533,14 +1865,14 @@ const char *game_assets_load_into(const char *folder, const game_assets_memory i
 			memset(into[region].given, 0, REGIONS[region].size);
 	}
 	pictures_forget();
-	forget_kept(&g_kept[GAME_ASSETS_PROGRAM]);
-	forget_kept(&g_kept[GAME_ASSETS_SOUND]);
+	forget_data();
+	forget_kept(&g_kept_sound);
+	forget_songs();
 	forget_sound();
 	if (!read_sheets(folder, "tiles", GAME_ASSETS_TILES, 8, TILE_COLUMNS, TILE_BYTES, into)
 		|| !read_sheets(folder, "sprites", GAME_ASSETS_SPRITES, 16, SPRITE_COLUMNS, SPRITE_BYTES, into)
-		|| !read_samples(folder, into) || !read_program_data(folder, into) || !read_sound_data(folder, into)
-		|| !read_eeprom(folder, into) || !order_kept(&g_kept[GAME_ASSETS_PROGRAM], "data")
-		|| !order_kept(&g_kept[GAME_ASSETS_SOUND], "sound_data"))
+		|| !read_samples(folder, into) || !read_program_data(folder) || !read_sound_data(folder, into)
+		|| !read_eeprom(folder, into) || !order_kept(&g_kept_sound, "sound_data"))
 		return g_problem[0] ? g_problem : "the assets do not load";
 	return NULL;
 }

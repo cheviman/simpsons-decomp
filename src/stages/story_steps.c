@@ -3,7 +3,7 @@
  *    Description: the story steps
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,8 +14,8 @@
 /* Step 1, the first story (Smithers takes the diamond and Maggie), by step_phase, the gauges hidden */
 void step_story_1(void)
 {
-	ram.gauges_shown = false;
-	switch (ram.step_phase & 0x7F)
+	game.gauges_shown = false;
+	switch (game.step_phase)
 	{
 	case STORY_1_START:
 		story_1_start();
@@ -35,30 +35,29 @@ void story_1_start(void)
 	clear_sprites();
 	reset_for_stage();
 	queue_job(0, 0);
-	ram.step_phase++;
+	game.step_phase++;
 }
 
 /* Waits for the tile layers' clear */
 void story_1_wait_layers(void)
 {
-	if (!ram.layer_clear_pending)
-		ram.step_phase++;
+	if (!game.layer_clear_pending)
+		game.step_phase++;
 }
 
 /* Runs a frame of the first story until it clears scene_running, then moves to the game's next step,
    stage 1. */
 void story_1_run(void)
 {
-	ram.scene_running = 1;
-	ram.window_bank = STAGES_DATA;
+	game.scene_running = 1;
 	stage_scroll();
 	story_1();
-	if (!ram.scene_running)
+	if (!game.scene_running)
 	{
-		ram.game_step++;
-		ram.step_phase = STAGE_1_SETUP;
-		ram.step_subphase = 0;
-		ram.step_countdown = 0;
+		game.game_step++;
+		game.step_phase = STAGE_1_SETUP;
+		game.step_subphase = 0;
+		game.step_countdown = 0;
 	}
 	update_players();
 }
@@ -67,24 +66,24 @@ void story_1_run(void)
    opening */
 void step_story_2(void)
 {
-	ram.gauges_shown = false;
+	game.gauges_shown = false;
 	set_step_scene();
-	ram.game_step++;
+	game.game_step++;
 }
 
-/* Step 10, the third story: only sets the step's scene and moves on */
+/* Step 10, the third story: turns layer A's line scroll off, sets the step's scene and moves on. */
 void step_story_3(void)
 {
 	scroll_layer_a_by_lines(false);
-	ram.gauges_shown = false;
+	game.gauges_shown = false;
 	set_step_scene();
-	ram.game_step++;
+	game.game_step++;
 }
 
 /* Step 14, the fourth story: only sets the step's scene and moves on */
 void step_story_4(void)
 {
-	ram.gauges_shown = false;
+	game.gauges_shown = false;
 	set_step_scene();
-	ram.game_step++;
+	game.game_step++;
 }

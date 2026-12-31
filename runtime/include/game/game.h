@@ -32,7 +32,7 @@ extern "C" {
 /* The sound's stereo samples a second */
 #define GAME_AUDIO_RATE 48000u
 
-/* Loads the assets in 'folder', the game's data and the sound engine's: NULL, or what failed */
+/* Loads the assets in 'folder', the game's data and the sound program's: NULL, or what failed */
 const char *game_load(const char *folder);
 
 /* The game at its start: its memory and its screen empty, the factory's settings (game_settings may be changed after

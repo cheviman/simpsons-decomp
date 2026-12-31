@@ -3,7 +3,7 @@
  *    Description: the test mode's page runner
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Runs the test mode's page: the options, each option's own, or the exit */
 void test_run_page(void)
 {
-	switch (ram.test_page & 0x7F)
+	switch (game.test_page)
 	{
 	case TEST_EXIT:
 	case TEST_EXIT_2:
@@ -66,91 +66,87 @@ void test_run_page(void)
 /* Loads the test mode's palettes, silences the sound and goes to the options' page */
 void test_menu_open(void)
 {
-	for (uint8_t palette = 0; palette < 8; palette++)
+	for (uint8_t loaded = 0; loaded < 8; loaded++)
 	{
-		uint16_t colour_place = test_mode_palettes[palette].destination;
+		uint8_t palette = colour_palette(test_mode_palettes[loaded].destination);
 
 		for (uint8_t colour = 0; colour < 16; colour++)
-			set_palette_colour(colour_place + 2 * colour, LIST_OF(TEST_MODE_DATA, uint16_t, test_mode_palettes_ADDRESS)[palette * 17 + 1 + colour]);
+			set_colour(palette, colour, test_mode_palettes[loaded].colours[colour]);
 	}
 	test_silence();
 	clear_text_layer();
-	ram.test_page = TEST_OPTIONS_PAGE;
-	ram.test_page_step = 0;
+	game.test_page = TEST_OPTIONS_PAGE;
+	game.test_page_step = 0;
 }
 
-/* Moves the cursor with the 1P joystick, and on SHOOT1 goes to the line's page or hands back its line */
+/* Moves the cursor with the 1P joystick, and on SHOOT1 goes to the line's page, or returns true when the
+   line has no page of its own (a value to choose) */
 bool test_menu_update(void)
 {
-	struct word_variable *menu_lines = WORD_VARIABLE(ADDRESS(&ram.test_menu_lines));
+	const uint8_t *menu_lines = game.test_menu_lines;
 	uint8_t up_down_bits = player_switches(0) & 0xC;
 
 	if (up_down_bits == 0)
-		ram.test_cursor_repeat = 0;
-	else if (ram.test_cursor_repeat != 0)
-		ram.test_cursor_repeat--;
+		game.test_cursor_repeat = 0;
+	else if (game.test_cursor_repeat != 0)
+		game.test_cursor_repeat--;
 	else
 	{
-		uint8_t old_cursor = test_menu_cursor_variable()->value;
-		int8_t cursor = test_menu_cursor_steps[up_down_bits >> 2] + test_menu_cursor_variable()->value;
+		uint8_t old_cursor = *game.test_menu_cursor_variable;
+		int8_t cursor = test_menu_cursor_steps[up_down_bits >> 2] + *game.test_menu_cursor_variable;
 
 		if (cursor < 0)
-			cursor = ram.test_menu_length - 3;
-		if (ram.test_menu_length <= cursor)
+			cursor = game.test_menu_length - 3;
+		if (game.test_menu_length <= cursor)
 			cursor = 0;
-		test_menu_cursor_variable()->value = cursor;
-		uint16_t cursor_place = DATA_OF(TEST_MODE_DATA, struct test_menu_line, menu_lines->value + old_cursor)->cursor;
-		put_tile(cursor_place, BLANK_TILE);
-		test_unmark_row(cursor_place, 0);
-		ram.test_cursor_repeat = 7;
-		ram.test_cursor_repeat = 7;
+		*game.test_menu_cursor_variable = cursor;
+		uint16_t old_cell = data_word(menu_lines + old_cursor);
+		set_cell_tile(LAYER_TEXT, cell_column(old_cell), cell_row(old_cell), BLANK_TILE);
+		test_colour_row(cell_row(old_cell), 0);
+		game.test_cursor_repeat = 7;
+		game.test_cursor_repeat = 7;
 	}
-	const struct test_menu_line *line_record = DATA_OF(TEST_MODE_DATA, struct test_menu_line, menu_lines->value + test_menu_cursor_variable()->value);
-	uint16_t cursor_place = line_record->cursor;
-	put_tile(cursor_place, 0xA0);
-	test_colour_row(cursor_place, 0x40);
-	if (!(ELEMENT(ram.player_controls, 2) & 0x10))
+	uint16_t cursor_cell = data_word(menu_lines + *game.test_menu_cursor_variable);
+	uint8_t column = cell_column(cursor_cell);
+	uint8_t row = cell_row(cursor_cell);
+	set_cell_tile(LAYER_TEXT, column, row, 0xA0);
+	test_colour_row(row, 0x40);
+	if (!(game.player_controls[0].pressed & 0x10))
 		return false;
-	put_tile(cursor_place, BLANK_TILE);
-	uint8_t page = LIST_OF(TEST_MODE_DATA, uint8_t, menu_lines->value)[test_menu_cursor_variable()->value + 2];
+	set_cell_tile(LAYER_TEXT, column, row, BLANK_TILE);
+	uint8_t page = menu_lines[*game.test_menu_cursor_variable + 2];
 	if (page == 32)
 		return true;
-	ram.test_page = page;
-	ram.test_page_step = 0;
+	game.test_page = page;
+	game.test_page_step = 0;
 	test_silence();
 	clear_layer_a();
 	clear_layer_b();
 	clear_text_layer();
-	ram.test_cursor = 0;
+	game.test_cursor = 0;
 	return false;
 }
 
-/* Colours menu line B's row with A */
+/* Colours the row of the test menu's line given with the colour given. */
 void test_mark_line(uint8_t colour, uint8_t line)
 {
 	uint8_t line_offset = 3 * (line + 1);
 
-	test_colour_row(DATA_OF(TEST_MODE_DATA, struct test_menu_line, ram.test_menu_lines + line_offset)->cursor, colour);
-}
-
-/* Takes the mark off a row of the test screen by colouring it with the colour given. */
-void test_unmark_row(uint16_t row, uint8_t colour)
-{
-	test_colour_row(row, colour);
+	test_colour_row(cell_row(data_word(game.test_menu_lines + line_offset)), colour);
 }
 
 /* Colours a row of the test screen, narrower on the later pages. */
-void test_colour_row(uint16_t row, uint8_t colour)
+void test_colour_row(uint8_t row, uint8_t colour)
 {
-	uint16_t place = (row & ~(LAYER_COLUMNS - 1)) + 15;
-	uint8_t page = ram.test_page;
+	uint8_t column = 15;
+	uint8_t page = game.test_page;
 
 	if (page == TEST_PREMIUM_COINAGE_PAGE)
-		place += 17;
-	uint16_t count = 36;
-	if ((int8_t)page >= TEST_PREMIUM_COINS_PAGE)
-		count = 18;
-	colour_tiles(place, colour, count);
+		column += 17;
+	uint8_t columns = 36;
+	if (page >= TEST_PREMIUM_COINS_PAGE)
+		columns = 18;
+	colour_cells(LAYER_TEXT, column, row, columns, 1, colour);
 }
 
 /* Writes a test mode setting: one kept in the EEPROM, with its sum, else one of the premium coins or
@@ -159,51 +155,65 @@ void test_write_setting(uint16_t setting, uint8_t value)
 {
 	if (setting < FIRST_SETTING_CELL || setting > LAST_SETTING_CELL)
 	{
-		if (setting == ADDRESS(&ram.test_premium_coins))
-			ram.test_premium_coins = value;
+		if (setting == PREMIUM_COINS_CHOICE)
+			game.test_premium_coins = value;
 		else
-			ram.test_premium_start = value;
+			game.test_premium_start = value;
 		return;
 	}
-	uint8_t eeprom_cell = setting - SETTING_CELLS;
+	uint8_t eeprom_cell = setting;
 	eeprom_write(value | (eeprom_cell << 8));
 	eeprom_write_sum();
 }
 
-/* Reads a test mode setting, from the EEPROM or else from the premium variables, and says whether it is
-   off. */
+/* Reads a test mode setting, from the EEPROM or else from the premium variables, and returns its value. */
 uint8_t test_read_setting(uint16_t setting)
 {
 	if (setting < FIRST_SETTING_CELL || setting > LAST_SETTING_CELL)
-		return setting == ADDRESS(&ram.test_premium_coins) ? ram.test_premium_coins : ram.test_premium_start;
-	uint8_t eeprom_cell = setting - SETTING_CELLS;
+		return setting == PREMIUM_COINS_CHOICE ? game.test_premium_coins : game.test_premium_start;
+	uint8_t eeprom_cell = setting;
 	return eeprom_read(eeprom_cell);
 }
 
-/* Prints test_mode_texts[A] and takes its menu: its length, cursor variable and lines */
+/* Prints the test mode's text of the number given and takes its menu: its length, cursor variable and
+   lines */
 void test_open_page(uint8_t text_number)
 {
-	uint16_t menu = test_mode_texts[text_number];
-	const uint8_t *text_start = LIST_OF(TEST_MODE_DATA, uint8_t, menu);
-	uint16_t place = 0;
-	const uint8_t *text = test_print(0, &place, text_start);
+	uint8_t column = 0;
+	uint8_t row = 0;
+	const uint8_t *menu = test_print(0, &column, &row, test_mode_texts[text_number]);
 
-	menu += (uint16_t)(text - text_start);
-	ram.test_menu_length = *text;
-	ram.test_menu_cursor_variable = data_word(text + 1);
-	ram.test_check_cursor = 0;
-	ram.test_menu_lines = menu + 3;
-	ram.test_page_step++;
+	game.test_menu_length = *menu;
+	switch (data_word(menu + 1))
+	{
+	case NAME_TEST_MENU_CURSOR:
+		game.test_menu_cursor_variable = &game.test_menu_cursor;
+		break;
+	case NAME_TEST_OPTIONS_CURSOR:
+		game.test_menu_cursor_variable = &game.test_options_cursor;
+		break;
+	case NAME_TEST_CHECK_CURSOR:
+		game.test_menu_cursor_variable = &game.test_check_cursor;
+		break;
+	default:
+		game.test_menu_cursor_variable = &game.test_cursor;
+		break;
+	}
+	game.test_check_cursor = 0;
+	game.test_menu_lines = menu + 3;
+	game.test_page_step++;
 }
 
-/* The test mode's printer: handles letters, screen places, new lines, words from its list and hex bytes,
+/* The test mode's printer: handles letters, cells to go to, new lines, words from its list and hex bytes,
    until the text ends. */
-const uint8_t *test_print(uint8_t colour_byte, uint16_t *p_tiles, const uint8_t *text)
+const uint8_t *test_print(uint8_t colour, uint8_t *p_column, uint8_t *p_row, const uint8_t *text)
 {
-	uint16_t tiles = *p_tiles;
-	uint16_t line_start = tiles;
+	uint8_t column = *p_column;
+	uint8_t row = *p_row;
+	uint8_t line_column = column;
+	uint8_t line_row = row;
 
-	ram.test_print_down = 0;
+	game.test_print_down = 0;
 	for (;;)
 	{
 		uint8_t character = *text;
@@ -213,92 +223,93 @@ const uint8_t *test_print(uint8_t colour_byte, uint16_t *p_tiles, const uint8_t 
 		{
 			if (character < '0')
 			{
-				tiles = TEXT_AT(12 + *text, 2 + character);
+				column = 12 + *text;
+				row = 2 + character;
 				text++;
-				line_start = tiles;
-				ram.test_print_down = 0;
+				line_column = column;
+				line_row = row;
+				game.test_print_down = 0;
 				continue;
 			}
-			tiles = test_put_tile(tiles, character - '0', colour_byte);
-			if (!ram.test_print_down)
-				continue;
-			tiles += LAYER_COLUMNS - 1;
+			test_put_tile(column, row, character - '0', colour);
+			if (game.test_print_down)
+				row++;
+			else
+				column++;
 			continue;
 		}
 		uint8_t command = character + 0x39;
 		if (character >= 0xC7)
 		{
-			test_print(colour_byte, &tiles, test_mode_words[command]);
+			test_print(colour, &column, &row, test_mode_words[command]);
 			if (command == 0)
 				break;
 			continue;
 		}
 		command += 7;
-		switch (command & 0x7F)
+		switch (command)
 		{
 		case 0:
 			break;
 		case 1:
-			tiles = line_start + LAYER_COLUMNS;
-			line_start = tiles;
-			ram.test_print_down = 0;
+			line_row++;
+			column = line_column;
+			row = line_row;
+			game.test_print_down = 0;
 			continue;
 		case 2:
-			tiles = line_start + 2 * LAYER_COLUMNS;
-			line_start = tiles;
-			ram.test_print_down = 0;
+			line_row += 2;
+			column = line_column;
+			row = line_row;
+			game.test_print_down = 0;
 			continue;
 		case 3:
-			tiles = line_start;
-			if (ram.test_print_down)
-				tiles += 3;
+			if (game.test_print_down)
+				line_column += 3;
 			else
-				tiles += 3 * LAYER_COLUMNS;
-			line_start = tiles;
-			ram.test_print_down = 0;
+				line_row += 3;
+			column = line_column;
+			row = line_row;
+			game.test_print_down = 0;
 			continue;
 		case 4:
-			tiles = line_start;
-			if (ram.test_print_down)
-				tiles += 4;
+			if (game.test_print_down)
+				line_column += 4;
 			else
-				tiles += 4 * LAYER_COLUMNS;
-			line_start = tiles;
-			ram.test_print_down = 0;
+				line_row += 4;
+			column = line_column;
+			row = line_row;
+			game.test_print_down = 0;
 			continue;
 		case 5:
 		{
-			struct byte_variable *shown_variable = BYTE_VARIABLE(data_word(text));
-
 			text += 2;
-			tiles = test_print_hex(tiles, shown_variable->value);
+			test_print_hex(column, row, 0);
+			column += 2;
 			continue;
 		}
 		case 6:
-			ram.test_print_down++;
+			game.test_print_down++;
 			continue;
 		}
 		break;
 	}
-	*p_tiles = tiles;
+	*p_column = column;
+	*p_row = row;
 	return text;
 }
 
-/* Puts a tile in its colour at the place and returns the next place. */
-uint16_t test_put_tile(uint16_t tiles, uint8_t tile, uint8_t colour)
+/* Puts a tile in its colour in a cell of the text layer. */
+void test_put_tile(uint8_t column, uint8_t row, uint8_t tile, uint8_t colour)
 {
-	draw_tile(tiles, tile, colour);
-	tiles++;
-	return tiles;
+	draw_cell(LAYER_TEXT, column, row, tile, colour);
 }
 
-/* Prints a byte as two hex digits at the place and moves the place on. */
-uint16_t test_print_hex(uint16_t tiles, uint8_t printed_byte)
+/* Prints a byte as two hex digits of the text layer. */
+void test_print_hex(uint8_t column, uint8_t row, uint8_t printed_byte)
 {
-	put_tile(tiles, test_mode_hex_digit_tiles[printed_byte >> 4]);
-	uint16_t low_digit_place = tiles + 1;
-	put_tile(low_digit_place, test_mode_hex_digit_tiles[printed_byte & 0xF]);
-	return low_digit_place + 1;
+	set_cell_tile(LAYER_TEXT, column, row, test_mode_hex_digit_tiles[printed_byte >> 4]);
+	set_cell_tile(LAYER_TEXT, column + 1, row, test_mode_hex_digit_tiles[printed_byte & 0xF]);
 }
 
 /* Queues the command that turns all sounds off. */

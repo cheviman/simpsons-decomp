@@ -3,7 +3,7 @@
  *    Description: objects nothing puts in
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Unused: runs a walking donut that bounces in from the right; nothing puts one in. */
 void unused_walking_donut_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case UNUSED_WALKING_DONUT_START:
 		unused_walking_donut_start(object);
@@ -79,7 +79,7 @@ void unused_walking_donut_speed_up(struct object *object)
 /* Unused: runs the unused obstacle by its state, then takes a special hit. */
 void unused_obstacle_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case UNUSED_OBSTACLE_START:
 		unused_obstacle_start(object);
@@ -87,18 +87,18 @@ void unused_obstacle_update(struct object *object, uint8_t state)
 	case UNUSED_OBSTACLE_IDLE:
 		unused_obstacle_idle();
 		break;
-	case UNUSED_OBSTACLE_BREAK_STEPS & 0x7F:
-	case UNUSED_OBSTACLE_BREAK_STEPS_2 & 0x7F:
+	case UNUSED_OBSTACLE_BREAK_STEPS:
+	case UNUSED_OBSTACLE_BREAK_STEPS_2:
 		unused_obstacle_break_steps(object);
 		break;
 	}
-	object_take_special_hit(object);
+	object_take_flinching_hit(object);
 }
 
 /* Unused: runs the obstacle's breaking by its substep. */
 void unused_obstacle_break_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case UNUSED_OBSTACLE_BREAK:
 		unused_obstacle_break(object);

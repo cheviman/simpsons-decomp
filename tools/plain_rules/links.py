@@ -64,7 +64,32 @@ HEADS = {
     "story_clear_player": {"fields": "struct object *player"},
 }
 
+# (a map read past its last strip, as the screen's right edge does when the camera comes to the map's end, takes its blocks'
+# numbers from the text's tile colours: any number, 9E00 in stage 6 at frame 15,441, whose block is at 80C8 and asks for floor
+# pattern FF. The program ends in pattern 98, at FFFF, so 07C6FA-07C708's sum goes round to 066C, those colours again)
+FLOOR_PATTERN = [("block_tile_flags + pattern_offset + ram.floor_pattern_offset",
+                  "data_bytes_from(block_tile_flags, pattern_offset, 16u) + ram.floor_pattern_offset",
+                  "a pattern past the last goes round the end of the memory")]
+AREA_BLOCK = [("return LIST_OF(area->bank, uint8_t, address + (number_by + ram.map_block));",
+               "return data_bytes_of(area->bank, address + (number_by + ram.map_block), 18u);",
+               "a number past the map's end can be of any place")]
+
+# (what the original takes for an object's place where it has none: the boss of stage 7 on its marked frame, whose hit box's
+# end is where its target's place was (022D2B "LBSR $6EAD; LBSR $861D"), and Krusty's balloon with no player left. The x and y are those
+# bytes of the program, of the bank these routines run with)
+def nobody(data, pointer):
+    return (f"OBJECT(data_place({pointer}))", f"object_in_data({data}, {pointer})", "a place of the data, not an object")
+
+
 FUNCTIONS = {
+    "stage_7_boss_charging": [nobody("ENDING_DATA", "&stage_7_boss_hit_boxes[2u] + 1")],
+    "stage_7_boss_approach": [nobody("ENDING_DATA", "&stage_7_boss_hit_boxes[2u] + 1")],
+    "krusty_balloon_knocked_up_stomp": [nobody("STAGES_DATA", "krusty_balloon_knocked_up_actions")],
+    "krusty_balloon_volley_shrink": [nobody("STAGES_DATA", "krusty_balloon_volley_actions")],
+    "copy_block_floor_column": FLOOR_PATTERN,
+    "copy_block_floor_row": FLOOR_PATTERN,
+    "find_layer_a_block": AREA_BLOCK,
+    "find_layer_b_block": AREA_BLOCK,
     "story_clear_player": [
         ("fill_bytes(fields, 0u, 0x2Fu);", "fill_bytes(ADDRESS(player) + 0x28u, 0u, 0x2Fu);", "the player's fields")],
     "story_actor_run": [
@@ -90,6 +115,7 @@ FUNCTIONS = {
          "uint16_t chances = 0; "
          "chances = burns_robot_quick_attack_chances[robot->burns_robot.form_extra + robot->burns_robot.form_base];",
          "chances, not an object"),
-        ("QUICK_ATTACK_CHANCE(ADDRESS(target) + ram.player_count - 1)", "QUICK_ATTACK_CHANCE(chances + ram.player_count - 1)",
-         "chances, not an object")],
+        ("QUICK_ATTACK_CHANCE(ADDRESS(target) + ram.player_count - 1)",
+         "*DATA_OF(STAGE_8_BOSSES_DATA, uint8_t, chances + ram.player_count - 1)",
+         "chances, not an object: of stage 8's bosses' data, 03BBE7's two lists")],
 }

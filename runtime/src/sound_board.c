@@ -18,7 +18,7 @@
 #include "sound_internal.h"
 
 #include "game/data.h"
-#include "sound/support.h"
+#include "sound/board_support.h"
 
 #include <stdio.h>
 #include <stdlib.h>

@@ -3,7 +3,7 @@
  *    Description: the four object lists' dispatchers and the share of attackers per player
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -61,24 +61,27 @@ void empty_object_handler_1a(void)
 {
 }
 
-/* Runs the enemies' list by type through enemy_banks and their handlers, after sharing out the attackers
-   per player, counting the enemies again (last frame's count kept) and those of them in play (no
-   entrance still to come), the count that holds off the HURRY UP. */
+/* Runs the enemies' list by type through their handlers, after sharing out the attackers per player,
+   counting the enemies again (last frame's count kept) and those of them in play (no entrance still to
+   come), the count that holds off the HURRY UP. */
 void run_enemies(void)
 {
 	empty_object_handler_1a();
 	share_out_attackers();
-	ram.enemies_present_last_frame = ram.enemies_present;
-	ram.enemies_present = 0;
-	ram.enemies_entered = 0;
-	ram.walk_delay_turn = 0;
-	for (struct object *object = OBJECT_NUMBER(14); object != OBJECT_NUMBER(22); object = AFTER(object, 1))
+	game.enemies_present_last_frame = game.enemies_present;
+	game.enemies_present = 0;
+	game.enemies_entered = 0;
+	game.walk_delay_turn = 0;
+	for (struct object *object = &game.objects[14]; object != &game.objects[22]; object = object + 1)
 		if (object->flags > OBJECT_LENDS_SPRITES)
 		{
 			int8_t object_type = object->type;
 			uint8_t state = object->state;
+			struct object **target = enemy_target(object);
+			struct object *nobody = *target == NULL ? object_in_colours() : NULL;
 
-			ram.window_bank = enemy_banks[object_type];
+			if (nobody != NULL)
+				*target = nobody;
 			switch (object_type & 0x7F)
 			{
 			case ENEMY_TYPE_GOON:
@@ -195,8 +198,8 @@ void run_enemies(void)
 			case ENEMY_TYPE_GOON_RUSH_IN:
 				goon_rush_in(object, state);
 				break;
-			case ENEMY_TYPE_GOON_FROM_BACK:
-				goon_from_back(object, state);
+			case ENEMY_TYPE_GOON_FROM_FRONT:
+				goon_from_front(object, state);
 				break;
 			case ENEMY_TYPE_HAT_GOON_RUN_ACROSS:
 				hat_goon_run_across(object, state);
@@ -216,8 +219,8 @@ void run_enemies(void)
 			case ENEMY_TYPE_FAT_GOON_DELAYED:
 				fat_goon_delayed_update(object, state);
 				break;
-			case ENEMY_TYPE_FAT_GOON_FROM_BACK:
-				fat_goon_from_back_update(object, state);
+			case ENEMY_TYPE_FAT_GOON_FROM_FRONT:
+				fat_goon_from_front_update(object, state);
 				break;
 			case ENEMY_TYPE_GOON_BOMB_RUN_IN:
 				goon_bomb_run_in(object, state);
@@ -252,8 +255,8 @@ void run_enemies(void)
 			case ENEMY_TYPE_FAT_GOON_ENTRANCE_TO_FLOOR:
 				fat_goon_entrance_to_floor_update(object, state);
 				break;
-			case ENEMY_TYPE_GOON_WALK_UP:
-				goon_walk_up(object, state);
+			case ENEMY_TYPE_GOON_WALK_FORWARD:
+				goon_walk_forward(object, state);
 				break;
 			case ENEMY_TYPE_FAT_GOON_WAITING:
 				fat_goon_waiting_update(object, state);
@@ -269,6 +272,8 @@ void run_enemies(void)
 				break;
 			case ENEMY_TYPE_STAGE_3_BOSS:
 				stage_3_boss(object);
+				/* (it is counted as an enemy, below, or not, by which object its partner is) */
+				object->enemy_class = 96 * object_number(object->stage_3_boss.partner) + 64;
 				break;
 			case ENEMY_TYPE_GOON_FROM_SIDE:
 				goon_from_side(object, state);
@@ -284,6 +289,8 @@ void run_enemies(void)
 				break;
 			case ENEMY_TYPE_SCRIPTED_OBJECT:
 				scripted_object(object);
+				/* (it is counted as an enemy, below, by the sign of the x it waits for) */
+				object->enemy_class = object->scripted_object.wait_x >> 8;
 				break;
 			case ENEMY_TYPE_POLICE_CAR:
 				police_car_update(object, state);
@@ -296,6 +303,8 @@ void run_enemies(void)
 				break;
 			case ENEMY_TYPE_BURNS_ROBOT:
 				burns_robot_run(object);
+				/* (it is counted as an enemy, below, by the low byte of a count of its frames) */
+				object->enemy_class = object->burns_robot.part_frames;
 				break;
 			case ENEMY_TYPE_CEMETERY_UMBRELLA_GOON:
 				cemetery_umbrella_goon(object, state);
@@ -331,7 +340,7 @@ void run_enemies(void)
 				chain_holder_update(object, state);
 				break;
 			case ENEMY_TYPE_DREAMLAND_BOSS:
-				dreamland_boss_update(object, state);
+				dreamland_boss_run_step(object, state);
 				break;
 			case ENEMY_TYPE_MARGE_CLOUD:
 				marge_cloud(object);
@@ -355,31 +364,37 @@ void run_enemies(void)
 				dreamland_boss_chain_update(object, state);
 				break;
 			}
+			if (nobody != NULL || *target == &nobody_object)
+			{
+				leave_in_colours(&nobody_object);
+				if (*target == &nobody_object)
+					*target = NULL;
+			}
 			if (object->enemy_class >= 0)
-				ram.enemies_present++;
+				game.enemies_present++;
 			if (!object->entrance_pending)
-				ram.enemies_entered++;
+				game.enemies_entered++;
 		}
 }
 
-/* Runs list 1's objects by type through object_list_1_banks and their handlers, counting them. */
+/* Runs list 1's objects by type through their handlers, counting them. */
 void run_list_1_objects(void)
 {
-	ram.list_1_objects_in_play = 0;
-	for (struct object *object = OBJECT_NUMBER(22); object != OBJECT_NUMBER(32); object = AFTER(object, 1))
+	game.list_1_objects_in_play = 0;
+	for (struct object *object = &game.objects[22]; object != &game.objects[32]; object = object + 1)
 		if (object->flags > OBJECT_LENDS_SPRITES)
 		{
 			int8_t object_type = object->type;
 			uint8_t state = object->state;
-			bool type_high_bit = object_type < 0;
+			bool on_screen = object_type < 0;
 
 			switch (object_type & 0x7F)
 			{
 			case OBJECT_TYPE_OBSTACLE:
-				obstacle_update(object, type_high_bit);
+				obstacle_update(object, on_screen);
 				break;
 			case OBJECT_TYPE_THROWABLE:
-				throwable_update(object, type_high_bit);
+				throwable_update(object, on_screen);
 				break;
 			case OBJECT_TYPE_UNUSED_HOMER_OBJECT:
 				unused_homer_object_update(object, state);
@@ -387,8 +402,8 @@ void run_list_1_objects(void)
 			case OBJECT_TYPE_RUNNING_ANIMAL:
 				running_animal_update(object, state);
 				break;
-			case OBJECT_TYPE_FIREMAN_GOON_EFFECT:
-				fireman_goon_effect(object, state);
+			case OBJECT_TYPE_BEATEN_ENEMY_EFFECT:
+				beaten_enemy_effect(object, state);
 				break;
 			case OBJECT_TYPE_PLATFORM_SCENERY:
 				platform_scenery_update(object, state);
@@ -537,8 +552,8 @@ void run_list_1_objects(void)
 			case OBJECT_TYPE_BEAR_CHANGE_EFFECT:
 				bear_change_effect(object);
 				break;
-			case OBJECT_TYPE_STAGE_7_BOSS_HELPER:
-				stage_7_boss_helper_update(object);
+			case OBJECT_TYPE_STAGE_7_BOSS_DOOR:
+				stage_7_boss_door_update(object);
 				break;
 			case OBJECT_TYPE_GLASS_DOOR:
 				door_glass_run(object, state);
@@ -574,7 +589,7 @@ void run_list_1_objects(void)
 				cemetery_obstacle_update(object, state);
 				break;
 			case OBJECT_TYPE_HEAVY_OBSTACLE:
-				heavy_obstacle_update(object, type_high_bit);
+				heavy_obstacle_update(object, on_screen);
 				break;
 			case OBJECT_TYPE_TIMED_THROWABLE:
 				timed_throwable_update(object, state);
@@ -592,7 +607,7 @@ void run_list_1_objects(void)
 				burns_debris_run(object);
 				break;
 			case OBJECT_TYPE_BURNS_DEBRIS_2:
-				burns_debris_run_other(object);
+				burns_debris_run(object);
 				break;
 			case OBJECT_TYPE_RESCUED_MAGGIE:
 				rescued_maggie_run(object, state);
@@ -670,15 +685,15 @@ void run_list_1_objects(void)
 				dreamland_boss_chain_update(object, state);
 				break;
 			}
-			ram.list_1_objects_in_play++;
+			game.list_1_objects_in_play++;
 		}
 }
 
-/* Runs the child objects' list by type through child_object_banks and their handlers, counting them. */
+/* Runs the child objects' list by type through their handlers, counting them. */
 void run_child_objects(void)
 {
-	ram.child_objects_in_play = 0;
-	for (struct object *object = OBJECT_NUMBER(8); object != OBJECT_NUMBER(14); object = AFTER(object, 1))
+	game.child_objects_in_play = 0;
+	for (struct object *object = &game.objects[8]; object != &game.objects[14]; object = object + 1)
 		if (object->flags > OBJECT_LENDS_SPRITES)
 		{
 			uint8_t state = object->state;
@@ -710,7 +725,7 @@ void run_child_objects(void)
 				football_line_piece(object);
 				break;
 			case CHILD_TYPE_STORY_EXTRA_ACTOR:
-				story_extra_actor(object);
+				story_actor_run(object);
 				break;
 			case CHILD_TYPE_HURRY_UP:
 				hurry_up(object);
@@ -745,14 +760,14 @@ void run_child_objects(void)
 			case CHILD_TYPE_DROPPED_FOOD:
 				dropped_food_update(object, state);
 				break;
-			case CHILD_TYPE_FIREMAN_GOON_EFFECT:
-				fireman_goon_effect(object, state);
+			case CHILD_TYPE_BEATEN_ENEMY_EFFECT:
+				beaten_enemy_effect(object, state);
 				break;
 			case CHILD_TYPE_STORY_EXTRA_ACTOR_2:
-				story_extra_actor_2(object);
+				story_actor_run(object);
 				break;
 			case CHILD_TYPE_STORY_EXTRA_ACTOR_3:
-				story_extra_actor_3(object);
+				story_actor_run(object);
 				break;
 			case CHILD_TYPE_GOON_BOMB:
 				goon_bomb(object, state);
@@ -812,14 +827,14 @@ void run_child_objects(void)
 				dreamland_boss_chain_update(object, state);
 				break;
 			}
-			ram.child_objects_in_play++;
+			game.child_objects_in_play++;
 		}
 }
 
-/* Runs the stage's event object by type through stage_event_banks and its handlers. */
+/* Runs the stage's event object by type through its handlers. */
 void run_stage_event(void)
 {
-	for (struct object *object = OBJECT_NUMBER(32); object != OBJECT_NUMBER(33); object = AFTER(object, 1))
+	for (struct object *object = &game.objects[32]; object != game.objects + 33; object = object + 1)
 		if (object->flags > OBJECT_LENDS_SPRITES)
 		{
 			uint8_t object_type = object->type;
@@ -849,7 +864,7 @@ void run_stage_event(void)
 /* Unused: notes the number of players in a scene variable. */
 void unused_note_player_count(void)
 {
-	ram.stage_player_count = ram.player_count;
+	game.stage_player_count = game.player_count;
 }
 
 /* Finds the player in play the fewest enemies go after (its attackers' count) and keeps it for
@@ -857,7 +872,7 @@ void unused_note_player_count(void)
 void find_least_attacked_player(void)
 {
 	uint8_t fewest_attackers = 0x7F;
-	struct object *player = OBJECT_NUMBER(0);
+	struct object *player = &game.objects[0];
 
 	for (uint8_t players_left = 4; players_left != 0; players_left--)
 	{
@@ -868,10 +883,10 @@ void find_least_attacked_player(void)
 			if (attackers < fewest_attackers)
 			{
 				fewest_attackers = attackers;
-				set_least_attacked_player(player);
+				game.least_attacked_player = player;
 			}
 		}
-		player = AFTER(player, 2);
+		player = player + 2;
 	}
 }
 
@@ -879,22 +894,22 @@ void find_least_attacked_player(void)
    players in the game (attackers_per_player), all of them with one player, 4 from 16 enemies. */
 void share_out_attackers(void)
 {
-	if (ram.enemies_present >= 0x10)
+	if (game.enemies_present >= 0x10)
 	{
-		ram.attackers_per_player_limit = 4;
+		game.attackers_per_player_limit = 4;
 		return;
 	}
-	uint8_t enemies = ram.enemies_present;
-	uint8_t players_now = ram.stage_player_count;
+	uint8_t enemies = game.enemies_present;
+	uint8_t players_now = game.stage_player_count;
 	if (players_now == 0)
 		return;
 	uint8_t other_players = players_now - 1;
 	if (players_now != 1)
 	{
-		ram.attackers_per_player_limit = attackers_per_player[other_players * 16 + enemies - 16];
+		game.attackers_per_player_limit = attackers_per_player[other_players * 16 + enemies - 16];
 		return;
 	}
-	ram.attackers_per_player_limit = enemies;
+	game.attackers_per_player_limit = enemies;
 }
 
 /* The handler of an object type that does nothing. */

@@ -1,9 +1,9 @@
 /**
  *    Name:        board/boot.c
- *    Description: the start: the screen set up, the memory cleared, the main loop that runs the jobs: what only the arcade's board needs, not built
+ *    Description: the start-up RAM ROM CHECK: the memory tests, the program ROMs' sums and the sound program's checks: what only the arcade's board needs, not built
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -17,7 +17,7 @@ uint32_t check_work_ram(void)
 	uint32_t work_ram_good = 0;
 	uint16_t test_result = 0;
 
-	test_result = test_ram_words(0xE80u, ADDRESS(&ram.floor_map));
+	test_result = test_ram_words(0xE80u, 0x4000u);
 	work_ram_good = (uint8_t)test_result == 0u;
 	return work_ram_good;
 }
@@ -38,7 +38,7 @@ void ram_rom_check(void)
 	check_11f = 0u;
 	do
 	{
-	} while (ram.sprites_pending != 0u);
+	} while (game.sprites_pending != 0u);
 	io_write8(board_control_register, 6u);
 	check_word = test_ram_words(0x1000u, 0x2000u);
 	check_result = (uint8_t)check_word;
@@ -47,13 +47,13 @@ void ram_rom_check(void)
 	check_word = test_ram_words(0xC00u, 0x2000u);
 	check_result = (uint8_t)check_word;
 	check_16g = check_result;
-	check_word = test_ram_words(0xE0u, ADDRESS(&ram.bonus_2_state_and_timer));
+	check_word = test_ram_words(0xE0u, 0x1840u);
 	check_result = (uint8_t)check_word;
 	check_16g |= check_result;
 	check_word = test_ram_words(0xC00u, 0u);
 	check_result = (uint8_t)check_word;
 	check_16f = check_result;
-	check_word = test_ram_words(0xE0u, ADDRESS(&ram.name_entry_state));
+	check_word = test_ram_words(0xE0u, 0x3840u);
 	check_result = (uint8_t)check_word;
 	check_16f |= check_result;
 	start = palette_jobs;
@@ -68,8 +68,8 @@ void ram_rom_check(void)
 	check_word = test_ram_bytes(0x800u, 0u);
 	check_result = (uint8_t)check_word;
 	check_8g = check_result;
-	ram.window_bank = 0x2Fu;
-	set_lines(ram.window_bank);
+	window_bank = 0x2Fu;
+	set_lines(window_bank);
 	check_word = eeprom_verify();
 	check_result = (uint8_t)check_word;
 	check_12c = check_result;
@@ -95,8 +95,8 @@ void ram_rom_check(void)
 	summed_bank = 0x20u;
 	do
 	{
-		ram.window_bank = summed_bank;
-		set_lines(ram.window_bank);
+		window_bank = summed_bank;
+		set_lines(window_bank);
 		add_bank_bytes();
 		summed_bank++;
 	} while (summed_bank != 0x30u);
@@ -112,8 +112,8 @@ void ram_rom_check(void)
 	add_fixed_bytes(fixed_program_start_ADDRESS, fixed_program_start_ADDRESS);
 	do
 	{
-		ram.window_bank = summed_bank;
-		set_lines(ram.window_bank);
+		window_bank = summed_bank;
+		set_lines(window_bank);
 		add_bank_bytes();
 		summed_bank++;
 	} while (summed_bank != 0x3Cu);
@@ -129,8 +129,8 @@ void ram_rom_check(void)
 	summed_bank = 0u;
 	do
 	{
-		ram.window_bank = summed_bank;
-		set_lines(ram.window_bank);
+		window_bank = summed_bank;
+		set_lines(window_bank);
 		add_bank_bytes();
 		summed_bank++;
 	} while (summed_bank != 0x10u);
@@ -145,8 +145,8 @@ void ram_rom_check(void)
 	rom_sum = 0u;
 	do
 	{
-		ram.window_bank = summed_bank;
-		set_lines(ram.window_bank);
+		window_bank = summed_bank;
+		set_lines(window_bank);
 		add_bank_bytes();
 		summed_bank++;
 	} while (summed_bank != 0x20u);
@@ -355,6 +355,7 @@ void add_fixed_bytes(uint16_t start, uint16_t count)
 	add_rom_bytes(start, count);
 }
 
+/* Adds count bytes from start to the check's sum, reading the watchdog's port once at the end. */
 void add_rom_bytes(uint16_t start, uint16_t count)
 {
 	uint8_t watchdog_read = 0;
@@ -368,7 +369,8 @@ void add_rom_bytes(uint16_t start, uint16_t count)
 	watchdog_read = io_read8(watchdog_port);
 }
 
-/* Prints OK, or BAD in red when B is not 0 (and marks the check as failed), at the tile U. */
+/* Prints OK, or BAD in red when the check's result given is not 0 (and marks the checks as failed), at
+   the tile given. */
 uint16_t print_check_result(uint16_t place, uint8_t bad)
 {
 	uint8_t colour = 0, tile = 0;

@@ -3,7 +3,7 @@
  *    Description: climbing up and hopping down the floor's steps
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Climbs a step toward the front: jumps up to it, moves forward until it lands, waits and thinks again. */
 void enemy_climb_up_front(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_CLIMB_UP_FRONT_START:
 		enemy_climb_up_front_start(object);
@@ -67,7 +67,7 @@ void enemy_back_to_thinking_after_wait(struct object *object)
 /* Climbs a step toward the back: jumps up to it, moves back until it lands, waits and thinks again. */
 void enemy_climb_up_back(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_CLIMB_UP_BACK_START:
 		enemy_climb_up_back_start(object);
@@ -99,10 +99,10 @@ void enemy_move_back_until_landed(struct object *object)
 /* Climbs a step to the left: jumps up to it, moves left until it lands, waits and thinks again. */
 void enemy_climb_up_left(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_CLIMB_UP_LEFT_START:
-		enemy_climb_up_left_start(object);
+		enemy_climb_up_aside_start(object);
 		return;
 	case ENEMY_MOVE_LEFT_UNTIL_LANDED:
 		enemy_move_left_until_landed(object);
@@ -115,7 +115,7 @@ void enemy_climb_up_left(struct object *object, uint8_t step)
 }
 
 /* Out of the hit checks, the jump animation, the speed up to reach the step's floor, the y speed stopped. */
-static void enemy_climb_up_aside_start(struct object *object)
+void enemy_climb_up_aside_start(struct object *object)
 {
 	object->flags = OBJECT_SHOWN;
 	if (object->enemy_class != ENEMY_CLASS_NONE)
@@ -123,13 +123,6 @@ static void enemy_climb_up_aside_start(struct object *object)
 	set_climb_speed(object, object->enemy.step_level);
 	object->y_speed = 0;
 	object->action_step++;
-}
-
-/* Out of the hit checks, the jump animation, the speed up to reach the step's floor, the y speed
-   stopped. */
-void enemy_climb_up_left_start(struct object *object)
-{
-	enemy_climb_up_aside_start(object);
 }
 
 /* Moves left while it falls until it lands. */
@@ -142,10 +135,10 @@ void enemy_move_left_until_landed(struct object *object)
 /* Climbs a step to the right: jumps up to it, moves right until it lands, waits and thinks again. */
 void enemy_climb_up_right(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_CLIMB_UP_RIGHT_START:
-		enemy_climb_up_right_start(object);
+		enemy_climb_up_aside_start(object);
 		return;
 	case ENEMY_MOVE_RIGHT_UNTIL_LANDED:
 		enemy_move_right_until_landed(object);
@@ -155,13 +148,6 @@ void enemy_climb_up_right(struct object *object, uint8_t step)
 		return;
 	}
 	unreachable();
-}
-
-/* Out of the hit checks, the jump animation, the speed up to reach the step's floor, the y speed stopped
-   (the same as the left climb's start). */
-void enemy_climb_up_right_start(struct object *object)
-{
-	enemy_climb_up_aside_start(object);
 }
 
 /* Moves right while it falls until it lands. */
@@ -186,7 +172,7 @@ void enemy_fall_until_landed(struct object *object)
 /* Hops down a step toward the front: a hop, forward until it lands, waits and thinks again. */
 void enemy_hop_down_front(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_HOP_START:
 		enemy_hop_start(object);
@@ -220,7 +206,7 @@ void enemy_hop_start(struct object *object)
 /* Hops down a step toward the back: a hop, back until it lands, waits and thinks again. */
 void enemy_hop_down_back(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_HOP_BACK_START:
 		enemy_hop_back_start(object);
@@ -244,7 +230,7 @@ void enemy_hop_back_start(struct object *object)
 /* Hops down a step to the left: a hop, left until it lands, waits and thinks again. */
 void enemy_hop_down_left(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_HOP_START:
 		enemy_hop_start(object);
@@ -262,7 +248,7 @@ void enemy_hop_down_left(struct object *object, uint8_t step)
 /* Hops down a step to the right: a hop, right until it lands, waits and thinks again. */
 void enemy_hop_down_right(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_HOP_START:
 		enemy_hop_start(object);

@@ -3,7 +3,7 @@
  *    Description: the fat goons' attacks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* The fat goon walks up to its target and strikes, by the step of this action. */
 void fat_goon_walk_up_strike_update(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case FAT_GOON_WALK_UP:
 		fat_goon_walk_up(object);
@@ -32,16 +32,16 @@ void fat_goon_walk_up_strike_update(struct object *object, uint8_t step)
 		fat_goon_strike_recover(object);
 		return;
 	case FAT_GOON_WALK_UP_STRIKE_END:
-		fat_goon_strike_end(object);
+		enemy_end_action_with_animation(object);
 		return;
 	}
 	unreachable();
 }
 
-/* The fat goon jumps and lands on its target, by the step of this action. */
+/* The fat goon jumps the way it faces and slams down, by the step of this action. */
 void fat_goon_body_slam_update(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case FAT_GOON_BODY_SLAM_WIND_UP:
 		fat_goon_body_slam_wind_up(object);
@@ -56,7 +56,7 @@ void fat_goon_body_slam_update(struct object *object, uint8_t step)
 		fat_goon_body_slam_bounce(object);
 		return;
 	case FAT_GOON_BODY_SLAM_END:
-		fat_goon_body_slam_end(object);
+		enemy_end_action_with_time(object);
 		return;
 	}
 	unreachable();
@@ -65,7 +65,7 @@ void fat_goon_body_slam_update(struct object *object, uint8_t step)
 /* The fat goon winds up and strikes, by the step of this action. */
 void fat_goon_strike_update(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case FAT_GOON_STRIKE_WIND_UP:
 		fat_goon_strike_wind_up(object);
@@ -80,16 +80,16 @@ void fat_goon_strike_update(struct object *object, uint8_t step)
 		fat_goon_strike_recover(object);
 		return;
 	case FAT_GOON_STRIKE_END:
-		fat_goon_strike_end(object);
+		enemy_end_action_with_animation(object);
 		return;
 	}
 	unreachable();
 }
 
-/* The fat goon winds up and strikes further out, by the step of this action. */
+/* The fat goon winds up and strikes with a taller hit box, by the step of this action. */
 void fat_goon_reach_strike_update(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case FAT_GOON_STRIKE_WIND_UP:
 		fat_goon_strike_wind_up(object);
@@ -104,16 +104,16 @@ void fat_goon_reach_strike_update(struct object *object, uint8_t step)
 		fat_goon_strike_recover(object);
 		return;
 	case FAT_GOON_STRIKE_END:
-		fat_goon_strike_end(object);
+		enemy_end_action_with_animation(object);
 		return;
 	}
 	unreachable();
 }
 
-/* Runs enemy action 29: the fat goon backs into its target. */
+/* The fat goon backs into its target, by its step. */
 void fat_goon_bump_update(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case FAT_GOON_BUMP_WIND_UP:
 		fat_goon_bump_wind_up(object);
@@ -134,7 +134,7 @@ void fat_goon_bump_update(struct object *object, uint8_t step)
 /* The fat goon's strongest strike, by the step of this action. */
 void fat_goon_heavy_strike_update(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case FAT_GOON_HEAVY_STRIKE_SWING:
 		fat_goon_heavy_strike_swing(object);
@@ -146,7 +146,7 @@ void fat_goon_heavy_strike_update(struct object *object, uint8_t step)
 		fat_goon_strike_recover(object);
 		return;
 	case FAT_GOON_HEAVY_STRIKE_END:
-		fat_goon_strike_end(object);
+		enemy_end_action_with_animation(object);
 		return;
 	}
 	unreachable();
@@ -155,7 +155,7 @@ void fat_goon_heavy_strike_update(struct object *object, uint8_t step)
 /* An action of the fat goon whose first step does nothing, so the action never ends. */
 void fat_goon_idle_action_update(uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case 0:
 		break;
@@ -163,13 +163,13 @@ void fat_goon_idle_action_update(uint8_t step)
 	fat_goon_action_wait();
 }
 
-/* Runs enemy action 38: the fat goon goes for its target, grabs it and squeezes. */
+/* The fat goon goes for its target, grabs it and squeezes, by its step. */
 void fat_goon_grab_update(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case FAT_GOON_GRAB_APPROACH:
-		fat_goon_grab_approach(object);
+		enemy_start_grab(object);
 		return;
 	case FAT_GOON_GRAB:
 		fat_goon_grab(object);
@@ -187,35 +187,24 @@ void fat_goon_grab_update(struct object *object, uint8_t step)
 /* The fat goon walks away from its target for a while, by the step of this action. */
 void fat_goon_back_off_update(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case FAT_GOON_BACK_OFF:
-		fat_goon_back_off(object);
+		goon_back_off_start(object);
 		return;
 	case FAT_GOON_BACK_OFF_END:
-		fat_goon_back_off_end(object);
+		enemy_end_action_with_time(object);
 		return;
 	}
 	unreachable();
 }
 
-/* Starts the fat goon walking away from its target for 32 frames. */
-void fat_goon_back_off(struct object *object)
-{
-	goon_back_off_start(object);
-}
-
-/* When the walk away ends, goes back to the fight. */
-void fat_goon_back_off_end(struct object *object)
-{
-	enemy_end_action_with_time(object);
-}
-
-/* Starts the bump's wind-up, longer the higher the game's rank. */
+/* Starts the bump's wind-up facing the target and sets how long the bump lasts: 64 frames plus the
+   game's rank. */
 void fat_goon_bump_wind_up(struct object *object)
 {
 	object->animation = ANIMATION_RESTART | 50;
-	object->timer = 64 + ram.rank;
+	object->timer = 64 + game.rank;
 	object->action_step++;
 	face_target(object);
 }
@@ -232,7 +221,7 @@ void fat_goon_bump_move(struct object *object)
 	face_movement(object);
 	object->attributes ^= OBJECT_FACES_LEFT;
 	queue_sound(SOUND_CHARGE);
-	set_hit_box(object, fat_goon_bump_move_box);
+	take_hit_box(object, fat_goon_bump_move_box);
 }
 
 /* When the bump's time runs out, stops and turns the fat goon round. */
@@ -245,7 +234,7 @@ void fat_goon_bump_stop(struct object *object)
 	object->animation = ANIMATION_RESTART | 19;
 	object->action_step++;
 	object->timer = 32;
-	set_hit_box(object, fat_goon_body_box);
+	take_hit_box(object, fat_goon_body_box);
 }
 
 /* After 32 frames goes back to the fight. */
@@ -279,7 +268,7 @@ static void fat_goon_wind_up(struct object *object, struct object *target)
 	else
 	{
 		object->animation = ANIMATION_RESTART | 42;
-		object->timer = fat_goon_strike_waits_by_players[ram.player_count];
+		object->timer = fat_goon_strike_waits_by_players[game.player_count];
 	}
 	object->action_step++;
 }
@@ -293,7 +282,7 @@ void fat_goon_walk_up_to_target(struct object *object)
 		object->timer = 0;
 		return;
 	}
-	struct object *target = target_of(object);
+	struct object *target = object->target;
 	enemy_look_at_target(object, target);
 	if (object->target_dx >= 32)
 		return;
@@ -317,20 +306,14 @@ void fat_goon_walk_up_hit(struct object *object)
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
 	object->action_step++;
-	set_hit_box(object, fat_goon_walk_up_hit_box);
+	take_hit_box(object, fat_goon_walk_up_hit_box);
 }
 
 /* Takes the strike's hit box back to the body's, then waits for the animation's end. */
 void fat_goon_strike_recover(struct object *object)
 {
-	set_hit_box(object, fat_goon_body_box);
+	take_hit_box(object, fat_goon_body_box);
 	object->action_step++;
-	fat_goon_strike_end(object);
-}
-
-/* When the animation ends, goes back to the fight. */
-void fat_goon_strike_end(struct object *object)
-{
 	enemy_end_action_with_animation(object);
 }
 
@@ -350,6 +333,12 @@ void fat_goon_body_slam_jump(struct object *object)
 	object->x_speed = PIXELS(2);
 	if (object->attributes & OBJECT_FACES_LEFT)
 		object->x_speed = -object->x_speed;
+	if (object->enemy_rush.slow_down != 0)
+	{
+		/* what its last move kept is over; the original leaves its low byte after the direction */
+		object->fat_goon_delayed.speed = object->enemy_rush.slow_down;
+		object->enemy_rush.slow_down = 0;
+	}
 	object->fat_goon.direction = object->x_speed >> 8;
 	object->z_speed = PIXELS(6);
 	object->animation = ANIMATION_RESTART | 40;
@@ -365,16 +354,17 @@ void fat_goon_body_slam_fall(struct object *object)
 	{
 		if (--object->timer != 0)
 			return;
-		set_hit_box(object, fat_goon_body_slam_fall_box);
+		take_hit_box(object, fat_goon_body_slam_fall_box);
 		return;
 	}
 	object->x_speed = 0;
-	set_hit_box(object, fat_goon_body_box);
+	take_hit_box(object, fat_goon_body_box);
 	object->timer = 4;
 	object->action_step++;
 }
 
-/* After landing, bounces back the other way. */
+/* After landing, waits 4 frames and plays its bounce animation; its turn back of the x speed does
+   nothing, as landing has cleared it. */
 void fat_goon_body_slam_bounce(struct object *object)
 {
 	if (--object->timer != 0)
@@ -386,17 +376,11 @@ void fat_goon_body_slam_bounce(struct object *object)
 	object->action_step++;
 }
 
-/* After 8 frames goes back to the fight. */
-void fat_goon_body_slam_end(struct object *object)
-{
-	enemy_end_action_with_time(object);
-}
-
 /* Winds up for a time that depends on the players in the game, or for just one frame if the target is in
    the air. */
 void fat_goon_strike_wind_up(struct object *object)
 {
-	fat_goon_wind_up(object, target_of(object));
+	fat_goon_wind_up(object, object->target);
 	face_target(object);
 }
 
@@ -415,22 +399,22 @@ void fat_goon_strike_hit(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
-	set_hit_box(object, fat_goon_strike_hit_box);
+	take_hit_box(object, fat_goon_strike_hit_box);
 	object->action_step++;
 }
 
-/* When the wind-up ends, swings further out. */
+/* When the wind-up ends, swings the taller strike. */
 void fat_goon_reach_strike_swing(struct object *object)
 {
 	enemy_strike_after_wait(object, ANIMATION_RESTART | 35);
 }
 
-/* At the swing's mark, puts out the longer strike's hit box. */
+/* At the swing's mark, puts out the taller strike's hit box. */
 void fat_goon_reach_strike_hit(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
-	set_hit_box(object, fat_goon_reach_strike_hit_box);
+	take_hit_box(object, fat_goon_reach_strike_hit_box);
 	object->action_step++;
 }
 
@@ -452,26 +436,20 @@ void fat_goon_heavy_strike_hit(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
-	set_hit_box(object, fat_goon_heavy_strike_hit_box);
+	take_hit_box(object, fat_goon_heavy_strike_hit_box);
 	object->action_step++;
 	queue_sound(SOUND_THUD);
-}
-
-/* Heads for its target to grab it, unless the target is gone or already held. */
-void fat_goon_grab_approach(struct object *object)
-{
-	enemy_start_grab(object);
 }
 
 /* Closes in on the target and, when level with it on the floor, holds it (the animation by the held
    character). */
 void fat_goon_grab(struct object *object)
 {
-	struct object *target = target_of(object);
+	struct object *target = object->target;
 
 	if (!(object->flags & OBJECT_WAS_HIT))
 	{
-		enemy_walk_to_grab(object, target, WALK_PIXELS(2));
+		enemy_walk_to_grab(object, target, WALK_HALF_PIXELS(2));
 		return;
 	}
 	if (target->player.blink_frames != 0)
@@ -490,20 +468,20 @@ void fat_goon_grab(struct object *object)
 		object->y_speed = 0;
 		return;
 	}
-	if (target != hitter_of(object) || object->target_dx >= 8 || object->target_dy >= 4)
+	if (target != object->hit_by || object->target_dx >= 8 || object->target_dy >= 4)
 	{
-		enemy_walk_to_grab(object, target, WALK_PIXELS(2));
+		enemy_walk_to_grab(object, target, WALK_HALF_PIXELS(2));
 		return;
 	}
-	int16_t action_or_floor = target->floor_z;
-	if (action_or_floor != target->z || action_or_floor != object->floor_z)
+	int16_t floor_z = target->floor_z;
+	if (floor_z != target->z || floor_z != object->floor_z)
 	{
-		enemy_walk_to_grab(object, target, WALK_PIXELS(2));
+		enemy_walk_to_grab(object, target, WALK_HALF_PIXELS(2));
 		return;
 	}
 	enemy_hold_player(object, target);
-	ram.grab_facing = (target->attributes & OBJECT_FACES_LEFT) ^ 0x40;
-	object->attributes = (object->attributes & ~OBJECT_FACES_LEFT) | ram.grab_facing;
+	uint8_t grab_facing = (target->attributes & OBJECT_FACES_LEFT) ^ 0x40;
+	object->attributes = (object->attributes & ~OBJECT_FACES_LEFT) | grab_facing;
 	object->points = (object->points & ~(POINTS_FOR_NO_ONE | POINTS_PLAYER)) | (target->shadow_player & (POINTS_FOR_NO_ONE | POINTS_PLAYER));
 	object->animation = fat_goon_hold_animations[target->shadow_player >> 4] | ANIMATION_RESTART;
 	object->timer = 6;

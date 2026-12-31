@@ -1,9 +1,9 @@
 /**
  *    Name:        objects/scripted_object.c
- *    Description: the object that runs a script of commands (types E8, E9, 2A)
+ *    Description: the object that runs a script of commands
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -50,15 +50,15 @@ void scripted_object(struct object *object)
 		object->zoom_x += object->scripted_object.zoom_step;
 		object->zoom_y = object->zoom_x;
 	}
-	uint8_t floor_value = floor_ahead(object);
+	uint8_t cell = floor_ahead(object);
 	int8_t floor_height = 0;
-	if (!(floor_value & 0x80))
-		floor_height = (floor_value & 0xF) << 3;
+	if (!(cell & 0x80))
+		floor_height = FLOOR_HEIGHT(cell);
 	object->floor_z = floor_height;
 	int16_t wait_x = object->scripted_object.wait_x;
 	if (wait_x != 0)
 	{
-		if (wait_x < (int16_t)object->x)
+		if (wait_x < object_x)
 			return;
 		object->scripted_object.wait_x = 0;
 		scripted_object_run_script(object);
@@ -86,7 +86,7 @@ void scripted_object(struct object *object)
    command runs the next one, until one waits. */
 static void scripted_object_do_command(struct object *object, const uint8_t *script, uint8_t command)
 {
-	switch (command & 0x7F)
+	switch (command)
 	{
 	case SCRIPTED_OBJECT_SET_ATTRIBUTES:
 		scripted_object_set_attributes(object, script);
@@ -142,7 +142,7 @@ static void scripted_object_do_command(struct object *object, const uint8_t *scr
 /* Runs the object's script from where it was, command by command until one waits. */
 void scripted_object_run_script(struct object *object)
 {
-	const uint8_t *script = LIST_OF(STAGE_BOSSES_DATA, uint8_t, object->scripted_object.script);
+	const uint8_t *script = object->scripted_object.script;
 	uint8_t command = *script;
 
 	script++;
@@ -162,7 +162,7 @@ void scripted_object_set_attributes(struct object *object, const uint8_t *script
 void scripted_object_wait(struct object *object, const uint8_t *script_cursor)
 {
 	object->scripted_object.wait = *script_cursor;
-	object->scripted_object.script = data_place(script_cursor + 1);
+	object->scripted_object.script = script_cursor + 1;
 }
 
 /* Script command: removes the object. */
@@ -195,7 +195,7 @@ void scripted_object_set_animation(struct object *object, const uint8_t *script)
 void scripted_object_set_place(struct object *object, const uint8_t *script)
 {
 	object->x = data_word(script);
-	object->y = data_word(script + 2) + ram.camera_y;
+	object->y = data_word(script + 2) + game.camera_y;
 	object->z = data_word(script + 4);
 	uint8_t command = script[6];
 	script += 7;
@@ -246,24 +246,24 @@ void scripted_object_set_shadow(struct object *object, const uint8_t *script)
 void scripted_object_wait_landing(struct object *object, const uint8_t *script_cursor)
 {
 	object->scripted_object.landing_floor = *script_cursor;
-	object->scripted_object.script = data_place(script_cursor + 1);
+	object->scripted_object.script = script_cursor + 1;
 }
 
 /* Script command: queues a sound unless the object's parameter is negative, then runs the next command. */
 void scripted_object_play_sound(struct object *object, const uint8_t *script)
 {
-	uint16_t sound_word = data_word(script);
+	uint16_t sound = data_word(script);
 
 	script += 2;
 	if (!(object->parameter & 0x80))
-		queue_sound(sound_word);
+		queue_sound(sound);
 	uint8_t command = *script;
 	script++;
 	scripted_object_do_command(object, script, command);
 }
 
-/* Script command: sets the object's zoom from the script and starts or stops it growing, then goes on
-   with the next command. */
+/* Script command: sets the object's zoom from the script and turns its zoomed drawing, with its zoom
+   step, on or off, then goes on with the next command. */
 void scripted_object_set_zoom(struct object *object, const uint8_t *script)
 {
 	object->zoom_x = *script;
@@ -275,7 +275,8 @@ void scripted_object_set_zoom(struct object *object, const uint8_t *script)
 	scripted_object_do_command(object, script, command);
 }
 
-/* Script command: sets how much the object's zoom grows each frame, then goes on with the next command. */
+/* Script command: sets how much is added to the object's zoom each frame (a larger zoom draws it
+   smaller), then goes on with the next command. */
 void scripted_object_set_zoom_step(struct object *object, const uint8_t *script)
 {
 	object->scripted_object.zoom_step = *script;
@@ -298,5 +299,5 @@ void scripted_object_stop(struct object *object, const uint8_t *script)
 void scripted_object_wait_x(struct object *object, const uint8_t *script_cursor)
 {
 	object->scripted_object.wait_x = data_word(script_cursor);
-	object->scripted_object.script = data_place(script_cursor + 2);
+	object->scripted_object.script = script_cursor + 2;
 }

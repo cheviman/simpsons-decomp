@@ -3,7 +3,7 @@
  *    Description: bonus stage 2
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,8 +14,8 @@
 /* Step 12, bonus stage 2, by step_phase, the gauges hidden */
 void step_bonus_2(void)
 {
-	ram.gauges_shown = false;
-	switch (ram.step_phase & 0x7F)
+	game.gauges_shown = false;
+	switch (game.step_phase)
 	{
 	case BONUS_2_SETUP:
 		bonus_2_setup();
@@ -45,20 +45,20 @@ void bonus_2_setup(void)
 	scroll_layer_a_by_lines(false);
 	bonus_clear_for_setup();
 	set_step_scene();
-	ram.step_phase++;
+	game.step_phase++;
 }
 
 /* Once the layers are clear: draws bonus stage 2's scene on both layers and sets scene_timer to 384
    frames. */
 void bonus_2_draw(void)
 {
-	if (ram.layer_clear_pending)
+	if (game.layer_clear_pending)
 		return;
-	ram.map_scene = MAP_BONUS_2;
+	game.map_scene = MAP_BONUS_2;
 	draw_map_screen();
-	ram.layer_a_scroll_y = -208;
-	ram.scene_timer = 384;
-	ram.step_phase++;
+	game.layer_a_scroll_y = -208;
+	game.scene_timer = 384;
+	game.step_phase++;
 }
 
 /* A frame of bonus stage 2's instructions; when scene_timer runs out or a button skips them, the objects
@@ -68,7 +68,7 @@ void bonus_2_intro_phase(void)
 	if (!check_skip(208))
 	{
 		show_screen();
-		if (--ram.scene_timer != 0)
+		if (--game.scene_timer != 0)
 		{
 			bonus_2_intro();
 			update_players();
@@ -77,7 +77,7 @@ void bonus_2_intro_phase(void)
 	}
 	bonus_draw_playing_area();
 	queue_sound_always(SOUND_STOP);
-	ram.step_phase++;
+	game.step_phase++;
 }
 
 /* A frame of bonus stage 2's game. */
@@ -87,14 +87,16 @@ void bonus_2_run(void)
 	update_players();
 }
 
-/* Waits 64 frames after bonus stage 2's game, then notes stage_players */
+/* Waits after bonus stage 2's game until the low byte of scene_timer is 64, then notes players_present:
+   64 frames, or as many as there are from what was left of the instructions' time when a button skipped
+   them. */
 void bonus_2_wait(void)
 {
-	if (++ram.step_wait == 64)
+	if (++LOW_BYTE(game.scene_timer) == 64)
 	{
-		ram.players_present = ram.players_playing;
-		ram.step_wait = 0;
-		ram.step_phase++;
+		game.players_present = game.players_playing;
+		game.scene_timer -= 64;
+		game.step_phase++;
 	}
 }
 
@@ -103,22 +105,21 @@ void bonus_2_end_phase(void)
 {
 	if (check_skip(192))
 	{
-		ram.game_step++;
-		ram.step_phase = STAGE_7_SETUP;
-		ram.step_subphase = 0;
-		ram.step_countdown = 0;
+		game.game_step++;
+		game.step_phase = STAGE_7_SETUP;
+		game.step_subphase = 0;
+		game.step_countdown = 0;
 	}
 	else
 	{
-		ram.scene_running = 1;
-		ram.window_bank = SCENES_DATA;
+		game.scene_running = 1;
 		post_bonus_2_scene();
-		if (!ram.scene_running)
+		if (!game.scene_running)
 		{
-			ram.game_step++;
-			ram.step_phase = STAGE_7_SETUP;
-			ram.step_subphase = 0;
-			ram.step_countdown = 0;
+			game.game_step++;
+			game.step_phase = STAGE_7_SETUP;
+			game.step_subphase = 0;
+			game.step_countdown = 0;
 		}
 	}
 }

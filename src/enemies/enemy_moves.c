@@ -3,7 +3,7 @@
  *    Description: the moves an enemy's behaviour picks while it thinks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -43,15 +43,15 @@ void unused_enemy_move_aside(struct object *object)
 		angle += (TURN * 3) / 8;
 	else
 		angle -= TURN / 8;
-	set_speeds_from_direction(object, angle, WALK_PIXELS(3));
-	object->y_speed = object->y_speed >> 1;
+	set_speeds_from_direction(object, angle, WALK_HALF_PIXELS(3));
+	object->y_speed >>= 1;
 }
 
 /* Move 13, taken before ground it cannot walk on: walks at an angle to its target, the other way round
    each time it is stopped, then a stretch straight on. */
 void enemy_get_around(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_GET_AROUND_START:
 		enemy_get_around_start(object);
@@ -70,7 +70,7 @@ void enemy_get_around(struct object *object, uint8_t step)
 /* Picks at random the side to go around its target by, and starts that way. */
 static void enemy_choose_way_round(struct object *object)
 {
-	if (!(ram.random_number & 0x80))
+	if (!(random_byte() & 0x80))
 		object->enemy.way_round = 0xFF;
 	else
 		object->enemy.way_round = 0;
@@ -96,7 +96,7 @@ void enemy_get_around_step(struct object *object)
 {
 	if (--object->timer == 0)
 	{
-		enemy_leave_side_if_holding(object, target_of(object));
+		enemy_leave_side_if_holding(object, object->target);
 		return;
 	}
 	if (!(object->blocked & 0x80))
@@ -134,7 +134,7 @@ void enemy_go_straight(struct object *object)
 /* Move 12: walks to a point 80 pixels to the side of its target, then at it once level with it in depth. */
 void enemy_walk_to_target_side(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_WALK_START_IN_TURN:
 		enemy_walk_start_in_turn(object);
@@ -167,7 +167,7 @@ static bool enemy_walk_on(struct object *object)
 void enemy_walk_to_target_side_step(struct object *object)
 {
 	enemy_face_with_animation(object);
-	struct object *target = target_of(object);
+	struct object *target = object->target;
 	if (object->floor_z == target->floor_z)
 	{
 		if (object->target_dy >= 8)
@@ -205,7 +205,7 @@ void enemy_walk_to_target_side_step(struct object *object)
    pixel a frame. */
 void enemy_line_up_near_target(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_LINE_UP_NEAR_START:
 		enemy_line_up_near_start(object);
@@ -246,8 +246,8 @@ void enemy_line_up_near_in_depth(struct object *object)
 {
 	enemy_face_with_animation(object);
 	object->timer--;
-	uint16_t target_dx = object->target_dx;
-	if (target_dx < 64 || (int8_t)(object->target_direction - TURN / 4 - object->enemy.side) < 0)
+	int8_t past_side = object->target_direction - TURN / 4 - object->enemy.side;
+	if (object->target_dx < 64 || past_side < 0)
 	{
 		object->y_speed = 0;
 		object->x_speed = PIXELS(1);
@@ -286,7 +286,7 @@ void enemy_line_up_near_in_x(struct object *object)
 	}
 	if (object->target_dx < 32)
 	{
-		if (object->floor_z != target_of(object)->floor_z)
+		if (object->floor_z != object->target->floor_z)
 		{
 			object->action = ENEMY_WALK_TO_TARGET;
 			object->action_step = 0;
@@ -298,7 +298,7 @@ void enemy_line_up_near_in_x(struct object *object)
    turn. */
 void enemy_walk_to_target(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_WALK_START_IN_TURN:
 		enemy_walk_start_in_turn(object);
@@ -359,8 +359,8 @@ static void enemy_next_step_walking(struct object *object)
 /* Takes the next of the delays the enemies take in turn this frame and starts the walk animation. */
 void enemy_walk_start_in_turn(struct object *object)
 {
-	ram.walk_delay_turn++;
-	object->timer = ram.walk_delay_turn;
+	game.walk_delay_turn++;
+	object->timer = game.walk_delay_turn;
 	object->animation = ANIMATION_RESTART | 1;
 	enemy_next_step_walking(object);
 }
@@ -370,7 +370,7 @@ void enemy_walk_start_in_turn(struct object *object)
 void enemy_walk_to_target_step(struct object *object)
 {
 	enemy_face_with_animation(object);
-	struct object *target_player = target_of(object);
+	struct object *target_player = object->target;
 	uint8_t angle;
 	if (object->floor_z == target_player->floor_z)
 	{
@@ -404,7 +404,7 @@ void enemy_walk_to_target_step(struct object *object)
    enemies' speed. */
 void enemy_line_up_with_target(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_LINE_UP_START:
 		enemy_line_up_start(object);
@@ -433,18 +433,18 @@ void enemy_line_up_in_depth(struct object *object)
 {
 	enemy_face_with_animation(object);
 	object->timer--;
-	uint16_t target_dx = object->target_dx;
-	if (target_dx < 32 || (int8_t)(object->target_direction - TURN / 4 - object->enemy.side) < 0)
+	int8_t past_side = object->target_direction - TURN / 4 - object->enemy.side;
+	if (object->target_dx < 32 || past_side < 0)
 	{
 		object->y_speed = 0;
-		object->x_speed = ram.enemy_walk_speed;
+		object->x_speed = game.enemy_walk_speed;
 		if (object->enemy.side & 0x80)
 			object->x_speed = -object->x_speed;
 	}
 	else
 	{
 		object->x_speed = 0;
-		object->y_speed = ram.enemy_walk_speed;
+		object->y_speed = game.enemy_walk_speed;
 		if (object->target_direction & 0x80)
 			object->y_speed = -object->y_speed;
 	}
@@ -460,7 +460,7 @@ void enemy_line_up_in_x(struct object *object)
 	if (object->target_dx >= 16)
 	{
 		object->y_speed = 0;
-		object->x_speed = ram.enemy_walk_speed;
+		object->x_speed = game.enemy_walk_speed;
 		if (object->target_direction >= TURN / 4 && object->target_direction < (TURN * 3) / 4)
 			object->x_speed = -object->x_speed;
 	}
@@ -473,7 +473,7 @@ void enemy_line_up_in_x(struct object *object)
 	}
 	if (object->target_dx < 16)
 	{
-		if (object->floor_z != target_of(object)->floor_z)
+		if (object->floor_z != object->target->floor_z)
 		{
 			object->action = ENEMY_WALK_TO_TARGET;
 			object->action_step = 0;
@@ -485,7 +485,7 @@ void enemy_line_up_in_x(struct object *object)
    far, and stands facing it in between. */
 void enemy_keep_distance(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_KEEP_DISTANCE_START:
 		enemy_keep_distance_start(object);
@@ -564,14 +564,14 @@ void enemy_keep_distance_close_in(struct object *object)
 		object->action_step = 0;
 		return;
 	}
-	if (!(ram.frame_count & 0xF))
+	if (!(game.frame_count & 0xF))
 		set_walk_speeds_from_direction(object, object->target_direction);
 }
 
 /* Move 9: stands still while its target is down, stopped when off the screen. */
 void enemy_wait_while_target_down(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_WAIT_WHILE_TARGET_DOWN_START:
 		enemy_wait_start(object);
@@ -591,7 +591,7 @@ void enemy_wait_while_target_down(struct object *object, uint8_t step)
    off the screen. */
 void enemy_back_off(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_BACK_OFF_START:
 		enemy_back_off_start(object);
@@ -614,23 +614,23 @@ void enemy_back_off(struct object *object, uint8_t step)
 void enemy_back_off_start(struct object *object)
 {
 	object->timer = 32;
-	set_speeds_from_direction(object, object->target_direction - TURN / 2, WALK_PIXELS(2));
+	set_speeds_from_direction(object, object->target_direction - TURN / 2, WALK_HALF_PIXELS(2));
 	enemy_next_step_walking(object);
 }
 
-/* When the 32 frames are up: stops and stands for 64 frames, in a pose by whether its target has life
-   left. */
+/* When the 32 frames are up: stops, in a pose by whether its target has life left, and goes on to wait
+   for its target to get up (the 64 it puts in its timer is not counted down). */
 void enemy_back_off_step(struct object *object)
 {
 	if (--object->timer != 0)
 		return;
-	if (target_of(object)->vitality != 0)
+	if (object->target->vitality != 0)
 		object->animation = ANIMATION_RESTART;
 	else if (object->enemy_class == ENEMY_CLASS_NONE)
 		object->animation = ANIMATION_RESTART | 7;
 	else
 	{
-		if ((int8_t)ram.frame_count < 0)
+		if (game.frame_count & 0x80)
 		{
 			enemy_wait_start(object);
 			return;
@@ -643,7 +643,8 @@ void enemy_back_off_step(struct object *object)
 	object->action_step++;
 }
 
-/* Stops and stands for 64 frames. */
+/* Stops, stands and goes on to wait for its target to get up (the 64 it puts in its timer is not counted
+   down). */
 void enemy_wait_start(struct object *object)
 {
 	object->animation = ANIMATION_RESTART | 7;
@@ -656,14 +657,14 @@ void enemy_wait_start(struct object *object)
 /* Once its target is no longer down, comes at it again and ends the move. */
 void enemy_wait_for_target_to_stand(struct object *object)
 {
-	if (!(target_of(object)->state & 0x80))
+	if (!(object->target->state & 0x80))
 	{
 		object->parameter = 0;
 		object->timer = 0;
 	}
 }
 
-/* Move 4: does nothing while its timer runs. */
+/* Move 4: does nothing; it sets no timer, so a move is picked again on the next frame. */
 void enemy_stand_still(void)
 {
 }
@@ -671,7 +672,7 @@ void enemy_stand_still(void)
 /* Move 5: walks toward its target in x for 64 frames. */
 void enemy_step_toward_target(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_STEP_TOWARD_TARGET_START:
 		enemy_step_toward_target_start(object);
@@ -706,7 +707,7 @@ void enemy_step_toward_target_step(struct object *object)
    stopped. */
 void enemy_circle_target(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_CIRCLE_TARGET_START:
 		enemy_circle_target_start(object);
@@ -740,7 +741,7 @@ void enemy_aim_beside_target(struct object *object)
 	else
 		angle -= (TURN * 3) / 16;
 	set_walk_speeds_from_direction(object, angle);
-	object->y_speed = object->y_speed >> 1;
+	object->y_speed >>= 1;
 }
 
 /* Aims again when the direction to its target changes, the other way round when stopped. */
@@ -757,10 +758,10 @@ void enemy_circle_target_step(struct object *object)
 		enemy_aim_beside_target(object);
 }
 
-/* Move 11: walks in short turning stretches, a random way round, resting a while after each run of them. */
+/* Move 11: walks in short turning stretches, a random way round, resting a while after each one. */
 void enemy_wander(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_WANDER_START:
 		enemy_wander_start(object);
@@ -780,7 +781,7 @@ void enemy_wander_start(struct object *object)
 {
 	object->timer = 7;
 	object->enemy_wander.wander_direction = object->target_direction;
-	if (!(ram.random_number & 0x80))
+	if (!(random_byte() & 0x80))
 		object->enemy_wander.way_round = 0xFF;
 	else
 		object->enemy_wander.way_round = 0;
@@ -796,6 +797,7 @@ void enemy_wander_turn(struct object *object)
 		object->enemy_wander.wander_direction += (TURN * 5) / 16;
 	else
 		object->enemy_wander.wander_direction -= (TURN * 3) / 16;
+	set_walk_speeds_from_direction(object, object->enemy_wander.wander_direction);
 }
 
 /* Walks its stretch (turning the other way when stopped), then stands for 72 frames. */
@@ -827,10 +829,11 @@ void enemy_wander_rest(struct object *object)
 	enemy_wander_turn(object);
 }
 
-/* Move 7: runs at its target in x and slows down to a stop near it. */
+/* Move 7: runs at its target in x and, near it, slows from 2 pixels a frame to 1 in the move's last 8
+   frames. */
 void enemy_rush_at_target(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_RUSH_START:
 		enemy_rush_start(object);
@@ -863,14 +866,14 @@ void enemy_rush_start(struct object *object)
 	object->action_step++;
 }
 
-/* Once within 64 pixels of its target in x, slows down over 8 frames (40 at times when out of line in
-   depth). */
+/* Once within 64 pixels of its target in x, goes on 8 frames more (40 at times when out of line in
+   depth), the last 8 slowing down. */
 void enemy_rush_step(struct object *object)
 {
 	object->timer--;
 	if (object->target_dx > 64)
 		return;
-	if (object->target_dy < 16 || (int8_t)ram.frame_count >= 0)
+	if (object->target_dy < 16 || !(game.frame_count & 0x80))
 		object->timer = 8;
 	else
 		object->timer = 40;
@@ -887,7 +890,7 @@ void enemy_rush_slow_down(struct object *object)
 /* Move 8: walks level with its target in depth, then paces back and forth 4 times in front of it. */
 void enemy_line_up_and_pace(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_LINE_UP_START:
 		enemy_line_up_start(object);

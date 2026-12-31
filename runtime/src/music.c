@@ -1,9 +1,9 @@
 /**
  *    Name:        music.c
  *    Description: the songs' Standard MIDI Files back into the sound program's music (music.h)
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     06-11-2026
- *    Modified:    06-11-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -13,8 +13,7 @@
  *        name without .mid;
  *      - a file is a Standard MIDI File; the tracks with an 'S' event (FF 7F LEN 7D 'S' NAME) are the song's 12
  *        channels, YM2151 1-8 then K053260 1-4; 'N' names the song header, 'U' gives bytes no track shows; the
- *        file's other events (names, programs, pans, pitch bends) are the writer's, for players; its tempo events
- *        too, but they say as well how long the driver's passes lasted (song_tick);
+ *        file's other events (names, programs, pans, pitch bends, tempos) are the writer's, for players;
  *      - a channel's events at a tick are its commands ('C': the driver's bytes, an address last as a place's
  *        name) and then a step: a note (Note On; its Note Off where the driver keys it off), a rest ('R'), a
  *        held note ('H': the bytes after E5, and its Note On), or 'Z', where the file stops showing it; a step
@@ -34,14 +33,17 @@
 
 #define TICKS_A_QUARTER 24      /* the files' division: a driver's tick is a file's tick at it */
 #define UNIT            32      /* the accumulator's units a tick */
-#define SONG_TRACKS     12      /* YM2151 1-8, K053260 1-4 */
+#define SONG_HEADER     24u     /* a song's header: an address for each track */
 #define FM_CHANNELS     8
 #define TAG             0x7D    /* the non-commercial manufacturer id of the driver's meta events */
 #define DRUM_BASE       34      /* a drum routine N's key */
+#define HELD            0xE5    /* the command before a note or a rest that lasts more than one's length */
+#define SYNTHESIZER_KITS 2      /* the drum kits the program has for each chip's voices */
+#define SAMPLED_KITS    11
+#define SYNTHESIZER_PATCHES 54u /* music_fm_instruments */
 #define WINDOW          0x8000u /* the Z80's window onto a bank of 16 KB */
 #define BANK_START      0x10000u
 #define BANK_SIZE       0x4000u
-#define TEMPO_COMMAND   0xE1
 #define NAME_SIZE       128
 #define WHERE_SIZE      256
 #define NO_TICK         (-1)
@@ -127,6 +129,35 @@ typedef struct
 	int32_t transposition;      /* a PCM instrument's, in the pitch table's bytes */
 	uint32_t loop_start, loop_2_start, repeat_return, repeat_part;
 } channel;
+
+/* What a track has done before a command, that the command may need */
+enum { SAMPLED = 1, LOOP_BEGUN = 2, LOOP_2_BEGUN = 4, PART_BEGUN = 8, STATES = 16 };
+
+static uint32_t begun_by(uint8_t code)
+{
+	return code == 0xF2 ? LOOP_BEGUN : code == 0xF4 ? LOOP_2_BEGUN : code == 0xF6 ? PART_BEGUN : 0u;
+}
+
+/* What is wrong with a command where a track comes to it, by its first argument and the track's state: NULL if nothing is */
+static const char *wrong_with(uint8_t code, uint8_t argument, uint32_t state, const music_places *places)
+{
+	switch (code)
+	{
+	case 0xE0:
+		return argument > (state & SAMPLED ? SAMPLED_KITS : SYNTHESIZER_KITS) ? "that voice has no such drum kit" : NULL;
+	case 0xE2:
+		return argument >= (state & SAMPLED ? places->transposition_count : SYNTHESIZER_PATCHES)
+			? "that voice has no such instrument" : NULL;
+	case 0xF3:
+		return state & LOOP_BEGUN ? NULL : "the end of a loop that did not begin";
+	case 0xF5:
+		return state & LOOP_2_BEGUN ? NULL : "the end of a loop that did not begin";
+	case 0xF7:
+		return state & PART_BEGUN ? NULL : "the end of a part nothing went to";
+	default:
+		return NULL;
+	}
+}
 
 /* The command 'data' at the channel's place ('target' the place of the address it carries): what it does to the
    record; the place the track goes on at, -1 when it ends */
@@ -483,14 +514,6 @@ typedef struct
 
 typedef struct
 {
-	int64_t tick;
-	uint32_t quarter;           /* microseconds a quarter note */
-} tempo_event;
-
-typedef struct
-{
-	tempo_event *tempos;
-	size_t tempo_count, tempo_capacity;
 	char header[NAME_SIZE];     /* 'N': the song header's place */
 	char header_where[WHERE_SIZE];
 	int has_header;
@@ -509,7 +532,6 @@ static void free_song(song *each)
 	}
 	free(each->tracks);
 	free(each->unshown);
-	free(each->tempos);
 	memset(each, 0, sizeof(*each));
 }
 
@@ -566,19 +588,6 @@ static int read_track(song *into, events *track, const char *file, size_t index)
 		{
 			const uint8_t *zero;
 
-			if (each->type == 0x51 && each->size == 3)
-			{
-				into->tempos = grow(into->tempos, &into->tempo_capacity, into->tempo_count + 1, sizeof(tempo_event));
-				if (!into->tempos)
-				{
-					fail("no memory for the music");
-					goto failed;
-				}
-				into->tempos[into->tempo_count].tick = each->tick;
-				into->tempos[into->tempo_count++].quarter = (uint32_t)each->data[0] << 16 | (uint32_t)each->data[1] << 8
-					| each->data[2];
-				continue;
-			}
 			if (each->type != 0x7F || each->size < 2 || each->data[0] != TAG)
 				continue;
 			tag = (char)each->data[1];
@@ -753,16 +762,17 @@ typedef struct
 	uint16_t *source;           /* the file that gave a byte first (its number in music.txt, 1 on) */
 	char (*files)[NAME_SIZE];
 	uint16_t file;
+	music_song *song;           /* the file's */
 } music_bytes;
 
 static int put(music_bytes *into, uint32_t place, const uint8_t *data, uint32_t size, const char *where)
 {
+	if (size > MUSIC_SPACE || place > MUSIC_SPACE - size)
+		return fail("%s: a byte past the sound region (%X)", where, (unsigned)place);
 	for (uint32_t offset = 0; offset < size; offset++)
 	{
 		const uint32_t at = place + offset;
 
-		if (at >= MUSIC_SPACE)
-			return fail("%s: a byte past the sound region (%X)", where, (unsigned)at);
 		if (into->given[at] && into->image[at] != data[offset])
 		{
 			char name[NAME_SIZE];
@@ -778,6 +788,8 @@ static int put(music_bytes *into, uint32_t place, const uint8_t *data, uint32_t 
 			into->source[at] = into->file;
 		}
 	}
+	if (place >= into->song->place && place + size > into->song->place + into->song->size)
+		into->song->size = place + size - into->song->place;
 	return 1;
 }
 
@@ -855,6 +867,7 @@ static int put_step(music_bytes *into, channel *ch, const step_read *read, int64
 /* A channel's reads, one after the other, into the bytes (sound_music.py's rebuild) */
 static int put_track(music_bytes *into, const driver_track *track, int number, uint32_t start)
 {
+	uint32_t state = number >= FM_CHANNELS ? SAMPLED : 0u;
 	channel ch;
 
 	memset(&ch, 0, sizeof(ch));
@@ -873,7 +886,8 @@ static int put_track(music_bytes *into, const driver_track *track, int number, u
 			const command *item = &track->commands[read->first + each];
 			const uint8_t code = item->data[0];
 			const uint32_t address = address_at(code);
-			uint8_t bytes[16];
+			const char *wrong;
+			uint8_t bytes[16] = { 0 };
 			uint32_t length = item->size, target = 0;
 			int64_t place;
 
@@ -889,6 +903,8 @@ static int put_track(music_bytes *into, const driver_track *track, int number, u
 					item->size > address ? item->size - address : 0, name, sizeof(name));
 				if (!place_of(into->places, name, &target, here))
 					return 0;
+				if (target < into->song->place)
+					return fail("%s: it goes on at %s, which is before its song", here, name);
 				memcpy(bytes, item->data, item->size < address ? item->size : address);
 				bytes[address] = (uint8_t)z80_address(target);
 				bytes[address + 1] = (uint8_t)(z80_address(target) >> 8);
@@ -899,6 +915,9 @@ static int put_track(music_bytes *into, const driver_track *track, int number, u
 			if (length != command_length(code))
 				return fail("%s: the command %02X has %u bytes; the driver reads %u", here, code, (unsigned)length,
 					(unsigned)command_length(code));
+			if ((wrong = wrong_with(code, bytes[1], state, into->places)) != NULL)
+				return fail("%s: %02X: %s", here, code, wrong);
+			state |= begun_by(code);
 			if (!put(into, ch.place, bytes, length, here))
 				return 0;
 			place = execute(&ch, bytes, length, target, into->places);
@@ -917,71 +936,6 @@ static int put_track(music_bytes *into, const driver_track *track, int number, u
 			return 0;
 	}
 	return 1;
-}
-
-/* The tempo most of the channels that still play have at a tick (the lowest channel's on a tie), 0: none plays */
-static uint32_t tempo_at(const song *found, int64_t tick)
-{
-	uint8_t tempos[SONG_TRACKS];
-	size_t playing = 0, most = 0;
-	uint32_t tempo = 0;
-
-	for (size_t index = 0; index < found->track_count; index++)
-	{
-		const driver_track *track = &found->tracks[index];
-		uint8_t own = 1;
-
-		if (!track->read_count || track->reads[track->read_count - 1].tick <= tick)
-			continue;
-		for (size_t read = 0; read < track->read_count && track->reads[read].tick <= tick; read++)
-			for (size_t at = 0; at < track->reads[read].count; at++)
-			{
-				const command *item = &track->commands[track->reads[read].first + at];
-
-				if (item->size >= 2 && item->data[0] == TEMPO_COMMAND)
-					own = item->data[1];
-			}
-		tempos[playing++] = own;
-	}
-	for (size_t index = 0; index < playing; index++)
-	{
-		size_t same = 0;
-
-		for (size_t other = 0; other < playing; other++)
-			same += tempos[other] == tempos[index];
-		if (same > most)
-		{
-			most = same;
-			tempo = tempos[index];
-		}
-	}
-	return tempo;
-}
-
-/* How long the driver's pass lasts while the song plays, in ns: the time the file's tempo events give the song over the
-   passes the driver takes for it (8 for each tempo's worth of units, UNIT units a tick); 0: no tempo events */
-static uint32_t song_tick(const song *found, uint32_t division)
-{
-	uint64_t time = 0, passes = 0;      /* ns; 65536ths */
-	int64_t end = 0;
-
-	for (size_t index = 0; index < found->track_count; index++)
-		if (found->tracks[index].read_count
-			&& found->tracks[index].reads[found->tracks[index].read_count - 1].tick > end)
-			end = found->tracks[index].reads[found->tracks[index].read_count - 1].tick;
-	for (size_t index = 0; index < found->tempo_count; index++)
-	{
-		const int64_t first = found->tempos[index].tick * TICKS_A_QUARTER / division;
-		const int64_t next = index + 1 < found->tempo_count
-			? found->tempos[index + 1].tick * TICKS_A_QUARTER / division : end;
-		const uint32_t tempo = tempo_at(found, first);
-
-		if (next <= first || !tempo)
-			continue;
-		time += (uint64_t)found->tempos[index].quarter * 1000u * (uint64_t)(next - first) / TICKS_A_QUARTER;
-		passes += (uint64_t)(next - first) * (8u * UNIT) * 65536u / tempo;
-	}
-	return passes ? (uint32_t)(time * 256u / (passes / 256u)) : 0u;
 }
 
 /* A file's song into the bytes: the header, the channels, the bytes no track shows */
@@ -1035,6 +989,7 @@ static int rebuild(music_bytes *into, const uint8_t *data, size_t size, const ch
 	/* the header: the channels' starts */
 	if (!place_of(places, found.header, &header, found.header_where))
 		goto done;
+	into->song->place = header + SONG_HEADER;
 	for (size_t index = 0; index < SONG_TRACKS; index++)
 	{
 		char where[WHERE_SIZE + 16];
@@ -1043,21 +998,17 @@ static int rebuild(music_bytes *into, const uint8_t *data, size_t size, const ch
 		snprintf(where, sizeof(where), "%s, its start", found.tracks[index].where);
 		if (!place_of(places, found.tracks[index].start, &starts[index], where))
 			goto done;
+		if (starts[index] < header + SONG_HEADER || starts[index] - header > 0xFFFFu)
+		{
+			fail("%s: %s is not in its song", where, found.tracks[index].start);
+			goto done;
+		}
+		into->song->tracks[index] = (uint16_t)(starts[index] - header - SONG_HEADER);
 		entry[0] = (uint8_t)z80_address(starts[index]);
 		entry[1] = (uint8_t)(z80_address(starts[index]) >> 8);
 		snprintf(where, sizeof(where), "%s's 'S'", file);
 		if (!put(into, header + 2 * (uint32_t)index, entry, 2, where))
 			goto done;
-	}
-	if (places->tick_of && found.tempo_count)
-	{
-		const uint32_t ns = song_tick(&found, division);
-
-		if (ns && !places->tick_of(places->host, header, ns))
-		{
-			fail("no memory for the music");
-			goto done;
-		}
 	}
 	for (size_t index = 0; index < SONG_TRACKS; index++)
 		if (!put_track(into, &found.tracks[index], (int)index, starts[index]))
@@ -1111,7 +1062,111 @@ static uint8_t *read_whole(const char *path, size_t *size)
 	return data;
 }
 
-const char *music_read(const char *folder, const music_places *places, uint8_t *image, uint8_t *given)
+void music_forget(music_songs *songs)
+{
+	for (size_t index = 0; index < songs->count; index++)
+		free(songs->songs[index].data);
+	free(songs->songs);
+	memset(songs, 0, sizeof(*songs));
+}
+
+/* What a command's bytes are to the program, when each is read; 0 where nothing reads it */
+enum { READ_AS_IS = 1, READ_AS_LOW, READ_AS_HIGH };
+
+/* Notes what the command's bytes are, from 'at' to 'next', with the address it goes on at from 'address' on (0: none): whether
+   none of them is something else to another command. (Its address is written another way: two commands can not share it) */
+static int same_reading(uint8_t *read_as, uint32_t at, uint32_t next, uint32_t address)
+{
+	for (uint32_t byte = at; byte < next; byte++)
+	{
+		const uint8_t what = !address || byte < at + address ? READ_AS_IS : byte == at + address ? READ_AS_LOW : READ_AS_HIGH;
+
+		if (read_as[byte] && read_as[byte] != what)
+			return 0;
+		read_as[byte] = what;
+	}
+	return 1;
+}
+
+/* Whether a held note's bytes, 'size' of them, have their end */
+static int held_ends(const uint8_t *data, uint32_t size)
+{
+	return size > 1 && (data[size - 1] >> 4 == 0x0F || (data[size - 1] & 0x0F) == 0x0F);
+}
+
+/* A song by itself: its bytes, with where its tracks go on as positions in it and not the Z80's addresses. Every command its
+   tracks can come to is looked at, by both ways where there are two and with what was done before it, since the program takes
+   the song as it is; what they can not come to stays as it was */
+static int take_song(music_song *song, const uint8_t *image, const music_places *places, const char *file)
+{
+	const uint8_t *data = image + song->place;
+	const uint32_t bank = song->place < WINDOW ? 0u : song->place - z80_address(song->place), size = song->size;
+	uint16_t *seen = calloc(size + 1u, sizeof(uint16_t));       /* by command: a bit for each state it was come to in */
+	uint8_t *read_as = calloc(size + 1u, 1);
+	uint32_t *waiting = malloc((size * STATES + SONG_TRACKS) * sizeof(uint32_t));   /* a position, and the state above it */
+	size_t count = SONG_TRACKS;
+	int ok = 1;
+
+	if (size > 0xFFFFu)
+		ok = fail("%s: a song longer than its positions can say", file);
+	else if (!(song->data = malloc(size + 1u)) || !seen || !read_as || !waiting)
+		ok = fail("no memory for the music");
+	else
+	{
+		memcpy(song->data, data, size);
+		song->data[size] = 0xFF;            /* a track that comes to the song's end ends */
+		for (size_t index = 0; index < SONG_TRACKS; index++)
+		{
+			if (song->tracks[index] > size)
+				ok = fail("%s: a track starts out of the song, at %X", file, (unsigned)song->tracks[index]);
+			waiting[index] = song->tracks[index] | (index < FM_CHANNELS ? 0u : (uint32_t)SAMPLED << 16);
+		}
+	}
+	while (ok && count)
+	{
+		uint32_t at = waiting[--count] & 0xFFFFu, state = waiting[count] >> 16;
+
+		while (ok && at < size && !(seen[at] >> state & 1u))
+		{
+			const uint8_t code = data[at];
+			const uint32_t address = address_at(code);
+			const uint32_t length = code == HELD ? 1 + held_length(data + at + 1, size - at - 1) : command_length(code);
+			const uint32_t next = at + length;
+			const char *wrong;
+
+			if (next > size || (code == HELD && !held_ends(data + at + 1, length - 1)))
+				wrong = "the song ends before it does";
+			else if (!same_reading(read_as, at, next, address))
+				wrong = "its bytes are another command's";
+			else
+				wrong = wrong_with(code, length > 1 ? data[at + 1] : 0, state, places);
+			if (wrong)
+			{
+				ok = fail("%s: %02X at %X of the song: %s", file, code, (unsigned)at, wrong);
+				break;
+			}
+			seen[at] |= (uint16_t)(1u << state);
+			state |= begun_by(code);
+			if (address)
+			{
+				const uint32_t goes_on = bank + (data[at + address] | (uint32_t)data[at + address + 1] << 8) - song->place;
+
+				if (goes_on >= size)
+					ok = fail("%s: %02X at %X of the song goes on out of it", file, code, (unsigned)at);
+				song->data[at + address] = (uint8_t)goes_on;
+				song->data[at + address + 1] = (uint8_t)(goes_on >> 8);
+				waiting[count++] = goes_on | state << 16;
+			}
+			at = code == 0xF0 || code == 0xF7 || code == 0xFF || next == at ? size : next;
+		}
+	}
+	free(seen);
+	free(read_as);
+	free(waiting);
+	return ok;
+}
+
+const char *music_read(const char *folder, const music_places *places, uint8_t *image, uint8_t *given, music_songs *songs)
 {
 	char path[1024], (*files)[NAME_SIZE] = NULL;
 	size_t size, file_count = 0, file_capacity = 0;
@@ -1162,8 +1217,14 @@ const char *music_read(const char *folder, const music_places *places, uint8_t *
 	into.image = image;
 	into.given = given;
 	into.files = files;
-	if (ok && !(into.source = calloc(MUSIC_SPACE, sizeof(*into.source))))
-		ok = fail("no memory for the music");
+	memset(songs, 0, sizeof(*songs));
+	if (ok)
+	{
+		into.source = calloc(MUSIC_SPACE, sizeof(*into.source));
+		songs->songs = calloc(file_count + 1u, sizeof(*songs->songs));
+		if (!into.source || !songs->songs)
+			ok = fail("no memory for the music");
+	}
 	for (size_t index = 0; index < file_count && ok; index++)
 	{
 		uint8_t *data;
@@ -1178,9 +1239,14 @@ const char *music_read(const char *folder, const music_places *places, uint8_t *
 		}
 		into.file = (uint16_t)(index + 1);
 		snprintf(files[index], NAME_SIZE, "%s", file);
+		into.song = &songs->songs[songs->count++];
 		ok = rebuild(&into, data, size, file);
 		free(data);
 	}
+	for (size_t index = 0; index < songs->count && ok; index++)
+		ok = take_song(&songs->songs[index], image, places, files[index]);
+	if (!ok)
+		music_forget(songs);
 	free(into.source);
 	free(files);
 	return ok ? NULL : g_problem;

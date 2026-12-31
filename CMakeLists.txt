@@ -42,8 +42,9 @@ endfunction()
 
 # ---- what the game and the tools share ----
 
-# The regions of the ROM set (game/data.h), for the reference and the tools: the game links with none
-add_library(simpsons_data STATIC EXCLUDE_FROM_ALL runtime/src/game_data.c)
+# The regions of the ROM set (game/data.h) and the program's data by their places (simpsons/data_places.h), for the
+# reference and the tools: the game links with none
+add_library(simpsons_data STATIC EXCLUDE_FROM_ALL runtime/src/game_data.c runtime/src/data_places.c)
 target_include_directories(simpsons_data PUBLIC runtime/include)
 
 # zlib's inflate (the ROM set's .zip, the assets' PNG files)
@@ -73,15 +74,24 @@ target_include_directories(simpsons_state PUBLIC runtime/include)
 add_library(simpsons_script STATIC runtime/src/script.c)
 target_include_directories(simpsons_script PUBLIC runtime/include)
 
-# The game's sound: its own engine (game/native_sound.h, docs/native_sound.md), fed by the assets: a sequencer for the
-# songs, the effects' scripts, a synthesizer of four operators, the samples and the mix, in integers; and game_sound.c,
-# which takes the program's orders to it. No sound chip and no Z80: those are the reference tools', below
-# (tools/check_native_sound.py compares the two with no compiler)
-add_library(simpsons_native_sound STATIC runtime/src/native_sound.c runtime/src/sound_bank.c
-	runtime/src/sound_sequencer.c runtime/src/sound_scripts.c runtime/src/sound_synth.c runtime/src/sound_mixer.c
-	runtime/src/game_sound.c)
-target_include_directories(simpsons_native_sound PUBLIC runtime/include runtime/src)
+# The game's sound (game/native_sound.h, docs/native_sound.md): the arcade's sound program, decompiled (src/sound,
+# tools/decompile_sound.py), over a layer of the game's own (sound/layer.h) that plays what it asks for: a synthesizer of
+# four operators and a sampler of the assets' samples, in integers. sound_program.c is what the program stands on,
+# sound_schedule.c when its passes come, and game_sound.c takes the game's requests to it. No sound chip and no Z80: those
+# are the reference tools', below (tools/check_native_sound.py compares the two with no compiler). self_test.c is what the
+# game has its own of (runtime/sound_replaced.txt): it is there to be read
+file(GLOB SIMPSONS_SOUND_PROGRAM CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/sound/*.c)
+list(FILTER SIMPSONS_SOUND_PROGRAM EXCLUDE REGEX "/self_test\\.c$")
+add_library(simpsons_native_sound STATIC runtime/src/native_sound.c runtime/src/sound_program.c
+	runtime/src/sound_schedule.c runtime/src/sound_synth.c runtime/src/sound_sampler.c runtime/src/game_sound.c
+	${SIMPSONS_SOUND_PROGRAM})
+target_include_directories(simpsons_native_sound PUBLIC runtime/include runtime/src PRIVATE src/sound)
 target_link_libraries(simpsons_native_sound PUBLIC simpsons_assets)
+if(MSVC)
+	target_compile_options(simpsons_native_sound PRIVATE /wd4102 /wd4244)
+else()
+	target_compile_options(simpsons_native_sound PRIVATE -fno-strict-aliasing)
+endif()
 
 # ---- the board's model: for the tools that run the original program, never for the game ----
 
@@ -105,21 +115,30 @@ if(SIMPSONS_REFERENCE_TOOLS)
 	endif()
 	# The arcade's sound board emulated, for these tools only (the game has simpsons_native_sound): the chips
 	# (runtime/src/ym2151.c, k053260.c: the samples MAME's make, kref --sound-check) with the board's memory as the Z80
-	# sees it (sound.c), and the Z80 sound program decompiled to C (src/sound/, tools/decompile_sound.py) on its timing
+	# sees it (sound.c), and the Z80 sound program with the chips' registers and the Z80's time in it, on its timing
 	# model and those chips (sound_cpu.c, sound_board.c, simpsons/sound_board.h): the samples and the RAM MAME's board
-	# makes under the same timing model (kref --sound-timing --sound-board-check, tools/check_sound_board.py)
+	# makes under the same timing model (kref --sound-timing --sound-board-check, tools/check_sound_board.py). It is the
+	# same program as the game's src/sound, written from the player's ROM set by the same generator:
+	#   python tools/decompile_sound.py --timed --out build/sound_timed
 	add_library(simpsons_sound_chips STATIC runtime/src/ym2151.c runtime/src/k053260.c runtime/src/sound.c)
 	target_link_libraries(simpsons_sound_chips PUBLIC simpsons_board_model)
-	file(GLOB SIMPSONS_SOUND_PROGRAM CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/sound/*.c)
-	add_library(simpsons_sound STATIC runtime/src/sound_cpu.c runtime/src/sound_board.c ${SIMPSONS_SOUND_PROGRAM})
-	target_include_directories(simpsons_sound PUBLIC runtime/include PRIVATE runtime/src src/sound)
-	target_link_libraries(simpsons_sound PUBLIC simpsons_sound_chips simpsons_board_model)
-	if(MSVC)
-		target_compile_options(simpsons_sound PRIVATE /wd4102 /wd4244)
+	set(SIMPSONS_SOUND_TIMED_DIR ${CMAKE_SOURCE_DIR}/build/sound_timed CACHE PATH
+		"The sound program with the chips' registers and the Z80's time (tools/decompile_sound.py --timed)")
+	file(GLOB SIMPSONS_SOUND_TIMED CONFIGURE_DEPENDS ${SIMPSONS_SOUND_TIMED_DIR}/*.c)
+	if(SIMPSONS_SOUND_TIMED)
+		add_library(simpsons_sound STATIC runtime/src/sound_cpu.c runtime/src/sound_board.c ${SIMPSONS_SOUND_TIMED})
+		target_include_directories(simpsons_sound PUBLIC runtime/include PRIVATE runtime/src ${SIMPSONS_SOUND_TIMED_DIR})
+		target_link_libraries(simpsons_sound PUBLIC simpsons_sound_chips simpsons_board_model)
+		if(MSVC)
+			target_compile_options(simpsons_sound PRIVATE /wd4102 /wd4244)
+		endif()
+		set(K_GAME_SOUND simpsons_sound)
+	else()
+		message(STATUS "No C of the sound program in ${SIMPSONS_SOUND_TIMED_DIR} "
+			"(tools/decompile_sound.py --timed --out ${SIMPSONS_SOUND_TIMED_DIR}): no sound board in kref")
 	endif()
 	set(K_CPU 053248)
 	set(K_GAME_RUNTIME simpsons_rom_set simpsons_script simpsons_sound_chips simpsons_board_model simpsons_assets)
-	set(K_GAME_SOUND simpsons_sound)
 	include(${CMAKE_SOURCE_DIR}/tools/core/konami/reference/reference.cmake)
 	# the reference's sound board runs our own chips beside MAME's (kref --sound-check), wherever it goes
 	target_link_libraries(ksound_053260_reference PUBLIC simpsons_sound_chips)
@@ -129,18 +148,18 @@ if(SIMPSONS_REFERENCE_TOOLS)
 endif()
 
 # The game: the decompiled program (src/, tools/decompile.py; SIMPSONS_DECOMPILED_DIR picks another copy) on its runtime:
-# its memory (memory.c), its screen, its controls and its settings (cabinet.c), its frames and the program's data, from
-# the assets (game_program.c), and the game's own in place of the few functions that only served the arcade's board
+# its memory (memory.c), its screen, its controls and its settings (cabinet.c), its frames (game_program.c), its data by
+# name, from the assets (program_data.c), and the game's own in place of the few functions that only served the arcade's board
 # (native_calls.c); and runtime/src/game.c, what the ports run (game/game.h). It opens no ROM, and it links with no model
 # of the board: none of runtime/include/simpsons but the ports' controls' scripts. simpsons_game_headless runs it with no
 # screen or sound (check_scenarios.py compares it with kref), simpsons in a window
 set(SIMPSONS_DECOMPILED_DIR ${CMAKE_SOURCE_DIR}/src CACHE PATH "The game's C (tools/decompile.py)")
 file(GLOB_RECURSE SIMPSONS_DECOMPILED CONFIGURE_DEPENDS ${SIMPSONS_DECOMPILED_DIR}/*.c)
-list(FILTER SIMPSONS_DECOMPILED EXCLUDE REGEX "/sound/[^/]*\\.c$")    # (the Z80 sound program's: simpsons_sound, the reference tools')
+list(FILTER SIMPSONS_DECOMPILED EXCLUDE REGEX "/sound/[^/]*\\.c$")    # (the sound program's: simpsons_native_sound)
 list(FILTER SIMPSONS_DECOMPILED EXCLUDE REGEX "/board/[^/]*\\.c$")    # (what only served the board, kept to be read: native_calls.c has the game's)
 if(SIMPSONS_DECOMPILED)
 	add_library(simpsons_game_decompiled STATIC runtime/src/game.c runtime/src/game_program.c runtime/src/cabinet.c
-		runtime/src/memory.c runtime/src/native_calls.c runtime/src/konami_ops.c ${SIMPSONS_DECOMPILED})
+		runtime/src/program_data.c runtime/src/past_data.c runtime/src/data_numbers.c runtime/src/memory.c runtime/src/projection.c runtime/src/native_calls.c runtime/src/konami_ops.c ${SIMPSONS_DECOMPILED})
 	target_include_directories(simpsons_game_decompiled PUBLIC runtime/include PRIVATE runtime/src ${SIMPSONS_DECOMPILED_DIR})
 	target_link_libraries(simpsons_game_decompiled PUBLIC simpsons_screen simpsons_state simpsons_native_sound
 		simpsons_assets)
@@ -160,7 +179,7 @@ endif()
 
 # The translation scaffold: the 053248 program translated to C an instruction at a time (tools/recompile.py writes
 # build/generated, from the player's ROM: never part of the repository) with the board's own code in place of its ROM
-# test, on the board's model with frame timing, the game's own screen and sound engine, from its assets
+# test, on the board's model with frame timing, the game's own screen and sound, from its assets
 # (runtime/src/scaffold_game.c: game/game.h over the board, for the same ports). simpsons_headless runs it with no screen
 # or sound (check_scenarios.py --translated compares it with kref); simpsons, in a window, only where src/ has no game.
 # Neither opens the ROM set (tools/rom_in_executables.py: they hold none of it)

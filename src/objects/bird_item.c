@@ -3,7 +3,7 @@
  *    Description: the bird that rises, flutters and turns into an object to pick up
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Runs the bird that rises, flutters and comes down as an object to pick up. */
 void bird_item_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case BIRD_ITEM_START:
 		bird_item_start(object);
@@ -43,10 +43,12 @@ void bird_item_start(struct object *object)
 	object->state++;
 }
 
-/* Rises until 112 pixels over the floor, then starts down at 1 pixel a frame for 48 frames. */
+/* Rises until 112 pixels over the floor, then flutters there for 48 frames. */
 void bird_item_rise(struct object *object)
 {
-	if (object->z >= 0x70)
+	int16_t z = object->z;
+
+	if (z >= 0 && (z < 0 || z >= 112))
 	{
 		object->z_speed = -PIXELS(1);
 		object->timer = 48;
@@ -54,7 +56,7 @@ void bird_item_rise(struct object *object)
 	}
 }
 
-/* Flutters in place for 48 frames, then flies up the screen. */
+/* Flutters in place for 48 frames, then hops up and toward the front, to fall onto a floor 80 high. */
 void bird_item_flutter(struct object *object)
 {
 	if (--object->timer != 0)

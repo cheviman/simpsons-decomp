@@ -45,7 +45,7 @@ FLAGS = {
     "object.entrance_pending", "object.hit_from_behind", "object.robot.flashing", "object.player.attack_started",
     "object.player.blow_landed",               # which hit it was, and only asked whether there was one
     "object.running_animal.fast", "object.running_animal.quiet", "object.cemetery_obstacle.holds_food",
-    "object.sideshow_bob.food_dropped", "object.enemy_hurt.vanishes", "object.boss_door.open",
+    "object.sideshow_bob.drop_asked", "object.enemy_hurt.vanishes", "object.boss_door.open",
     "object.platform_scenery.held_up", "object.dreamland_boss.bounced_across", "object.dreamland_boss.bounced_in_depth",
 }
 # a flag that says what is not: what its opposite is called, and the functions that answer it

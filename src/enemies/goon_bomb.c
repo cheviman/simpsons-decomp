@@ -3,7 +3,7 @@
  *    Description: the bomb the goons throw
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* The bomb a goon throws: runs its state; a strike breaks it. */
 void goon_bomb(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_BOMB_SET_UP:
 		goon_bomb_set_up(object);
@@ -28,19 +28,19 @@ void goon_bomb(struct object *object, uint8_t state)
 	case GOON_BOMB_EXPLOSION_END:
 		goon_bomb_explosion_end(object);
 		break;
-	case OBJECT_BEATEN & 0x7F:
-	case OBJECT_HURT & 0x7F:
+	case OBJECT_BEATEN:
+	case OBJECT_HURT:
 		goon_bomb_broken(object);
 		break;
 	}
-	object_take_special_hit(object);
+	object_take_flinching_hit(object);
 	enemy_remove_off_screen(object);
 }
 
-/* Struck (state -1): runs its step. */
+/* Struck (OBJECT_BEATEN or OBJECT_HURT): runs its step. */
 void goon_bomb_broken(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case GOON_BOMB_BREAK:
 		goon_bomb_break(object);
@@ -75,7 +75,7 @@ void goon_bomb_set_up(struct object *object)
 	start_object_from_setup(object, goon_bomb_setup);
 	object->z_speed = PIXELS(2);
 	object->x_speed = PIXELS(2);
-	if (parent_of(object)->attributes & OBJECT_FACES_LEFT)
+	if (object->parent->attributes & OBJECT_FACES_LEFT)
 		object->x_speed = -object->x_speed;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->state++;
@@ -90,12 +90,12 @@ void goon_bomb_fly(struct object *object)
 	object->kind = KIND_SMITHERS;
 	object->animation = ANIMATION_RESTART | 10;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	set_hit_box(object, goon_bomb_fly_box);
+	take_hit_box(object, goon_bomb_burst_box);
 	object->state++;
 	queue_sound(SOUND_EXPLOSION);
 }
 
-/* Exploding (state 2): its flags back to 80, then waits for the explosion's end. */
+/* Exploding: its flags go back to shown alone, then waits for the explosion's end. */
 void goon_bomb_explode(struct object *object)
 {
 	object->flags = OBJECT_SHOWN;

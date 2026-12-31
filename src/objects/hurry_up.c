@@ -3,7 +3,7 @@
  *    Description: the HURRY UP that comes for idle players
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -29,11 +29,11 @@ void hurry_up(struct object *object)
 		object->box_height = 36;
 		object->box_dz = 36;
 		object->hurry_up.time = 512;
-		set_player(object, OBJECT_NUMBER((ram.random_number & 3) * 2));
+		object->hurry_up.player = &game.objects[(random_byte() & 3) * 2];
 		object->hurry_up.tries = 0;
-		object->hurry_up.scroll_x = ram.camera_x;
+		object->hurry_up.scroll_x = game.camera_x;
 	}
-	switch (object->hurry_up.step & 0x7F)
+	switch (object->hurry_up.step)
 	{
 	case HURRY_UP_ENTER:
 	case HURRY_UP_ENTER_2:
@@ -63,7 +63,7 @@ void hurry_up_enter(struct object *object)
 	object->x = 328;
 	object->y = 128;
 	object->z = 128;
-	object->y_speed = -ram.camera_y_speed;
+	object->y_speed = -game.camera_y_speed;
 	if (object->animation_flags == ANIMATION_MARK)
 		queue_sound(SOUND_HURRY_UP);
 	if (--object->hurry_up.time == 0)
@@ -75,11 +75,11 @@ void hurry_up_enter(struct object *object)
 	hurry_up_check_scroll(object);
 }
 
-/* Picks the next player in use to go to; leaves after 5 */
+/* Picks the next player in use to go to; leaves once it has looked at four player places. */
 void hurry_up_next_player(struct object *object)
 {
 	object->hurry_up.step = HURRY_UP_GO_TO_PLAYER;
-	struct object *candidate = player_of(object);
+	struct object *candidate = object->hurry_up.player;
 	do
 	{
 		if (++object->hurry_up.tries == 5)
@@ -89,21 +89,21 @@ void hurry_up_next_player(struct object *object)
 			object->animation = ANIMATION_RESTART;
 			return;
 		}
-		candidate = AFTER(candidate, 2);
-		if (candidate == OBJECT_NUMBER(8))
-			candidate = OBJECT_NUMBER(0);
+		candidate = candidate + 2;
+		if (candidate == &game.objects[8])
+			candidate = &game.objects[0];
 	} while (candidate->flags == OBJECT_FREE);
-	set_player(object, candidate);
+	object->hurry_up.player = candidate;
 	object->hurry_up.time = 200;
 	hurry_up_go_to_player(object);
 }
 
-/* Flies at its player, whose height counts as depth, and follows the scroll. */
+/* Flies at its player, whose height counts as depth, and vanishes if the camera has moved. */
 static void hurry_up_fly_to_player(struct object *object)
 {
-	struct object *target = player_of(object);
+	struct object *target = object->hurry_up.player;
 
-	set_speeds_from_direction(object, direction_to_beside(object, target, -10), WALK_PIXELS(8));
+	set_speeds_from_direction(object, direction_to_beside(object, target, -10), WALK_HALF_PIXELS(8));
 	target->y = target->y - target->z + 128;
 	target->animation_flags = ANIMATION_DRAW_NOW;
 	hurry_up_check_scroll(object);
@@ -112,7 +112,7 @@ static void hurry_up_fly_to_player(struct object *object)
 /* Flies to its player and hits it on reaching it */
 void hurry_up_go_to_player(struct object *object)
 {
-	struct object *target = player_of(object);
+	struct object *target = object->hurry_up.player;
 
 	if (target->flags == OBJECT_FREE || --object->hurry_up.time == 0)
 	{
@@ -120,14 +120,17 @@ void hurry_up_go_to_player(struct object *object)
 		return;
 	}
 	target->y = target->y + target->z - 128;
-	int16_t edge_or_direction = object->x + 24;
-	if (edge_or_direction <= (int16_t)target->x || (int16_t)target->x <= (int16_t)(edge_or_direction - 48))
+	int16_t right_edge = object->x + 24;
+	int16_t left_edge = right_edge - 48;
+	int16_t target_x = target->x;
+	if (right_edge <= target_x || target_x <= left_edge)
 	{
 		hurry_up_fly_to_player(object);
 		return;
 	}
-	edge_or_direction = object->y + 16;
-	if (edge_or_direction <= target->y || target->y <= (int16_t)(edge_or_direction - 32))
+	int16_t far_edge = object->y + 16;
+	int16_t near_edge = far_edge - 32;
+	if (far_edge <= target->y || target->y <= near_edge)
 	{
 		hurry_up_fly_to_player(object);
 		return;
@@ -140,7 +143,7 @@ void hurry_up_go_to_player(struct object *object)
 	object->y_speed = 0;
 	object->z_speed = 0;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	target = player_of(object);
+	target = object->hurry_up.player;
 	object->hurry_up.player_y = object->y;
 	object->y = object->hurry_up.player_y - target->z + 128;
 	object->hurry_up.player_height = object->z;
@@ -173,7 +176,7 @@ void hurry_up_after_hit(struct object *object)
 /* Vanishes in a puff when the camera moves on */
 void hurry_up_check_scroll(struct object *object)
 {
-	uint16_t scroll_x = ram.camera_x;
+	uint16_t scroll_x = game.camera_x;
 
 	if (scroll_x == object->hurry_up.scroll_x)
 	{
@@ -191,10 +194,10 @@ void hurry_up_vanish(struct object *object)
 	if (object->animation_flags & ANIMATION_ENDED)
 	{
 		object->flags = OBJECT_FREE;
-		ram.hurry_up_out = false;
+		game.hurry_up_out = false;
 	}
-	object->x_speed = ram.camera_x_speed;
-	object->y_speed = -ram.camera_y_speed;
+	object->x_speed = game.camera_x_speed;
+	object->y_speed = -game.camera_y_speed;
 }
 
 /* Unused: does nothing. */

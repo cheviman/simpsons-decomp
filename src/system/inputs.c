@@ -3,7 +3,7 @@
  *    Description: the coin slots, the credits and the players' controls, read at each frame
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,10 +15,10 @@
    coin's sound and counts it in coins_inserted. */
 bool coin_inserted(uint8_t coin_bit)
 {
-	if (!(~(ram.coin_inputs | ram.coin_inputs_last) & ram.coin_inputs_before & coin_bit))
+	if (!(~(game.coin_inputs | game.coin_inputs_last) & game.coin_inputs_before & coin_bit))
 		return false;
 	queue_sound_always(SOUND_COIN);
-	ram.coins_inserted++;
+	game.coins_inserted++;
 	return true;
 }
 
@@ -27,25 +27,25 @@ bool coin_inserted(uint8_t coin_bit)
 void add_coin(struct coin_slot *slot)
 {
 	slot->coins++;
-	if (!ram.separate_coin_slots)
+	if (!game.separate_coin_slots)
 	{
 		slot->counter_pulses++;
 		uint8_t coins = slot->coins;
 		if (slot->coins_per_credit <= coins)
 		{
 			slot->coins = coins - slot->coins_per_credit;
-			ram.credits += slot->credits_per_coins;
+			game.credits += slot->credits_per_coins;
 		}
 		return;
 	}
-	ram.slot_1_counter_pulses++;
-	uint8_t coins_needed = ram.slot_1_coins_per_credit;
+	game.coin_slots[0].counter_pulses++;
+	uint8_t coins_needed = game.coin_slots[0].coins_per_credit;
 	if (!slot->credit_given)
-		coins_needed += ram.first_credit_extra_coins;
+		coins_needed += game.first_credit_extra_coins;
 	if (coins_needed <= slot->coins)
 	{
 		slot->coins -= coins_needed;
-		slot->own_credits += ram.slot_1_credits_per_coins;
+		slot->own_credits += game.coin_slots[0].credits_per_coins;
 		slot->credit_given = true;
 	}
 }
@@ -53,9 +53,9 @@ void add_coin(struct coin_slot *slot)
 /* Reads a player's controls (player 0 to 3) into their controls block, unless the attract runs. */
 void read_controls(uint8_t player)
 {
-	if (ram.in_attract)
+	if (game.in_attract)
 		return;
-	update_controls(PLAYER_INPUT_NUMBER(player), player_switches(player));
+	update_controls(&game.player_controls[player], player_switches(player));
 }
 
 /* Updates a player's controls from their switches: this frame's, last frame's, the ones newly pressed

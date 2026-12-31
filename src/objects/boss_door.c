@@ -3,7 +3,7 @@
  *    Description: the door stage 3's boss comes out of
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* The door stage 3's boss comes out of in the cemetery: runs its state (set up, closed, open). */
 void boss_door(struct object *object)
 {
-	switch (object->state & 0x7F)
+	switch (object->state)
 	{
 	case BOSS_DOOR_SET_UP:
 		boss_door_set_up(object);
@@ -32,7 +32,7 @@ void boss_door(struct object *object)
 /* The same door at the start of stage 8: runs its state and goes once the camera's x reaches 800. */
 void boss_door_stage_8(struct object *object)
 {
-	switch (object->state & 0x7F)
+	switch (object->state)
 	{
 	case BOSS_DOOR_STAGE_8_SET_UP:
 		boss_door_stage_8_set_up(object);
@@ -44,7 +44,8 @@ void boss_door_stage_8(struct object *object)
 		boss_door_open(object);
 		break;
 	}
-	if ((int16_t)ram.camera_x >= 800)
+	int16_t camera_x = game.camera_x;
+	if (camera_x >= 800)
 		object->flags = OBJECT_FREE;
 }
 
@@ -61,17 +62,17 @@ static void boss_door_close(struct object *object, struct object *other_half)
 /* Keeps itself as the stage's kept object and puts in the door's other half in front of it, both closed. */
 void boss_door_set_up(struct object *object)
 {
-	set_stage_kept_object(object);
+	game.stage_kept_object = object;
 	struct object *other_half;
 	if (take_free_object(&other_half, 1))
 	{
 		other_half->type = -12;
-		set_other_half(object, other_half);
+		object->boss_door.other_half = other_half;
 		object->flags = OBJECT_SHOWN;
-		object->x = 736 - ram.camera_x;
-		other_half->x = 744 - ram.camera_x;
-		object->y = 264 + ram.camera_y;
-		other_half->y = 200 + ram.camera_y;
+		object->x = 736 - game.camera_x;
+		other_half->x = 744 - game.camera_x;
+		object->y = 264 + game.camera_y;
+		other_half->y = 200 + game.camera_y;
 		boss_door_close(object, other_half);
 		object->attributes = OBJECT_FACES_LEFT | OBJECT_PRIORITY_2;
 		other_half->attributes = OBJECT_FACES_LEFT | OBJECT_PRIORITY_2;
@@ -85,7 +86,7 @@ void boss_door_closed(struct object *object)
 	if (object->boss_door.open)
 	{
 		object->animation = ANIMATION_RESTART | 6;
-		struct object *half = other_half_of(object);
+		struct object *half = object->boss_door.other_half;
 		half->flags = OBJECT_SHOWN;
 		half->animation = ANIMATION_RESTART | 7;
 		object->state++;
@@ -98,7 +99,7 @@ void boss_door_open(struct object *object)
 	if (!object->boss_door.open)
 	{
 		object->animation = ANIMATION_RESTART | 5;
-		other_half_of(object)->flags = OBJECT_HIDDEN;
+		object->boss_door.other_half->flags = OBJECT_HIDDEN;
 		object->state--;
 	}
 }
@@ -107,16 +108,16 @@ void boss_door_open(struct object *object)
    others put in, both closed. */
 void boss_door_stage_8_set_up(struct object *object)
 {
-	set_stage_kept_object(object);
+	game.stage_kept_object = object;
 	struct object *other_half;
 	if (take_free_object(&other_half, 2))
 	{
-		set_other_half(object, other_half);
+		object->boss_door.other_half = other_half;
 		object->flags = OBJECT_SHOWN;
-		object->x = 816 - ram.camera_x;
-		other_half->x = 808 - ram.camera_x;
-		object->y = 208 + ram.camera_y;
-		other_half->y = 144 + ram.camera_y;
+		object->x = 816 - game.camera_x;
+		other_half->x = 808 - game.camera_x;
+		object->y = 208 + game.camera_y;
+		other_half->y = 144 + game.camera_y;
 		boss_door_close(object, other_half);
 		object->attributes = OBJECT_PRIORITY_2;
 		other_half->attributes = OBJECT_PRIORITY_2;

@@ -1,9 +1,9 @@
 /**
  *    Name:        objects/belly_dancer.c
- *    Description: the kind 8E figures (types 24, 5280 20) and the shot type 24 throws (4D40 type 11)
+ *    Description: the belly dancers, those that look on and the one that throws, and what it throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,7 @@
    removed off screen. */
 void belly_dancer_thrower_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case BELLY_DANCER_THROWER_SETUP:
 		belly_dancer_thrower_setup(object);
@@ -35,7 +35,7 @@ void belly_dancer_thrower_update(struct object *object, uint8_t state)
 	case BELLY_DANCER_THROWER_REPEAT:
 		belly_dancer_thrower_repeat(object);
 		break;
-	case BELLY_DANCER_THROWER_HURT & 0x7F:
+	case BELLY_DANCER_THROWER_HURT:
 		belly_dancer_thrower_hurt(object);
 		break;
 	}
@@ -47,7 +47,7 @@ void belly_dancer_thrower_update(struct object *object, uint8_t state)
    off screen. */
 void spark_shot_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case SPARK_SHOT_SETUP:
 		spark_shot_setup(object);
@@ -55,8 +55,8 @@ void spark_shot_update(struct object *object, uint8_t state)
 	case SPARK_SHOT_FLY:
 		spark_shot_fly();
 		break;
-	case SPARK_SHOT_BURST & 0x7F:
-	case SPARK_SHOT_BURST_2 & 0x7F:
+	case SPARK_SHOT_BURST:
+	case SPARK_SHOT_BURST_2:
 		spark_shot_burst(object);
 		break;
 	}
@@ -71,7 +71,7 @@ void spark_shot_update(struct object *object, uint8_t state)
 /* The shot that has hit stops, bursts and goes, by its action step. */
 void spark_shot_burst(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case SPARK_SHOT_BURST_START:
 		spark_shot_burst_start(object);
@@ -115,7 +115,7 @@ void spark_shot_fly(void)
 {
 }
 
-/* Sends the thrower into its hit step (FF) when it is hit. */
+/* Sends the thrower into its hit step when it is hit. */
 void belly_dancer_thrower_check_hit(struct object *object)
 {
 	if (!(object->state & 0x80) && (object->flags & OBJECT_WAS_HIT))
@@ -125,7 +125,7 @@ void belly_dancer_thrower_check_hit(struct object *object)
 /* The belly dancer who throws shots, when hit, runs off. */
 void belly_dancer_thrower_hurt(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case BELLY_DANCER_THROWER_RUN_OFF:
 		belly_dancer_thrower_run_off(object);
@@ -154,7 +154,7 @@ void belly_dancer_thrower_running(void)
 /* Unused: runs the belly dancer thrower by its action step: staggering, then recovering. */
 void unused_belly_dancer_thrower_run_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case BELLY_DANCER_THROWER_STAGGER:
 		belly_dancer_thrower_stagger(object);
@@ -165,14 +165,14 @@ void unused_belly_dancer_thrower_run_step(struct object *object)
 	}
 }
 
-/* Plays the thrower's staggering animation and goes to the next step. */
+/* Unused: plays the thrower's staggering animation and goes to the next step. */
 void belly_dancer_thrower_stagger(struct object *object)
 {
 	object->animation = ANIMATION_RESTART | 4;
 	object->action_step++;
 }
 
-/* When that animation ends, makes the thrower hittable and starts it throwing again. */
+/* Unused: when that animation ends, makes the thrower hittable and starts it throwing again. */
 void belly_dancer_thrower_recover(struct object *object)
 {
 	if (object->animation_flags & ANIMATION_ENDED)

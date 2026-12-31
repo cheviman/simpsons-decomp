@@ -3,7 +3,7 @@
  *    Description: the board's devices, and the game's functions that only serve them
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -65,48 +65,68 @@ void take_interrupts(void);
 #define watchdog_port 0x1FCAu
 #define tile_chip_layer_b_y 0x380Cu
 #define tile_chip_layer_b_x 0x3A00u
+#define palette_jobs 0x3C00u
+
+/* the arcade's memory, by its places: where 'size' bytes of it are. The game has none: its variables are struct game's */
+void *board_memory(uint32_t place, uint32_t size);
+void fill_bytes(uint32_t place, uint32_t value, uint32_t count);
+
+struct byte_variable
+{
+	uint8_t value;
+};
+
+struct word_variable
+{
+	uint16_t value;
+};
+
+#define BYTE_VARIABLE(place) ((struct byte_variable *)board_memory((place), 1u))
+#define WORD_VARIABLE(place) ((struct word_variable *)board_memory((place), 2u))
 
 /* variables of the work RAM only these functions have */
-#define board_control (*memory_byte(0x480Fu))
-#define sprite_chip_control (*memory_byte(0x4855u))
-#define tile_rom_pages_left (*memory_byte(0x48E8u))
-#define colour_blocks_left (*memory_byte(0x48F0u))
-#define eeprom_test_address (*memory_byte(0x48F0u))
-#define hex_colour (*memory_byte(0x48F0u))
-#define ramp_colours_left (*memory_byte(0x48F0u))
-#define result_letters_left (*memory_byte(0x48F0u))
-#define sprite_rom_passes_left (*memory_byte(0x48F0u))
-#define test_coin_bits (*memory_byte(0x48F0u))
-#define colour_block_rows_left (*memory_byte(0x48F1u))
-#define ramp_rows_left (*memory_byte(0x48F1u))
-#define test_io_unread_byte (*memory_byte(0x48F1u))
-#define check_wait_loops (*memory_byte(0x48F2u))
-#define colour_block_tiles_left (*memory_byte(0x48F2u))
-#define sprite_rom_address (*(uint16_t *)memory_at(0x48F4u, 2u))
-#define sprite_rom_address_high (*memory_byte(0x48F4u))
-#define sprite_rom_address_low (*(uint16_t *)memory_at(0x48F5u, 2u))
-#define sprite_rom_address_middle (*memory_byte(0x48F5u))
-#define sprite_rom_address_bottom (*memory_byte(0x48F6u))
-#define tile_rom_address (*(uint16_t *)memory_at(0x48F8u, 2u))
-#define tile_rom_page (*memory_byte(0x48F8u))
-#define rom_sum (*(uint16_t *)memory_at(0x48FAu, 2u))
-#define test_music_number (*memory_byte(0x5915u))
-#define test_sound_number (*memory_byte(0x5916u))
-#define test_sound_timer (*memory_byte(0x5917u))
-#define rom_check_step (*memory_byte(0x5A10u))
-#define rom_check_chip (*memory_byte(0x5A11u))
-#define rom_check_tile_sums ((uint16_t *)memory_at(0x5A12u, 8u))
-#define rom_check_line (*memory_byte(0x5A1Au))
-#define rom_check_no_sound_cpu (*memory_byte(0x5A1Bu))
-#define ram_test_start (*(uint16_t *)memory_at(0x5D00u, 2u))
-#define check_failed (*memory_byte(0x5D02u))
-#define check_11f (*memory_byte(0x5D03u))
-#define check_1j (*memory_byte(0x5D04u))
-#define check_16g (*memory_byte(0x5D05u))
-#define check_16f (*memory_byte(0x5D06u))
-#define check_9g (*memory_byte(0x5D07u))
-#define check_8g (*memory_byte(0x5D08u))
-#define check_12c (*memory_byte(0x5D09u))
+#define bonus_2_state_and_timer (*(uint16_t *)board_memory(0x1840u, 2u))
+#define window_bank (*(uint8_t *)board_memory(0x480Eu, 1u))
+#define board_control (*(uint8_t *)board_memory(0x480Fu, 1u))
+#define sprite_chip_control (*(uint8_t *)board_memory(0x4855u, 1u))
+#define tile_rom_pages_left (*(uint8_t *)board_memory(0x48E8u, 1u))
+#define colour_blocks_left (*(uint8_t *)board_memory(0x48F0u, 1u))
+#define eeprom_test_address (*(uint8_t *)board_memory(0x48F0u, 1u))
+#define hex_colour (*(uint8_t *)board_memory(0x48F0u, 1u))
+#define ramp_colours_left (*(uint8_t *)board_memory(0x48F0u, 1u))
+#define result_letters_left (*(uint8_t *)board_memory(0x48F0u, 1u))
+#define sprite_rom_passes_left (*(uint8_t *)board_memory(0x48F0u, 1u))
+#define test_coin_bits (*(uint8_t *)board_memory(0x48F0u, 1u))
+#define colour_block_rows_left (*(uint8_t *)board_memory(0x48F1u, 1u))
+#define ramp_rows_left (*(uint8_t *)board_memory(0x48F1u, 1u))
+#define test_io_unread_byte (*(uint8_t *)board_memory(0x48F1u, 1u))
+#define check_wait_loops (*(uint8_t *)board_memory(0x48F2u, 1u))
+#define colour_block_tiles_left (*(uint8_t *)board_memory(0x48F2u, 1u))
+#define sprite_rom_address (*(uint16_t *)board_memory(0x48F4u, 2u))
+#define sprite_rom_address_high (*(uint8_t *)board_memory(0x48F4u, 1u))
+#define sprite_rom_address_low (*(uint16_t *)board_memory(0x48F5u, 2u))
+#define sprite_rom_address_middle (*(uint8_t *)board_memory(0x48F5u, 1u))
+#define sprite_rom_address_bottom (*(uint8_t *)board_memory(0x48F6u, 1u))
+#define tile_rom_address (*(uint16_t *)board_memory(0x48F8u, 2u))
+#define tile_rom_page (*(uint8_t *)board_memory(0x48F8u, 1u))
+#define rom_sum (*(uint16_t *)board_memory(0x48FAu, 2u))
+#define test_music_number (*(uint8_t *)board_memory(0x5915u, 1u))
+#define test_sound_number (*(uint8_t *)board_memory(0x5916u, 1u))
+#define test_sound_timer (*(uint8_t *)board_memory(0x5917u, 1u))
+#define rom_check_step (*(uint8_t *)board_memory(0x5A10u, 1u))
+#define rom_check_chip (*(uint8_t *)board_memory(0x5A11u, 1u))
+#define rom_check_tile_sums ((uint16_t *)board_memory(0x5A12u, 8u))
+#define rom_check_line (*(uint8_t *)board_memory(0x5A1Au, 1u))
+#define rom_check_no_sound_cpu (*(uint8_t *)board_memory(0x5A1Bu, 1u))
+#define ram_test_start (*(uint16_t *)board_memory(0x5D00u, 2u))
+#define check_failed (*(uint8_t *)board_memory(0x5D02u, 1u))
+#define check_11f (*(uint8_t *)board_memory(0x5D03u, 1u))
+#define check_1j (*(uint8_t *)board_memory(0x5D04u, 1u))
+#define check_16g (*(uint8_t *)board_memory(0x5D05u, 1u))
+#define check_16f (*(uint8_t *)board_memory(0x5D06u, 1u))
+#define check_9g (*(uint8_t *)board_memory(0x5D07u, 1u))
+#define check_8g (*(uint8_t *)board_memory(0x5D08u, 1u))
+#define check_12c (*(uint8_t *)board_memory(0x5D09u, 1u))
 
 /* what the code leaves in its registers for later code to read, kept as the game's state (the parts of
    them no routine sets before it reads: decompiler/carried.py) */
@@ -165,8 +185,8 @@ uint16_t test_rom_check_start(void);
 uint16_t test_rom_check_sum_tiles(void);
 uint16_t test_rom_check_tiles_result(void);
 uint16_t test_rom_check_sum_sprites(void);
-uint16_t test_rom_check_6g(uint16_t menu_line);
-uint16_t test_rom_check_7g(uint16_t menu_line);
+uint16_t test_rom_check_1f(uint16_t menu_line);
+uint16_t test_rom_check_1d(uint16_t menu_line);
 void test_rom_check_done(void);
 void test_sum_tile_rom(uint16_t *p_sum, uint16_t *p_output_and_rom_byte);
 uint16_t test_sum_sprite_rom(uint16_t sum);
@@ -192,5 +212,49 @@ uint32_t test_sound_open(uint16_t tiles);
 void test_sound_replay(uint16_t *p_sound_test_command, uint32_t *p_sound_given);
 void test_sound_play(uint16_t *p_sound_test_command, uint32_t *p_sound_given);
 uint16_t print_hex_word(uint16_t place, uint16_t value);
+
+/* the program's data as the board's functions read it: by its place */
+extern const void *eeprom_address_signals_data;
+#define eeprom_address_signals ((const uint8_t *)eeprom_address_signals_data)
+extern const void *eeprom_data_signals_data;
+#define eeprom_data_signals ((const uint8_t *)eeprom_data_signals_data)
+extern const void *eeprom_wait_signal_data;
+#define eeprom_wait_signal ((const uint8_t *)eeprom_wait_signal_data)
+extern const void *graphics_rom_sums_data;
+#define graphics_rom_sums ((const uint16_t *)graphics_rom_sums_data)
+extern const void *graphics_rom_result_places_data;
+#define graphics_rom_result_places ((const uint16_t *)graphics_rom_result_places_data)
+extern const void *sprite_rom_read_banks_data;
+#define sprite_rom_read_banks ((const uint8_t *)sprite_rom_read_banks_data)
+extern const void *rom_13c_sum_data;
+#define rom_13c_sum ((const uint16_t *)rom_13c_sum_data)
+extern const void *rom_15c_sum_data;
+#define rom_15c_sum ((const uint16_t *)rom_15c_sum_data)
+extern const void *rom_16c_sum_data;
+#define rom_16c_sum ((const uint16_t *)rom_16c_sum_data)
+extern const void *rom_17c_sum_data;
+#define rom_17c_sum ((const uint16_t *)rom_17c_sum_data)
+#define test_menu_page_steps_ADDRESS 0x6047u    /* 05E047 */
+#define test_rom_check_page_steps_ADDRESS 0x60A1u    /* 05E0A1 */
+#define test_screen_check_page_steps_ADDRESS 0x60C9u    /* 05E0C9 */
+#define test_color_check_page_steps_ADDRESS 0x60F2u    /* 05E0F2 */
+#define test_io_check_page_steps_ADDRESS 0x617Du    /* 05E17D */
+#define test_music_page_steps_ADDRESS 0x621Bu    /* 05E21B */
+#define test_sound_page_steps_ADDRESS 0x6277u    /* 05E277 */
+#define test_options_page_steps_ADDRESS 0x62C9u    /* 05E2C9 */
+#define test_choose_setting_steps_ADDRESS 0x642Bu    /* 05E42B */
+#define test_factory_setting_page_steps_ADDRESS 0x646Du    /* 05E46D */
+#define eeprom_unlock_bits_ADDRESS 0x7C7Cu    /* 05FC7C */
+#define eeprom_write_bits_ADDRESS 0x7C9Au    /* 05FC9A */
+#define eeprom_deselect_bits_ADDRESS 0x7CC7u    /* 05FCC7 */
+#define eeprom_lock_bits_ADDRESS 0x7CCCu    /* 05FCCC */
+#define eeprom_ones_bits_ADDRESS 0x7CF7u    /* 05FCF7 */
+#define eeprom_read_bits_ADDRESS 0x7D08u    /* 05FD08 */
+#define eeprom_receive_bits_ADDRESS 0x7D23u    /* 05FD23 */
+#define fixed_program_start_ADDRESS 0x8000u    /* 078000 */
+#define check_result_texts_ADDRESS 0xE41Bu    /* 07E41B */
+#define SOUND_TEST_COMMAND(address) (*(const uint16_t *)data_record((address), 2))
+#define EEPROM_SIGNAL(address) (*(const uint8_t *)data_record((address), 1))
+#define SCREEN_TEXT_BYTE(address) (*(const uint8_t *)data_record((address), 1))
 
 #endif

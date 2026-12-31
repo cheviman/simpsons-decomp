@@ -3,7 +3,7 @@
  *    Description: stage 1's bystanders
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Runs a bystander of stage 1 who flees when the police car stops. */
 void bystander_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case BYSTANDER_START:
 		bystander_start(object);
@@ -32,7 +32,7 @@ void bystander_update(struct object *object, uint8_t state)
 	remove_off_screen(object, false);
 }
 
-/* Sets a bystander up by its spawn's state: its kind, facing, place and animations, waiting. */
+/* Sets a bystander up by its spawn's state: its kind, facing and animations, waiting. */
 void bystander_start(struct object *object)
 {
 	start_object_from_setup(object, bystander_setup);
@@ -45,9 +45,9 @@ void bystander_start(struct object *object)
 		object->attributes = OBJECT_FACES_LEFT;
 		place &= 0x7F;
 	}
-	object->bystander.trigger_x = place << 4;
+	object->bystander.unused_x = place * 16;
 	object->bystander.animations = bystander->animations;
-	object->animation = DATA_OF(ITEMS_DATA, struct bystander_animation_set, object->bystander.animations)->waiting;
+	object->animation = bystander->animations->waiting;
 	object->timer = 64;
 	object->state++;
 }
@@ -55,11 +55,9 @@ void bystander_start(struct object *object)
 /* Waits until the police car stops, then is startled. */
 void bystander_wait_car(struct object *object)
 {
-	if (ram.police_car_stop_signal)
+	if (game.police_car_stop_signal)
 	{
-		const struct bystander_animation_set *animations = DATA_OF(ITEMS_DATA, struct bystander_animation_set, object->bystander.animations);
-
-		object->animation = animations->startled;
+		object->animation = object->bystander.animations->startled;
 		object->state++;
 	}
 }
@@ -73,7 +71,7 @@ void bystander_flee(struct object *object)
 		return;
 	}
 	object->x_speed = -PIXELS(2);
-	object->animation = DATA_OF(ITEMS_DATA, struct bystander_animation_set, object->bystander.animations)->fleeing;
+	object->animation = object->bystander.animations->fleeing;
 	object->state++;
 	face_movement(object);
 }

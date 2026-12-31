@@ -1,9 +1,9 @@
 /**
  *    Name:        video/dream_wave.c
- *    Description: the dream's wave over layer A's line scroll (stage 6's start and end)
+ *    Description: the dream's wave over layer A's line scroll (stage 5's end, stage 6's start and end)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -22,33 +22,33 @@ void dream_wave_straighten(void)
 void dream_wave_start(void)
 {
 	dream_wave_straighten();
-	ram.dream_wave_unread_word = 0;
-	ram.bonus_title_frames = 0;
-	ram.dream_wave_size = 0;
-	ram.dream_wave_phase = 0;
+	game.dream_wave_unread_word = 0;
+	game.bonus_title_frames = 0;
+	game.dream_wave_size = 0;
+	game.dream_wave_phase = 0;
 	scroll_layer_a_by_lines(true);
-	ram.dream_wave_step++;
+	game.dream_wave_step++;
 }
 
 /* Draws the dream's wave growing by 8 a frame up to 192, then moves to its next step. */
 void dream_wave_grow(void)
 {
-	dream_wave_draw_lines(ram.dream_wave_size);
-	ram.dream_wave_size += 8;
-	if (ram.dream_wave_size >= 192)
-		ram.dream_wave_step++;
+	dream_wave_draw_lines(game.dream_wave_size);
+	game.dream_wave_size += 8;
+	if (game.dream_wave_size >= 192)
+		game.dream_wave_step++;
 }
 
 /* The dream's wave: draws it at its size. */
 void dream_wave_keep(void)
 {
-	dream_wave_draw_lines(ram.dream_wave_size);
+	dream_wave_draw_lines(game.dream_wave_size);
 }
 
 /* The dream's wave going away, by its step: full, held, shrinking, done. */
 void dream_wave_fade_out(void)
 {
-	switch (ram.dream_wave_step & 0x7F)
+	switch (game.dream_wave_step)
 	{
 	case DREAM_WAVE_START_FULL:
 		dream_wave_start_full();
@@ -68,30 +68,30 @@ void dream_wave_fade_out(void)
 /* The dream's wave: starts it at full size, line scroll on. */
 void dream_wave_start_full(void)
 {
-	ram.dream_wave_phase = 0;
-	ram.dream_wave_size = 192;
+	game.dream_wave_phase = 0;
+	game.dream_wave_size = 192;
 	scroll_layer_a_by_lines(true);
-	ram.dream_wave_hold_frames = 64;
-	ram.dream_wave_step++;
+	game.dream_wave_hold_frames = 64;
+	game.dream_wave_step++;
 }
 
 /* The dream's wave: draws it at full size for 64 frames. */
 void dream_wave_hold(void)
 {
-	dream_wave_draw_lines(ram.dream_wave_size);
-	if (--ram.dream_wave_hold_frames == 0)
-		ram.dream_wave_step++;
+	dream_wave_draw_lines(game.dream_wave_size);
+	if (--game.dream_wave_hold_frames == 0)
+		game.dream_wave_step++;
 }
 
 /* The dream's wave: draws it 2 smaller each frame; at nothing, line scroll off. */
 void dream_wave_shrink(void)
 {
-	dream_wave_draw_lines(ram.dream_wave_size);
-	ram.dream_wave_size -= 2;
-	if (ram.dream_wave_size == 0)
+	dream_wave_draw_lines(game.dream_wave_size);
+	game.dream_wave_size -= 2;
+	if (game.dream_wave_size == 0)
 	{
 		scroll_layer_a_by_lines(false);
-		ram.dream_wave_step++;
+		game.dream_wave_step++;
 	}
 	dream_wave_done();
 }
@@ -105,32 +105,31 @@ void dream_wave_done(void)
    the given size; the wave moves 2 a frame. */
 void dream_wave_draw_lines(uint8_t size)
 {
-	ram.dream_wave_line_size = size;
-	ram.dream_wave_line = 0;
+	game.dream_wave_line_size = size;
+	game.dream_wave_line = 0;
 	uint16_t line = 0;
 	do
 	{
-		uint16_t line_wave_offset = wave_sine((ram.dream_wave_line + ram.dream_wave_phase) << 1, ram.dream_wave_line_size);
+		uint16_t line_wave_offset = wave_sine((game.dream_wave_line + game.dream_wave_phase) * 2, game.dream_wave_line_size);
 
 		set_line_scroll(line, line_wave_offset + 0x196);
 		line++;
-	} while (--ram.dream_wave_line != 0);
-	ram.dream_wave_phase -= 2;
+	} while (--game.dream_wave_line != 0);
+	game.dream_wave_phase -= 2;
 }
 
-/* The sine of an angle (256 to a turn) times a size (wave_cosines). */
+/* The sine of an angle (256 to a turn) scaled so that it peaks at half the size given (wave_cosines). */
 uint16_t wave_sine(uint8_t angle, uint8_t size)
 {
-	ram.wave_sine_angle = angle;
-	ram.wave_sine_size = size;
-	ram.wave_sine_quarter = angle & 0x3F;
+	uint8_t wave_sine_quarter = angle & 0x3F;
 	const uint8_t *cosines = wave_cosines;
-	if (!(ram.wave_sine_angle & 0x40))
-		ram.wave_sine_low = (cosines[63 - ram.wave_sine_quarter] * ram.wave_sine_size) >> 8;
+	int16_t wave_sine_value;
+
+	if (!(angle & 0x40))
+		wave_sine_value = (cosines[63 - wave_sine_quarter] * size) >> 8;
 	else
-		ram.wave_sine_low = (cosines[ram.wave_sine_quarter] * size) >> 8;
-	ram.wave_sine_high = 0;
-	if (ram.wave_sine_angle & 0x80)
-		ram.wave_sine_value = -ram.wave_sine_value;
-	return ram.wave_sine_value;
+		wave_sine_value = (cosines[wave_sine_quarter] * size) >> 8;
+	if (angle & 0x80)
+		wave_sine_value = -wave_sine_value;
+	return wave_sine_value;
 }

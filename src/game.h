@@ -3,7 +3,7 @@
  *    Description: prototypes of the game's functions
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -22,14 +22,14 @@ void demo_play(void);
 
 /* attract/high_scores.c: the attract's high score table */
 void high_scores_set_up(void);
-void high_scores_clear_sprites(void);
+void high_scores_reserve_sprites(void);
 void high_scores_show_first(void);
 void high_scores_wave_out(void);
 void high_scores_show_second(void);
-void high_scores_fade_out(void);
+void high_scores_clear_background(void);
 void high_scores_end(void);
 void high_scores_print_entries(uint8_t first_place);
-struct sprite_entry *print_sprite_letter(struct sprite_entry *sprite, uint8_t letter, uint8_t colour_2);
+struct sprite_entry *print_sprite_letter(struct sprite_entry *sprite, uint8_t letter, uint8_t colour);
 void unused_print_sprite_code(const uint16_t *sprite_codes, struct sprite_entry *sprite);
 struct sprite_entry *put_sprite(struct sprite_entry *sprite, uint16_t colour);
 void attract_high_scores(void);
@@ -126,7 +126,6 @@ void coin_title_blink(void);
 
 /* attract/warning.c: the attract's export warning (skipped in this set) */
 void attract_warning(void);
-void warning_skip(void);
 void warning_start(void);
 void warning_first_page(void);
 void warning_second_page(void);
@@ -149,7 +148,7 @@ void bonus_1_contest_ready(void);
 void bonus_1_contest_play(void);
 void bonus_1_start_music(void);
 void bonus_1_blow_until_done(void);
-void bonus_1_finish(uint8_t step_offset_and_b);
+void bonus_1_finish(uint8_t countdown_value);
 void bonus_1_finish_music(void);
 void bonus_1_results(void);
 void bonus_1_top_up_balloons(void);
@@ -213,7 +212,7 @@ bool bonus_results_wait_count(void);
 bool bonus_results_animate(void);
 bool bonus_results_count_points(void);
 void bonus_results_read_places(void);
-void bonus_results_place_next(uint16_t sign_kind);
+void bonus_results_place_next(uint8_t sign_kind, uint8_t sign_animation);
 void bonus_show_player_portraits(void);
 void bonus_results_type_text(struct object *box);
 void bonus_results_print_number(uint8_t number);
@@ -223,7 +222,7 @@ void bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look);
 /* bonus/wake_up.c: bonus 2: wake up (the step after stage 6), yelling to fill a level */
 void bonus_2_start_music(void);
 void bonus_2_intro_set_up(void);
-void bonus_2_move_player(uint16_t amount, struct word_variable *player);
+void bonus_2_move_player(uint16_t amount, bool up);
 void bonus_2_intro_try(void);
 void bonus_2_set_up(void);
 void bonus_2_put_player(struct object *player);
@@ -250,7 +249,7 @@ void unused_bonus_2_put_sign(void);
 void unused_bonus_rts(void);
 void unreached_bonus_clear_sign(void);
 
-/* bosses/bear.c: stage 5's boss (type 20, kind A2) and its cage's parts */
+/* bosses/bear.c: stage 5's boss, the bear, and its cage's parts */
 void bear(struct object *object);
 void bear_part(struct object *object);
 void bear_boulder(struct object *object);
@@ -263,7 +262,7 @@ void bear_break_out(struct object *object);
 void bear_step_out(struct object *object);
 void bear_roar(struct object *object);
 void bear_turn_to_player(struct object *object);
-void bear_face_player(struct object *object, uint16_t state_wait);
+void bear_face_player(struct object *object, uint8_t phase, uint8_t wait);
 void bear_choose_target(struct object *object);
 void bear_walk(struct object *object);
 void bear_start_charge(struct object *object);
@@ -286,7 +285,7 @@ void bear_check_hit(struct object *object);
 void bear_beaten(struct object *object);
 void bear_knocked_away(struct object *object);
 
-/* bosses/burns_robot.c: Mr. Burns' robot (4F80 type EC, kinds CC-D4): its entrance, its forms and attacks, how each form breaks */
+/* bosses/burns_robot.c: Mr. Burns' robot, the last boss: its entrance, its five forms and their attacks, how each form breaks, and its end */
 void burns_robot_run(struct object *robot);
 void burns_robot_final_defeat(struct object *robot);
 void burns_robot_drop_maggie(struct object *robot);
@@ -300,7 +299,6 @@ struct object *burns_robot_throw_piece(struct object *robot, uint8_t piece_numbe
 void burns_robot_form_2_broken(struct object *robot);
 void burns_robot_start_breaking(struct object *robot);
 void burns_robot_shed_form_2(struct object *robot);
-struct object *burns_robot_throw_piece_2(struct object *robot, uint8_t piece_number);
 void burns_robot_form_1_broken(struct object *robot);
 void burns_robot_shed_form_1(struct object *robot);
 struct object *burns_robot_throw_piece_3(struct object *robot, uint8_t piece_number);
@@ -312,7 +310,6 @@ void burns_robot_fall_down(struct object *robot);
 void burns_robot_lie_broken(struct object *robot);
 void burns_robot_rise_as_next_form(struct object *robot);
 void burns_robot_start_form(struct object *robot);
-struct object *burns_robot_throw_piece_4(struct object *robot, uint8_t piece_number);
 void burns_robot_hurt(struct object *robot);
 void burns_robot_hurt_flash(struct object *robot);
 void burns_robot_hurt_end(struct object *robot);
@@ -320,7 +317,7 @@ void burns_robot_entrance(struct object *robot);
 void burns_robot_place(struct object *robot);
 void burns_robot_wait_for_story(struct object *robot);
 void burns_robot_appear(struct object *robot);
-void burns_robot_step_up(struct object *robot);
+void burns_robot_step_forward(struct object *robot);
 void burns_robot_speak(struct object *robot);
 void burns_robot_toss_part(struct object *robot);
 void burns_robot_start_fight(struct object *robot);
@@ -375,7 +372,7 @@ bool burns_robot_start_lob(struct object *robot);
 void burns_robot_stop(struct object *self);
 void burns_robot_slow_down(struct object *robot);
 void burns_robot_place_part(struct object *self, struct object *part, uint8_t part_code);
-bool burns_robot_in_middle(struct object *robot);
+bool burns_robot_on_screen(struct object *robot);
 bool burns_robot_lob_due(struct object *robot);
 void burns_robot_reset_timers(struct object *robot);
 
@@ -383,7 +380,6 @@ void burns_robot_reset_timers(struct object *robot);
 void burns_breakout_run(struct object *shape);
 void burns_tossed_part_run(struct object *part);
 void burns_debris_run(struct object *debris);
-void burns_debris_run_other(struct object *debris);
 void rescued_maggie_run(struct object *maggie, uint8_t state);
 void burns_bomb_run(struct object *bomb);
 void burns_shot_run(struct object *shot);
@@ -424,8 +420,7 @@ void mr_burns_release_maggie(struct object *burns);
 void mr_burns_see_maggie(struct object *burns);
 void mr_burns_done(void);
 
-/* bosses/dreamland_boss.c: the stage 6 (Dreamland) boss (type F8): its forms, routines, hits and death */
-void dreamland_boss_update(struct object *object, uint8_t step);
+/* bosses/dreamland_boss.c: stage 6's boss, the Dreamland's: its forms, routines, hits and death */
 void unused_show_debug_values(void);
 void dreamland_boss_run_step(struct object *object, uint8_t step);
 void dreamland_boss_beaten(struct object *object);
@@ -436,7 +431,7 @@ void dreamland_boss_appear(struct object *object);
 void dreamland_boss_drop_in(struct object *object);
 void dreamland_boss_bounce_in(struct object *object);
 void dreamland_boss_settle(struct object *object);
-void dreamland_boss_grow(struct object *object);
+void dreamland_boss_shrink(struct object *object);
 void dreamland_boss_entrance_pose(struct object *object);
 void dreamland_boss_entrance_pose_end(struct object *object);
 void dreamland_boss_start_fight(struct object *object);
@@ -474,7 +469,7 @@ void dreamland_boss_knocked_fall(struct object *object);
 void dreamland_boss_knocked_bounce(struct object *object);
 void dreamland_boss_knocked_land(struct object *object);
 void dreamland_boss_knocked_get_up(struct object *object);
-void dreamland_boss_pose_round(struct object *object);
+void dreamland_boss_pose(struct object *object);
 void dreamland_boss_next_pose(struct object *object);
 void dreamland_boss_hold_pose(struct object *object);
 void dreamland_boss_end_poses(struct object *object);
@@ -517,14 +512,13 @@ void dreamland_boss_third_form_recover(struct object *object);
 void dreamland_boss_change_to_last_form(struct object *object);
 void dreamland_boss_last_change_start(struct object *object);
 void dreamland_boss_last_change_pose(struct object *object);
-void dreamland_boss_last_change_kind(struct object *object);
 void dreamland_boss_last_form_start(struct object *object);
 void dreamland_boss_wobble(struct object *object);
 void dreamland_boss_wobble_start(struct object *object);
-void dreamland_boss_stretch_tall(struct object *object);
 void dreamland_boss_squash_short(struct object *object);
-void dreamland_boss_stretch_wide(struct object *object);
-void dreamland_boss_squash_narrow(struct object *object);
+void dreamland_boss_stretch_back_up(struct object *object);
+void dreamland_boss_squeeze_narrow(struct object *object);
+void dreamland_boss_widen_back(struct object *object);
 void dreamland_boss_wobble_wait(struct object *object);
 void dreamland_boss_put_out_chain(struct object *object);
 void dreamland_boss_last_form_fight(struct object *object);
@@ -544,7 +538,7 @@ void dreamland_boss_defeat_bounce(struct object *object);
 void dreamland_boss_defeat_land(struct object *object);
 void dreamland_boss_defeat_vanish(struct object *object, uint8_t step_offset);
 
-/* bosses/dreamland_boss_objects.c: the Dreamland boss's balls, their trail, its shadow, its chain and the kind BB chain holder */
+/* bosses/dreamland_boss_objects.c: the Dreamland boss's balls, their trail, its shadow, its chain and what holds the chain */
 void dreamland_boss_shadow_update(struct object *object, uint8_t state);
 void dreamland_boss_chain_update(struct object *object, uint8_t state);
 void dreamland_boss_chain_head_update(struct object *object, uint8_t state);
@@ -565,7 +559,7 @@ void dreamland_boss_shadow_follow(struct object *object);
 void chain_holder_setup(struct object *object);
 void chain_holder_put_out_chain(struct object *object);
 void chain_holder_watch(struct object *object);
-void dreamland_boss_chain_follow_facing(struct object *object);
+void dreamland_boss_chain_follow_flash(struct object *object);
 void dreamland_boss_chain_pop(struct object *object);
 void dreamland_boss_chain_pop_start(struct object *object);
 void dreamland_boss_chain_pop_next(struct object *object);
@@ -576,7 +570,7 @@ void dreamland_boss_chain_lead(struct object *object);
 void dreamland_boss_chain_shift_offset(struct object *object);
 void dreamland_boss_chain_stay_at_holder(struct object *object);
 void dreamland_boss_chain_link_setup(struct object *object);
-void dreamland_boss_chain_link_order(struct object *object);
+void dreamland_boss_chain_link_stagger(struct object *object);
 void dreamland_boss_chain_link_follow(struct object *object);
 void dreamland_boss_chain_head_setup(struct object *object);
 void dreamland_boss_chain_head_follow_path(struct object *object);
@@ -585,9 +579,9 @@ void dreamland_boss_chain_head_lash(struct object *object);
 void dreamland_boss_chain_head_withdraw(struct object *object);
 void dreamland_boss_chain_head_retract(struct object *object);
 struct object *find_free_object_from_4d40(void);
-void chain_link_offset(uint8_t direction_2, uint8_t distance_2);
+void chain_link_offset(uint8_t direction, uint8_t distance);
 
-/* bosses/football_player.c: stage 4's boss (type 19, kind 92), its football and its charge's line */
+/* bosses/football_player.c: stage 4's boss, the football player, its football and its charge's line */
 void football_player(struct object *object);
 void football_thrown(struct object *object);
 void football_line_piece(struct object *object);
@@ -622,7 +616,7 @@ void football_player_check_hit(struct object *object);
 void krusty_balloon(struct object *object);
 void krusty_balloon_shot(struct object *object);
 void krusty_balloon_beaten(struct object *object);
-void krusty_balloon_deflate(struct object *object);
+void krusty_balloon_swell(struct object *object);
 void krusty_balloon_beaten_wait(struct object *object);
 void krusty_balloon_wait_for_players(struct object *object);
 void krusty_balloon_fall_and_land(struct object *object);
@@ -650,23 +644,22 @@ void krusty_balloon_volley_wait(struct object *object);
 void krusty_balloon_volley_shrink(struct object *object);
 void krusty_balloon_stomping(struct object *object);
 void krusty_balloon_stomp_land(struct object *object);
-void krusty_balloon_stomp_bounce(struct object *object);
 void krusty_balloon_wait_for_target(struct object *object);
 void krusty_balloon_check_hit(struct object *object);
-bool krusty_balloon_check_over_target(struct object *object);
+bool krusty_balloon_check_attack_reach(struct object *object);
 void krusty_balloon_set_animation(struct object *object, uint8_t animation_number);
 void krusty_balloon_set_hit_box(struct object *object, uint8_t box_number);
 void krusty_balloon_aim(struct object *object);
 void krusty_balloon_keep_target(struct object *object);
 bool krusty_balloon_throw(struct object *object, uint8_t side);
-void krusty_balloon_throw_right(struct object *object, bool side_high_bit);
-void krusty_balloon_throw_left(struct object *object, bool side_high_bit);
-void krusty_balloon_throw_spread(struct object *object, bool side_high_bit);
+void krusty_balloon_throw_right(struct object *object);
+void krusty_balloon_throw_left(struct object *object);
+void krusty_balloon_throw_spread(struct object *object);
 bool krusty_balloon_wobble(struct object *balloon);
-void krusty_balloon_wobble_widen(struct object *object);
 void krusty_balloon_wobble_narrow(struct object *object);
-void krusty_balloon_wobble_stretch(struct object *object);
-void krusty_balloon_wobble_restore(struct object *object);
+void krusty_balloon_wobble_widen_back(struct object *object);
+void krusty_balloon_wobble_widen(struct object *object);
+void krusty_balloon_wobble_narrow_back(struct object *object);
 void krusty_balloon_rebound(struct object *object);
 void krusty_balloon_rebound_end(struct object *object);
 void krusty_balloon_start_chase(struct object *object);
@@ -682,7 +675,7 @@ void krusty_balloon_shot_drift(struct object *object);
 void krusty_balloon_shot_open(struct object *object);
 void krusty_balloon_shot_fall(struct object *object);
 
-/* bosses/stage_3_boss.c: stage 3's two bosses (type 3E, kinds C4 and C3) */
+/* bosses/stage_3_boss.c: stage 3's two bosses */
 void stage_3_boss(struct object *object);
 void stage_3_boss_start(struct object *object);
 void stage_3_boss_enter(struct object *object);
@@ -709,10 +702,8 @@ void stage_boss_is_beaten(void);
 void stage_3_boss_defeated(struct object *object);
 void stage_3_boss_taunt(struct object *object);
 void stage_3_boss_update(struct object *boss);
-void stage_3_boss_follow_partner(struct object *object);
 void stage_3_boss_reach_partner(struct object *object);
 void stage_3_boss_head_to_partner(struct object *object);
-void stage_3_boss_jump_on(struct object *object);
 void stage_3_boss_join(struct object *object);
 bool stage_3_boss_partner_ready(struct object *object);
 void stage_3_boss_set_hit_box(struct object *object, const struct boss_box *boxes);
@@ -722,7 +713,7 @@ void stage_3_boss_walk_speed(struct object *object, uint8_t direction);
 void stage_7_boss_update(struct object *object);
 void stage_7_boss_beaten(struct object *object);
 void stage_7_boss_beaten_wait(struct object *object);
-void stage_7_boss_blink_out(struct object *object, bool action_high_bit);
+void stage_7_boss_blink_out(struct object *object);
 void stage_7_boss_knocked_down(struct object *object);
 void stage_7_boss_fall(struct object *object);
 void stage_7_boss_lie(struct object *object);
@@ -733,7 +724,7 @@ void stage_7_boss_flinch_land(struct object *object);
 void stage_7_boss_entrance(struct object *object);
 void stage_7_boss_put_in(struct object *object);
 void stage_7_boss_start_entrance(struct object *object);
-void stage_7_boss_move_helpers(struct object *object);
+void stage_7_boss_move_doors(struct object *object);
 void stage_7_boss_step_forward(struct object *object);
 void stage_7_boss_arrive(struct object *object);
 void stage_7_boss_entrance_pose(struct object *object);
@@ -745,7 +736,6 @@ void stage_7_boss_strike(struct object *object);
 void stage_7_boss_recover(struct object *object);
 void stage_7_boss_charge(struct object *object);
 void stage_7_boss_charging(struct object *object);
-void stage_7_boss_charge_end(struct object *object);
 void stage_7_boss_jump_away(struct object *object);
 void stage_7_boss_jump_rise(struct object *object);
 void stage_7_boss_jump_land(struct object *object);
@@ -757,47 +747,43 @@ bool stage_7_boss_approach(struct object *object);
 void stage_7_boss_pick_target(struct object *object);
 void stage_7_boss_aim(struct object *object);
 void stage_7_boss_face_target(struct object *object);
-bool stage_7_boss_set_animation(struct object *object, uint8_t animation_number);
+void stage_7_boss_set_animation(struct object *object, uint8_t animation_number);
 void stage_7_boss_set_hit_box(struct object *object, uint8_t box_number);
 void stage_7_boss_keep_in_x(struct object *object);
 void stage_7_boss_keep_in_y(struct object *object);
-void stage_7_boss_order_throws(struct object *object);
-void stage_7_boss_order_throw(struct object *object, uint8_t helper_number);
+void stage_7_boss_order_ninjas(struct object *object);
+void stage_7_boss_order_ninja(struct object *object, uint8_t door_number);
 void stage_7_boss_stand(struct object *object);
-bool stage_7_boss_go_idle(struct object *object);
+void stage_7_boss_go_idle(struct object *object);
 void stage_7_boss_take_hit(struct object *object);
 
-/* bosses/stage_7_boss_helper.c: the four helpers of stage 7's boss */
-void stage_7_boss_helper_update(struct object *object);
-void stage_7_boss_helper_idle(void);
-void stage_7_boss_helper_move(struct object *object);
-void stage_7_boss_helper_start_move(struct object *object);
-void stage_7_boss_helper_moving(struct object *object);
-void stage_7_boss_helper_attack(struct object *object);
-void stage_7_boss_helper_throw_start(struct object *object);
-void stage_7_boss_helper_throw_end(struct object *object);
+/* bosses/stage_7_boss_door.c: the four doors of stage 7's boss */
+void stage_7_boss_door_update(struct object *object);
+void stage_7_boss_door_idle(void);
+void stage_7_boss_door_move(struct object *object);
+void stage_7_boss_door_start_move(struct object *object);
+void stage_7_boss_door_moving(struct object *object);
+void stage_7_boss_door_let_in(struct object *object);
+void stage_7_boss_door_open(struct object *object);
+void stage_7_boss_door_wait_shut(struct object *object);
 
-/* bosses/stage_8_boss.c: stage 8's first boss (4F80 type F6, kind 9C): its states and phases, the bombs it throws, its speech balloon */
+/* bosses/stage_8_boss.c: stage 8's first boss: its states and phases, the bombs it throws, its speech balloon */
 void stage_8_boss_run(struct object *boss);
 void boss_speech_balloon_run(struct object *balloon);
 void stage_8_boss_bomb_run(struct object *bomb);
-bool stage_8_boss_player_down(void);
-void stage_8_boss_bomb_set_state(struct object *bomb, uint16_t state_wait, uint8_t animation_number);
+void stage_8_boss_bomb_set_state(struct object *bomb, uint8_t phase, uint8_t timer, uint8_t animation_number);
 void stage_8_boss_set_in_air(struct object *self);
 void stage_8_boss_set_on_floor(struct object *self);
 bool stage_8_boss_move(struct object *boss);
 struct object *stage_8_boss_pick_player(void);
-struct object *stage_8_boss_next_player(struct object *player);
 void stage_8_boss_credit_hitter(struct object *boss);
 void stage_8_boss_give_score(struct object *boss);
 bool stage_8_boss_find_close_player(struct object *boss);
-bool stage_8_boss_player_is_close(struct object *boss, struct object *object, uint8_t playing_bits);
 bool stage_8_boss_make_invulnerable(struct object *boss);
 void stage_8_boss_make_vulnerable(struct object *boss);
 bool stage_8_boss_take_hit(struct object *boss, const uint8_t *limits);
 bool stage_8_boss_blink_out(struct object *boss);
 bool stage_8_boss_hit_on_frame(struct object *boss);
-void stage_8_boss_set_box(struct object *self, const struct boss_box *box);
 void stage_8_boss_face_motion(struct object *boss);
 void stage_8_boss_face_nearest_player(struct object *boss);
 void unused_stage_8_boss_set_speed_by_rank(struct object *object, const uint8_t *speeds_by_rank, uint8_t direction);
@@ -835,7 +821,7 @@ void stage_8_boss_attack_2(struct object *boss);
 void stage_8_boss_laugh(struct object *boss);
 void stage_8_boss_idle(void);
 void stage_8_boss_check_close_player(struct object *boss);
-void unused_stage_8_boss_start_state_1d(struct object *boss);
+void unused_stage_8_boss_start_wind_up(struct object *boss);
 void stage_8_boss_move_and_take_hits(struct object *boss);
 void stage_8_boss_take_hits(struct object *boss);
 void stage_8_boss_reel(struct object *boss);
@@ -849,13 +835,13 @@ void stage_8_boss_bomb_fly(struct object *bomb);
 void stage_8_boss_bomb_explode(struct object *bomb);
 void stage_8_boss_bomb_blast(struct object *bomb);
 void stage_8_boss_throw_bombs(struct object *boss, uint8_t bomb_count);
-uint8_t stage_8_boss_next_random(struct word_variable *seed);
+uint16_t stage_8_boss_next_random(uint16_t seed);
 void stage_8_boss_turn_to_motion(struct object *boss);
 int16_t stage_8_boss_speed(struct object *boss);
 
 /* bosses/stage_bosses.c: what the bosses of stages 3, 4 and 5 share: states, hit checks, the floor, targets */
 bool stage_boss_any_player_down(void);
-void stage_boss_set_state(struct object *object, uint16_t state_wait, uint8_t animation_number);
+void stage_boss_set_state(struct object *object, uint8_t phase, uint8_t wait, uint8_t animation_number);
 void stage_boss_set_airborne(struct object *object);
 void stage_boss_clear_airborne(struct object *object);
 void stage_boss_knock_away(struct object *object, int16_t z_speed, int16_t knock_speed);
@@ -872,7 +858,7 @@ void stage_boss_turn_toward(struct object *object, struct object *other);
 void stage_boss_note_beater(struct object *object);
 void stage_boss_award_score(struct object *object);
 bool stage_boss_find_near_player(struct object *object);
-bool stage_boss_player_is_near(struct object *object, struct object *object_2, uint8_t playing_bits);
+bool stage_boss_player_is_near(struct object *object, struct object *player, uint8_t playing_bits);
 bool stage_boss_any_player_off_floor(void);
 bool stage_boss_player_off_floor(struct object *object);
 void stage_boss_shield(struct object *object);
@@ -882,7 +868,6 @@ bool stage_boss_check_hit(struct object *object, const uint8_t *health_limits);
 bool stage_boss_blink_out(struct object *object);
 bool stage_boss_attack_frame(struct object *object, uint8_t damage, uint8_t attack);
 void stage_boss_set_hit_box(struct object *object, const struct boss_box *box);
-void unused_stage_boss_face_motion(struct object *object);
 void stage_boss_face_nearest_player(struct object *object);
 void stage_boss_walk_by_rank(struct object *object, const uint8_t *speeds_by_rank, uint8_t direction);
 void unused_stage_boss_is_still(struct object *object);
@@ -890,9 +875,9 @@ void stage_boss_set_gauge(struct object *object, const uint8_t *piece_health_by_
 void boss_shade_by_vitality(struct object *object, uint8_t step, uint8_t row);
 
 /* bosses/wrestler.c: stage 1's boss, the wrestler */
-void wrestler_beaten(struct object *object, uint8_t state);
+void wrestler_beaten(struct object *object, uint8_t countdown_value);
 void wrestler_beaten_wait(struct object *object);
-void wrestler_blink_out(struct object *object, uint8_t state, bool action_high_bit);
+void wrestler_blink_out(struct object *object, uint8_t countdown_value);
 void wrestler_knocked_down(struct object *object);
 void wrestler_fall(struct object *object);
 void wrestler_lie(struct object *object);
@@ -934,14 +919,14 @@ void wrestler_set_animation(struct object *object, uint8_t animation_number);
 void wrestler_set_hit_box(struct object *object, uint8_t box_number);
 int16_t stage_boss_next_x(struct object *object);
 void wrestler_keep_in_area(struct object *object);
-bool wrestler_within_reach(struct object *object, struct object *object_2);
+bool wrestler_within_reach(struct object *object, struct object *target);
 bool wrestler_surrounded(struct object *object);
 void wrestler_stand(struct object *object);
 bool wrestler_go_idle(struct object *object);
 void stage_boss_stop_struck(struct object *object);
 uint8_t wrestler_take_hit(struct object *object);
 
-/* enemies/cloud_devil.c: stage 6's devil on a cloud (type F2) and its lightning bolt (4D40 type 28) */
+/* enemies/cloud_devil.c: stage 6's devil on a cloud and its lightning bolt */
 void cloud_devil_update(struct object *object, uint8_t state);
 void lightning_bolt_update(struct object *object, uint8_t state);
 void lightning_bolt_setup(struct object *object);
@@ -973,7 +958,7 @@ void cloud_devil_bob(struct object *object);
 void cloud_devil_set_speeds(struct object *object);
 void cloud_devil_choose_shot_wait(struct object *object);
 
-/* enemies/donut.c: stage 6's walking donut (type FD), its actions 3A and 3B and what it throws */
+/* enemies/donut.c: stage 6's walking donut, its roll, its throw and the small donut it throws */
 void donut_update(struct object *object, uint8_t state);
 void donut_roll_action(struct object *object, uint8_t step);
 void donut_throw_action(struct object *object, uint8_t step);
@@ -983,7 +968,7 @@ void donut_come_in(struct object *object);
 void donut_choose_entrance(struct object *object);
 void donut_fall_in_start(struct object *object);
 void donut_fly_across(struct object *object);
-void donut_fly_into_distance(struct object *object);
+void donut_fly_up_and_grow(struct object *object);
 void donut_drop_down(struct object *object);
 void donut_drop_slow(struct object *object);
 void donut_land(struct object *object);
@@ -994,11 +979,11 @@ void donut_roll_go(struct object *object);
 void donut_roll_end(struct object *object);
 void donut_throw_start(struct object *object);
 void donut_throw_release(struct object *object);
-void donut_throw_end(struct object *object);
 void donut_shot_setup(struct object *object);
 void donut_shot_fly(void);
 
 /* enemies/enemy_climbing.c: climbing up and hopping down the floor's steps */
+void enemy_climb_up_aside_start(struct object *object);
 void enemy_climb_up_front(struct object *object, uint8_t step);
 void enemy_climb_up_front_start(struct object *object);
 void enemy_move_front_until_landed(struct object *object);
@@ -1007,10 +992,8 @@ void enemy_climb_up_back(struct object *object, uint8_t step);
 void enemy_climb_up_back_start(struct object *object);
 void enemy_move_back_until_landed(struct object *object);
 void enemy_climb_up_left(struct object *object, uint8_t step);
-void enemy_climb_up_left_start(struct object *object);
 void enemy_move_left_until_landed(struct object *object);
 void enemy_climb_up_right(struct object *object, uint8_t step);
-void enemy_climb_up_right_start(struct object *object);
 void enemy_move_right_until_landed(struct object *object);
 void enemy_fall_until_landed(struct object *object);
 void enemy_hop_down_front(struct object *object, uint8_t step);
@@ -1123,14 +1106,14 @@ void enemy_pace_step(struct object *object);
 void enemy_pace_end(struct object *object);
 
 /* enemies/enemy_states.c: an enemy's states: thinking, attacking, the hit reactions, climbing */
-void empty_action_19(void);
+void enemy_attack_nothing(void);
 void enemy_react_with_pits(struct object *object);
 void enemy_react_with_walls(struct object *object);
 void unused_enemy_run_action(struct object *object);
 void unused_enemy_run_action_jump(uint8_t action);
 void enemy_think(struct object *object);
-void enemy_take_left_side(struct object *object, struct object *target_player);
-void enemy_take_right_side(struct object *object, struct object *target_player);
+void enemy_take_side_on_right(struct object *object, struct object *target_player);
+void enemy_take_side_on_left(struct object *object, struct object *target_player);
 void enemy_pick_action(struct object *object, struct object *target_player);
 void enemy_go_on_moving(struct object *object);
 void enemy_pick_move(struct object *object);
@@ -1145,7 +1128,7 @@ uint8_t enemy_random(void);
 void enemy_look_at_target(struct object *object, struct object *target);
 const struct attack_range *enemy_find_attack_range(struct object *object, const struct attack_range *range);
 
-/* enemies/flying_saxophone.c: stage 6's flying kind B8 thrower (type FC) and its shots (5280 type F3) */
+/* enemies/flying_saxophone.c: stage 6's flying saxophone, which throws things, and its shots */
 void flying_saxophone_update(struct object *object, uint8_t state);
 void flying_saxophone_shot_update(struct object *object, uint8_t state);
 void flying_saxophone_face_player(struct object *object);
@@ -1178,7 +1161,7 @@ void flying_saxophone_shot_fall(struct object *object);
 void flying_saxophone_shot_burst(struct object *object);
 void flying_saxophone_shot_remove(struct object *object);
 
-/* enemies/ghost_on_rope.c: stage 3's kind 9A object that hangs above and drops on the players */
+/* enemies/ghost_on_rope.c: stage 3's ghost on a rope, which hangs above and drops on the players */
 void ghost_on_rope_update(struct object *object, uint8_t state);
 void ghost_on_rope_hurt(struct object *object);
 void ghost_on_rope_hurt_start(struct object *object);
@@ -1191,18 +1174,18 @@ void ghost_on_rope_drop(struct object *object);
 void ghost_on_rope_hang(struct object *object);
 void ghost_on_rope_climb(struct object *object);
 
-/* enemies/goon.c: the plain goon (enemy type 0, kind 80) of the fixed program */
+/* enemies/goon.c: the plain goon */
 void enemy_goon_run(struct object *object, uint8_t state);
 void enemy_goon_set_up(struct object *object);
 void enemy_goon_enter(struct object *object);
-void enemy_start_as_type(struct object *object, const struct object_setup *setup, int8_t enemy_class, uint16_t behaviour, int8_t type);
+void enemy_start_as_type(struct object *object, const struct object_setup *setup, int8_t enemy_class, const struct enemy_behaviour *behaviour, int8_t type);
 void enemy_become_goon(struct object *object);
 
 /* enemies/goon_actions.c: the goons' strikes, jumps, grabs and throws */
 void goon_wait_then_strike(struct object *object, uint8_t step);
-void goon_wait_then_strike_2(struct object *object, uint8_t step);
+void goon_wait_then_other_strike(struct object *object, uint8_t step);
 void goon_quick_strike(struct object *object, uint8_t step);
-void goon_quick_strike_2(struct object *object, uint8_t step);
+void goon_other_quick_strike(struct object *object, uint8_t step);
 void goon_jump_attack(struct object *object, uint8_t step);
 void goon_jump_up_or_grab(struct object *object, uint8_t step);
 void bomb_goon_throw(struct object *object, uint8_t step);
@@ -1226,7 +1209,6 @@ void goon_approach_strike_hit(struct object *object);
 void goon_approach_strike_recover(struct object *object);
 void goon_back_off_start(struct object *object);
 void enemy_end_action_with_time(struct object *object);
-void goon_back_off_walk(struct object *object);
 void enemy_go_across_at_target(struct object *object, int16_t speed, uint8_t frames);
 void goon_dash_start(struct object *object);
 void unused_goon_action_no_op(void);
@@ -1241,14 +1223,12 @@ void enemy_strike_after_wait(struct object *object, uint8_t animation);
 void goon_wait_then_strike_swing(struct object *object);
 void goon_strike_hit(struct object *object);
 void goon_strike_recover(struct object *object);
-void goon_action_end(struct object *object);
-void goon_wait_then_strike_2_swing(struct object *object);
+void goon_wait_then_other_strike_swing(struct object *object);
 void unused_goon_short_wait(struct object *object);
 void goon_quick_strike_swing(struct object *object);
 void goon_quick_strike_hit(struct object *object);
-void goon_quick_strike_2_swing(struct object *object);
-void goon_quick_strike_2_hit(struct object *object);
-void goon_jump_attack_run_end(struct object *object);
+void goon_other_quick_strike_swing(struct object *object);
+void goon_other_quick_strike_hit(struct object *object);
 void enemy_run_the_way_it_faces(struct object *object, int16_t speed, uint8_t frames);
 void goon_jump_or_run(struct object *object);
 bool enemy_wait_to_charge(struct object *object, uint8_t animation, int16_t speed);
@@ -1273,7 +1253,6 @@ void shovel_goon_far_wait(struct object *object);
 void shovel_goon_far_swing(struct object *object);
 void shovel_goon_far_hit(struct object *object);
 void armed_goon_strike_recover(struct object *object);
-void armed_goon_action_end(struct object *object);
 void shovel_goon_swing(struct object *object);
 void shovel_goon_hit(struct object *object);
 void umbrella_goon_quick_swing(struct object *object);
@@ -1293,7 +1272,6 @@ void goon_strike_and_run_hit(struct object *object);
 void hat_goon_throw_start(struct object *object);
 void hat_goon_throw_release(struct object *object);
 void hat_goon_throw_wait(struct object *object);
-void hat_goon_throw_end(struct object *object);
 
 /* enemies/goon_bomb.c: the bomb the goons throw */
 void goon_bomb(struct object *object, uint8_t state);
@@ -1313,12 +1291,12 @@ void goon_striker(struct object *object, uint8_t state);
 void goon_from_timed_list(struct object *object, uint8_t state);
 void goon_descent(struct object *object, uint8_t state);
 void goon_rush_in(struct object *object, uint8_t state);
-void goon_from_back(struct object *object, uint8_t state);
+void goon_from_front(struct object *object, uint8_t state);
 void hat_goon_step_out(struct object *object, uint8_t state);
 void goon_jump_in(struct object *object, uint8_t state);
 void goon_from_below(struct object *object, uint8_t state);
 void goon_striker_jump_in(struct object *object, uint8_t state);
-void goon_walk_up(struct object *object, uint8_t state);
+void goon_walk_forward(struct object *object, uint8_t state);
 void goon_walk_in(struct object *object, uint8_t state);
 void goon_step_out(struct object *object, uint8_t state);
 void goon_balloon(struct object *object, uint8_t state);
@@ -1376,13 +1354,13 @@ void goon_rush_in_step(struct object *object);
 void goon_rush_in_start(struct object *object);
 void goon_walk_at_nearest_player(struct object *object);
 void goon_rush_in_run(struct object *object);
-void goon_show_at_back(struct object *object);
-void goon_from_back_set_up(struct object *object);
-void goon_from_back_step(struct object *object);
-void goon_from_back_place(struct object *object);
+void goon_show_at_front(struct object *object);
+void goon_from_front_set_up(struct object *object);
+void goon_from_front_step(struct object *object);
+void goon_from_front_place(struct object *object);
 void goon_face_target_now_and_then(struct object *object);
-void goon_from_back_reach_floor(struct object *object);
-void goon_from_back_wait(struct object *object);
+void goon_from_front_reach_floor(struct object *object);
+void goon_from_front_wait(struct object *object);
 void hat_goon_waiting_set_up(struct object *object);
 void hat_goon_waiting_step(struct object *object);
 void hat_goon_waiting_show(struct object *object);
@@ -1412,10 +1390,10 @@ void goon_step_out_step(struct object *object);
 void goon_step_out_check(struct object *object);
 void goon_step_out_pose(struct object *object);
 void goon_step_out_pose_end(struct object *object);
-void goon_walk_up_start(struct object *object);
-void goon_walk_up_step(struct object *object);
-void goon_walk_up_show(struct object *object);
-void goon_walk_up_reach_floor(struct object *object);
+void goon_walk_forward_start(struct object *object);
+void goon_walk_forward_step(struct object *object);
+void goon_walk_forward_show(struct object *object);
+void goon_walk_forward_reach_floor(struct object *object);
 void goon_striker_from_side_set_up(struct object *object);
 void goon_from_side_set_up(struct object *object);
 void goon_from_side_place(struct object *object);
@@ -1462,7 +1440,7 @@ void goon_jump_in_set_up(struct object *object);
 void goon_run_over_cemetery(struct object *object);
 void goon_jump_in_run(struct object *object);
 void goon_jump_in_step(struct object *object);
-void goon_ride_until_floor(struct object *object);
+void goon_start_leap(struct object *object);
 void goon_jump_in_leap(struct object *object);
 void goon_jump_in_land(struct object *object);
 void goon_start_under_cemetery(struct object *object);
@@ -1474,7 +1452,7 @@ void cemetery_umbrella_goon_set_up(struct object *object);
 void cemetery_umbrella_goon_float_down(struct object *object);
 void unused_goon_update(struct object *object, uint8_t state);
 
-/* enemies/gorilla.c: stage 5's gorilla (type 31) and its actions 26, 2C, 35 */
+/* enemies/gorilla.c: stage 5's gorilla: its way in, its blow, its leap and its backing off */
 void gorilla_update(struct object *object, uint8_t state);
 void gorilla_punch_action(struct object *object, uint8_t step);
 void gorilla_leap_action(struct object *object, uint8_t step);
@@ -1497,9 +1475,8 @@ void gorilla_leap_rise(struct object *object);
 void gorilla_leap_fall(struct object *object);
 void gorilla_leap_land(struct object *object);
 void gorilla_back_off_start(struct object *object);
-void gorilla_back_off_end(struct object *object);
 
-/* enemies/grabbing_zombie.c: stage 3's zombie that takes hold of the players (type 14, action 31) */
+/* enemies/grabbing_zombie.c: stage 3's zombie that takes hold of the players */
 void grabbing_zombie_update(struct object *object, uint8_t state);
 void zombie_grab_action(struct object *object, uint8_t step);
 bool enemy_start_fighting(struct object *object);
@@ -1509,7 +1486,6 @@ void grabbing_zombie_place(struct object *object);
 void grabbing_zombie_rise(struct object *object);
 void grabbing_zombie_join_fight(struct object *object);
 void enemy_start_grab(struct object *object);
-void zombie_grab_start(struct object *object);
 void zombie_grab_reach(struct object *object);
 bool enemy_check_held_player(struct object *object);
 void zombie_grab_hold(struct object *object);
@@ -1519,14 +1495,13 @@ void zombie_grab_hold_loop(struct object *object);
 void enemy_hurt(struct object *object);
 void enemy_hurt_become_goon(struct object *object);
 void enemy_hurt_start(struct object *object);
-void enemy_hurt_recover(struct object *object);
 void enemy_hurt_fall_defeated(struct object *object);
 void enemy_hurt_lie_defeated(struct object *object);
 void enemy_hurt_vanish(struct object *object);
 void enemy_hurt_fall(struct object *object);
 void enemy_hurt_get_up(struct object *object);
 
-/* enemies/knight.c: stage 6's knight (type F5) and its action 3C */
+/* enemies/knight.c: stage 6's knight: its ways in, its blow and its fall out of its first form */
 void knight_update(struct object *object, uint8_t state);
 void knight_strike_action(struct object *object, uint8_t step);
 void knight_lose_first_form(struct object *object);
@@ -1539,7 +1514,7 @@ void knight_jump_in(struct object *object);
 void knight_jump_rise(struct object *object);
 void knight_jump_land(struct object *object);
 void show_coming_down(struct object *object, uint8_t zoom);
-void knight_shrink(struct object *object);
+void knight_grow(struct object *object);
 void knight_walk_in_start(struct object *object);
 void knight_walk_in(struct object *object);
 void knight_walk_in_end(struct object *object);
@@ -1551,7 +1526,7 @@ void knight_strike_start(struct object *object);
 void knight_strike_hit(struct object *object);
 void knight_strike_end(struct object *object);
 
-/* enemies/lumberjack.c: stage 5's lumberjack (type 2F) and its axe (action 22) */
+/* enemies/lumberjack.c: stage 5's lumberjack and its axe */
 void lumberjack_update(struct object *object, uint8_t state);
 void lumberjack_axe_action(struct object *object, uint8_t step);
 void lumberjack_setup(struct object *object);
@@ -1567,7 +1542,7 @@ void lumberjack_axe_rest(struct object *object);
 void lumberjack_axe_pause(struct object *object);
 void lumberjack_axe_wait(struct object *object);
 
-/* enemies/ninja.c: stage 7's ninjas (types 32, 33, 3D), their way in, their actions and their star */
+/* enemies/ninja.c: stage 7's ninjas, their ways in, their actions and their star */
 void ninja_update(struct object *object, uint8_t state);
 void ninja_crouch_strike_action(struct object *object, uint8_t step);
 void ninja_slash_action(struct object *object, uint8_t step);
@@ -1592,7 +1567,7 @@ void ninja_run_in(struct object *object);
 void ninja_run_in_end(struct object *object);
 void ninja_appear(struct object *object);
 void ninja_appear_end(struct object *object);
-void ninja_drop_in(struct object *object);
+void ninja_rise_in(struct object *object);
 void ninja_drop_forward(struct object *object);
 void ninja_drop_land(struct object *object);
 void ninja_leap_in(struct object *object);
@@ -1626,7 +1601,6 @@ void ninja_crouch(struct object *object);
 void ninja_crouch_strike_start(struct object *object);
 void ninja_crouch_strike_hit(struct object *object);
 void ninja_attack_recover(struct object *object);
-void ninja_attack_end(struct object *object);
 void ninja_jump_attack_start(struct object *object);
 void ninja_jump_attack_take_off(struct object *object);
 void ninja_jump_attack_spin(struct object *object);
@@ -1636,13 +1610,11 @@ void ninja_jump_attack_land(struct object *object, int16_t z_speed);
 void ninja_rush_start(struct object *object);
 void ninja_rush_run(struct object *object);
 void ninja_rush_leap(struct object *object);
-void ninja_rush_end(struct object *object);
 void ninja_vanish_start(struct object *object);
 void ninja_vanish_puff(struct object *object);
 void ninja_vanish_move(struct object *object);
 void ninja_vanish_reappear(struct object *object);
 void ninja_vanish_solid(struct object *object);
-void ninja_vanish_end(struct object *object);
 
 /* enemies/reactions.c: the enemies' shared reactions: spun away, defeated and knocked into the distance, fallen into a pit */
 void enemy_spin_land(struct object *object);
@@ -1659,7 +1631,7 @@ bool enemy_pit(struct object *object, uint8_t step);
 void enemy_pit_start(struct object *object);
 bool enemy_pit_fall(struct object *object);
 
-/* enemies/rising_zombie.c: the zombie of the list at 5280 (type 18) that rises and drifts toward an object */
+/* enemies/rising_zombie.c: the zombie that rises out of the ground and drifts toward an object */
 void rising_zombie_update(struct object *object, uint8_t state);
 void rising_zombie_setup(struct object *object);
 void rising_zombie_wait(struct object *object);
@@ -1675,7 +1647,7 @@ void rising_zombie_climb_out_again(struct object *object);
 void rising_zombie_stand_again(struct object *object);
 void rising_zombie_walk_off(struct object *object);
 
-/* enemies/robot.c: stage 7's robot (type 30), its actions, its pieces, sparks and launched part */
+/* enemies/robot.c: stage 7's robot, its actions, its pieces, sparks and launched part */
 void robot_update(struct object *object, uint8_t state);
 void robot_near_shock_action(struct object *object, uint8_t step);
 void robot_far_shock_action(struct object *object, uint8_t step);
@@ -1719,8 +1691,6 @@ void robot_far_shock_sparks(struct object *object);
 void robot_hit_reaction(struct object *object);
 void robot_hit_land(struct object *object);
 void robot_hit_strike_back(struct object *object);
-void robot_hit_strike_back_recover(struct object *object);
-void robot_hit_strike_back_second(struct object *object);
 void robot_hit_choose_action(struct object *object);
 void robot_break_down(struct object *object);
 void robot_explode(struct object *object);
@@ -1732,7 +1702,7 @@ void robot_part_setup(struct object *object);
 void robot_part_launch(struct object *object);
 void robot_part_fly_away(struct object *object);
 
-/* enemies/zombies.c: the zombies of stage 3 and their actions: kinds 91 and 97 (types 10, 14, 23, 5280 18) */
+/* enemies/zombies.c: stage 3's zombie, with its swipe, its burrow and its leap, and the wandering zombie that rises, walks a while and sinks back */
 void zombie_update(struct object *object, uint8_t state);
 void zombie_swipe_action(struct object *object, uint8_t step);
 void wandering_zombie_update(struct object *object, uint8_t state);
@@ -1775,7 +1745,7 @@ void unused_zombie_restart_at_animation_end(struct object *object);
 /* engine/directions.c: speeds from a direction, the sine tables, the direction from one object to another */
 void face_target(struct object *object);
 void face_movement(struct object *object);
-bool find_nearest_player(struct object *object, uint8_t *p_distance_low);
+bool find_nearest_player(struct object *object, uint8_t *p_last_distance);
 void set_speeds_from_direction(struct object *object, uint8_t walk_direction, uint8_t walk_speed);
 int16_t scaled_sine(uint8_t walk_direction, uint8_t walk_speed);
 int16_t scaled_sine_from_table(const uint8_t *quarter_wave, uint8_t direction, uint8_t walk_speed);
@@ -1788,12 +1758,12 @@ uint8_t direction_to(struct object *object, struct object *other);
 /* engine/floor.c: the floor map (work RAM 4000): the cell under an object or where its speeds take it */
 int8_t floor_at_scratch_offset(struct object *object);
 void unused_take_floor_height_and_priority(struct object *object);
-uint16_t floor_cell_under(struct object *object);
+uint8_t floor_cell_under(struct object *object);
 uint8_t floor_at_offset(struct object *object, uint8_t x_offset);
 uint8_t floor_ahead_x(struct object *object);
 uint8_t floor_ahead_y(struct object *object);
 uint8_t floor_ahead(struct object *object);
-uint16_t floor_cell_at(struct object *object);
+uint8_t floor_cell_at(struct object *object);
 void unused_take_floor_priority(struct object *object);
 void set_climb_speed(struct object *object, uint8_t target_level);
 void check_floor(struct object *object);
@@ -1836,16 +1806,16 @@ bool name_entry_type_initials(void);
 bool name_entry_linger(void);
 bool name_entry_save(void);
 void name_entry_rank_players(void);
-void name_entry_edit_initials(struct name_entry_slot *entry, uint16_t name_entry_player);
+void name_entry_edit_initials(struct name_entry_slot *entry, const struct name_entry_player *player_record);
 struct sprite_entry *name_entry_print_tall_letter(struct sprite_entry *sprite, uint8_t letter, uint8_t colour);
-void name_entry_draw_picture(uint8_t column_2, uint8_t picture);
+void name_entry_draw_picture(uint8_t column, uint8_t picture);
 void name_entry_phase(void);
 void name_entry_start(void);
 void name_entry_run(void);
 void name_entry_end(void);
 
 /* game/score.c: the players' scores and the high score table */
-void add_score(struct bcd_word *score, uint8_t addition);
+void add_score(uint16_t *score, uint8_t addition);
 bool high_score_rank(uint16_t score);
 void insert_high_score(int8_t place);
 
@@ -1859,7 +1829,13 @@ void portraits_run(void);
 void portraits_wait(void);
 void portraits_end(void);
 
-/* objects/belly_dancer.c: the kind 8E figures (types 24, 5280 20) and the shot type 24 throws (4D40 type 11) */
+/* objects/beaten_enemy_effect.c: an effect of the goon dressed as a fireman: it shows its animation once */
+void spawn_beaten_enemy_effect(struct object *object);
+void beaten_enemy_effect(struct object *object, uint8_t state);
+void beaten_enemy_effect_start(struct object *object);
+void beaten_enemy_effect_wait(struct object *object);
+
+/* objects/belly_dancer.c: the belly dancers, those that look on and the one that throws, and what it throws */
 void belly_dancer_thrower_update(struct object *object, uint8_t state);
 void spark_shot_update(struct object *object, uint8_t state);
 void spark_shot_burst(struct object *object);
@@ -1888,7 +1864,7 @@ void bird_item_rise(struct object *object);
 void bird_item_flutter(struct object *object);
 void bird_item_land(struct object *object);
 
-/* objects/bluebird.c: the small kind A0 creature that comes in or is launched from the shaking scenery */
+/* objects/bluebird.c: the bluebird that comes in or is launched from the shaking scenery */
 void bluebird_update(struct object *object, uint8_t state);
 void bluebird_start(struct object *object);
 void bluebird_enter(struct object *object);
@@ -1919,12 +1895,12 @@ void boulder_wait(struct object *object);
 void boulder_fall(struct object *object);
 void boulder_hurt(struct object *object);
 void boulder_bounce(struct object *object);
-void boulder_fall_in_front(struct object *object);
+void boulder_fall_away(struct object *object);
 void gorge_rock_start(struct object *object);
 void gorge_rock_wait_hit(struct object *object);
 void gorge_rock_break_end(struct object *object);
 
-/* objects/bouncing_prop.c: the kind 05 prop a stage event drops in (5280 type FB) */
+/* objects/bouncing_prop.c: the prop a stage event drops in, which bounces */
 void bouncing_prop_update(struct object *object, uint8_t state);
 void bouncing_prop_check_owner(struct object *object);
 void bouncing_prop_leave(struct object *object);
@@ -1987,10 +1963,10 @@ void clown_on_ball_pause(struct object *object);
 void clown_on_ball_pause_end(struct object *object);
 void clown_on_ball_hop_away(struct object *object);
 void clown_on_ball_hop(struct object *object);
-void orbit_offset(uint8_t angle_2, uint8_t radius);
+void orbit_offset(uint8_t angle, uint8_t radius);
 
 /* objects/collisions.c: the hit checks: the players against the enemies, the child objects, list 1's objects and each other */
-void object_take_special_hit(struct object *object);
+void object_take_flinching_hit(struct object *object);
 void check_hits_with_enemies(struct object *object);
 void check_collisions(void);
 void clear_hits(void);
@@ -2013,7 +1989,7 @@ void descent_balloon_wait(void);
 void descent_balloon_release(struct object *object);
 void descent_balloon_fly_away(struct object *object);
 
-/* objects/doors.c: the doors that open when the stage reaches them and let out enemies (kinds 0F, 10, 12), the car whose doors let enemies out, the kind-93 passer-by */
+/* objects/doors.c: the doors that open when the stage reaches them and let out enemies, the car whose doors let enemies out, the passer-by */
 void door_street_run(struct object *object, uint8_t state);
 void door_shop_run(struct object *object, uint8_t state);
 void door_glass_run(struct object *object, uint8_t state);
@@ -2024,7 +2000,7 @@ void kid_in_sunglasses_wait_for_scroll(struct object *object);
 void kid_in_sunglasses_run_in(struct object *object);
 void kid_in_sunglasses_turn_away(struct object *object);
 void kid_in_sunglasses_wait_for_floor(struct object *object);
-void kid_in_sunglasses_walk_down(struct object *object);
+void kid_in_sunglasses_walk_back_right(struct object *object);
 void kid_in_sunglasses_stop(struct object *object);
 void kid_in_sunglasses_stand(struct object *object);
 void kid_in_sunglasses_walk_left(struct object *object);
@@ -2055,18 +2031,18 @@ void door_wait_for_place(struct object *object);
 void door_street_open(struct object *object);
 void door_wait_for_animation(struct object *object);
 void door_street_let_out_enemies(struct object *object);
-void door_let_out_list(struct object *object, const uint8_t **lists);
+void door_let_out_list(struct object *object, const struct let_out **lists);
 void door_street_close(struct object *object);
 void door_idle(void);
 
-/* objects/fat_goon.c: the fat goons (kind 81): their setups, entrances and starts */
+/* objects/fat_goon.c: the fat goons: their setups, entrances and starts */
 void fat_goon_grabber_update(struct object *object, uint8_t state);
 void mallet_goon_update(struct object *object, uint8_t state);
 void fat_goon_thrower_update(struct object *object, uint8_t state);
 void fat_goon_descent_update(struct object *object, uint8_t state);
 void fat_goon_walk_in_update(struct object *object, uint8_t state);
 void fat_goon_delayed_update(struct object *object, uint8_t state);
-void fat_goon_from_back_update(struct object *object, uint8_t state);
+void fat_goon_from_front_update(struct object *object, uint8_t state);
 void fat_goon_entrance_update(struct object *object, uint8_t state);
 void fat_goon_drop_update(struct object *object, uint8_t state);
 void fat_goon_entrance_to_floor_update(struct object *object, uint8_t state);
@@ -2095,12 +2071,12 @@ void fat_goon_drop_start(struct object *object);
 void fat_goon_drop_route_update(struct object *object);
 void fat_goon_drop_fall(struct object *object);
 void fat_goon_drop_take_route(struct object *object);
-void fat_goon_drop_walk_up_left(struct object *object);
+void fat_goon_drop_walk_front_left(struct object *object);
 void fat_goon_drop_walk_to_floor(struct object *object);
 void fat_goon_drop_walk_right(struct object *object);
 void fat_goon_drop_stop(struct object *object);
 void fat_goon_drop_fall_again(struct object *object);
-void fat_goon_drop_walk_up(struct object *object);
+void fat_goon_drop_walk_front(struct object *object);
 void fat_goon_entrance_to_floor_steps(struct object *object);
 void fat_goon_entrance_show(struct object *object);
 void fat_goon_reach_any_floor(struct object *object);
@@ -2112,19 +2088,17 @@ void fat_goon_entrance_pose_end(struct object *object);
 void fat_goon_entrance_walk_out(struct object *object);
 void fat_goon_walk_in_start(struct object *object);
 void fat_goon_walk_in_steps(struct object *object);
-void fat_goon_walk_in_go(struct object *object);
 void fat_goon_walk_in_end(struct object *object);
-void fat_goon_from_back_start(struct object *object);
-void fat_goon_from_back_steps(struct object *object);
-void fat_goon_from_back_place(struct object *object);
-void fat_goon_from_back_walk(struct object *object);
-void fat_goon_from_back_wait(struct object *object);
+void fat_goon_from_front_start(struct object *object);
+void fat_goon_from_front_steps(struct object *object);
+void fat_goon_from_front_place(struct object *object);
+void fat_goon_from_front_walk(struct object *object);
+void fat_goon_from_front_wait(struct object *object);
 void fat_goon_thrower_start(struct object *object);
 void fat_goon_thrower_steps(struct object *object);
 void fat_goon_thrower_pick_up(struct object *object);
 void fat_goon_thrower_carry(struct object *object);
 void fat_goon_thrower_throw(struct object *object);
-void fat_goon_thrower_end(struct object *object);
 void fat_goon_reach_ground(struct object *object);
 void fat_goon_entrance_end(struct object *object);
 void fat_goon_delayed_start(struct object *object);
@@ -2137,11 +2111,8 @@ void fat_goon_descent_land(struct object *object);
 void fat_goon_jump_in_start(struct object *object);
 void fat_goon_jump_in_steps(struct object *object);
 void fat_goon_jump_in_jump(struct object *object);
-void fat_goon_jump_in_land(struct object *object);
 void fat_goon_from_below_start(struct object *object);
 void fat_goon_from_below_steps(struct object *object);
-void fat_goon_from_below_rise(struct object *object);
-void fat_goon_from_below_land(struct object *object);
 
 /* objects/fat_goon_actions.c: the fat goons' attacks */
 void fat_goon_walk_up_strike_update(struct object *object, uint8_t step);
@@ -2153,8 +2124,6 @@ void fat_goon_heavy_strike_update(struct object *object, uint8_t step);
 void fat_goon_idle_action_update(uint8_t step);
 void fat_goon_grab_update(struct object *object, uint8_t step);
 void fat_goon_back_off_update(struct object *object, uint8_t step);
-void fat_goon_back_off(struct object *object);
-void fat_goon_back_off_end(struct object *object);
 void fat_goon_bump_wind_up(struct object *object);
 void fat_goon_bump_move(struct object *object);
 void fat_goon_bump_stop(struct object *object);
@@ -2164,12 +2133,10 @@ void fat_goon_walk_up_to_target(struct object *object);
 void fat_goon_walk_up_swing(struct object *object);
 void fat_goon_walk_up_hit(struct object *object);
 void fat_goon_strike_recover(struct object *object);
-void fat_goon_strike_end(struct object *object);
 void fat_goon_body_slam_wind_up(struct object *object);
 void fat_goon_body_slam_jump(struct object *object);
 void fat_goon_body_slam_fall(struct object *object);
 void fat_goon_body_slam_bounce(struct object *object);
-void fat_goon_body_slam_end(struct object *object);
 void fat_goon_strike_wind_up(struct object *object);
 void fat_goon_strike_swing(struct object *object);
 void fat_goon_strike_hit(struct object *object);
@@ -2178,12 +2145,11 @@ void fat_goon_reach_strike_hit(struct object *object);
 void fat_goon_action_wait(void);
 void fat_goon_heavy_strike_swing(struct object *object);
 void fat_goon_heavy_strike_hit(struct object *object);
-void fat_goon_grab_approach(struct object *object);
 void fat_goon_grab(struct object *object);
 void fat_goon_squeeze(struct object *object);
 void fat_goon_squeeze_again(struct object *object);
 
-/* objects/fireman_goon.c: stage 1's kind 90 enemy that throws, and what it throws */
+/* objects/fireman_goon.c: stage 1's goon dressed as a fireman, which throws, and what it throws */
 void fireman_goon_update(struct object *object, uint8_t state);
 void fireman_goon_throw_update(struct object *object, uint8_t step);
 void fireman_goon_missile_update(struct object *object, uint8_t state);
@@ -2202,13 +2168,7 @@ void fireman_goon_missile_fly(struct object *object);
 void fireman_goon_missile_spent(struct object *object);
 void fireman_goon_missile_end(struct object *object);
 
-/* objects/fireman_goon_effect.c: an object that shows kind 90's animation 11 once */
-void spawn_fireman_goon_effect(struct object *object);
-void fireman_goon_effect(struct object *object, uint8_t state);
-void fireman_goon_effect_start(struct object *object);
-void fireman_goon_effect_wait(struct object *object);
-
-/* objects/floor_scenery.c: the scenery that writes its shape into the floor map */
+/* objects/floor_scenery.c: the stages' scenery: the pieces that write their shape into the floor map, the rising, looping and solid ones, and debris */
 void floor_blocker_update(struct object *object, uint8_t state);
 void floor_blocker_start(struct object *object);
 void floor_blocker_wait(void);
@@ -2232,7 +2192,6 @@ void platform_scenery_part_wait(void);
 void platform_scenery_write_cells(struct object *object, const uint8_t *cells);
 void platform_scenery_start(struct object *object);
 void platform_scenery_clear_floor(struct object *object);
-void platform_scenery_react(struct object *object);
 void platform_scenery_react_steps(struct object *object);
 void platform_scenery_settle(struct object *object);
 void platform_scenery_idle(void);
@@ -2279,7 +2238,7 @@ void goon_hat_turn_back(struct object *object);
 void goon_hat_return(struct object *object);
 void goon_hat_check_thrower(struct object *object);
 
-/* objects/goon_lift.c: stage 7's lift that brings goons down (5280 types 39 and 3A) */
+/* objects/goon_lift.c: stage 7's lift that brings goons down */
 void goon_lift_update(struct object *object, uint8_t state);
 void goon_lift_part_update(struct object *object, uint8_t state);
 void goon_lift_setup(struct object *object);
@@ -2326,7 +2285,7 @@ void food_start(struct object *object);
 void food_lie(void);
 void food_set_hit_kind(struct object *object);
 void food_eaten(struct object *object);
-void food_eaten_shrink(struct object *object);
+void food_eaten_grow(struct object *object);
 void food_eaten_vanish(struct object *object);
 void dropped_food_start(struct object *object);
 void girl_with_food_start(struct object *object);
@@ -2354,7 +2313,7 @@ void item_carrier_pause_end(struct object *object);
 void carried_item_start(struct object *object);
 void carried_item_pop(struct object *object);
 
-/* objects/kent_brockman.c: stage 7's kind B3 object that takes six hits */
+/* objects/kent_brockman.c: stage 7's Kent Brockman, who takes six hits */
 void kent_brockman_update(struct object *object, uint8_t state);
 void kent_brockman_start(struct object *object);
 void kent_brockman_wait_hit(struct object *object);
@@ -2362,7 +2321,7 @@ void kent_brockman_hit_end(struct object *object);
 void kent_brockman_rest(struct object *object);
 void kent_brockman_broken(void);
 
-/* objects/krustyland_bear.c: Krustyland's bear and its kind B2 companions */
+/* objects/krustyland_bear.c: Krustyland's caged gorilla and the bear that rides across the stage */
 void caged_gorilla_update(struct object *object, uint8_t state);
 void krustyland_bear_update(struct object *object, uint8_t state);
 void krustyland_bear_start(struct object *object);
@@ -2378,7 +2337,7 @@ void caged_gorilla_hit_wait(struct object *object);
 void caged_gorilla_recover(struct object *object);
 void caged_gorilla_recover_end(struct object *object);
 
-/* objects/marge_cloud.c: stage 6's objects of type F9 (kind B9) */
+/* objects/marge_cloud.c: stage 6's clouds with Marge's face */
 void marge_cloud(struct object *object);
 void marge_cloud_set_state(struct object *object, uint8_t new_phase);
 void marge_cloud_start(struct object *object);
@@ -2399,7 +2358,7 @@ void marge_cloud_flinch(struct object *object);
 void marge_cloud_vanish(struct object *object);
 void marge_cloud_leave(struct object *object);
 
-/* objects/moes_street_scenery.c: stage 4's kind 10 scenery: what rises at the end and what comes down */
+/* objects/moes_street_scenery.c: stage 4's scenery of Moe's street: what rises at the end and what comes down */
 void moes_street_scenery_dropper_update(struct object *object, uint8_t state);
 void moes_street_scenery_riser_update(struct object *object, uint8_t state);
 void moes_street_scenery_riser_start(struct object *object);
@@ -2442,7 +2401,6 @@ bool apply_gravity(struct object *object);
 bool cap_fall_and_land(struct object *object, uint8_t z_speed);
 bool land_if_falling(struct object *object);
 void take_hit_box(struct object *object, const struct hit_box *box);
-void set_hit_box(struct object *object, const struct hit_box *box);
 void stop_beyond_screen_edge(struct object *object);
 void enemy_remove_off_screen(struct object *object);
 bool enemy_on_screen(struct object *object);
@@ -2498,7 +2456,6 @@ void throwable_start(struct object *object);
 void throwable_lie(void);
 void throwable_pick_up(struct object *object);
 void throwable_throw(struct object *object);
-void throwable_hurt_enemies(struct object *object);
 void throwable_rebound(struct object *object);
 void throwable_fall(struct object *object);
 bool thrown_object_carried(struct object *object);
@@ -2525,7 +2482,7 @@ void obstacle_rebound_rise(struct object *object);
 void obstacle_rebound_fall(struct object *object);
 void unused_obstacle_fall(struct object *object);
 void unused_obstacle_keep_falling(struct object *object);
-void unused_obstacle_show_animation_80(struct object *object);
+void unused_obstacle_restart_animation(struct object *object);
 void unused_obstacle_vanish_at_animation_end(struct object *object);
 void bouncing_throwable_start(struct object *object);
 void bouncing_throwable_lie(void);
@@ -2540,10 +2497,10 @@ void dreamland_obstacle_land(struct object *object);
 void dreamland_obstacle_settle(struct object *object);
 void dreamland_obstacle_pick_up(struct object *object);
 
-/* objects/one_eared_rabbit.c: Krustyland's kind 98 enemy, let out by the doors */
+/* objects/one_eared_rabbit.c: Krustyland's rabbit with one ear, let out by the doors */
 void one_eared_rabbit_update(struct object *object, uint8_t state);
 void one_eared_rabbit_strike_update(struct object *object, uint8_t step);
-void one_eared_rabbit_step_back_update(struct object *object, uint8_t step);
+void one_eared_rabbit_step_forward_update(struct object *object, uint8_t step);
 void one_eared_rabbit_start(struct object *object);
 void one_eared_rabbit_entrance_steps(struct object *object);
 void one_eared_rabbit_entrance_show(struct object *object);
@@ -2551,14 +2508,14 @@ void one_eared_rabbit_entrance_next(struct object *object);
 void one_eared_rabbit_entrance_wait(struct object *object);
 void one_eared_rabbit_entrance_walk(struct object *object);
 void one_eared_rabbit_entrance_reach_floor(struct object *object);
-void one_eared_rabbit_step_back(struct object *object);
-void one_eared_rabbit_step_back_end(struct object *object);
+void one_eared_rabbit_step_forward(struct object *object);
 void one_eared_rabbit_strike_swing(struct object *object);
 void one_eared_rabbit_strike_hit(struct object *object);
 void one_eared_rabbit_strike_recover(struct object *object);
 void one_eared_rabbit_strike_end(struct object *object);
 
 /* objects/police_car.c: the police car that drives into stage 1 and stage 2 */
+void police_car_take_hits(struct object *object);
 void police_car_update(struct object *object, uint8_t state);
 void police_car_hit_steps(struct object *object);
 void police_car_hit(struct object *object);
@@ -2570,7 +2527,6 @@ void police_car_stopped(struct object *object);
 void police_car_check_hit(struct object *object);
 void police_car_wait(struct object *object);
 void police_car_leave(struct object *object);
-void police_car_driving_off(struct object *object);
 void police_car_door_update(struct object *object, uint8_t state);
 void police_car_door_start(struct object *object);
 void police_car_door_idle(void);
@@ -2592,7 +2548,7 @@ void unused_homer_object_hold(struct object *object);
 void unused_homer_object_release(struct object *object);
 void unused_homer_object_rest(struct object *object);
 
-/* objects/rabbit.c: the kind 95 character of stage 2 */
+/* objects/rabbit.c: stage 2's rabbit */
 void rabbit_update(struct object *object, uint8_t state);
 void rabbit_beaten(struct object *object);
 void rabbit_hit_steps(struct object *object);
@@ -2602,17 +2558,15 @@ void rabbit_hit_end(struct object *object);
 void rabbit_start(struct object *object);
 void rabbit_stand(void);
 
-/* objects/robot_scrap.c: what the beaten robot leaves on the floor (5280 type F5) */
+/* objects/robot_scrap.c: what the beaten robot leaves on the floor */
 void robot_scrap_update(struct object *object, uint8_t state);
 void robot_scrap_check_hit(struct object *object);
 void robot_scrap_burst(struct object *object);
-void robot_scrap_burst_start(struct object *object);
 void robot_scrap_remove(struct object *object);
 void robot_scrap_setup(struct object *object);
 void robot_scrap_lie(void);
 void robot_scrap_pick_up(struct object *object);
 void robot_scrap_throw(struct object *object);
-void robot_scrap_fly(struct object *object);
 void robot_scrap_drop(struct object *object);
 void robot_scrap_drop_land(struct object *object);
 void robot_scrap_keep_on_floor(struct object *object);
@@ -2630,10 +2584,9 @@ void running_animal_stop(struct object *object);
 void running_animal_idle(void);
 void running_animal_picked_up(struct object *object);
 void running_animal_thrown(struct object *object);
-void running_animal_hurt_enemies(struct object *object);
 void running_animal_land(struct object *object);
 
-/* objects/scripted_object.c: the object that runs a script of commands (types E8, E9, 2A) */
+/* objects/scripted_object.c: the object that runs a script of commands */
 void scripted_object(struct object *object);
 void scripted_object_run_script(struct object *object);
 void scripted_object_set_attributes(struct object *object, const uint8_t *script);
@@ -2695,7 +2648,7 @@ bool compare_enemy_limit(uint8_t enemy_limit);
 void speech_balloon_start(struct object *object);
 void speech_balloon_follow(struct object *object);
 
-/* objects/stage_4_figures.c: the figures of stages 4 and 5: kinds 87, 9E, 8E (5280 types 1D, 22, 20), 8C, 8A (4F80 22, 21) */
+/* objects/stage_4_figures.c: the figures of stages 4 and 5 */
 void barney_bystander_update(struct object *object, uint8_t state);
 void woman_in_green_carrier_update(struct object *object, uint8_t state);
 void walking_woman_in_apron_update(struct object *object, uint8_t state);
@@ -2791,11 +2744,11 @@ void bleeding_gums_murphy_wait_hit(struct object *object);
 void bleeding_gums_murphy_hit_end(struct object *object);
 void bleeding_gums_murphy_rest(struct object *object);
 void dream_ball_fling_start(struct object *object);
-void dream_ball_fling_shrink(struct object *object);
+void dream_ball_fling_grow(struct object *object);
 void cemetery_piece_start(struct object *object);
-void cemetery_piece_bob(struct object *object);
+void cemetery_piece_follow_scroll(struct object *object);
 
-/* objects/teacup_goon_ride.c: Krustyland's ride: its hub, its arms, the kind 88 enemies riding it */
+/* objects/teacup_goon_ride.c: Krustyland's ride: its hub, its arms and the fat goons in teacups riding it */
 void teacup_goon_update(struct object *object, uint8_t state);
 void teacup_goon_ride_update(struct object *object, uint8_t state);
 void teacup_goon_ride_arm_update(struct object *object, uint8_t state);
@@ -2853,7 +2806,7 @@ void unused_obstacle_break_end(struct object *object);
 void unused_obstacle_start(struct object *object);
 void unused_obstacle_idle(void);
 
-/* objects/woman_in_apron.c: the kind 87 character of stage 1 and its device */
+/* objects/woman_in_apron.c: stage 1's woman in an apron and her device */
 void woman_in_apron_update(struct object *object, uint8_t state);
 void woman_in_apron_device_update(struct object *object, uint8_t state);
 void woman_in_apron_device_start(struct object *object);
@@ -2869,24 +2822,24 @@ void woman_in_apron_stop(struct object *object);
 void woman_in_apron_wander(struct object *object);
 void woman_in_apron_run_to_device(struct object *object);
 void woman_in_apron_reach_device(struct object *object);
-void woman_in_apron_behind_device(struct object *object);
+void woman_in_apron_in_front_of_device(struct object *object);
 void woman_in_apron_come_back(struct object *object);
 void woman_in_apron_back(struct object *object);
 
-/* players/effects.c: a player's blinking, hit sparks, balloons and voices: the second sprite at +60 and the sounds by character */
+/* players/effects.c: a player's blinking, hit sparks, balloons and voices: its second sprite and the sounds by character */
 void player_start_blinking(struct object *player);
 int32_t player_next_height_against_floor(struct object *player);
 void player_blink(struct object *player);
-int16_t player_face_heavy_object(struct object *player, uint8_t first_animation);
+void player_face_heavy_object(struct object *player, uint8_t first_animation);
 void player_hurt_voice(struct object *player);
 void player_flash_palette(struct object *player);
 void player_set_in_air(struct object *player);
 void player_set_on_floor(struct object *player);
-uint16_t player_reset_box(struct object *player);
+void player_reset_box(struct object *player);
 struct object *player_show_hurt_spark(struct object *player, struct object *object);
-uint16_t player_show_hit_spark(const uint8_t *spark_height, struct object *player);
-void player_show_balloon(uint16_t effect_look, struct object *player, uint8_t balloon_kind);
-bool player_start_effect(uint16_t kind, struct object *player, int8_t effect_state);
+void player_show_hit_spark(const uint8_t *spark_height, struct object *player);
+void player_show_balloon(struct object *player, uint8_t balloon_kind);
+bool player_start_effect(uint8_t effect_kind, uint8_t effect_animation, struct object *player, int8_t effect_state);
 void player_play_voice(struct object *player, uint16_t command);
 void unused_player_play_character_sound(struct object *object, uint16_t command);
 
@@ -2900,23 +2853,23 @@ void gauge_print_score(const struct gauge_player *gauge_player);
 void gauge_draw_player(uint8_t player_number);
 uint8_t gauges_byte_to_bcd(uint8_t value);
 void gauge_draw_health(const struct gauge_player *gauge_player);
-void gauge_print_count(const struct gauge_player *gauge_player, uint16_t tiles, uint8_t count);
+void gauge_print_count(const struct gauge_player *gauge_player, uint8_t column, uint8_t row, uint8_t count);
 void gauge_draw_player_picture(const struct gauge_player *gauge_player);
 void continue_draw_count(void);
 void continue_erase_count(void);
-void gauges_put_picture(uint16_t tiles, const uint8_t *picture, int8_t blank);
+void gauges_put_picture(uint8_t column, uint8_t row, const uint8_t *picture, bool blank);
 void draw_player_picture(uint8_t player, const uint8_t *block, int8_t column, uint8_t palette);
 void gauge_draw_picture(uint8_t quarter, uint8_t picture);
 
 /* players/motion.c: a player's motion against walls, floors, the screen's edges and the scroll, and helpers on its speeds and partner */
 void player_check_motion(struct object *player);
-int16_t player_floor_against_height(uint8_t floor_cell);
+int16_t player_take_floor_cell(uint8_t floor_cell);
 void player_keep_life(struct object *player);
-bool player_floor_at_next_place(struct object *player, int8_t *p_floor_cell);
+bool player_floor_at_next_place(struct object *player, int8_t *p_floor_z);
 void player_stop(struct object *player);
-uint16_t player_steer(struct object *player, uint8_t joystick);
+void player_steer(struct object *player, uint8_t joystick);
 void player_request_scroll(const struct velocity *velocity, struct object *player);
-uint16_t player_place_carried(struct object *carried, const struct carried_offset *offsets, struct object *player);
+void player_place_carried(struct object *carried, const struct carried_offset *offsets, struct object *player);
 void player_place_carried_above(struct object *carried, struct object *player, int8_t height);
 void player_team_split(struct object *partner, struct object *player);
 void player_team_release(struct object *partner, struct object *player);
@@ -2927,11 +2880,11 @@ bool player_check_screen_edges(struct object *player);
 void player_run_all(void);
 void player_run(struct player_values *record, uint8_t buttons_now, uint8_t pressed_buttons, struct object *player, uint8_t bit, uint8_t number);
 void player_start_drop_in(struct object *player);
-void player_drop_in_here(struct object *left_in_x, struct object *player);
+void player_drop_in_here(struct object *player);
 bool player_find_entry_floor(struct object *player);
 void player_start_jump_in(struct object *player);
-void player_entered(uint16_t left_in_x, struct object *player);
-void player_run_state(uint16_t left_in_x, struct object *player);
+void player_entered(struct object *player);
+void player_run_state(struct object *player);
 void player_next_state_at_animation_end(struct object *object);
 void player_land_at_animation_end(struct object *object);
 void update_players(void);
@@ -2944,7 +2897,7 @@ void count_players_in_game(void);
 void award_enemy_points(void);
 
 /* players/reactions.c: what touches a player each frame: pickups, weapons, blows by their strength, another player's team-up */
-void player_take_touches(uint16_t effect_look, struct object *player);
+void player_take_touches(struct object *player);
 void player_take_pose_blow(struct object *player);
 void player_pick_up_item(struct object *player);
 void player_pick_up_weapon(struct object *player);
@@ -2960,7 +2913,7 @@ void player_take_heavy_blow(struct object *player);
 void player_bounce_away(struct object *player);
 void player_get_grabbed(struct object *player);
 void player_take_stun_blow(struct object *player);
-void player_take_stun_blow_2(uint16_t effect_look, struct object *player);
+void player_take_stun_blow_2(struct object *player);
 void player_set_hurt_state(uint8_t state, struct object *player, uint8_t animation);
 void player_set_hurt_stopped(uint8_t state, int8_t time, struct object *player, uint8_t animation);
 void player_hurt_stop(uint8_t state, struct object *player, uint8_t animation);
@@ -2980,10 +2933,10 @@ void player_second_sprite_match_speeds(struct object *object);
 void player_second_sprite_overhead(struct object *object);
 void player_second_sprite_throw_fast(struct object *object);
 void player_second_sprite_throw_slow(struct object *object);
-void player_second_sprite_throw(uint8_t x_speed_high_2, struct object *object, uint8_t damage);
+void player_second_sprite_throw(uint8_t speed, struct object *object, uint8_t damage);
 void player_second_sprite_fly(struct object *object);
 void player_second_sprite_land(struct object *object);
-void player_second_sprite_fall(struct object *object);
+void player_second_sprite_fly_level(struct object *object);
 void player_second_sprite_wait_animation(struct object *object);
 void player_second_sprite_start_prompt(struct object *player);
 void player_second_sprite_prompt(struct object *player);
@@ -2999,63 +2952,57 @@ void player_team_run(struct object *teammate, struct object *player);
 void player_team_walk(struct object *teammate, const struct velocity *walk_velocities, struct object *player);
 void player_stand(struct object *player);
 void player_walk(const struct velocity *velocities, struct object *player, uint8_t joystick);
-void player_team_stand(uint16_t effect_look, struct object *player);
+void player_team_stand(struct object *player);
 void player_team_start_jump(struct object *player);
 void player_team_jump(struct object *player);
 void player_team_start_fall(struct object *player);
 void player_team_fall(struct object *player);
 void player_throw_weapon_away(struct object *player);
 void player_jump(struct object *player);
-void player_start_fall(uint16_t effect_look, struct object *player);
+void player_start_fall(struct object *player);
 void player_fall(struct object *player);
 void player_land(struct object *player);
 void player_set_standing(struct object *player);
 void player_team_start_attack(struct object *player);
-void player_attack_in_air(uint16_t effect_look, struct object *player);
+void player_attack_in_air(struct object *player);
 void player_use_held(struct object *held, struct object *player);
-void player_start_throw_throwable(struct object *held, struct object *player, uint8_t use_index_2);
+void player_start_throw_throwable(struct object *held, struct object *player, uint8_t use_index);
 void player_start_throw(struct object *player, uint8_t use_index);
-void player_start_broom_swing(struct object *player, uint8_t use_index_2);
+void player_start_broom_swing(struct object *player, uint8_t use_index);
 void player_start_swing(struct object *player, uint8_t use_index);
 void player_start_slingshot_shot(struct object *player);
-void player_start_attack(uint16_t effect_look, struct object *player);
+void player_start_attack(struct object *player);
 void player_choose_attack(struct object *player);
 void player_plain_attack(struct object *player);
-void player_start_move(uint16_t move_hit, struct object *player, uint8_t move, uint8_t animation);
+void player_start_move(uint8_t damage, uint8_t hit, struct object *player, uint8_t move, uint8_t animation);
 uint16_t player_start_jump_attack(int16_t z, struct object *player);
-void player_set_move_with_hit(uint16_t move_hit, struct object *player, uint8_t move, uint8_t animation);
+void player_set_move_with_hit(uint8_t damage, uint8_t hit, struct object *player, uint8_t move, uint8_t animation);
 void player_set_move_on_floor(uint16_t move_hit, struct object *player, uint8_t move, uint8_t animation);
 void player_set_air_move(uint16_t move_hit, struct object *player, uint8_t move, uint8_t animation);
-void player_set_move_stopped(uint16_t effect_look, struct object *player, uint8_t state, uint8_t animation);
-void player_set_move(uint16_t effect_look, struct object *player, uint8_t player_state, uint8_t animation);
+void player_set_move_stopped(struct object *player, uint8_t state, uint8_t animation);
+void player_set_move(struct object *player, uint8_t player_state, uint8_t animation);
 void player_team_thrown(struct object *player);
 void player_jump_kick(struct object *player);
 void player_heave_heavy_object(struct object *player);
 void player_throw_throwable(struct object *player);
-void player_throw_obstacle(struct object *player);
 void player_release_throw(struct object *held, struct object *player);
 void player_slingshot_shot(struct object *player);
-void player_broom_swing(struct object *player);
 void player_hammer_swing(struct object *player);
-void player_team_attack_homer(struct object *teammate, struct object *player);
-void player_attack_1(struct object *player);
-void player_attack_2(struct object *player);
+void player_team_attack_homer(struct object *player);
 void player_attack_walking(struct object *player);
-void player_attack_3(struct object *player);
-void player_attack_finish(struct object *player);
 void player_attack_move(struct object *player);
 void player_jump_attack(struct object *player);
 void player_ground_attack(struct object *player);
-void player_attack_fall(uint16_t effect_look, struct object *player);
-void player_attack_land(uint16_t effect_look, struct object *player);
-void player_attack_end(uint16_t effect_look, struct object *player);
-void player_end_on_animation(uint16_t effect_look, struct object *player);
-void player_end_state(uint16_t effect_look, struct object *player);
-void player_back_to_stand(uint16_t effect_look, struct object *player);
-void player_flung_back(struct object *player);
-void player_stuck_on_back(struct object *player);
-void player_slide_down_back(struct object *player);
-void player_peel_off_back(struct object *player);
+void player_attack_fall(struct object *player);
+void player_attack_land(struct object *player);
+void player_attack_end(struct object *player);
+void player_end_on_animation(struct object *player);
+void player_end_state(struct object *player);
+void player_back_to_stand(struct object *player);
+void player_flung_at_screen(struct object *player);
+void player_stuck_on_screen(struct object *player);
+void player_slide_down_screen(struct object *player);
+void player_peel_off_screen(struct object *player);
 void player_squashed(struct object *player);
 void player_knocked_flying(struct object *player);
 void player_wait_for_animation(struct object *player);
@@ -3064,7 +3011,7 @@ void player_lying_down(struct object *player);
 void player_drop_after_crash(struct object *player);
 void player_stunned(struct object *player);
 void player_grabbed(struct object *player);
-void player_struggle(struct object *holder, uint16_t effect_look, struct object *player);
+void player_struggle(struct object *holder, struct object *player);
 void player_grabbed_and_hit(struct object *player);
 void player_escape(struct object *player);
 void player_knocked_up(struct object *player);
@@ -3082,15 +3029,13 @@ void player_jump_in(struct object *player);
 void player_drop_in(struct object *player);
 void player_entry_crash(struct object *player);
 void player_entry_land(struct object *player);
-void player_idle(struct object *player);
 void player_hold_pose(struct object *player);
 void player_work_heavy_object(struct object *player);
 void player_team_ready(struct object *player);
 void player_team_start(struct object *player);
-void player_team_resume(struct object *player);
 void player_team_together(struct object *player);
 void player_team_set_animation(struct object *player, uint8_t animation_base);
-void player_team_go_on(uint16_t effect_look, struct object *player);
+void player_team_go_on(struct object *player);
 void player_set_animation(const struct xz_offset *carry_offsets, struct object *player, uint8_t base_animation);
 
 /* scenes/ending.c: the ending */
@@ -3120,17 +3065,17 @@ void game_start_portraits(void);
 void game_start_join_players(void);
 void game_start_draw_portraits(void);
 void game_start_run_portraits(void);
-void portrait_run(struct object *object, const struct test_player *test_player);
-void portrait_start(struct object *object, const struct test_player *test_player);
-void portrait_wait_join(struct object *object, const struct test_player *test_player);
+void portrait_run(struct object *object, const struct portrait_record *portrait_record);
+void portrait_start(struct object *object, const struct portrait_record *portrait_record);
+void portrait_wait_join(struct object *object, const struct portrait_record *portrait_record);
 void portrait_wait(struct object *object);
-void portrait_come_alive(struct object *object, const struct test_player *test_player);
+void portrait_come_alive(struct object *object, const struct portrait_record *portrait_record);
 void portrait_blink_now_and_then(struct object *object);
 void portrait_wait_animation(struct object *object);
 
 /* scenes/scene_objects.c: the scripted scenes' placements and the blanked places of absent players */
 struct object *scene_put_placement(struct object *default_object, uint8_t record_number);
-void blank_absent_player(uint8_t player, uint8_t blank_2);
+void blank_absent_player(uint8_t player, uint8_t blank_number);
 
 /* scenes/stage_7_scenes.c: stage 7's two scripted scenes */
 void stage_7_scene_set_up(void);
@@ -3195,7 +3140,7 @@ void stage_8_end_taker_done(void);
 void stage_8_end_finish(void);
 void unused_stage_8_end_blink(void);
 
-/* scenes/stage_ends.c: the scripted scenes at the ends of stages 1, 2, 5 and 6 and after bonus 2 */
+/* scenes/stage_ends.c: the scripted scenes at the ends of stages 1, 2, 5 and 6 and after bonus 2, and the runners of stage 7's scenes and stage 8's opening and end */
 void stage_1_end(void);
 void stage_2_end(void);
 void stage_5_end(void);
@@ -3224,7 +3169,7 @@ void stage_end_jumper_fly(struct object *object);
 void stage_end_jumper_vanish(struct object *object);
 void stage_2_end_show_area_3(void);
 void stage_2_end_put_players(void);
-void stage_2_end_players_look_around(void);
+void stage_2_end_players_sway(void);
 void scene_end(void);
 void stage_5_end_set_up(void);
 void stage_5_end_show_players(void);
@@ -3343,10 +3288,9 @@ void story_actor_toggle_repeat_sound(const uint8_t *script, struct object *objec
 void story_actor_toggle_flag_08(const uint8_t *script, struct object *object);
 void story_actor_wait_or_presses(struct object *object, const uint8_t *script);
 void story_actor_stop(const uint8_t *script, struct object *object);
-void story_actor_continue(const uint8_t *script, struct object *object);
 void story_actor_finish_frame(struct object *object);
 void story_actor_remove(struct object *object);
-void story_actor_remove_children(struct object *parent_2);
+void story_actor_remove_children(struct object *parent);
 struct object *story_random_player(void);
 struct object *story_first_player(void);
 struct object *story_next_player(struct object *player);
@@ -3362,17 +3306,14 @@ void story_noted_actor(struct object *actor);
 void stage_4_events(void);
 void story_stage_4_end(void);
 void story_marker(void);
-void story_extra_actor(struct object *object);
 void stage_5_events(void);
 void stage_1_events(void);
-void unused_events_actor_24(void);
-void story_extra_actor_2(struct object *object);
-void story_extra_actor_3(struct object *object);
+void unused_events_actor_36(void);
 void story_stage_5_end(void);
 void stage_7_events(void);
 void story_stage_7_end(void);
 void stage_6_events(void);
-void unused_events_actor_50(void);
+void unused_events_actor_80(void);
 void stage_3_cemetery_events(void);
 void story_stage_3_end(void);
 void stage_8_events(void);
@@ -3412,7 +3353,6 @@ void set_spawn_level(void);
 
 /* stages/scroll.c: the camera, the stages' scrolling and the screen shake */
 void stage_scroll(void);
-void stage_follow_camera(void);
 void cemetery_scroll_update(void);
 void cemetery_scroll_start(void);
 void cemetery_scroll_speed_up(void);
@@ -3449,7 +3389,7 @@ void camera_y_free(void);
 void camera_stop_at_y_up(const struct camera_check *check);
 void camera_drop_push_y(void);
 void camera_scroll_layers(const struct camera_scroll *entry_data);
-void layer_scroll_move(const struct layer_scroll *scroll);
+void layer_scroll_move(uint8_t layer);
 void camera_next_entry(void);
 void camera_entry_start_none(void);
 void camera_entry_start_going_up(const struct camera_entry *entry);
@@ -3481,25 +3421,17 @@ void play_scene_music(const uint16_t **music_by_scene);
 /* stages/stage_1.c: stage 1, downtown Springfield */
 void step_stage_1(void);
 void stage_1_setup(void);
-void stage_1_title(void);
 void stage_start_play(void);
 void stage_draw_and_start(uint8_t map_scene);
 void stage_1_begin(void);
-void stage_1_opening(void);
 void stage_run(void);
-void stage_1_play(void);
-void stage_1_over(void);
-void stage_1_exit(void);
 void stage_1_end_phase(void);
 
 /* stages/stage_2.c: stage 2, Krustyland */
 void step_stage_2(void);
 void stage_clear_for_setup(void);
 void stage_2_setup(void);
-void stage_2_title(void);
 void stage_2_begin(void);
-void stage_2_opening(void);
-void stage_2_play(void);
 void stage_2_after_boss(void);
 void stage_2_closing_scene(void);
 void stage_2_end_phase(void);
@@ -3507,9 +3439,7 @@ void stage_2_end_phase(void);
 /* stages/stage_3.c: stage 3: the forest, then the Springfield Discount Cemetery */
 void step_stage_3_forest(void);
 void stage_3_forest_setup(void);
-void stage_3_forest_title(void);
 void stage_3_forest_begin(void);
-void stage_3_forest_opening(void);
 void stage_3_forest_play(void);
 void stage_3_forest_cleared(void);
 void stage_3_forest_over(void);
@@ -3519,31 +3449,18 @@ void stage_3_forest_end_phase_tail(void);
 void step_stage_3_cemetery(void);
 void stage_3_cemetery_setup(void);
 void stage_3_cemetery_begin(void);
-void stage_3_cemetery_opening(void);
-void stage_3_cemetery_play(void);
-void stage_3_cemetery_over(void);
-void stage_3_cemetery_exit(void);
 void stage_3_cemetery_end_phase(void);
 
 /* stages/stage_4.c: stage 4, Moe's Tavern */
 void step_stage_4(void);
 void stage_4_setup(void);
-void stage_4_title(void);
 void stage_4_begin(void);
-void stage_4_opening(void);
-void stage_4_play(void);
-void stage_4_over(void);
-void stage_4_exit(void);
 void stage_4_end_phase(void);
 
 /* stages/stage_5.c: stage 5, Springfield Butte */
 void step_stage_5(void);
 void stage_5_setup(void);
-void stage_5_title(void);
 void stage_5_begin(void);
-void stage_5_opening(void);
-void stage_5_play(void);
-void stage_5_over(void);
 void stage_5_exit(void);
 void stage_5_closing_scene(void);
 void stage_5_end_phase(void);
@@ -3551,10 +3468,8 @@ void stage_5_end_phase(void);
 /* stages/stage_6.c: stage 6, Dreamland */
 void step_stage_6(void);
 void stage_6_setup(void);
-void stage_6_title(void);
 void stage_6_begin(void);
 void stage_6_opening(void);
-void stage_6_play(void);
 void stage_6_over(void);
 void stage_6_exit(void);
 void stage_6_closing_scene(void);
@@ -3563,12 +3478,8 @@ void stage_6_end_phase(void);
 /* stages/stage_7.c: stage 7, Channel 6 */
 void step_stage_7(void);
 void stage_7_setup(void);
-void stage_7_title(void);
 void stage_7_begin(void);
 void stage_7_begin_scene(void);
-void stage_7_opening(void);
-void stage_7_play(void);
-void stage_7_over(void);
 void stage_7_exit(void);
 void stage_7_closing_scene(void);
 void stage_7_end_phase(void);
@@ -3576,17 +3487,12 @@ void stage_7_end_phase(void);
 /* stages/stage_8.c: stage 8, the Springfield Nuclear Power Plant */
 void step_stage_8(void);
 void stage_8_setup(void);
-void stage_8_title(void);
 void stage_8_entrance(void);
 void stage_8_begin(void);
 void stage_8_opening(void);
-void stage_8_play(void);
 void stage_8_first_part_exit(void);
 void stage_8_story(void);
 void stage_8_robot_entrance(void);
-void stage_8_final_fight(void);
-void stage_8_over(void);
-void stage_8_exit(void);
 void stage_8_closing_scene(void);
 void stage_8_objects_wait(void);
 void stage_8_end_phase(void);
@@ -3615,7 +3521,6 @@ void step_story_4(void);
 
 /* stages/title_cards.c: the stages' title cards */
 void stage_title_card(void);
-void stage_start_colour_cycles(void);
 void title_card_none(void);
 void stage_1_title_card(void);
 void stage_1_title_sound(void);
@@ -3676,7 +3581,6 @@ void update_controls(struct player_input *controls, uint8_t switches);
 void run_frame(void);
 void test_mode(void);
 void test_mode_start(void);
-void test_mode_run(void);
 void sprites_taken(void);
 
 /* system/jobs.c: the queues: the main loop's jobs and the sound commands, and the jobs themselves */
@@ -3685,10 +3589,6 @@ void queue_sound(uint16_t command);
 void queue_sound_unless_attract(uint16_t command);
 void queue_sound_always(uint16_t command);
 void job_clear_screen(uint8_t layers_to_clear);
-void job_clear_all_layers(void);
-void job_clear_text_layer(void);
-void job_clear_layer_a(void);
-void job_clear_layer_b(void);
 void job_print_game_text(uint8_t game_text);
 void job_set_text_colour(uint8_t colour);
 void job_add_marge_score(uint8_t addition);
@@ -3711,25 +3611,24 @@ void test_run_page(void);
 void test_menu_open(void);
 bool test_menu_update(void);
 void test_mark_line(uint8_t colour, uint8_t line);
-void test_unmark_row(uint16_t row, uint8_t colour);
-void test_colour_row(uint16_t row, uint8_t colour);
+void test_colour_row(uint8_t row, uint8_t colour);
 void test_write_setting(uint16_t setting, uint8_t value);
 uint8_t test_read_setting(uint16_t setting);
 void test_open_page(uint8_t text_number);
-const uint8_t *test_print(uint8_t colour_byte, uint16_t *p_tiles, const uint8_t *text);
-uint16_t test_put_tile(uint16_t tiles, uint8_t tile, uint8_t colour);
-uint16_t test_print_hex(uint16_t tiles, uint8_t printed_byte);
+const uint8_t *test_print(uint8_t colour, uint8_t *p_column, uint8_t *p_row, const uint8_t *text);
+void test_put_tile(uint8_t column, uint8_t row, uint8_t tile, uint8_t colour);
+void test_print_hex(uint8_t column, uint8_t row, uint8_t printed_byte);
 void test_silence(void);
 
 /* test_mode/options.c: start buttons and the coin/game options */
 void test_options_page(void);
-uint16_t test_print_plural(uint16_t tiles, uint8_t count);
-void test_print_coinage(uint16_t tiles);
+uint8_t test_print_plural(uint8_t column, uint8_t row, uint8_t count);
+void test_print_coinage(uint8_t column, uint8_t row);
 void test_options_open(void);
-void test_print_off_on(uint16_t tiles, uint8_t value);
+void test_print_off_on(uint8_t column, uint8_t row, uint8_t value);
 void test_exit(void);
 void test_coin_setting_page(void);
-void test_open_coinage_page(uint8_t page_and_line);
+void test_open_coinage_page(uint8_t page);
 void test_open_page_marked(uint8_t page, uint8_t line);
 void test_players_page(void);
 void test_difficulty_page(void);
@@ -3742,7 +3641,6 @@ bool test_choose_setting_run(uint16_t setting, uint8_t *p_choice);
 uint8_t test_mark_setting(uint16_t setting);
 void test_factory_setting_page(void);
 void test_factory_setting_apply(void);
-void test_factory_setting_wait(void);
 void test_premium_start_page(void);
 void test_coinage_page(void);
 void test_premium_coins_page(void);
@@ -3759,16 +3657,16 @@ void draw_layer_b_row(void);
 void draw_layer_columns(uint8_t layer, uint8_t columns);
 void draw_layer_columns_with_floor_map(uint8_t layer, uint8_t columns);
 void draw_tile_picture(uint8_t picture_number);
-void find_layer_column(uint8_t layer, uint16_t *p_map_cell, uint16_t *p_tile_place, uint8_t *p_block_column);
-void find_layer_row(uint8_t layer, uint16_t *p_map_cell, uint16_t *p_tile_place, uint8_t *p_block_row);
-uint16_t draw_block_column(const uint8_t *block, uint16_t tile_place, uint8_t block_column);
-uint16_t draw_block_row(const uint8_t *block, uint16_t tile_place, uint8_t block_row);
-struct floor_map_cell *copy_block_floor_column(const uint8_t *block, struct floor_map_cell *floor_place, int8_t block_column);
-struct floor_map_cell *copy_block_floor_row(const uint8_t *block, struct floor_map_cell *floor_place);
-void draw_map_column(uint16_t tile_place, uint8_t block_column, uint16_t map_cell);
-void fill_floor_map_column(uint8_t block_column, uint16_t map_cell);
-void draw_map_row(uint16_t map_cell, uint16_t tile_place, uint8_t block_row);
-void fill_floor_map_row(uint16_t map_cell, uint8_t block_row);
+void find_layer_column(uint8_t layer, const uint16_t **p_map_cell, uint8_t *p_column, uint8_t *p_row, uint8_t *p_block_column);
+void find_layer_row(uint8_t layer, struct map_row *map_row, uint8_t *p_column, uint8_t *p_row, uint8_t *p_block_row);
+void draw_block_column(const uint8_t *block, uint8_t layer, uint8_t column, uint8_t row, uint8_t block_column);
+void draw_block_row(const uint8_t *block, uint8_t layer, uint8_t column, uint8_t row, uint8_t block_row);
+void copy_block_floor_column(const uint8_t *block, uint8_t column, uint8_t row, int8_t block_column);
+void copy_block_floor_row(const uint8_t *block, uint8_t column, uint8_t row);
+void draw_map_column(uint8_t layer, uint8_t column, uint8_t row, uint8_t block_column, const uint16_t *map_cell);
+void fill_floor_map_column(uint8_t block_column, const uint16_t *map_cell);
+void draw_map_row(const struct map_row *map_row, uint8_t layer, uint8_t column, uint8_t row, uint8_t block_row);
+void fill_floor_map_row(const struct map_row *map_row, uint8_t block_row);
 const uint8_t *find_map_block(uint16_t block_number);
 const uint8_t *find_layer_a_block(void);
 const uint8_t *find_layer_b_block(void);
@@ -3781,7 +3679,7 @@ void clear_layer_b(void);
 void clear_text_layer(void);
 void clear_sprites(void);
 
-/* video/dream_wave.c: the dream's wave over layer A's line scroll (stage 6's start and end) */
+/* video/dream_wave.c: the dream's wave over layer A's line scroll (stage 5's end, stage 6's start and end) */
 void dream_wave_straighten(void);
 void dream_wave_start(void);
 void dream_wave_grow(void);
@@ -3796,23 +3694,22 @@ uint16_t wave_sine(uint8_t angle, uint8_t size);
 
 /* video/palette.c: the palette requests and the palette jobs that run them a frame at a time */
 void unused_palette_no_op(void);
-struct palette_job *palette_request(uint16_t request);
-struct palette_job *request_palette_sets(uint16_t request);
+void request_palette_sets(uint8_t loads, uint8_t set);
 void request_palette_effect_in_slot(struct palette_job *palette_job, uint16_t request);
 struct palette_job *request_palette_effect(uint16_t request);
-struct palette_job *request_background_colour(uint16_t request);
-struct palette_job *request_palette_fade(uint16_t request);
-struct palette_job *request_white_flash(uint16_t request);
-struct palette_job *request_palette_clear(uint8_t request);
+void request_background_colour(uint16_t request);
+struct palette_job *request_palette_fade(uint8_t kind, uint8_t ranges, uint8_t frames);
+void request_white_flash(uint8_t flash_layers, uint8_t frames);
+void request_palette_clear(uint8_t request);
 void run_palette_jobs(void);
 void palette_job_load_sets(struct palette_job *palette_job);
 void palette_job_effect(struct palette_job *palette_job);
-void palette_effect_forward(uint16_t step, struct palette_job *palette_job);
-void palette_effect_backward(uint16_t step, struct palette_job *palette_job);
-bool palette_effect_command(struct palette_job *palette_job, uint8_t step_mark, uint16_t step);
+void palette_effect_forward(const struct palette_effect_step *step, struct palette_job *palette_job);
+void palette_effect_backward(const struct palette_effect_step *step, struct palette_job *palette_job);
+bool palette_effect_command(struct palette_job *palette_job, uint8_t step_mark, const struct palette_effect_step *step);
 bool palette_effect_stop(struct palette_job *palette_job);
-void palette_effect_reverse(struct palette_job *palette_job, uint16_t step);
-void palette_effect_repeat(struct palette_job *palette_job, uint16_t step);
+void palette_effect_reverse(struct palette_job *palette_job, const struct palette_effect_step *step);
+void palette_effect_repeat(struct palette_job *palette_job, const struct palette_effect_step *step);
 void palette_job_background_colour(struct palette_job *palette_job);
 void palette_job_darken(struct palette_job *palette_job);
 void palette_job_brighten(struct palette_job *palette_job);
@@ -3820,9 +3717,9 @@ void palette_job_fade(struct palette_job *palette_job);
 void palette_job_white_flash(struct palette_job *palette_job);
 void palette_job_clear(struct palette_job *palette_job);
 struct palette_job *find_free_palette_job(void);
-void load_palettes(uint16_t destination, const uint16_t *source, uint8_t palette_count);
-void darken_colour(uint16_t colour_place);
-void brighten_colour(uint16_t colour_place);
+void load_palettes(uint8_t palette, const uint16_t *source, uint8_t palette_count);
+void darken_colour(uint8_t palette, uint8_t number);
+void brighten_colour(uint8_t palette, uint8_t number);
 
 /* video/sprites.c: the sprite engine: the objects' animations, their moves, the depth sort and their sprites */
 void reserve_objects_for_sprites(struct object *object, uint8_t object_count);
@@ -3840,13 +3737,13 @@ void set_object_priority(struct object *object);
 struct sprite_entry *write_shadow_sprite(struct object *object, struct sprite_entry *sprite);
 
 /* video/text.c: the text printers: the game's texts, texts at an address, hex digits */
-void print_bcd_byte(uint16_t place, uint8_t bcd_byte);
-void print_bcd_word(uint16_t place, uint16_t value);
+void print_bcd_byte(uint8_t column, uint8_t row, uint8_t bcd_byte);
+void print_bcd_word(uint8_t column, uint8_t row, uint16_t value);
 void print_big_text(const uint8_t *text, uint8_t colour);
 void erase_big_text(const uint8_t *text);
 void print_game_text(uint8_t colour, uint8_t text_number);
 void print_text(const uint8_t *text, uint8_t colour);
 void erase_text(const uint8_t *text);
-void print_hex_byte(uint16_t place, uint8_t printed_byte, uint8_t colour);
+void print_hex_byte(uint8_t column, uint8_t row, uint8_t printed_byte, uint8_t colour);
 
 #endif

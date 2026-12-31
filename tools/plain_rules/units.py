@@ -23,16 +23,18 @@ from pathlib import Path
 
 INCLUDE = Path(__file__).resolve().parents[2] / "runtime" / "include" / "game"
 # what the C uses besides its own: the runtime's functions and macros
-HEADERS = [INCLUDE / "screen.h", INCLUDE / "memory.h", INCLUDE / "support.h"]
+# (what this pass is given still has the memory by its places: the headers of then, tools/placed)
+PLACED = Path(__file__).resolve().parents[1] / "placed" / "game"
+HEADERS = [INCLUDE / "screen.h", PLACED / "memory.h", PLACED / "places.h", INCLUDE / "support.h"]
 
 # the wholes some numbers are parts of
 WHOLES = {
     # x_speed is added to the x and its fraction, a byte (object_move_x)
     "speed": {"macro": "PIXELS", "is": 256, "least": 128, "takes": True,
               "says": "so many pixels in a speed or in a place with its fraction: they count 256ths of a pixel"},
-    # scaled_sine_from_table: a sine, 256ths, times the speed, over 16, is the 256ths of a pixel of x_speed
-    "walk": {"macro": "WALK_PIXELS", "is": 16, "takes": True,
-             "says": "so many pixels a frame in a speed given with its direction: it counts 16ths of a pixel"},
+    # scaled_sine_from_table: a sine, 128 at most, times the speed, over 16, is the 256ths of a pixel of x_speed: 32 is one pixel
+    "walk": {"macro": "WALK_HALF_PIXELS", "is": 16, "takes": True,
+             "says": "so many half pixels a frame in a speed given with its direction: it counts 32nds of a pixel"},
     # a byte that goes round; a quarter more of it is the cosine (set_speeds_from_direction)
     "turn": {"macro": "TURN", "is": 256, "least": 32, "says": "a whole turn, in the directions: 0 is to the right"},
     # what write_object_sprites gives a sprite that is not zoomed

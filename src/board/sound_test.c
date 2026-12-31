@@ -3,7 +3,7 @@
  *    Description: the music and sound checks: what only the arcade's board needs, not built
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -17,7 +17,7 @@ void test_music_page(uint16_t scroll_fraction_left)
 	uint32_t line_chosen = 0;
 	uint16_t ignored16 = 0, setting = 0;
 
-	switch ((uint16_t)(test_music_page_steps_ADDRESS + (int8_t)(ram.test_page_step << 1)))
+	switch ((uint16_t)(test_music_page_steps_ADDRESS + (int8_t)(game.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);
@@ -85,7 +85,7 @@ void test_music_page(uint16_t scroll_fraction_left)
 		test_factory_setting_apply(test_music_page_steps_ADDRESS, &ignored16, &line_chosen);
 		return;
 	case 0x646Fu:
-		test_factory_setting_wait(&ignored16, &line_chosen);
+		test_menu_update(&ignored16, &line_chosen);
 		return;
 	}
 }
@@ -101,7 +101,8 @@ void test_music_first_choice(uint16_t *p_sound_test_command, uint32_t *p_line_ch
 	*p_line_chosen = line_chosen;
 }
 
-/* NEXT MUSIC steps the number (wrapping past 30), REPLAY MUSIC replays it */
+/* NEXT MUSIC steps the number (wrapping past 48, 30 in the hex the screen shows), REPLAY MUSIC replays
+   it */
 void test_music_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 {
 	uint16_t menu_line = (uint16_t)*p_menu_line;
@@ -111,8 +112,8 @@ void test_music_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	if (line_chosen)
 	{
 		menu_line = (menu_line & 0xFFu) | 0x3000u;
-		menu_line = test_sound_test_next(ADDRESS(&test_music_number), menu_line);
-		line_chosen = test_music_open(ADDRESS(&test_music_number));
+		menu_line = test_sound_test_next(0x5915u, menu_line);
+		line_chosen = test_music_open(0x5915u);
 	}
 	*p_menu_line = menu_line;
 	*p_line_chosen = line_chosen;
@@ -129,7 +130,7 @@ void test_music_replay(uint16_t *p_sound_test_command, uint32_t *p_sound_given)
 {
 	uint32_t sound_given = *p_sound_given;
 
-	ram.test_page_step--;
+	game.test_page_step--;
 	test_music_play(p_sound_test_command, &sound_given);
 	*p_sound_given = sound_given;
 }
@@ -182,7 +183,7 @@ void test_sound_test_first_press(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	{
 		menu_line_high = 0xFAu;
 		test_sound_timer = 0xFAu;
-		ram.test_page_step++;
+		game.test_page_step++;
 	}
 	menu_line = (menu_line & 0xFFu) | (menu_line_high << 8);
 	*p_menu_line = menu_line;
@@ -195,7 +196,7 @@ void test_sound_page(uint16_t scroll_fraction_left)
 	uint32_t line_chosen = 0;
 	uint16_t ignored16 = 0, setting = 0;
 
-	switch ((uint16_t)(test_sound_page_steps_ADDRESS + (int8_t)(ram.test_page_step << 1)))
+	switch ((uint16_t)(test_sound_page_steps_ADDRESS + (int8_t)(game.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);
@@ -263,7 +264,7 @@ void test_sound_page(uint16_t scroll_fraction_left)
 		test_factory_setting_apply(test_sound_page_steps_ADDRESS, &ignored16, &line_chosen);
 		return;
 	case 0x646Fu:
-		test_factory_setting_wait(&ignored16, &line_chosen);
+		test_menu_update(&ignored16, &line_chosen);
 		return;
 	}
 }
@@ -291,8 +292,8 @@ void test_sound_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	if (timer_before == 1u)
 	{
 		menu_line = (menu_line & 0xFFu) | 0xAA00u;
-		menu_line = test_sound_test_next(ADDRESS(&test_sound_number), menu_line);
-		line_chosen = test_sound_open(ADDRESS(&test_sound_number));
+		menu_line = test_sound_test_next(0x5916u, menu_line);
+		line_chosen = test_sound_open(0x5916u);
 	}
 	else
 	{
@@ -300,8 +301,8 @@ void test_sound_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 		if (line_chosen)
 		{
 			menu_line = (menu_line & 0xFFu) | 0xAA00u;
-			menu_line = test_sound_test_next(ADDRESS(&test_sound_number), menu_line);
-			line_chosen = test_sound_open(ADDRESS(&test_sound_number));
+			menu_line = test_sound_test_next(0x5916u, menu_line);
+			line_chosen = test_sound_open(0x5916u);
 		}
 	}
 	*p_menu_line = menu_line;
@@ -319,7 +320,7 @@ void test_sound_replay(uint16_t *p_sound_test_command, uint32_t *p_sound_given)
 {
 	uint32_t sound_given = *p_sound_given;
 
-	ram.test_page_step--;
+	game.test_page_step--;
 	test_sound_play(p_sound_test_command, &sound_given);
 	*p_sound_given = sound_given;
 }

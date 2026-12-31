@@ -1,9 +1,9 @@
 /**
  *    Name:        players/effects.c
- *    Description: a player's blinking, hit sparks, balloons and voices: the second sprite at +60 and the sounds by character
+ *    Description: a player's blinking, hit sparks, balloons and voices: its second sprite and the sounds by character
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -16,20 +16,20 @@ void player_start_blinking(struct object *player)
 {
 	player->attributes &= ~(OBJECT_OWN_COLOUR | OBJECT_PRIORITY);
 	player->player.blink_frames = 120;
-	AFTER(player, 1)->player.player_state = 12;
-	AFTER(player, 1)->flags = OBJECT_SHOWN;
-	AFTER(player, 1)->kind = player->kind;
-	AFTER(player, 1)->animation = ANIMATION_RESTART | 7;
-	AFTER(player, 1)->attributes = 0;
+	player[1].player.player_state = 12;
+	player[1].flags = OBJECT_SHOWN;
+	player[1].kind = player->kind;
+	player[1].animation = ANIMATION_RESTART | 7;
+	player[1].attributes = 0;
 	player->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_INVULNERABLE;
 }
 
 /* Compares the player's height after its height speed with its floor (above, at or below). */
 int32_t player_next_height_against_floor(struct object *player)
 {
-	ram.z_speed_sign = player->z_speed >> 16;
-	uint32_t moved_z = (((uint16_t)player->z << 8) | player->z_fraction) + player->z_speed;
+	uint32_t moved_z = PIXELS(player->z) + player->z_fraction + player->z_speed;
 	int16_t next_z = moved_z >> 8;
+
 	return next_z - player->floor_z;
 }
 
@@ -39,22 +39,24 @@ void player_blink(struct object *player)
 	player->flags = (player->flags | OBJECT_INVULNERABLE) ^ OBJECT_SHOWN;
 }
 
-/* Faces the heavy object it works at (turned left when right of it) with animation B plus 1: the
-   in-between case the code meant, animation B itself, never comes (LEAX for LEAY). */
-int16_t player_face_heavy_object(struct object *player, uint8_t first_animation)
+/* Turns the player left when it is past the point 24 pixels left of the heavy object it works at, and
+   shows the animation after the one given; the given one itself, meant for the case in between, never
+   shows. */
+void player_face_heavy_object(struct object *player, uint8_t first_animation)
 {
 	uint8_t animation = first_animation;
-	int16_t left_of_held = held_object_of(player)->x - 24;
+	int16_t left_of_held = player->player.held->x - 24;
+	int16_t player_x = player->x;
 
-	if ((int16_t)player->x <= left_of_held)
+	player_x = player->x;
+	if (player_x <= left_of_held)
 		animation++;
-	else if (left_of_held <= (int16_t)player->x)
+	else if (left_of_held <= player_x)
 	{
 		player->attributes |= OBJECT_FACES_LEFT;
 		animation++;
 	}
 	player->animation = animation;
-	return left_of_held;
 }
 
 /* The player's hurt voice and a spark where it was hit. */
@@ -64,11 +66,12 @@ void player_hurt_voice(struct object *player)
 	player_show_hurt_spark(player, NULL);
 }
 
-/* Flashes the player's palette (palette effect 22 plus its character). */
+/* Flashes the player's palette (palette effect 34 plus its character). */
 void player_flash_palette(struct object *player)
 {
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request((uint8_t)(0x22 + player->kind));
+	uint8_t palette = 0x22 + player->kind;
+
+	request_palette_effect(palette);
 }
 
 /* Marks the player in the air. */
@@ -84,71 +87,71 @@ void player_set_on_floor(struct object *player)
 }
 
 /* Gives the player no attack or damage and puts its box back to its body's, 14 wide and 6 deep. */
-uint16_t player_reset_box(struct object *player)
+void player_reset_box(struct object *player)
 {
 	player->damage = 0;
 	player->attack = HIT_NONE;
 	player->box_dx = 0;
 	player->box_width = 14;
 	player->box_depth = 6;
-	return (14 << 8) | 6;
 }
 
 /* Shows a spark on the side of the player that faces its hitter. */
 struct object *player_show_hurt_spark(struct object *player, struct object *object)
 {
-	bool effect_busy = player_start_effect((KIND_SCREEN_PIECES << 8) | ANIMATION_RESTART | 63, player, 6);
+	bool effect_busy = player_start_effect(KIND_SCREEN_PIECES, ANIMATION_RESTART | 63, player, 6);
+	int8_t running_effect = player[1].player.player_state;
 
-	if (!effect_busy && (int8_t)AFTER(player, 1)->player.player_state <= 6)
+	if (!effect_busy && running_effect <= 6)
 	{
-		object = hitter_of(player);
+		object = player->hit_by;
 		uint16_t spark_x = player->x;
-		if ((int16_t)object->x <= (int16_t)spark_x)
+		if (!is_left_of(player, object))
 			spark_x -= 16;
 		else
 			spark_x += 16;
-		AFTER(player, 1)->x = spark_x;
-		AFTER(player, 1)->y = (int8_t)player->box_dz + player->y - 64;
-		AFTER(player, 1)->z = player->z + 64;
+		player[1].x = spark_x;
+		player[1].y = player->box_dz + player->y - 64;
+		player[1].z = player->z + 64;
 	}
 	return object;
 }
 
-/* A spark where the player's blow landed: at the x of the object it hit, at its height plus the byte Y
-   points at. */
-uint16_t player_show_hit_spark(const uint8_t *spark_height, struct object *player)
+/* A spark where the player's blow landed: at the x of the object it hit, at the player's height plus 32
+   and the height given. */
+void player_show_hit_spark(const uint8_t *spark_height, struct object *player)
 {
 	player->player.blow_landed = 0;
-	if (player_start_effect((KIND_SCREEN_PIECES << 8) | ANIMATION_RESTART | 63, player, 6))
-		return data_place(spark_height);
-	AFTER(player, 1)->y = player->y - 32;
-	AFTER(player, 1)->z = *spark_height + player->z + 32;
-	struct object *hit_object = object_hit_by(player);
-	AFTER(player, 1)->x = hit_object->x;
-	return ADDRESS(hit_object);
+	if (player_start_effect(KIND_SCREEN_PIECES, ANIMATION_RESTART | 63, player, 6))
+		return;
+	player[1].y = player->y - 32;
+	player[1].z = *spark_height + player->z + 32;
+	player[1].x = player->player.object_hit->x;
 }
 
-/* Shows speech balloon A above the player. */
-void player_show_balloon(uint16_t effect_look, struct object *player, uint8_t balloon_kind)
+/* Shows speech balloon balloon_kind above the player. */
+void player_show_balloon(struct object *player, uint8_t balloon_kind)
 {
-	LOW_BYTE(AFTER(player, 1)->player.held) = balloon_kind;
-	player_start_effect(effect_look, player, 2);
+	player[1].second_sprite.balloon = balloon_kind;
+	player_start_effect(KIND_SPEECH_BALLOONS_2, ANIMATION_RESTART, player, 2);
 }
 
 /* Starts the player's second sprite as the effect asked for with its kind and animation, unless a higher
    ranked effect is running, which it reports. */
-bool player_start_effect(uint16_t kind, struct object *player, int8_t effect_state)
+bool player_start_effect(uint8_t effect_kind, uint8_t effect_animation, struct object *player, int8_t effect_state)
 {
-	if (effect_state < (int8_t)AFTER(player, 1)->player.player_state)
+	int8_t running_effect = player[1].player.player_state;
+
+	if (effect_state < running_effect)
 		return true;
-	AFTER(player, 1)->player.player_state = effect_state;
-	AFTER(player, 1)->kind = kind >> 8;
-	AFTER(player, 1)->animation = kind;
-	AFTER(player, 1)->flags = OBJECT_SHOWN;
-	AFTER(player, 1)->animation_flags = 0;
-	AFTER(player, 1)->x_speed = 0;
-	AFTER(player, 1)->y_speed = 0;
-	AFTER(player, 1)->z_speed = 0;
+	player[1].player.player_state = effect_state;
+	player[1].kind = effect_kind;
+	player[1].animation = effect_animation;
+	player[1].flags = OBJECT_SHOWN;
+	player[1].animation_flags = 0;
+	player[1].x_speed = 0;
+	player[1].y_speed = 0;
+	player[1].z_speed = 0;
 	return false;
 }
 

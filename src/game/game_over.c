@@ -3,7 +3,7 @@
  *    Description: GAME OVER and the high score check
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,8 +14,8 @@
 /* The game over phase, by game_step, the gauges hidden */
 void game_over_phase(void)
 {
-	ram.gauges_shown = false;
-	switch (ram.game_step & 0x7F)
+	game.gauges_shown = false;
+	switch (game.game_step)
 	{
 	case GAME_OVER_START:
 		game_over_start();
@@ -34,28 +34,26 @@ void game_over_phase(void)
 void game_over_start(void)
 {
 	queue_job(0, 1);
-	memset(ram.palette_job_slots, 0, sizeof(ram.palette_job_slots));
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(11);
-	ram.palette_request_kind = PALETTE_REQUEST_DARKEN;
-	palette_request((0x1E << 8) | 128);
-	ram.game_step++;
+	memset(game.palette_job_slots, 0, sizeof(game.palette_job_slots));
+	request_palette_effect(11);
+	request_palette_fade(PALETTE_REQUEST_DARKEN, 0x1E, 128);
+	game.game_step++;
 }
 
 /* Once the fixed layer is clear, shows GAME OVER for scene_timer's 384 frames */
 void game_over_show(void)
 {
-	if (ram.layer_clear_pending)
+	if (game.layer_clear_pending)
 		return;
 	game_over_draw();
-	ram.scene_timer = 384;
-	ram.game_step++;
+	game.scene_timer = 384;
+	game.game_step++;
 }
 
 /* Waits for scene_timer, then the game's end */
 void game_over_wait(void)
 {
-	if (--ram.scene_timer != 0)
+	if (--game.scene_timer != 0)
 		return;
 	game_finish();
 }
@@ -67,17 +65,15 @@ void game_finish(void)
 	scroll_layer_a_by_lines(false);
 	clear_sprites();
 	clear_tile_layers();
-	struct word_variable *score_address = WORD_VARIABLE(ADDRESS(&ram.marge_score));
-	for (ram.finish_scores_left = 4; ram.finish_scores_left != 0; ram.finish_scores_left--)
+	for (uint8_t player = 0; player < 4; player++)
 	{
-		if (high_score_rank(score_address->value))
+		if (high_score_rank(game.player_variables[player].score))
 		{
 			reset_for_stage();
-			ram.mode_phase = NAME_ENTRY_PHASE;
-			ram.game_step = 0;
+			game.mode_phase = NAME_ENTRY_PHASE;
+			game.game_step = 0;
 			return;
 		}
-		score_address = AFTER(score_address, 4);
 	}
 	end_game();
 }

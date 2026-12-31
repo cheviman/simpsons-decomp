@@ -3,7 +3,7 @@
  *    Description: the sprite engine: the objects' animations, their moves, the depth sort and their sprites
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -11,8 +11,8 @@
  */
 #include "game.h"
 
-/* Takes A objects from X out of the game (flags 1) and gives their sprites fixed orders from FF down, so
-   a screen can draw with them. */
+/* Takes as many objects as given, from the one given on, out of the game (their sprites lent) and gives
+   their sprites fixed orders from 255 down, so a screen can draw with them. */
 void reserve_objects_for_sprites(struct object *object, uint8_t object_count)
 {
 	uint8_t objects_left = object_count;
@@ -20,16 +20,16 @@ void reserve_objects_for_sprites(struct object *object, uint8_t object_count)
 
 	do
 	{
-		struct sprite_entry *sprite_place = sprites_of(object);
+		struct sprite_entry *sprite_place = object->sprites;
 
 		for (uint8_t sprites_left = 8; sprites_left != 0; sprites_left--)
 		{
 			object->flags = OBJECT_LENDS_SPRITES;
-			sprite_place->depth = order;
-			sprite_place = AFTER(sprite_place, 1);
+			set_sprite_order(sprite_place, order);
+			sprite_place = sprite_place + 1;
 			order--;
 		}
-		object = AFTER(object, 1);
+		object = object + 1;
 		objects_left--;
 	} while (objects_left != 0);
 }
@@ -38,7 +38,7 @@ void reserve_objects_for_sprites(struct object *object, uint8_t object_count)
    object, moves them and their sprites and orders their sprites by depth. */
 void update_sprites(void)
 {
-	if (ram.objects_frozen)
+	if (game.objects_frozen)
 		return;
 	set_step_sprite_priority();
 	animate_objects();
@@ -49,7 +49,7 @@ void update_sprites(void)
 /* Runs the animation of each object that is on and clears the sprites of those that are off. */
 void animate_objects(void)
 {
-	for (struct object *object = OBJECT_NUMBER(0); object != OBJECT_NUMBER(32); object = AFTER(object, 1))
+	for (struct object *object = &game.objects[0]; object != &game.objects[32]; object = object + 1)
 	{
 		uint8_t flags = object->flags;
 
@@ -63,30 +63,30 @@ void animate_objects(void)
 /* Clears the object's sprites, and those of the objects that lent it more. */
 void clear_object_sprites(struct object *object)
 {
-	struct sprite_entry *sprite = sprites_of(object);
+	struct sprite_entry *sprite = object->sprites;
+	uint8_t clear_slots_left = 8;
 
-	ram.clear_slots_left = 8;
-	while (sprite->flags != 0)
+	while (sprite_is_on(sprite))
 	{
-		sprite->flags = 0;
-		sprite->depth = 0;
-		sprite = AFTER(sprite, 1);
-		if (--ram.clear_slots_left != 0)
+		take_sprite_off(sprite);
+		sprite = sprite + 1;
+		clear_slots_left--;
+		if (clear_slots_left != 0)
 			continue;
-		struct object *next_lender = borrowed_object_of(AFTER(sprite, -1));
-		if (next_lender == NO_OBJECT)
+		struct object *next_lender = sprite[-1].borrowed_object;
+		if (next_lender == NULL)
 			break;
-		ram.clear_slots_left = 8;
-		set_borrowed_object(AFTER(sprite, -1), NO_OBJECT);
+		clear_slots_left = 8;
+		sprite[-1].borrowed_object = NULL;
 		next_lender->flags = OBJECT_FREE;
-		sprite = sprites_of(next_lender);
+		sprite = next_lender->sprites;
 	}
 }
 
 /* Draws the object and counts its frame's time down. */
 static struct object *draw_object_and_count(struct object *object)
 {
-	struct sprite_entry *sprites = sprites_of(object);
+	struct sprite_entry *sprites = object->sprites;
 
 	if (object->frame_time == 0)
 		return draw_object(object, sprites);
@@ -96,11 +96,11 @@ static struct object *draw_object_and_count(struct object *object)
 }
 
 /* Draws the object's animation when its frame changes, a new animation starts, it is zoomed or asked to;
-   otherwise counts its frame's time down. */
+   otherwise counts its frame's time down, unless the animation is held, which does neither. */
 struct object *animate_object(struct object *object)
 {
 	if (object->animation & 0x80)
-		return draw_object(object, sprites_of(object));
+		return draw_object(object, object->sprites);
 	uint8_t animation_flags = object->animation_flags;
 	if (animation_flags & 0x80)
 		return draw_object_and_count(object);
@@ -117,48 +117,52 @@ struct object *animate_object(struct object *object)
 		object->animation_flags = 0;
 		return object;
 	}
-	return draw_object(object, sprites_of(object));
+	return draw_object(object, object->sprites);
 }
 
 /* Moves all of an object's sprites to the side, the borrowed ones too. */
 static void shift_sprites_across(struct object *object)
 {
-	ram.move_slots_left = 8;
-	struct sprite_entry *sprite = sprites_of(object);
-	while (sprite->flags != 0)
+	uint8_t move_slots_left = 8;
+	struct sprite_entry *sprite = object->sprites;
+
+	while (sprite_is_on(sprite))
 	{
-		sprite->x += ram.sprite_move;
-		sprite = AFTER(sprite, 1);
-		if (--ram.move_slots_left != 0)
+		move_sprite(sprite, game.sprite_move, 0);
+		sprite = sprite + 1;
+		move_slots_left--;
+		if (move_slots_left != 0)
 			continue;
-		struct object *x_lender_found = borrowed_object_of(AFTER(sprite, -1));
-		if (x_lender_found == NO_OBJECT)
+		struct object *x_lender_found = sprite[-1].borrowed_object;
+		if (x_lender_found == NULL)
 			break;
-		sprite = sprites_of(x_lender_found);
-		ram.move_slots_left = 8;
+		sprite = x_lender_found->sprites;
+		move_slots_left = 8;
 	}
 }
 
 /* Moves all of an object's sprites up or down, the borrowed ones too; its shadow only with the floor. */
-static void shift_sprites_down(struct object *object)
+static void shift_sprites_along_y(struct object *object)
 {
-	ram.move_slots_left = 8;
-	struct sprite_entry *sprite = sprites_of(object);
-	while (sprite->flags != 0)
-	{
-		int16_t sprite_step = ram.sprite_move;
+	uint8_t move_slots_left = 8;
+	struct sprite_entry *sprite = object->sprites;
 
-		if (sprite->priority_and_colour & 0x8000)
-			sprite_step = ram.shadow_move_y;
-		sprite->y += sprite_step;
-		sprite = AFTER(sprite, 1);
-		if (--ram.move_slots_left != 0)
+	while (sprite_is_on(sprite))
+	{
+		int16_t sprite_step = game.sprite_move;
+
+		if (sprite_is_shadow(sprite))
+			sprite_step = game.shadow_move_y;
+		move_sprite(sprite, 0, sprite_step);
+		sprite = sprite + 1;
+		move_slots_left--;
+		if (move_slots_left != 0)
 			continue;
-		struct object *y_lender_found = borrowed_object_of(AFTER(sprite, -1));
-		if (y_lender_found == NO_OBJECT)
+		struct object *y_lender_found = sprite[-1].borrowed_object;
+		if (y_lender_found == NULL)
 			break;
-		sprite = sprites_of(y_lender_found);
-		ram.move_slots_left = 8;
+		sprite = y_lender_found->sprites;
+		move_slots_left = 8;
 	}
 }
 
@@ -166,41 +170,42 @@ static void shift_sprites_down(struct object *object)
    with it without drawing them again. */
 void move_objects(void)
 {
-	ram.camera_move_x = (int8_t)(ram.last_stage_scroll_x - ram.camera_x);
-	ram.camera_move_y = (int8_t)(ram.camera_y - ram.last_stage_scroll_y);
-	for (struct object *object = OBJECT_NUMBER(0); object != OBJECT_NUMBER(32); object = AFTER(object, 1))
+	int8_t camera_step_x = game.last_stage_scroll_x - game.camera_x;
+	int16_t camera_move_x = camera_step_x;
+	int8_t camera_step_y = game.camera_y - game.last_stage_scroll_y;
+	int16_t camera_move_y = camera_step_y;
+
+	for (struct object *object = &game.objects[0]; object != &game.objects[32]; object = object + 1)
 		if (object->flags > OBJECT_LENDS_SPRITES)
 		{
-			uint16_t screen_step_x = ((uint8_t)ram.camera_move_x << 8) + object->x_speed;
+			uint16_t screen_step_x = PIXELS(camera_move_x) + object->x_speed;
 
 			if (screen_step_x != 0)
 			{
-				int16_t sprite_shift_x = (int8_t)(((screen_step_x + (((object->x & 0xFF) << 8) | object->x_fraction)) >> 8) - object->x);
+				int8_t sprite_shift_x = ((screen_step_x + (PIXELS(object->x) + object->x_fraction)) >> 8) - object->x;
 
-				ram.sprite_move = sprite_shift_x;
+				game.sprite_move = sprite_shift_x;
 				shift_sprites_across(object);
 			}
-			uint32_t moved_object_x = ((object->x << 8) | object->x_fraction) + object->x_speed;
+			uint32_t moved_object_x = PIXELS(object->x) + object->x_fraction + object->x_speed;
 			object->x = moved_object_x >> 8;
 			object->x_fraction = moved_object_x;
-			object->x = ram.camera_move_x + (moved_object_x >> 8);
-			uint16_t screen_step_y = ((uint8_t)ram.camera_move_y << 8) + object->y_speed;
-			int16_t floor_shift_y = (int8_t)(((screen_step_y + (((object->y & 0xFF) << 8) | object->y_fraction)) >> 8) - object->y);
-			ram.shadow_move_y = floor_shift_y;
-			int16_t z_speed = object->z_speed;
-			uint16_t height_shift = (int8_t)(((z_speed + (((object->z & 0xFFu) << 8) | object->z_fraction)) >> 8) - object->z);
-			int16_t sprite_shift_y = height_shift + ram.shadow_move_y;
-			ram.sprite_move = sprite_shift_y;
-			if (sprite_shift_y != 0 || (object->flags & OBJECT_IN_AIR))
-				shift_sprites_down(object);
-			uint32_t moved_object_y = (((uint16_t)object->y << 8) | object->y_fraction) + object->y_speed;
+			object->x = camera_move_x + (moved_object_x >> 8);
+			uint16_t screen_step_y = PIXELS(camera_move_y) + object->y_speed;
+			int8_t floor_shift_y = ((screen_step_y + (PIXELS(object->y) + object->y_fraction)) >> 8) - object->y;
+			game.shadow_move_y = floor_shift_y;
+			int8_t height_shift = ((object->z_speed + (PIXELS(object->z) + object->z_fraction)) >> 8) - object->z;
+			game.sprite_move = height_shift + game.shadow_move_y;
+			if (game.sprite_move != 0 || (object->flags & OBJECT_IN_AIR))
+				shift_sprites_along_y(object);
+			uint32_t moved_object_y = PIXELS(object->y) + object->y_fraction + object->y_speed;
 			object->y = moved_object_y >> 8;
 			object->y_fraction = moved_object_y;
-			object->y = ram.camera_move_y + (moved_object_y >> 8);
+			object->y = camera_move_y + (moved_object_y >> 8);
 			int16_t object_z_speed = object->z_speed;
 			if (object_z_speed != 0)
 			{
-				uint32_t moved_object_z = object_z_speed + (((uint16_t)object->z << 8) | object->z_fraction);
+				uint32_t moved_object_z = object_z_speed + (PIXELS(object->z) + object->z_fraction);
 
 				object->z = moved_object_z >> 8;
 				object->z_fraction = moved_object_z;
@@ -211,7 +216,7 @@ void move_objects(void)
 /* Puts each object that is on in the row of its y, after those already there. */
 static void put_objects_in_depth_rows(void)
 {
-	for (struct object *object = OBJECT_NUMBER(0); object != OBJECT_NUMBER(32); object = AFTER(object, 1))
+	for (struct object *object = &game.objects[0]; object != &game.objects[32]; object = object + 1)
 		if (object->flags > OBJECT_LENDS_SPRITES)
 		{
 			int16_t object_y = object->y;
@@ -227,16 +232,16 @@ static void put_objects_in_depth_rows(void)
 			else
 				object_row = 0;
 			object_row &= ~1;
-			struct depth_row *row_place = DEPTH_ROW_NUMBER(object_row / 2);
-			if (first_object_of(row_place) == NO_OBJECT)
-				set_first_object(row_place, object);
+			struct depth_row *row_place = &game.depth_rows[object_row / 2];
+			if (row_place->first == NULL)
+				row_place->first = object;
 			else
 			{
-				struct object *last_in_row = first_object_of(row_place);
+				struct object *last_in_row = row_place->first;
 
-				while (draw_next_of(last_in_row) != NO_OBJECT)
-					last_in_row = draw_next_of(last_in_row);
-				set_draw_next(last_in_row, object);
+				while (last_in_row->draw_next != NULL)
+					last_in_row = last_in_row->draw_next;
+				last_in_row->draw_next = object;
 			}
 		}
 }
@@ -244,43 +249,44 @@ static void put_objects_in_depth_rows(void)
 /* Numbers the objects' sprites row by row, and empties the rows. */
 static void number_sprites_by_depth(void)
 {
-	struct depth_row *row_place = DEPTH_ROW_NUMBER(0);
+	struct depth_row *row_place = &game.depth_rows[0];
+	uint8_t next_sprite_number = 1;
 
-	ram.next_sprite_number = 1;
-	for (ram.depth_rows_left = 192; ram.depth_rows_left != 0; ram.depth_rows_left--)
+	for (uint8_t depth_rows_left = 192; depth_rows_left != 0; depth_rows_left--)
 	{
-		struct object *row_object = first_object_of(row_place);
+		struct object *row_object = row_place->first;
 
-		row_place = AFTER(row_place, 1);
-		if (row_object != NO_OBJECT)
+		row_place = row_place + 1;
+		if (row_object != NULL)
 		{
-			set_first_object(AFTER(row_place, -1), NO_OBJECT);
+			row_place[-1].first = NULL;
 			for (;;)
 			{
-				struct sprite_entry *sprite = sprites_of(row_object);
+				struct sprite_entry *sprite = row_object->sprites;
+				uint8_t sort_slots_left = 8;
 
-				ram.sort_slots_left = 8;
-				while (sprite->flags != 0)
+				while (sprite_is_on(sprite))
 				{
-					uint8_t sprite_order = ram.next_sprite_number;
+					uint8_t sprite_order = next_sprite_number;
 
 					if (!(row_object->flags & 0x80))
 						sprite_order = 0;
-					sprite->depth = sprite_order;
-					ram.next_sprite_number++;
-					sprite = AFTER(sprite, 1);
-					if (--ram.sort_slots_left != 0)
+					set_sprite_order(sprite, sprite_order);
+					next_sprite_number++;
+					sprite = sprite + 1;
+					sort_slots_left--;
+					if (sort_slots_left != 0)
 						continue;
-					struct object *sort_lender = borrowed_object_of(AFTER(sprite, -1));
-					if (sort_lender == NO_OBJECT)
+					struct object *sort_lender = sprite[-1].borrowed_object;
+					if (sort_lender == NULL)
 						break;
-					sprite = sprites_of(sort_lender);
-					ram.sort_slots_left = 8;
+					sprite = sort_lender->sprites;
+					sort_slots_left = 8;
 				}
-				struct object *next_drawn_read = draw_next_of(row_object);
-				if (next_drawn_read == NO_OBJECT)
+				struct object *next_drawn_read = row_object->draw_next;
+				if (next_drawn_read == NULL)
 					break;
-				set_draw_next(row_object, NO_OBJECT);
+				row_object->draw_next = NULL;
 				row_object = next_drawn_read;
 			}
 		}
@@ -298,59 +304,48 @@ void sort_objects_by_depth(void)
 /* Sets the sprites' default priority for the story's step. */
 void set_step_sprite_priority(void)
 {
-	ram.step_sprite_priority = step_sprite_priorities[ram.game_step];
+	game.step_sprite_priority = step_sprite_priorities[game.game_step];
 }
 
 /* Writes the sprites of the object's frame; when they are more than 8 it borrows another object's slots,
    and with none free it draws nothing. */
 static struct object *write_frame_sprites(struct object *object, struct sprite_entry *sprites, const struct listed_sprite *list)
 {
-	if ((uint8_t)(ram.frame_sprites_left + ram.draw_shadow_sprite) < 8)
+	if (game.frame_sprites_left + game.draw_shadow_sprite < 8)
 		return write_object_sprites(object, sprites, list);
-	struct object *lender = borrowed_object_of(AFTER(sprites, 7));
-	if (lender != NO_OBJECT)
+	struct object *lender = sprites[7].borrowed_object;
+	if (lender != NULL)
 	{
-		set_borrowed_object(AFTER(sprites, 7), lender);
+		sprites[7].borrowed_object = lender;
 		return write_object_sprites(object, sprites, list);
 	}
 	lender = borrow_object_for_sprites();
 	if (lender != NULL)
 	{
-		set_borrowed_object(AFTER(sprites, 7), lender);
+		sprites[7].borrowed_object = lender;
 		return write_object_sprites(object, sprites, list);
 	}
 	clear_object_sprites(object);
 	return object;
 }
 
-/* Steps the object's animation and writes its frame's sprites and shadow into its slots, borrowing
-   another object's sprites when the 8 are not enough. */
+/* Steps the object's animation and writes its frame's sprites, and its shadow while it is in the air,
+   into its slots, borrowing another object's sprites when the 8 are not enough. */
 struct object *draw_object(struct object *object, struct sprite_entry *sprites)
 {
-	ram.draw_shadow_sprite = 0;
-	ram.sprite_slot = 0;
+	game.draw_shadow_sprite = 0;
+	game.sprite_slot = 0;
 	if (object->flags & OBJECT_IN_AIR)
-		ram.draw_shadow_sprite++;
-	ram.drawn_animation_flags = object->animation_flags;
+		game.draw_shadow_sprite++;
 	object->animation_flags = 0;
 	uint8_t kind = object->kind;
-	uint8_t animation_data, index;
-	if (kind & 0x80)
-	{
-		animation_data = animation_sets_high[kind & 0x7F].bank;
-		index = animation_sets_high[kind & 0x7F].index;
-	}
-	else
-	{
-		animation_data = animation_sets[kind].bank;
-		index = animation_sets[kind].index;
-	}
+	const struct animation_set *set = kind & 0x80 ? &animation_sets_high[kind & 0x7F] : &animation_sets[kind];
 	if (object->frame_time == 0)
 		object->frame++;
-	const uint16_t *animations = LIST_OF(animation_data, uint16_t, *DATA_OF(animation_data, uint16_t, BANK_WINDOW + index));
-	ram.frame_attributes = 0xC0;
+	const struct animation_frame **animations = *set->animations;
+	game.frame_attributes = SPRITE_SHOWN | SPRITE_ONE_SIZE;
 	if (object->attributes & OBJECT_FACES_LEFT)
-		ram.frame_attributes |= 0x10;
+		game.frame_attributes |= SPRITE_TURNED;
 	uint8_t animation = object->animation;
 	if (animation & 0x80)
 	{
@@ -359,38 +354,37 @@ struct object *draw_object(struct object *object, struct sprite_entry *sprites)
 		animation &= ~ANIMATION_RESTART;
 		object->animation = animation;
 	}
-	uint16_t frame_at = animations[animation] + (int8_t)(object->frame << 2);
-	const struct animation_frame *frame_record = DATA_OF(animation_data, struct animation_frame, frame_at);
+	const struct animation_frame *frame_record = animations[animation] + object->frame;
 	uint8_t frame_head = frame_record->sprites;
+	uint8_t frame_marked;
 	if (frame_head & 0x80)
 	{
 		object->animation_flags |= ANIMATION_ENDED;
-		const struct animation_end *end = DATA_OF(animation_data, struct animation_end, frame_at);
 		if (frame_head & 1)
-			object->frame = end->argument;
+			object->frame = frame_record->time;
 		else
 		{
 			object->frame = 0;
-			object->animation = end->argument;
+			object->animation = frame_record->time;
 		}
-		frame_record = DATA_OF(animation_data, struct animation_frame, end->address);
+		frame_record = frame_record->next;
 		uint8_t frame_flags = frame_record->sprites;
-		ram.frame_marked = frame_flags & 0x10;
-		ram.frame_sprites_left = frame_flags & 0xF;
+		frame_marked = frame_flags & 0x10;
+		game.frame_sprites_left = frame_flags & 0xF;
 		object->frame_time = frame_record->time;
 	}
 	else
 	{
-		ram.frame_marked = frame_head & 0x10;
-		ram.frame_sprites_left = frame_head & 0xF;
+		frame_marked = frame_head & 0x10;
+		game.frame_sprites_left = frame_head & 0xF;
 		if (object->frame_time == 0)
 			object->frame_time = frame_record->time;
 	}
-	if (ram.frame_marked)
+	if (frame_marked)
 		object->animation_flags |= ANIMATION_MARK;
 	set_object_priority(object);
-	ram.sprite_slot = 0;
-	return write_frame_sprites(object, sprites, LIST_OF(animation_data, struct listed_sprite, frame_record->list));
+	game.sprite_slot = 0;
+	return write_frame_sprites(object, sprites, frame_record->list);
 }
 
 /* Scales a sprite's offset by its object's zoom. */
@@ -399,13 +393,10 @@ static struct object *sprite_zoom_offset(struct object *object, bool negative_of
 	if (negative_offset)
 	{
 		offset_size_x = -offset_size_x;
-		ram.zoom_offset_negative--;
+		game.zoom_offset_negative--;
 	}
-	ram.zoom_offset = offset_size_x;
-	set_zoomed_object(object);
-	uint32_t zoomed_product_x = zoom_steps[zoom_x] * ram.zoom_offset;
-	ram.zoomed_offset = ((zoomed_product_x >> 16) << 8) | ((uint16_t)zoomed_product_x >> 8);
-	return zoomed_object();
+	game.zoomed_offset = (zoom_steps[zoom_x] * offset_size_x) >> 8;
+	return object;
 }
 
 /* Clears the slots a frame left over, and frees the objects whose slots it had borrowed. */
@@ -413,23 +404,22 @@ static void clear_sprites_left_over(struct sprite_entry *sprite)
 {
 	for (;;)
 	{
-		if (ram.sprite_slot == 8)
+		if (game.sprite_slot == 8)
 		{
-			struct object *spare_block_object = borrowed_object_of(AFTER(sprite, -1));
+			struct object *spare_block_object = sprite[-1].borrowed_object;
 
-			if (spare_block_object == NO_OBJECT)
+			if (spare_block_object == NULL)
 				break;
-			set_borrowed_object(AFTER(sprite, -1), NO_OBJECT);
+			sprite[-1].borrowed_object = NULL;
 			spare_block_object->flags = OBJECT_FREE;
-			sprite = sprites_of(spare_block_object);
-			ram.sprite_slot = 0;
+			sprite = spare_block_object->sprites;
+			game.sprite_slot = 0;
 		}
-		if (sprite->flags == 0)
+		if (!sprite_is_on(sprite))
 			break;
-		sprite->flags = 0;
-		sprite->depth = 0;
-		sprite = AFTER(sprite, 1);
-		ram.sprite_slot++;
+		take_sprite_off(sprite);
+		sprite = sprite + 1;
+		game.sprite_slot++;
 	}
 }
 
@@ -437,30 +427,30 @@ static void clear_sprites_left_over(struct sprite_entry *sprite)
    the object. */
 static struct object *write_zoomed_sprite(struct object *object, struct sprite_entry *sprite, const struct listed_sprite *list)
 {
-	sprite->flags &= 0xBF;
 	uint8_t zoom_x = object->zoom_x;
 	if (zoom_x < NORMAL_SIZE / 4)
 		zoom_x = NORMAL_SIZE / 4;
-	sprite->zoom_x = zoom_x;
+	uint8_t width = zoom_x;
 	zoom_x -= NORMAL_SIZE / 4;
-	ram.zoom_offset_negative = 0;
+	game.zoom_offset_negative = 0;
 	uint8_t offset_size_x = list->x;
+	int16_t new_x;
 	if (offset_size_x == 0)
-		sprite->x = object->x;
+		new_x = object->x;
 	else
 	{
 		object = sprite_zoom_offset(object, (offset_size_x & 0x80) != 0, offset_size_x, zoom_x);
-		if ((ram.frame_attributes ^ ram.zoom_offset_negative) & 0x10)
-			sprite->x = object->x - ram.zoomed_offset;
+		if ((game.frame_attributes ^ game.zoom_offset_negative) & SPRITE_TURNED)
+			new_x = object->x - game.zoomed_offset;
 		else
-			sprite->x = object->x + ram.zoomed_offset;
+			new_x = object->x + game.zoomed_offset;
 	}
 	uint8_t zoom_y = object->zoom_y;
 	if (zoom_y < NORMAL_SIZE / 4)
 		zoom_y = NORMAL_SIZE / 4;
-	sprite->zoom_y = zoom_y;
+	set_sprite_sizes(sprite, width, zoom_y);
 	zoom_y -= NORMAL_SIZE / 4;
-	ram.zoom_offset_negative = 0;
+	game.zoom_offset_negative = 0;
 	uint8_t offset_size_y = list->y;
 	int16_t new_y;
 	if (offset_size_y == 0)
@@ -468,13 +458,38 @@ static struct object *write_zoomed_sprite(struct object *object, struct sprite_e
 	else
 	{
 		object = sprite_zoom_offset(object, (offset_size_y & 0x80) != 0, offset_size_y, zoom_y);
-		if (ram.zoom_offset_negative != 0)
-			new_y = object->y - ram.zoomed_offset;
+		if (game.zoom_offset_negative != 0)
+			new_y = object->y - game.zoomed_offset;
 		else
-			new_y = object->y + ram.zoomed_offset;
+			new_y = object->y + game.zoomed_offset;
 	}
-	sprite->y = new_y + object->z;
+	place_sprite(sprite, new_x, new_y + object->z);
 	return object;
+}
+
+/* The end of a frame that has filled the slots of the last who lends any. The original follows a link that is not there, and
+   goes on where the colours of two of the text's cells say. They are 0, for nothing puts a colour in them, and so it is over
+   the colours of the text layer's first rows, which are out of the screen: the shadow goes there, and what looks like a
+   sprite left over after it is taken off. */
+static void end_sprites_in_colours(struct object *object)
+{
+	uint32_t place = 0;
+
+	if (game.draw_shadow_sprite != 0)
+	{
+		struct sprite_entry *shadow = sprite_in_colours(place);
+
+		write_shadow_sprite(object, shadow);
+		leave_sprite_in_colours(shadow, place);
+		place += 16;
+		game.sprite_slot++;
+	}
+	while (game.sprite_slot < 8 && nobody_byte(place) != 0)
+	{
+		set_nobody_word(place, 0);
+		place += 16;
+		game.sprite_slot++;
+	}
 }
 
 /* Writes the frame's listed sprites into the object's slots (code, colour, attributes and place, zoomed
@@ -483,57 +498,60 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 {
 	do
 	{
-		ram.sprite_flipped = 0;
-		int16_t listed_code = list->code;
-		if (listed_code >= 0)
-			sprite->code = listed_code;
-		else
+		uint8_t sprite_flipped = 0;
+		uint16_t picture = list->code;
+
+		if (picture & 0x8000)
 		{
-			sprite->code = listed_code & 0x7FFF;
-			ram.sprite_flipped = 0x10;
+			picture &= 0x7FFF;
+			sprite_flipped = SPRITE_TURNED;
 		}
 		uint8_t colour_bits = object->attributes;
 		if (colour_bits & 0x80)
 			colour_bits &= 0xF;
 		else
 			colour_bits = list->colour;
-		sprite->priority_and_colour = (ram.object_sprite_priority << 8) | colour_bits;
-		sprite->flags = (ram.frame_attributes ^ ram.sprite_flipped) | list->attributes;
+		set_sprite_colours(sprite, colour_bits, game.object_sprite_priority);
+		set_sprite_picture(sprite, picture, (game.frame_attributes ^ sprite_flipped) | list->attributes);
 		if (object->flags & OBJECT_ZOOMED)
 			object = write_zoomed_sprite(object, sprite, list);
 		else
 		{
 			int8_t plain_offset = list->x;
 
-			if (ram.frame_attributes & 0x10)
+			if (game.frame_attributes & SPRITE_TURNED)
 				plain_offset = -plain_offset;
-			sprite->x = plain_offset + object->x;
-			sprite->y = list->y + object->y + object->z;
-			sprite->zoom_y = NORMAL_SIZE;
+			place_sprite(sprite, plain_offset + object->x, list->y + object->y + object->z);
+			set_sprite_size(sprite, NORMAL_SIZE);
 		}
-		sprite = AFTER(sprite, 1);
-		if (++ram.sprite_slot == 8)
+		sprite = sprite + 1;
+		if (++game.sprite_slot == 8)
 		{
-			sprite = sprites_of(borrowed_object_of(AFTER(sprite, -1)));
-			ram.sprite_slot = 0;
+			sprite = sprite[-1].borrowed_object != NULL ? sprite[-1].borrowed_object->sprites : NULL;
+			game.sprite_slot = 0;
 		}
 		list++;
-	} while (--ram.frame_sprites_left >= 0);
+	} while (--game.frame_sprites_left >= 0);
 	object->flags &= ~OBJECT_ZOOMED;
-	if (ram.draw_shadow_sprite != 0)
+	if (sprite == NULL)
+	{
+		end_sprites_in_colours(object);
+		return object;
+	}
+	if (game.draw_shadow_sprite != 0)
 	{
 		sprite = write_shadow_sprite(object, sprite);
-		ram.sprite_slot++;
+		game.sprite_slot++;
 	}
 	clear_sprites_left_over(sprite);
 	return object;
 }
 
-/* Takes the last free object, from the end of the object table down, to lend its sprites; NULL when
-   there is none. */
+/* Takes the last free object, from the 32nd down to the 10th, to lend its sprites; NULL when none of
+   those is free. */
 struct object *borrow_object_for_sprites(void)
 {
-	struct object *object = OBJECT_NUMBER(31);
+	struct object *object = &game.objects[31];
 
 	for (;;)
 	{
@@ -542,39 +560,38 @@ struct object *borrow_object_for_sprites(void)
 			object->flags = OBJECT_LENDS_SPRITES;
 			return object;
 		}
-		object = AFTER(object, -1);
-		if (object == OBJECT_NUMBER(8))
+		object = object - 1;
+		if (object == &game.objects[8])
 			return NULL;
 	}
 }
 
-/* Sets the priority the object's sprites get against the layers: its attributes' bits 4-5, or the step's
-   default. */
+/* Sets the priority the object's sprites get against the layers: the one in its attributes, or, with
+   none, the step's default. */
 void set_object_priority(struct object *object)
 {
 	uint8_t priority = object->attributes & OBJECT_PRIORITY;
 
 	if (priority == 0)
 	{
-		ram.object_sprite_priority = ram.step_sprite_priority;
+		game.object_sprite_priority = game.step_sprite_priority;
 		return;
 	}
 	priority >>= 2;
-	ram.object_sprite_priority = priority;
-	ram.object_sprite_priority |= priority >> 2;
+	game.object_sprite_priority = priority;
+	game.object_sprite_priority |= priority >> 2;
 }
 
 /* Writes the object's shadow as a sprite on the floor under it, using the shadow_sprites entry that
    shadow_player names. */
 struct sprite_entry *write_shadow_sprite(struct object *object, struct sprite_entry *sprite)
 {
-	sprite->y = object->floor_z + object->y;
-	sprite->x = object->x;
 	const struct shadow_sprite *shadow_record = &shadow_sprites[object->shadow_player & SHADOW];
-	sprite->flags = shadow_record->attributes;
+
 	set_object_priority(object);
-	sprite->priority_and_colour = (ram.object_sprite_priority | 0x80) << 8;
-	sprite->code = shadow_record->code;
-	sprite->zoom_y = NORMAL_SIZE;
-	return AFTER(sprite, 1);
+	set_sprite_picture(sprite, shadow_record->code, shadow_record->attributes);
+	set_sprite_colours(sprite, 0, game.object_sprite_priority | SPRITE_SHADOW);
+	place_sprite(sprite, object->x, object->floor_z + object->y);
+	set_sprite_size(sprite, NORMAL_SIZE);
+	return sprite + 1;
 }

@@ -1,9 +1,9 @@
 /**
  *    Name:        enemies/goon.c
- *    Description: the plain goon (enemy type 0, kind 80) of the fixed program
+ *    Description: the plain goon
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,7 @@
    then takes any hit and leaves when it walks off the screen. */
 void enemy_goon_run(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case ENEMY_GOON_ENTER:
 		enemy_goon_enter(object);
@@ -45,11 +45,11 @@ void enemy_goon_set_up(struct object *object)
 	object->attributes |= OBJECT_FACES_LEFT;
 	object->enemy_class = ENEMY_CLASS_GOON;
 	enemy_look_at_target(object, enemy_target_nearest_player(object));
-	object->behaviour = data_place(goon_behaviour);
+	object->behaviour = goon_behaviour;
 	object->retarget_time = 16;
 }
 
-/* A goon's first frame: sets it up (with 1 life when its spawn gave it a starting state) and starts it
+/* A goon's first frame: sets it up (with 1 life when its spawn's parameter is not 0) and starts it
    thinking. */
 void enemy_goon_enter(struct object *object)
 {
@@ -61,11 +61,11 @@ void enemy_goon_enter(struct object *object)
 }
 
 /* Sets an enemy up again as one of a class, with its behaviour and its type, thinking. */
-void enemy_start_as_type(struct object *object, const struct object_setup *setup, int8_t enemy_class, uint16_t behaviour, int8_t type)
+void enemy_start_as_type(struct object *object, const struct object_setup *setup, int8_t enemy_class, const struct enemy_behaviour *behaviour, int8_t type)
 {
 	start_object_from_setup(object, setup);
 	if (object->enemy_class >= 0)
-		enemy_leave_side_if_holding(object, target_of(object));
+		enemy_leave_side_if_holding(object, object->target);
 	object->enemy_class = enemy_class;
 	object->behaviour = behaviour;
 	object->retarget_time = 16;
@@ -79,5 +79,5 @@ void enemy_start_as_type(struct object *object, const struct object_setup *setup
    run from now on as a goon, thinking. */
 void enemy_become_goon(struct object *object)
 {
-	enemy_start_as_type(object, goon_setup, ENEMY_CLASS_GOON, data_place(goon_behaviour), 0);
+	enemy_start_as_type(object, goon_setup, ENEMY_CLASS_GOON, goon_behaviour, 0);
 }

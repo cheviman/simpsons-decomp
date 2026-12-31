@@ -3,7 +3,7 @@
  *    Description: an enemy's states: thinking, attacking, the hit reactions, climbing
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -11,8 +11,8 @@
  */
 #include "game.h"
 
-/* Action 19 of the enemies: does nothing. */
-void empty_action_19(void)
+/* An enemy attack that does nothing (ATTACK_NOTHING). */
+void enemy_attack_nothing(void)
 {
 }
 
@@ -23,7 +23,7 @@ static bool enemy_run_reaction(struct object *object)
 	uint8_t step = object->action_step;
 	bool left_caller = false;
 
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case ENEMY_FLINCH_FROM_BEHIND:
 		enemy_flinch_from_behind(object, step);
@@ -74,7 +74,7 @@ void enemy_react_with_pits(struct object *object)
 {
 	if (enemy_run_reaction(object))
 		return;
-	if (ram.cemetery_scroll >= 1280)
+	if (game.cemetery_scroll >= 1280)
 	{
 		check_floor(object);
 		return;
@@ -101,7 +101,7 @@ void enemy_react_with_walls(struct object *object)
 /* Unused: an enemy's action run through tables that hold no code. */
 void unused_enemy_run_action(struct object *object)
 {
-	enemy_look_at_target(object, target_of(object));
+	enemy_look_at_target(object, object->target);
 	uint8_t action = object->action;
 	action <<= 1;
 	unused_enemy_run_action_jump(action);
@@ -117,24 +117,28 @@ void unused_enemy_run_action_jump(uint8_t action)
    one has its share. If it is another one it leaves the side it held. Gives the target. */
 static struct object *enemy_choose_target_again(struct object *object, struct object *target_player)
 {
+	struct object *target = NULL;
+
 	object->retarget_time = 16;
-	set_previous_target(target_player);
 	if (--target_player->player.attackers < 0)
 		target_player->player.attackers = 0;
-	target_player = enemy_target_nearest_player(object);
-	if (ram.attackers_per_player_limit <= (uint8_t)target_player->player.attackers)
+	target = enemy_target_nearest_player(object);
+	if (game.attackers_per_player_limit <= target->player.attackers)
 	{
 		find_least_attacked_player();
-		target_player = least_attacked_player();
-		set_target(object, target_player);
+		target = game.least_attacked_player;
+		/* (no player in play, and none was ever the least attacked: the original goes on with what is at place 0) */
+		if (target == NULL)
+			target = target_player == &nobody_object ? target_player : object_in_colours();
+		object->target = target;
 	}
-	target_player->player.attackers++;
-	if (target_player != previous_target())
+	target->player.attackers++;
+	if (target != target_player)
 	{
-		enemy_leave_side_if_holding(object, previous_target());
-		target_player = target_of(object);
+		enemy_leave_side_if_holding(object, target_player);
+		target = object->target;
 	}
-	return target_player;
+	return target;
 }
 
 /* An enemy's thinking state: looks at its target (every 16 frames the nearest player again, or the one
@@ -143,12 +147,12 @@ static struct object *enemy_choose_target_again(struct object *object, struct ob
    otherwise runs a move its behaviour picks by chance, then checks the floor and any step to climb. */
 void enemy_think(struct object *object)
 {
-	struct object *target_player = target_of(object);
+	struct object *target_player = object->target;
 
 	enemy_look_at_target(object, target_player);
 	if (--object->retarget_time == 0)
 		target_player = enemy_choose_target_again(object, target_player);
-	if (ram.boss_beaten)
+	if (game.boss_beaten)
 	{
 		object->flags = OBJECT_FREE;
 		return;
@@ -195,21 +199,21 @@ void enemy_think(struct object *object)
 	object->timer = 0;
 	if (object->target_direction <= TURN / 4)
 	{
-		enemy_take_right_side(object, target_player);
+		enemy_take_side_on_left(object, target_player);
 		return;
 	}
-	enemy_take_left_side(object, target_player);
+	enemy_take_side_on_right(object, target_player);
 }
 
-/* Takes the left side of its target, marked in sides_taken, or the right one when another enemy already
-   has it. */
-void enemy_take_left_side(struct object *object, struct object *target_player)
+/* Takes the side to its target's right, marked in sides_taken, or the one to its left when another enemy
+   already has it. */
+void enemy_take_side_on_right(struct object *object, struct object *target_player)
 {
 	uint8_t taken_sides = target_player->player.sides_taken;
 
 	if (taken_sides & 0x80)
 	{
-		enemy_take_right_side(object, target_player);
+		enemy_take_side_on_left(object, target_player);
 		return;
 	}
 	target_player->player.sides_taken = taken_sides | 0x80;
@@ -217,15 +221,15 @@ void enemy_take_left_side(struct object *object, struct object *target_player)
 	enemy_pick_action(object, target_player);
 }
 
-/* Takes the right side of its target, marked in sides_taken, or the left one when another enemy already
-   has it. */
-void enemy_take_right_side(struct object *object, struct object *target_player)
+/* Takes the side to its target's left, marked in sides_taken, or the one to its right when another enemy
+   already has it. */
+void enemy_take_side_on_left(struct object *object, struct object *target_player)
 {
 	uint8_t sides = target_player->player.sides_taken;
 
 	if (sides & 0x40)
 	{
-		enemy_take_left_side(object, target_player);
+		enemy_take_side_on_right(object, target_player);
 		return;
 	}
 	target_player->player.sides_taken = sides | 0x40;
@@ -234,15 +238,14 @@ void enemy_take_right_side(struct object *object, struct object *target_player)
 }
 
 /* Starts one of the range's attacks, by the chance its behaviour gives each; with none it goes on moving. */
-static void enemy_pick_attack(struct object *object, const struct attack_range *range, const struct attack_range *first_range)
+static void enemy_pick_attack(struct object *object, const struct attack_range *range)
 {
 	uint8_t roll = enemy_random();
-	const uint8_t *range_bytes = LIST_OF(ENEMY_DATA(object), uint8_t, object->behaviour + 0x28) + (uint16_t)(range - first_range) * 12;
 	uint8_t choice = 4;
 
 	for (;;)
 	{
-		uint8_t action_chance = range_bytes[7 + choice];
+		uint8_t action_chance = range->action_chances[choice - 1];
 		uint8_t remaining_roll = roll;
 
 		roll -= action_chance;
@@ -255,7 +258,7 @@ static void enemy_pick_attack(struct object *object, const struct attack_range *
 			return;
 		}
 	}
-	object->action = range_bytes[3 + choice];
+	object->action = range->actions[choice - 1];
 	object->state = 3;
 	object->action_step = 0;
 	object->x_speed = 0;
@@ -263,9 +266,10 @@ static void enemy_pick_attack(struct object *object, const struct attack_range *
 	object->z_speed = 0;
 }
 
-/* An enemy's action: when its target is down it gives the side back; an attack of its behaviour's, by
-   the range's chance, when the target is in reach on the same floor; else the action it had, until its
-   timer runs out, then one its behaviour picks. */
+/* An enemy's action: it gives back the side it holds when its target is down, and picks a move when its
+   timer has run out; else, on screen, on its floor and with the target in one of its behaviour's ranges
+   on a floor no more than 32 pixels away, it may start an attack by the range's chance, or goes on with
+   its move. */
 void enemy_pick_action(struct object *object, struct object *target_player)
 {
 	if ((target_player->state & 0x80) && object->parameter == 1)
@@ -293,14 +297,13 @@ void enemy_pick_action(struct object *object, struct object *target_player)
 		enemy_go_on_moving(object);
 		return;
 	}
-	const struct attack_range *first_range = LIST_OF(ENEMY_DATA(object), struct attack_range, object->behaviour + 0x28);
-	const struct attack_range *range = enemy_find_attack_range(object, first_range);
+	const struct attack_range *range = enemy_find_attack_range(object, object->behaviour->ranges);
 	if (range == NULL || range->chance <= enemy_random())
 	{
 		enemy_go_on_moving(object);
 		return;
 	}
-	enemy_pick_attack(object, range, first_range);
+	enemy_pick_attack(object, range);
 }
 
 /* No attack this time: the move it had while its timer runs, else another one. */
@@ -317,7 +320,7 @@ void enemy_go_on_moving(struct object *object)
 /* Picks a move by its behaviour's chances, then does it. */
 void enemy_pick_move(struct object *object)
 {
-	const uint8_t *state_record = LIST_OF(ENEMY_DATA(object), uint8_t, object->behaviour + object->parameter * 8);
+	const uint8_t *state_record = object->behaviour->moves[object->parameter];
 	uint8_t roll = enemy_random();
 	uint8_t choice = 4;
 
@@ -352,7 +355,7 @@ void enemy_do_move(struct object *object)
 {
 	uint8_t step = object->action_step;
 
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case ENEMY_WALK_TO_TARGET:
 		enemy_walk_to_target(object, step);
@@ -401,27 +404,27 @@ void enemy_do_move(struct object *object)
 	enemy_start_climbing(object);
 }
 
-/* An enemy's attacking state: lands it if it falls, looks at its target, runs the attack in its bank
-   (action_banks and the handlers after them) and checks the floor. */
+/* An enemy's attacking state: lands it if it falls, looks at its target, runs the attack its action
+   names and checks the floor. */
 void enemy_attack(struct object *object)
 {
 	if (object->z != object->floor_z)
 		land_if_falling(object);
-	enemy_look_at_target(object, target_of(object));
+	enemy_look_at_target(object, object->target);
 	uint8_t step = object->action_step;
 	switch (object->action)
 	{
 	case ATTACK_GOON_WAIT_THEN_STRIKE:
 		goon_wait_then_strike(object, step);
 		break;
-	case ATTACK_GOON_WAIT_THEN_STRIKE_2:
-		goon_wait_then_strike_2(object, step);
+	case ATTACK_GOON_WAIT_THEN_OTHER_STRIKE:
+		goon_wait_then_other_strike(object, step);
 		break;
 	case ATTACK_GOON_QUICK_STRIKE:
 		goon_quick_strike(object, step);
 		break;
-	case ATTACK_GOON_QUICK_STRIKE_2:
-		goon_quick_strike_2(object, step);
+	case ATTACK_GOON_OTHER_QUICK_STRIKE:
+		goon_other_quick_strike(object, step);
 		break;
 	case ATTACK_GOON_JUMP_ATTACK:
 		goon_jump_attack(object, step);
@@ -487,7 +490,7 @@ void enemy_attack(struct object *object)
 		goon_keep_distance(object, step);
 		break;
 	case ATTACK_NOTHING:
-		empty_action_19();
+		enemy_attack_nothing();
 		break;
 	case ATTACK_ZOMBIE_SWIPE:
 		zombie_swipe_action(object, step);
@@ -573,8 +576,8 @@ void enemy_attack(struct object *object)
 	case ATTACK_GORILLA_BACK_OFF:
 		gorilla_back_off_action(object, step);
 		break;
-	case ATTACK_ONE_EARED_RABBIT_STEP_BACK:
-		one_eared_rabbit_step_back_update(object, step);
+	case ATTACK_ONE_EARED_RABBIT_STEP_FORWARD:
+		one_eared_rabbit_step_forward_update(object, step);
 		break;
 	case ATTACK_NINJA_CROUCH_STRIKE:
 		ninja_crouch_strike_action(object, step);
@@ -621,7 +624,7 @@ void enemy_climb(struct object *object)
 {
 	uint8_t step = object->action_step;
 
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case ENEMY_CLIMB_UP_FRONT:
 		enemy_climb_up_front(object, step);

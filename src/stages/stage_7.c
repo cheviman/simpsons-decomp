@@ -3,7 +3,7 @@
  *    Description: stage 7, Channel 6
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,25 +14,25 @@
 /* Step 13, stage 7 (Channel 6), by step_phase */
 void step_stage_7(void)
 {
-	switch (ram.step_phase & 0x7F)
+	switch (game.step_phase)
 	{
 	case STAGE_7_SETUP:
 		stage_7_setup();
 		return;
 	case STAGE_7_TITLE:
-		stage_7_title();
+		stage_title_card();
 		return;
 	case STAGE_7_BEGIN:
 		stage_7_begin();
 		return;
 	case STAGE_7_OPENING:
-		stage_7_opening();
+		stage_opening();
 		return;
 	case STAGE_7_PLAY:
-		stage_7_play();
+		stage_run();
 		return;
 	case STAGE_7_OVER:
-		stage_7_over();
+		stage_over();
 		return;
 	case STAGE_7_EXIT:
 		stage_7_exit();
@@ -52,15 +52,9 @@ void step_stage_7(void)
 void stage_7_setup(void)
 {
 	stage_clear_for_setup();
-	ram.stage_record_entry = stage_slots[7].record;
+	game.stage_record_entry = stage_slots[7].entries;
 	set_step_scene();
-	ram.step_phase++;
-}
-
-/* Runs stage 7's title card. */
-void stage_7_title(void)
-{
-	stage_title_card();
+	game.step_phase++;
 }
 
 /* Stage 7's start: the scroll, then the rest of it in stage_7_begin_scene */
@@ -75,51 +69,31 @@ void stage_7_begin(void)
    objects and the players present. */
 void stage_7_begin_scene(void)
 {
-	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0xF8D);
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(41);
+	request_palette_sets(0xF, 0x8D);
+	request_palette_effect(41);
 	stage_draw_and_start(MAP_STAGE_7);
-}
-
-/* Stage 7's opening, its scene's routine */
-void stage_7_opening(void)
-{
-	stage_opening();
-}
-
-/* A frame of stage 7's play; when boss_arrived is set the music moves to the stage's next part */
-void stage_7_play(void)
-{
-	stage_run();
-}
-
-/* Stage 7 over: the enemies cleared */
-void stage_7_over(void)
-{
-	stage_over();
 }
 
 /* Stage 7's players leaving; when they are out, stage_record_entry moves to its next entry */
 void stage_7_exit(void)
 {
 	if (stage_players_exit())
-		ram.stage_record_entry += 4;
+		game.stage_record_entry = game.stage_record_entry + 1;
 }
 
 /* Runs stage 7's closing scene and the actor's story script until scene_running is cleared, then clears
    the scene's state and moves to the next phase. */
 void stage_7_closing_scene(void)
 {
-	ram.scene_running = 1;
+	game.scene_running = 1;
 	stage_7_scene();
 	story_stage_7_end();
 	run_list_1_objects();
 	run_child_objects();
-	if (!ram.scene_running)
+	if (!game.scene_running)
 	{
-		memset(ram.scene_variables, 0, sizeof(ram.scene_variables));
-		ram.step_phase++;
+		CLEAR_FIELDS(&game, scene_state, maggie_rescuer);
+		game.step_phase++;
 	}
 	stage_scroll();
 	update_players();
@@ -129,18 +103,16 @@ void stage_7_closing_scene(void)
    background colour. */
 void stage_7_end_phase(void)
 {
-	ram.scene_running = 1;
-	ram.window_bank = SCENES_DATA;
+	game.scene_running = 1;
 	stage_7_end();
 	run_list_1_objects();
 	run_child_objects();
-	if (!ram.scene_running)
+	if (!game.scene_running)
 	{
-		ram.game_step++;
-		ram.step_phase = 0;
-		ram.step_subphase = 0;
-		ram.step_countdown = 0;
-		ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-		palette_request(0);
+		game.game_step++;
+		game.step_phase = 0;
+		game.step_subphase = 0;
+		game.step_countdown = 0;
+		request_background_colour(0);
 	}
 }

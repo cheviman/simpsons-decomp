@@ -1,9 +1,9 @@
 /**
  *    Name:        enemies/rising_zombie.c
- *    Description: the zombie of the list at 5280 (type 18) that rises and drifts toward an object
+ *    Description: the zombie that rises out of the ground and drifts toward an object
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,7 @@
    target. */
 void rising_zombie_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case RISING_ZOMBIE_SETUP:
 		rising_zombie_setup(object);
@@ -68,8 +68,8 @@ void rising_zombie_setup(struct object *object)
 {
 	start_object_from_setup(object, rising_zombie_object_setup);
 	object->flags = OBJECT_HIDDEN;
-	set_drift_target(object, stage_kept_object_2());
-	const struct appearance *start = &rising_zombie_appearances[object->parameter];
+	object->rising_zombie.drift_target = game.stage_kept_object_2;
+	const struct appearance *start = &rising_zombie_appearances[(int8_t)(object->parameter * 4) / 4];
 	object->timer = start->wait;
 	object->attributes = start->flags;
 	object->state = start->step;
@@ -102,7 +102,7 @@ void rising_zombie_aim(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	object->rising_zombie.direction = direction_to(object, drift_target_of(object));
+	object->rising_zombie.direction = direction_to(object, object_or_nobody(object->rising_zombie.drift_target));
 	object->timer = 64;
 	object->state++;
 }
@@ -133,7 +133,7 @@ void rising_zombie_set_off(struct object *object)
 {
 	if (--object->timer != 0)
 		return;
-	set_speeds_from_direction(object, object->rising_zombie.direction, WALK_PIXELS(3) / 4);
+	set_speeds_from_direction(object, object->rising_zombie.direction, WALK_HALF_PIXELS(3) / 4);
 	object->animation = ANIMATION_RESTART | 26;
 	object->timer = 128;
 	object->state++;

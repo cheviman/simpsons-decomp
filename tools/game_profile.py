@@ -68,6 +68,49 @@ NOISE_PASSED_VALUES = True
 # stack_N ones (it is no name either)
 NOISE_PLAIN_STACK_SLOTS = True
 ADDRESS_NAMES = True
+# ... and the board's memory model (the reference project's kinds): the places the game keeps variables at are
+# RAM_STRUCTURE's below. The runtime's names of places of the memory:
+NOISE_PLACE_NAMES = ("MEMORY_COLOURS", "MEMORY_SPRITES", "MEMORY_DEPTH_ROWS", "MEMORY_VARIABLES", "MEMORY_RAM_START",
+                     "MEMORY_DATA", "FLOOR_AT")
+# the variables that hold a place where the C still writes it as a number (main's 9053c56c: every number of the work
+# RAM's places given to one of these is a place, the others are sound commands, waits and coordinates)
+NOISE_ADDRESS_VARIABLES = (r"(?:setting|setting_place|playback|clear_to|clear_from|fill_to|health_address|player_fields|"
+                           r"tile|tiles|tile_place|gauge_tile|place|sprite|start|controls_and_bit|object|object_place)")
+# the screen (runtime/include/game/support.h): the calls that take a tile's cell by its number, the names a number is
+# worked out with, the video chips' registers, and the structure of the sprites' words in the memory
+NOISE_TILE_CALLS = ("tile_at", "put_tile", "put_two_tiles", "fill_tiles", "copy_tiles", "tile_colour_at",
+                    "put_tile_colour", "two_tile_colours_at", "put_two_tile_colours", "draw_tile", "erase_tile",
+                    "repeat_tile", "erase_tiles", "colour_tiles")
+NOISE_CELL_NAMES = ("TEXT_AT", "LAYER_A_AT", "LAYER_B_AT", "TILE_PLACES", "TILE_TO_COLOUR", "LAYER_TILES",
+                    "cell_number")
+# (LAYER_COLUMNS is also how many columns there are: only where it moves a number by a row)
+NOISE_ROW_STEP = r"[-+*]=?\s*LAYER_COLUMNS\b|\bLAYER_COLUMNS\s*\*"
+# a sprite structure's field that is the game's own and no part of the picture: the object that lends it more sprites
+NOISE_SPRITE_OWN_FIELDS = ("borrowed_object",)
+# of BOARD_PLACES, the ones that take a coordinate and no place
+NOISE_COORDINATE_CALLS = ("set_line_scroll",)
+NOISE_VIDEO_PORTS = r"(?:tile_chip|sprite_chip)_\w+"
+NOISE_SPRITE_STRUCTS = ("sprite_entry",)
+# memory moved or filled through its address, what says which bank of the ROM is chosen, and the calls that do a CPU
+# instruction's work (the flags' ones are flag_helpers)
+NOISE_BLOCK_CALLS = ("copy_bytes", "fill_bytes", "fill_words", "put_bytes", "CLEAR_FIELDS", "COPY_FIELDS", "CLEAR_FROM")
+NOISE_BANK_NAMES = ("window_bank", "BANK_WINDOW")
+NOISE_CPU_HELPERS = r"konami_(?!(?:carry|overflow)_)\w+|bcd_\w+"
+# the calls that keep a 16-bit number for a pointer to the program's data, or give the pointer of one
+NOISE_CONVERSION_CALLS = ("keep_link", "kept_link", "game_data_number", "object_place", "held_place", "sprites_after",
+                          "cell_number")    # (a helper that compares the data's cell number to know which record it is)
+# what reaches the original's memory by its places (the record of no object is at 0, where the text's colours are)
+NOISE_ACCESS_CALLS = ("nobody_byte", "nobody_word", "set_nobody_byte", "set_nobody_word")
+# reads of the program's data by where it is in it, past the end of its own table as the original does
+NOISE_TABLE_CALLS = ("data_past", "map_strip", "find_map_row")
+# the sound's call that stands for the board's bank register
+NOISE_SOUND_BUS_CALLS = ("select_song_bank",)
+# files of src/ that are the loader's, not the game's (the tables' registry, the places of struct work_ram checked)
+NOISE_LOADER_FILES = ("table.c", "ram_places.c", "state_places.c")
+# the sound program's C has the same model, in its own memory (SOUND_RAM_AREA), and the headers' data is counted where
+# it has no comment
+SOUND_MODEL = True
+DATA_COMMENTS = True
 # ... and the routines that work on memory by its address, whatever is there (a test, a sum), whose memory reached
 # through an address they work out is the original's (the faithful measure): function -> why. (A stretch copied, cleared
 # or filled is copy_bytes, fill_bytes or fill_words, konami_cpu/blocks.py, and a routine that clears one word at a time
@@ -189,11 +232,11 @@ SOUND_ENTRIES = {0x0000: "func", 0x0038: "func", 0x0066: "func"}
 SOUND_CODE_END = 0x8000
 SOUND_FOLLOW_VALUES = True
 SOUND_DATA_WALK = "sound_data_walk"             # the music the driver reads, walked (tools/sound_data_walk.py)
-# The decompiled sound program (tools/decompile_sound.py; it runs on runtime/src/sound_cpu.c and sound_board.c): the
-# Z80's own RAM (F000-F7FF) holds its variables and its 12 channel records, the program ROM (0000-7FFF) its tables,
-# which the game loads by name from its assets; the board's chips are registers on the Z80's bus: the YM2151 (F800-
-# F801), FA00 (a write arms the NMI), the K053260 (FC00-FC2F, its first four the ports with the 053248) and the bank
-# of 8000-BFFF (FE00)
+# The decompiled sound program (tools/decompile_sound.py; the game's runs on runtime/src/sound_program.c, the
+# reference tools' on sound_cpu.c and sound_board.c): the Z80's own RAM (F000-F7FF) holds its variables and its 12
+# channel records, the program ROM (0000-7FFF) its tables, which the game loads by name from its assets; the board's
+# chips are registers on the Z80's bus: the YM2151 (F800-F801), FA00 (a write arms the NMI), the K053260
+# (FC00-FC2F, its first four the ports with the 053248) and the bank of 8000-BFFF (FE00)
 SOUND_RAM_AREA = (0xF000, 0xF800)
 SOUND_ROM_AREA = (0x0000, 0x8000)
 SOUND_HARDWARE = [(0xF800, 0xF802, "FM"), (0xFA00, 0xFA01, "NMI_ARM"), (0xFC00, 0xFC30, "PCM"),
@@ -205,6 +248,19 @@ SOUND_NOTES = {
     "hardware": ["/* the board's registers on the Z80's bus: the YM2151, FA00 (the NMI's arming), the K053260 with",
                  "   the ports between the two CPUs, and the bank of 8000-BFFF (read and written through the bus) */"],
 }
+# the game's C of the sound program has no Z80 time in it and calls the game's sound layer where the program writes the
+# chips (sound_symbols.txt's event lines); tools/decompile_sound.py --timed writes the one with both, for the reference
+SOUND_PROGRAM_TIME = False
+# its structures are declared for computers of either byte order: one of the other order than the Z80's keeps the
+# program's RAM the other way round, so that a value of any width at any address is a plain one there too
+# (runtime/include/sound/support.h, which gives the macro)
+SOUND_BOTH_ORDERS = "!GAME_BIG_ENDIAN"
+# the functions the game has its own of (runtime/sound_replaced.txt) go to a file of their own, which it does not build
+SOUND_REPLACED_FILE = ("self_test", "the program's self test as it was, over the board's bus: the game has its own in its "
+                       "place (runtime/src/sound_program.c) and does not build this file")
+# what the C with the time includes for the board, and what that file does for the board's bus
+SOUND_TIMED_SUPPORT = "sound/board_support.h"
+SOUND_BUS_HEADER = "sound/board_bus.h"
 SOUND_BLOCK_FETCHES = False                     # no LD A,R: the refresh register is never read
 SOUND_INTERRUPT_WINDOWS = True                  # the main loop lets the 053248's command in for four NOPs only (EI ... DI)
 SOUND_STACK_RESTARTS = True                     # the failed self test loops back to its own LD SP (0B28)
@@ -276,6 +332,10 @@ SOUND_LOOP_COUNTERS = True
 # "ld (ix+$02),l; ld (ix+$03),h; call $0DE8", the pitch)
 SOUND_NAMES_PAST_STORES = True
 
+# the state is a structure of the computer's and no place of the Z80's RAM (z80/native.py), by the rules of
+# tools/plain_rules/sound_native.py; the C with the time stays over the Z80's memory
+SOUND_NATIVE = "sound_native.py"
+
 # ---- the last step over the 053248's C (decompiler/board_calls.py): the game calls no board ----
 #
 # What the program does to the chips becomes what the game wants of its screen, its sound and its cabinet
@@ -303,7 +363,7 @@ BOARD_TESTS = (
     # the test mode's pages: the ROM check
     "test_rom_check_page", "test_rom_check_open", "test_rom_check_run", "unused_test_rom_check_next_step",
     "test_rom_check_step", "test_rom_check_start", "test_rom_check_sum_tiles", "test_rom_check_tiles_result",
-    "test_rom_check_sum_sprites", "test_rom_check_6g", "test_rom_check_7g", "test_rom_check_done",
+    "test_rom_check_sum_sprites", "test_rom_check_1f", "test_rom_check_1d", "test_rom_check_done",
     "test_check_rom_sum", "test_print_rom_ok", "test_print_rom_bad", "test_sum_tile_rom", "test_sum_sprite_rom",
     # the screen's and the colours'
     "test_screen_check_page", "test_screen_check_draw", "test_color_check_page", "test_color_check_draw",
@@ -332,7 +392,12 @@ _WAVE = "set_line_scroll($at, ((uint8_t)($wave + 0x196u) << 8) | (((uint16_t)($w
 SCENARIOS_WITHOUT = ("eeprom_reset", "test_color", "test_io", "test_music", "test_options", "test_rom", "test_screen",
                      "test_sound", "test_start")
 SCENARIOS_FROM = 5
+# Where tools/check_scenarios.py writes its runs. The state's hash is game/state.h's since 30-12-2026: a folder of its
+# own, so that the runs kept in build/scenarios/, which compare with nothing now, stay as they are
+SCENARIOS_RESULTS = "build/scenarios_game_state"
+
 BOARD_CALLS = {
+    "files": {"boot": "the start-up RAM ROM CHECK: the memory tests, the program ROMs' sums and the sound program's checks"},
     "apart": BOARD_FUNCTIONS,
     "tests": BOARD_TESTS,
     # the variables only the functions apart read (board/board.h has them at their places)
@@ -524,7 +589,7 @@ LEFTOVERS = {
         # every speed of the table is a whole number of pixels (027D28: 0000, 0100, 0200, 0300, twice): the random byte
         # that takes its low half's place is its fraction
         "krusty_balloon_throw_spread": [
-            ("(krusty_balloon_throw_z_speeds[$n] & ~0xFFu) | $random", "krusty_balloon_throw_z_speeds[$n] + $random",
+            ("(krusty_balloon_throw_y_speeds[$n] & ~0xFFu) | $random", "krusty_balloon_throw_y_speeds[$n] + $random",
              "")],
         # a direction and a speed, a byte each, are what the routine takes; the offset's low byte is not read
         "hurry_up_go_to_player": [
@@ -666,8 +731,8 @@ LEFTOVERS = {
         "gauges_byte_to_bcd": [("saved_tiles = bcd_powers;", "", ""), ("*p_bcd_powers = saved_tiles;", "", "")],
         # ... the last colours the layer was cleared with, 0
         "test_menu_update": [("$line = (uint8_t)last_edge_colours;", "$line = 0u;", "")],
-        # ... and the 0 of the piece's last speed
-        "burns_robot_shed_form_3": [("$high = (uint8_t)(piece_word >> 8); $piece->x = $high << 8;", "$piece->x = 0u;", "")],
+        # ... and the 0500 of the piece's last speed (03AACF "STD #$0C,U": what burns_robot_throw_piece leaves in D)
+        "burns_robot_shed_form_3": [("$high = (uint8_t)(piece_word >> 8); $piece->x = $high << 8;", "$piece->x = 0x500u;", "")],
         # the start of the program is where the reset vector says
         "test_exit": [("switch (reset_vector[0]) { case 0x86CEu: break; }", "", "")],
         # nothing puts these two bosses in the state in which they wait for their target to get up (the original reads the
@@ -739,5 +804,6 @@ HANDED = {
 
 # the passes after RECORDS (decompiler/plainer.py), in this order; what each needs of the game is in tools/plain_rules/
 PLAINER = ("places", "fields", "halves", "indexes", "loops", "banks", "numbers",
-           "casts", "bytes", "results", "flags", "links", "board", "units", "direct", "repeated", "literals",
-           "declared")
+           "casts", "bytes", "results", "flags", "links", "board", "units", "direct", "repeated",
+           "requests", "pairs", "masks", "carry_bits", "heads", "wholes", "second_names", "literals", "declared", "cells",
+           "by_name", "second_names", "scratch", "native")

@@ -1,9 +1,9 @@
 /**
  *    Name:        objects/teacup_goon_ride.c
- *    Description: Krustyland's ride: its hub, its arms, the kind 88 enemies riding it
+ *    Description: Krustyland's ride: its hub, its arms and the fat goons in teacups riding it
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,10 +12,10 @@
 #include "game.h"
 
 /* Runs the fat goon in a teacup of Krustyland: riding round, leaping off, then fighting; if its arm of
-   the ride goes while it is still riding, it is hit. */
+   the ride goes before the arm's timed turns begin, it is hit. */
 void teacup_goon_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case TEACUP_GOON_START:
 		teacup_goon_start(object);
@@ -50,17 +50,17 @@ void teacup_goon_update(struct object *object, uint8_t state)
 	case TEACUP_GOON_HOP_WAIT:
 		teacup_goon_hop_wait(object);
 		break;
-	case OBJECT_BEATEN & 0x7F:
+	case OBJECT_BEATEN:
 		teacup_goon_beaten(object);
 		break;
-	case OBJECT_HURT & 0x7F:
+	case OBJECT_HURT:
 		teacup_goon_hit_steps(object);
 		break;
 	}
-	object_take_special_hit(object);
+	object_take_flinching_hit(object);
 	if (object->state < TEACUP_GOON_RIDING)
 	{
-		if (parent_of(object)->flags == OBJECT_FREE)
+		if (object->parent->flags == OBJECT_FREE)
 		{
 			object->x_speed = 0;
 			object->y_speed = 0;
@@ -73,7 +73,7 @@ void teacup_goon_update(struct object *object, uint8_t state)
    and limiting the riders let out by the players in the stage. */
 void teacup_goon_ride_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case TEACUP_GOON_RIDE_START:
 		teacup_goon_ride_start(object);
@@ -97,9 +97,9 @@ void teacup_goon_ride_update(struct object *object, uint8_t state)
 	if (object->flags == OBJECT_FREE)
 		return;
 	if (object->x < 224)
-		ram.camera_x_held--;
+		game.camera_x_held--;
 	object->teacup_goon_ride.too_many_out = 0;
-	if (krustyland_child_limits_by_players[ram.stage_player_count] < object->teacup_goon_ride.riders_out)
+	if (krustyland_child_limits_by_players[game.stage_player_count] < object->teacup_goon_ride.riders_out)
 		object->teacup_goon_ride.too_many_out++;
 	if (!X_BETWEEN(object->x, PAST_LEFT(64), PAST_RIGHT(96)))
 		object->flags = OBJECT_FREE;
@@ -108,7 +108,7 @@ void teacup_goon_ride_update(struct object *object, uint8_t state)
 /* Runs an arm of the ride, turning round the hub with two goons in teacups. */
 void teacup_goon_ride_arm_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case TEACUP_GOON_RIDE_ARM_START:
 		teacup_goon_ride_arm_start(object);
@@ -129,10 +129,10 @@ void teacup_goon_ride_arm_update(struct object *object, uint8_t state)
 	unreachable();
 }
 
-/* Runs the piece a beaten goon in a teacup sheds, which bounces and blinks away. */
+/* Runs the piece a beaten goon in a teacup sheds, which flies up, falls and blinks away. */
 void teacup_goon_piece_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case TEACUP_GOON_PIECE_START:
 		teacup_goon_piece_start(object);
@@ -152,7 +152,6 @@ void teacup_goon_ride_start(struct object *object)
 {
 	start_object_from_setup(object, teacup_goon_ride_setup);
 	object->flags = OBJECT_HIDDEN;
-	ram.unread_teacup_byte = 0;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;
 	object->x += 64;
 	object->state++;
@@ -162,31 +161,31 @@ void teacup_goon_ride_start(struct object *object)
    apart. */
 void teacup_goon_ride_put_in_arms(struct object *object)
 {
-	ram.camera_x_held--;
-	if (ram.enemies_present >= 2)
+	game.camera_x_held--;
+	if (game.enemies_present >= 2)
 		return;
 	object->state++;
 	object->teacup_goon_ride.arms = 0;
-	ram.ride_part_angle = TURN / 4;
-	for (ram.ride_parts_left = 3; ram.ride_parts_left != 0; ram.ride_parts_left--)
+	uint8_t ride_part_angle = TURN / 4;
+	for (uint8_t ride_parts_left = 3; ride_parts_left != 0; ride_parts_left--)
 	{
 		struct object *arm = spawn_list_2_child(object, teacup_goon_ride_put_in_arms_child);
 
 		if (arm == NULL)
 			break;
-		set_ride_hub(arm, object);
+		arm->teacup_goon_ride_arm.ride_hub = object;
 		object->teacup_goon_ride.arms++;
 		arm->teacup_goon_ride_arm.radius = 128;
-		arm->teacup_goon_ride_arm.angle = ram.ride_part_angle;
-		ram.ride_part_angle += 85;
-		arm->teacup_goon_ride_arm.frame_offset = ram.ride_parts_left << 3;
+		arm->teacup_goon_ride_arm.angle = ride_part_angle;
+		ride_part_angle += 85;
+		arm->teacup_goon_ride_arm.frame_offset = ride_parts_left * 8;
 	}
 }
 
 /* Waits until the police car stop signal is set. */
 void teacup_goon_ride_wait_signal(struct object *object)
 {
-	if (ram.police_car_stop_signal)
+	if (game.police_car_stop_signal)
 	{
 		object->timer = 64;
 		object->state++;
@@ -203,7 +202,7 @@ void teacup_goon_ride_wait(struct object *object)
 /* Waits until fewer than 2 enemies are left. */
 void teacup_goon_ride_wait_enemies(struct object *object)
 {
-	if (ram.enemies_present < 2)
+	if (game.enemies_present < 2)
 		object->state++;
 }
 
@@ -233,8 +232,8 @@ void teacup_goon_ride_arm_put_in_riders(struct object *object)
 {
 	object->teacup_goon_ride_arm.riders = 0;
 	object->teacup_goon_ride_arm.riders_on = 0;
-	ram.ride_part_angle = TURN / 4;
-	for (ram.ride_parts_left = 2; ram.ride_parts_left != 0; ram.ride_parts_left--)
+	uint8_t ride_part_angle = TURN / 4;
+	for (uint8_t ride_parts_left = 2; ride_parts_left != 0; ride_parts_left--)
 	{
 		struct object *rider = spawn_child_object(object, teacup_goon_ride_arm_put_in_riders_child);
 
@@ -243,9 +242,9 @@ void teacup_goon_ride_arm_put_in_riders(struct object *object)
 		object->teacup_goon_ride_arm.riders++;
 		object->teacup_goon_ride_arm.riders_on++;
 		rider->teacup_goon.radius = 64;
-		rider->teacup_goon.angle = ram.ride_part_angle;
-		ram.ride_part_angle -= TURN / 2;
-		rider->teacup_goon.leave_turn = ram.ride_parts_left;
+		rider->teacup_goon.angle = ride_part_angle;
+		ride_part_angle -= TURN / 2;
+		rider->teacup_goon.leave_turn = ride_parts_left;
 		rider->teacup_goon.frame_offset = rider->teacup_goon.leave_turn + object->teacup_goon_ride_arm.frame_offset;
 		rider->timer = 1;
 	}
@@ -259,7 +258,7 @@ void teacup_goon_ride_arm_wait_start(struct object *object)
 		object->action = 0;
 		teacup_goon_ride_arm_put_in_riders(object);
 	}
-	if (ride_hub_of(object)->state == TEACUP_GOON_RIDE_WAIT_SIGNAL)
+	if (object->teacup_goon_ride_arm.ride_hub->state == TEACUP_GOON_RIDE_WAIT_SIGNAL)
 	{
 		object->timer = 1;
 		object->state++;
@@ -274,7 +273,7 @@ void teacup_goon_ride_arm_turn(struct object *object)
 		object->timer = 1;
 		teacup_goon_ride_arm_orbit(object);
 	}
-	if (ride_hub_of(object)->state == TEACUP_GOON_RIDE_WAIT)
+	if (object->teacup_goon_ride_arm.ride_hub->state == TEACUP_GOON_RIDE_WAIT)
 	{
 		object->timer = 1;
 		object->teacup_goon_ride_arm.turn_time = 64;
@@ -303,7 +302,7 @@ void teacup_goon_ride_arm_turn_until_empty(struct object *object)
 	}
 	if (object->teacup_goon_ride_arm.riders == 0)
 	{
-		ride_hub_of(object)->teacup_goon_ride.arms--;
+		object->teacup_goon_ride_arm.ride_hub->teacup_goon_ride.arms--;
 		object->flags = OBJECT_FREE;
 	}
 }
@@ -311,23 +310,23 @@ void teacup_goon_ride_arm_turn_until_empty(struct object *object)
 /* Moves the arm one step round the hub, by its angle and radius. */
 void teacup_goon_ride_arm_orbit(struct object *object)
 {
-	struct object *hub = ride_hub_of(object);
+	struct object *hub = object->teacup_goon_ride_arm.ride_hub;
 
 	object->teacup_goon_ride_arm.angle -= 1;
 	orbit_offset(object->teacup_goon_ride_arm.angle, object->teacup_goon_ride_arm.radius);
-	object->x_speed = (uint8_t)(hub->x + ram.orbit_x_offset - object->x) << 8;
-	ram.orbit_y_offset = ram.orbit_y_offset >> 1;
-	object->y_speed = (uint8_t)(hub->y + ram.orbit_y_offset - object->y) << 8;
+	object->x_speed = PIXELS(hub->x + game.orbit_x_offset - object->x);
+	game.orbit_y_offset >>= 1;
+	object->y_speed = PIXELS(hub->y + game.orbit_y_offset - object->y);
 }
 
 /* Sends the piece flying up and away at a random speed, with one of two looks. */
 void teacup_goon_piece_start(struct object *object)
 {
 	start_object_from_setup(object, teacup_goon_piece_setup);
-	object->attributes = parent_of(object)->attributes & OBJECT_PRIORITY;
+	object->attributes = object->parent->attributes & OBJECT_PRIORITY;
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	object->z_speed = PIXELS(4);
-	uint8_t random = ram.random_number;
+	uint8_t random = random_byte();
 	object->x_speed = 0x100 | random;
 	if (random & 1)
 	{
@@ -367,19 +366,19 @@ void teacup_goon_piece_blink(struct object *object)
 void teacup_goon_beaten(struct object *object)
 {
 	queue_sound(SOUND_BURST);
-	struct object *hub = hub_of(object);
-	if ((int8_t)--hub->teacup_goon_ride.riders_out < 0)
+	struct object *hub = object->teacup_goon.hub;
+	if (--hub->teacup_goon_ride.riders_out & 0x80)
 		hub->teacup_goon_ride.riders_out = 0;
 	object->flags = OBJECT_FREE;
 	object->points |= POINTS_DUE;
 	spawn_list_2_child(object, teacup_goon_beaten_child);
-	spawn_fireman_goon_effect(object);
+	spawn_beaten_enemy_effect(object);
 }
 
 /* Runs the enemy's knock-back by its substep, keeping it on screen. */
 void teacup_goon_hit_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case TEACUP_GOON_KNOCKED:
 		teacup_goon_knocked(object);
@@ -415,14 +414,14 @@ void teacup_goon_knocked(struct object *object)
 		if (object->x >= 224)
 			object->x_speed = -object->x_speed;
 	}
-	else if (ram.random_number & 1)
+	else if (random_byte() & 1)
 		object->x_speed = -object->x_speed;
 	object->z_speed = PIXELS(2);
 	object->action_step++;
 	queue_sound(SOUND_HIT);
 }
 
-/* Falls back, blinking at the end, and lands with a sound. */
+/* Falls back, blinking for its first 16 frames, and lands with a sound. */
 void teacup_goon_knocked_fall(struct object *object)
 {
 	if (--object->timer > 16)
@@ -453,7 +452,7 @@ void teacup_goon_knocked_wait(void)
 void teacup_goon_start(struct object *object)
 {
 	start_object_from_setup(object, teacup_goon_setup);
-	set_hub(object, ride_hub_of(parent_of(object)));
+	object->teacup_goon.hub = object->parent->teacup_goon_ride_arm.ride_hub;
 	object->shadow_player = 1;
 	object->entrance_pending++;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;
@@ -472,7 +471,7 @@ void teacup_goon_wait_ride(struct object *object)
 		object->frame_time = object->teacup_goon.frame_offset;
 		object->action = 0;
 	}
-	if (parent_of(object)->state != TEACUP_GOON_RIDE_ARM_TURN)
+	if (object->parent->state != TEACUP_GOON_RIDE_ARM_TURN)
 		return;
 	object->state++;
 	teacup_goon_follow_arm(object);
@@ -487,7 +486,7 @@ void teacup_goon_shown_on_ride(struct object *object)
 		object->timer = 1;
 		teacup_goon_follow_arm(object);
 	}
-	if (parent_of(object)->state == TEACUP_GOON_RIDE_ARM_TURN_FOR_TIME)
+	if (object->parent->state == TEACUP_GOON_RIDE_ARM_TURN_FOR_TIME)
 	{
 		object->kind = KIND_FAT_GOON_IN_TEACUP;
 		object->animation = ANIMATION_RESTART | 2;
@@ -503,14 +502,14 @@ void teacup_goon_riding(struct object *object)
 		object->timer = 1;
 		teacup_goon_follow_arm(object);
 	}
-	if (parent_of(object)->state == TEACUP_GOON_RIDE_ARM_TURN_UNTIL_EMPTY)
+	if (object->parent->state == TEACUP_GOON_RIDE_ARM_TURN_UNTIL_EMPTY)
 		object->state++;
 }
 
 /* Moves the rider one step round its arm. */
 void teacup_goon_follow_arm(struct object *object)
 {
-	struct object *arm = parent_of(object);
+	struct object *arm = object->parent;
 	uint8_t angle;
 
 	if (object->parameter != 1)
@@ -520,27 +519,27 @@ void teacup_goon_follow_arm(struct object *object)
 	object->teacup_goon.angle = angle;
 	object->teacup_goon.angle = angle;
 	orbit_offset(angle, object->teacup_goon.radius);
-	object->x_speed = (uint8_t)(arm->x + ram.orbit_x_offset - object->x) << 8;
-	ram.orbit_y_offset = ram.orbit_y_offset >> 1;
-	ram.orbit_y_offset = ram.orbit_y_offset >> 1;
-	object->y_speed = (uint8_t)(arm->y + ram.orbit_y_offset - object->y) << 8;
+	object->x_speed = PIXELS(arm->x + game.orbit_x_offset - object->x);
+	game.orbit_y_offset >>= 1;
+	game.orbit_y_offset >>= 1;
+	object->y_speed = PIXELS(arm->y + game.orbit_y_offset - object->y);
 }
 
 /* Rides round until its turn comes with the arm at the front, then leaps off towards the players. */
 void teacup_goon_leap_off(struct object *object)
 {
 	teacup_goon_follow_arm(object);
-	struct object *arm = parent_of(object);
+	struct object *arm = object->parent;
 	if (arm->teacup_goon_ride_arm.riders <= object->teacup_goon.leave_turn)
 	{
-		struct object *hub = hub_of(object);
+		struct object *hub = object->teacup_goon.hub;
 
 		if (hub->teacup_goon_ride.too_many_out || arm->teacup_goon_ride_arm.angle < (TURN * 5) / 8 || arm->teacup_goon_ride_arm.angle >= (TURN * 7) / 8 || (object->teacup_goon.angle & 0x7F) < TURN / 32)
 			return;
 		arm->teacup_goon_ride_arm.riders_on--;
 		hub->teacup_goon_ride.riders_out++;
-		object->x_speed = ram.random_number << 1;
-		if (ram.random_number & 1)
+		object->x_speed = random_byte() * 2;
+		if (random_byte() & 1)
 			object->x_speed = -object->x_speed;
 		object->y_speed = -PIXELS(2);
 		object->z_speed = PIXELS(4);
@@ -548,7 +547,7 @@ void teacup_goon_leap_off(struct object *object)
 		object->entrance_pending = 0;
 		object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 		object->state++;
-		set_hit_box(object, teacup_goon_leap_off_box);
+		take_hit_box(object, teacup_goon_leap_off_box);
 		object->box_dz = 48;
 	}
 }
@@ -560,7 +559,7 @@ void teacup_goon_leap_land(struct object *object)
 	if (!land_if_falling(object))
 		return;
 	queue_sound(SOUND_TEACUP_LANDS);
-	parent_of(object)->teacup_goon_ride_arm.riders--;
+	object->parent->teacup_goon_ride_arm.riders--;
 	object->animation = ANIMATION_RESTART;
 	object->enemy_class = ENEMY_CLASS_NONE;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
@@ -574,7 +573,7 @@ void teacup_goon_leap_land(struct object *object)
 /* Takes its standing hit box. */
 void teacup_goon_ready(struct object *object)
 {
-	set_hit_box(object, teacup_goon_body_box);
+	take_hit_box(object, teacup_goon_body_box);
 	object->state++;
 	teacup_goon_ready_wait(object);
 }
@@ -607,17 +606,17 @@ void teacup_goon_keep_on_screen(struct object *object)
 				object->y_speed = -object->y_speed;
 			return;
 		}
-		object->x_speed = object->x_speed >> 1;
+		object->x_speed >>= 1;
 		object->x_speed = -object->x_speed;
 		object->blocked = 1;
-		uint8_t random = ram.random_number;
-		object->y_speed = 0xFF00 | random;
+		uint8_t random = random_byte();
+		object->y_speed = random - PIXELS(1);
 		if (!(random & 0x80))
 			object->y_speed = -object->y_speed;
 		object->z_speed = PIXELS(2);
 		object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 		object->state = TEACUP_GOON_HOP_LAND;
-		set_hit_box(object, teacup_goon_body_box);
+		take_hit_box(object, teacup_goon_body_box);
 		object->animation = ANIMATION_RESTART | 1;
 	}
 	if (floor_ahead_y(object) & 0x80)
@@ -627,7 +626,7 @@ void teacup_goon_keep_on_screen(struct object *object)
 /* Runs the current step of the teacup goon's fight, keeping track of the nearest player. */
 void teacup_goon_fight_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case TEACUP_GOON_SWITCH_SIDE:
 		teacup_goon_switch_side(object);
@@ -642,9 +641,9 @@ void teacup_goon_fight_steps(struct object *object)
 		teacup_goon_charge_hit(object);
 		break;
 	}
-	if (!(ram.frame_count & 0xF))
+	if (!(game.frame_count & 0xF))
 		enemy_target_nearest_player(object);
-	enemy_look_at_target(object, target_of(object));
+	enemy_look_at_target(object, object->target);
 	teacup_goon_keep_on_screen(object);
 }
 
@@ -655,12 +654,13 @@ void teacup_goon_switch_side(struct object *object)
 	object->action_step++;
 }
 
-/* Walks towards its target, first across then up or down, and stops when close. */
+/* Walks across until it is 64 pixels or more past its target on its chosen side, then up or down until
+   level with it, and stops. */
 void teacup_goon_approach(struct object *object)
 {
-	uint16_t target_dx = object->target_dx;
+	int8_t past_side = object->target_direction - TURN / 4 - object->teacup_goon.approach_side;
 
-	if (target_dx < 64 || (int8_t)(object->target_direction - TURN / 4 - object->teacup_goon.approach_side) < 0)
+	if (object->target_dx < 64 || past_side < 0)
 	{
 		object->y_speed = 0;
 		object->x_speed = PIXELS(1);
@@ -710,10 +710,10 @@ void teacup_goon_charge_hit(struct object *object)
 {
 	if (--object->timer & 7)
 	{
-		set_hit_box(object, teacup_goon_body_box);
+		take_hit_box(object, teacup_goon_body_box);
 		return;
 	}
-	set_hit_box(object, teacup_goon_leap_off_box);
+	take_hit_box(object, teacup_goon_leap_off_box);
 }
 
 /* Lands from its hop with a sound. */

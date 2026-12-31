@@ -3,7 +3,7 @@
  *    Description: the posing figure and the unused Homer object
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Unused: runs an object with Homer's sprites that holds the player who hits it; nothing puts one in. */
 void unused_homer_object_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case UNUSED_HOMER_OBJECT_START:
 		unused_homer_object_start(object);
@@ -34,21 +34,21 @@ void unused_homer_object_update(struct object *object, uint8_t state)
 	case UNUSED_HOMER_OBJECT_HOLD:
 		unused_homer_object_hold(object);
 		break;
-	case OBJECT_BEATEN & 0x7F:
+	case OBJECT_BEATEN:
 		unused_homer_object_idle();
 		break;
-	case OBJECT_HURT & 0x7F:
+	case OBJECT_HURT:
 		unused_homer_object_let_go(object);
 		break;
 	}
-	object_take_special_hit(object);
+	object_take_flinching_hit(object);
 	remove_off_screen(object, false);
 }
 
 /* Runs a figure of stage 1 that strikes a pose picked at random. */
 void random_pose_figure_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case RANDOM_POSE_FIGURE_START:
 		random_pose_figure_start(object);
@@ -79,9 +79,7 @@ void random_pose_figure_pose(struct object *object)
 {
 	if (--object->timer == 0)
 	{
-		const uint8_t *figure_poses = LIST_OF(ITEMS_DATA, uint8_t, object->random_pose_figure.poses);
-
-		object->animation = figure_poses[(ram.random_number + object->x) & 3] | ANIMATION_RESTART;
+		object->animation = object->random_pose_figure.poses[(random_byte() + object->x) & 3] | ANIMATION_RESTART;
 	}
 }
 
@@ -114,7 +112,7 @@ void unused_homer_object_wait_near(struct object *object)
 		object->timer = 16;
 		enemy_target_nearest_player(object);
 	}
-	enemy_look_at_target(object, target_of(object));
+	enemy_look_at_target(object, object->target);
 	uint16_t target_distance = object->target_dy + object->target_dx;
 	if (target_distance < 64)
 	{
@@ -136,7 +134,7 @@ void unused_homer_object_wait_hit(struct object *object)
 		}
 		return;
 	}
-	struct object *hitter = hitter_of(object);
+	struct object *hitter = object->hit_by;
 	if (object_number(hitter) >= 14)
 	{
 		if (object->animation_flags & ANIMATION_ENDED)
@@ -146,7 +144,7 @@ void unused_homer_object_wait_hit(struct object *object)
 		}
 		return;
 	}
-	set_target(object, hitter);
+	object->target = hitter;
 	object->animation = ANIMATION_RESTART | 56;
 	hitter->player.state_timer = 16;
 	hitter->player.hold_presses = 6;
@@ -156,7 +154,7 @@ void unused_homer_object_wait_hit(struct object *object)
 /* Unused: holds the player until it breaks free or is beaten. */
 void unused_homer_object_hold(struct object *object)
 {
-	struct object *held = target_of(object);
+	struct object *held = object->target;
 
 	if (held->vitality == 0 || held->player.hold_presses == 0)
 	{

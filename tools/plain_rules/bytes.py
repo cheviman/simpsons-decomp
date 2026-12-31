@@ -11,4 +11,6 @@ Author:      Sebastian Toyos
 from pathlib import Path
 
 INCLUDE = Path(__file__).resolve().parents[2] / "runtime/include/game"
-HEADERS = [INCLUDE / "screen.h", INCLUDE / "memory.h", INCLUDE / "support.h"]
+# (what this pass is given still has the memory by its places: the headers of then, tools/placed)
+PLACED = Path(__file__).resolve().parents[1] / "placed/game"
+HEADERS = [INCLUDE / "screen.h", PLACED / "memory.h", PLACED / "places.h", INCLUDE / "support.h"]

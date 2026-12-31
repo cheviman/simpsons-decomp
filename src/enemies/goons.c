@@ -3,7 +3,7 @@
  *    Description: the goons: their set-ups and their entrances by type
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* A goon that throws bombs (stages 2, 3 and 4): set up, then the enemies' states. */
 void bomb_goon(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case BOMB_GOON_START:
 		bomb_goon_start(object);
@@ -39,7 +39,7 @@ void bomb_goon(struct object *object, uint8_t state)
 /* A goon that runs in, throws one bomb and then fights (the forest of stage 3). */
 void goon_bomb_run_in(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_BOMB_RUN_IN_SET_UP:
 		goon_bomb_run_in_set_up(object);
@@ -67,7 +67,7 @@ void goon_bomb_run_in(struct object *object, uint8_t state)
 /* A goon that grabs at close range most of the time (stages 1 to 3 and 5). */
 void goon_close_grabber(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_CLOSE_GRABBER_START:
 		goon_close_grabber_start(object);
@@ -93,7 +93,7 @@ void goon_close_grabber(struct object *object, uint8_t state)
    timed spawn lists). */
 void goon_striker(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_STRIKER_START:
 		goon_striker_start(object);
@@ -118,7 +118,7 @@ void goon_striker(struct object *object, uint8_t state)
 /* A plain goon with its own hit reaction, which only the timed spawn lists put in. */
 void goon_from_timed_list(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_START:
 		enemy_goon_enter(object);
@@ -144,7 +144,7 @@ void goon_from_timed_list(struct object *object, uint8_t state)
    down, then fights. */
 void goon_descent(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_DESCENT_SET_UP:
 		goon_descent_set_up(object);
@@ -172,7 +172,7 @@ void goon_descent(struct object *object, uint8_t state)
 /* A goon that runs in toward its target for the frames its spawn gives, then fights. */
 void goon_rush_in(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_RUSH_IN_SET_UP:
 		goon_rush_in_set_up(object);
@@ -197,16 +197,16 @@ void goon_rush_in(struct object *object, uint8_t state)
 	enemy_remove_off_screen(object);
 }
 
-/* A goon that comes from the back of the stage down to the floor. */
-void goon_from_back(struct object *object, uint8_t state)
+/* A goon that comes from the front of the screen and walks back onto the floor. */
+void goon_from_front(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
-	case GOON_FROM_BACK_SET_UP:
-		goon_from_back_set_up(object);
+	case GOON_FROM_FRONT_SET_UP:
+		goon_from_front_set_up(object);
 		break;
-	case GOON_FROM_BACK_STEP:
-		goon_from_back_step(object);
+	case GOON_FROM_FRONT_STEP:
+		goon_from_front_step(object);
 		break;
 	case ENEMY_THINK:
 		enemy_think(object);
@@ -225,10 +225,11 @@ void goon_from_back(struct object *object, uint8_t state)
 	enemy_remove_off_screen(object);
 }
 
-/* A goon with a hat that strikes its entrance pose and walks up onto the floor. */
+/* A goon with a hat that strikes its entrance pose when its spawn says so and walks toward the front
+   onto the floor. */
 void hat_goon_step_out(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case HAT_GOON_STEP_OUT_SET_UP:
 		hat_goon_step_out_set_up(object);
@@ -257,7 +258,7 @@ void hat_goon_step_out(struct object *object, uint8_t state)
    3). */
 void goon_jump_in(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_JUMP_IN_SET_UP:
 		goon_jump_in_set_up(object);
@@ -285,7 +286,7 @@ void goon_jump_in(struct object *object, uint8_t state)
 /* A goon that comes up from below the cemetery's floor and jumps out (the cemetery of stage 3). */
 void goon_from_below(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_FROM_BELOW_SET_UP:
 		goon_from_below_set_up(object);
@@ -313,7 +314,7 @@ void goon_from_below(struct object *object, uint8_t state)
 /* A goon that never grabs, which runs in from a side of the cemetery's moving ground and jumps up. */
 void goon_striker_jump_in(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_STRIKER_JUMP_IN_SET_UP:
 		goon_striker_jump_in_set_up(object);
@@ -338,16 +339,16 @@ void goon_striker_jump_in(struct object *object, uint8_t state)
 	enemy_remove_off_screen(object);
 }
 
-/* A goon that walks up onto the floor. */
-void goon_walk_up(struct object *object, uint8_t state)
+/* A goon that walks toward the front onto the floor. */
+void goon_walk_forward(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_STEP_OUT_SET_UP:
 		goon_step_out_set_up(object);
 		break;
-	case GOON_WALK_UP_STEP:
-		goon_walk_up_step(object);
+	case GOON_WALK_FORWARD_STEP:
+		goon_walk_forward_step(object);
 		break;
 	case ENEMY_THINK:
 		enemy_think(object);
@@ -369,7 +370,7 @@ void goon_walk_up(struct object *object, uint8_t state)
 /* A goon that shows when the scroll brings it in, then walks in at a slant onto the floor. */
 void goon_walk_in(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_WALK_IN_SET_UP:
 		goon_walk_in_set_up(object);
@@ -394,11 +395,11 @@ void goon_walk_in(struct object *object, uint8_t state)
 	enemy_remove_off_screen(object);
 }
 
-/* A goon that strikes its entrance pose (getting out of the police car when its spawn says so) and walks
-   up onto the floor. */
+/* A goon that strikes its entrance pose (getting out of the police car) when its spawn says so, and
+   walks toward the front onto the floor. */
 void goon_step_out(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_STEP_OUT_SET_UP:
 		goon_step_out_set_up(object);
@@ -426,7 +427,7 @@ void goon_step_out(struct object *object, uint8_t state)
 /* The balloon a descending goon hangs from: runs its state (setting up, carried, let go, rising). */
 void goon_balloon(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_BALLOON_SET_UP:
 		goon_balloon_set_up(object);
@@ -447,7 +448,7 @@ void goon_balloon(struct object *object, uint8_t state)
 /* A goon hidden until the scroll brings it in, that then runs in onto the floor (stage 4). */
 void goon_run_in(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_RUN_IN_SET_UP:
 		goon_run_in_set_up(object);
@@ -475,7 +476,7 @@ void goon_run_in(struct object *object, uint8_t state)
 /* A goon with a hat that waits for the scroll and jumps in (stage 4). */
 void hat_goon_jump_in(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case HAT_GOON_JUMP_IN_SET_UP:
 		hat_goon_jump_in_set_up(object);
@@ -503,7 +504,7 @@ void hat_goon_jump_in(struct object *object, uint8_t state)
 /* A goon with a hat waiting where the scroll brings it in, that then steps forward (stage 4). */
 void hat_goon_waiting(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case HAT_GOON_WAITING_SET_UP:
 		hat_goon_waiting_set_up(object);
@@ -531,7 +532,7 @@ void hat_goon_waiting(struct object *object, uint8_t state)
 /* A goon hidden for a while that then comes in by a direction and a speed onto the floor. */
 void goon_delayed(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_DELAYED_SET_UP:
 		goon_delayed_set_up(object);
@@ -559,7 +560,7 @@ void goon_delayed(struct object *object, uint8_t state)
 /* A goon that waits for the scroll and drops down. */
 void goon_drop(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_DROP_SET_UP:
 		goon_drop_set_up(object);
@@ -587,7 +588,7 @@ void goon_drop(struct object *object, uint8_t state)
 /* A goon with an umbrella floating down into the cemetery (the cemetery of stage 3). */
 void cemetery_umbrella_goon(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case CEMETERY_UMBRELLA_GOON_SET_UP:
 		cemetery_umbrella_goon_set_up(object);
@@ -615,7 +616,7 @@ void cemetery_umbrella_goon(struct object *object, uint8_t state)
 /* A goon that grabs close but mostly keeps its distance further off (most stages). */
 void goon_keeps_away(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_KEEPS_AWAY_START:
 		goon_keeps_away_start(object);
@@ -640,7 +641,7 @@ void goon_keeps_away(struct object *object, uint8_t state)
 /* A goon with an umbrella floating down from above. */
 void umbrella_goon_float_down(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case UMBRELLA_GOON_FLOAT_DOWN_SET_UP:
 		umbrella_goon_float_down_set_up(object);
@@ -668,7 +669,7 @@ void umbrella_goon_float_down(struct object *object, uint8_t state)
 /* A goon with a hat that runs across the screen once the scroll brings it in. */
 void hat_goon_run_across(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case HAT_GOON_RUN_ACROSS_SET_UP:
 		hat_goon_run_across_set_up(object);
@@ -696,7 +697,7 @@ void hat_goon_run_across(struct object *object, uint8_t state)
 /* A goon that strikes its entrance pose, steps onto the floor and takes up a shovel. */
 void shovel_goon_step_out(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case SHOVEL_GOON_STEP_OUT_SET_UP:
 		shovel_goon_step_out_set_up(object);
@@ -724,7 +725,7 @@ void shovel_goon_step_out(struct object *object, uint8_t state)
 /* A goon that never grabs, which runs in toward its target for the frames its spawn gives, then fights. */
 void goon_striker_rush_in(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_STRIKER_RUSH_IN_SET_UP:
 		goon_striker_rush_in_set_up(object);
@@ -752,7 +753,7 @@ void goon_striker_rush_in(struct object *object, uint8_t state)
 /* A goon with a hat: set up, then the enemies' states. */
 void hat_goon(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case HAT_GOON_START:
 		hat_goon_start(object);
@@ -777,7 +778,7 @@ void hat_goon(struct object *object, uint8_t state)
 /* A goon with an umbrella: set up, then the enemies' states. */
 void umbrella_goon(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case UMBRELLA_GOON_START:
 		umbrella_goon_start(object);
@@ -802,7 +803,7 @@ void umbrella_goon(struct object *object, uint8_t state)
 /* A goon with a shovel: set up, then the enemies' states. */
 void shovel_goon(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case SHOVEL_GOON_START:
 		shovel_goon_start(object);
@@ -828,7 +829,7 @@ void shovel_goon(struct object *object, uint8_t state)
    (stages 3 and 7). */
 void hat_goon_brawler(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case HAT_GOON_BRAWLER_START:
 		hat_goon_brawler_start(object);
@@ -853,7 +854,7 @@ void hat_goon_brawler(struct object *object, uint8_t state)
 /* A goon that walks in from the left onto the floor and waits there. */
 void goon_from_side(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_FROM_SIDE_SET_UP:
 		goon_from_side_set_up(object);
@@ -881,7 +882,7 @@ void goon_from_side(struct object *object, uint8_t state)
 /* A goon with a shovel that charges in swinging it for the frames its spawn gives, then fights. */
 void shovel_goon_rush_in(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case SHOVEL_GOON_RUSH_IN_SET_UP:
 		shovel_goon_rush_in_set_up(object);
@@ -909,7 +910,7 @@ void shovel_goon_rush_in(struct object *object, uint8_t state)
 /* A goon with an umbrella that runs in toward its target for the frames its spawn gives, then fights. */
 void umbrella_goon_rush_in(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case UMBRELLA_GOON_RUSH_IN_SET_UP:
 		umbrella_goon_rush_in_set_up(object);
@@ -937,7 +938,7 @@ void umbrella_goon_rush_in(struct object *object, uint8_t state)
 /* A goon that never grabs, which walks in from the left onto the floor. */
 void goon_striker_from_side(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_STRIKER_FROM_SIDE_SET_UP:
 		goon_striker_from_side_set_up(object);
@@ -967,11 +968,11 @@ void hat_goon_brawler_set_up(struct object *object)
 {
 	goon_base_set_up(object);
 	object->kind = KIND_GOON_WITH_HAT;
-	object->behaviour = data_place(hat_goon_brawler_set_up_enemy_behaviour);
+	object->behaviour = hat_goon_brawler_set_up_enemy_behaviour;
 	object->attributes = (object->attributes & ~OBJECT_COLOUR) | OBJECT_OWN_COLOUR | 6;
 }
 
-/* Its state 0: set up, weakened when its spawn says so, straight to choosing (state 2). */
+/* Its set-up: weakened when its spawn says so, straight to choosing. */
 void hat_goon_brawler_start(struct object *object)
 {
 	hat_goon_brawler_set_up(object);
@@ -995,11 +996,11 @@ void goon_base_set_up(struct object *object)
 void goon_keeps_away_set_up(struct object *object)
 {
 	goon_base_set_up(object);
-	object->behaviour = data_place(goon_keeps_away_set_up_enemy_behaviour);
+	object->behaviour = goon_keeps_away_set_up_enemy_behaviour;
 	object->animation = ANIMATION_RESTART | 6;
 }
 
-/* Its state 0: set up, weakened when its spawn says so, straight to choosing. */
+/* Its set-up: weakened when its spawn says so, straight to choosing. */
 void goon_keeps_away_start(struct object *object)
 {
 	goon_keeps_away_set_up(object);
@@ -1012,11 +1013,11 @@ void goon_keeps_away_start(struct object *object)
 void goon_striker_set_up(struct object *object)
 {
 	goon_base_set_up(object);
-	object->behaviour = data_place(goon_striker_set_up_enemy_behaviour);
+	object->behaviour = goon_striker_set_up_enemy_behaviour;
 	object->attributes = (object->attributes & ~OBJECT_COLOUR) | OBJECT_OWN_COLOUR | 6;
 }
 
-/* Its state 0: set up, weakened when its spawn says so, straight to choosing. */
+/* Its set-up: weakened when its spawn says so, straight to choosing. */
 void goon_striker_start(struct object *object)
 {
 	goon_striker_set_up(object);
@@ -1036,10 +1037,10 @@ void goon_weaken_if_marked(struct object *object)
 void goon_close_grabber_set_up(struct object *object)
 {
 	goon_base_set_up(object);
-	object->behaviour = data_place(goon_close_grabber_set_up_enemy_behaviour);
+	object->behaviour = goon_close_grabber_set_up_enemy_behaviour;
 }
 
-/* Its state 0: set up, weakened when its spawn says so, straight to choosing. */
+/* Its set-up: weakened when its spawn says so, straight to choosing. */
 void goon_close_grabber_start(struct object *object)
 {
 	goon_close_grabber_set_up(object);
@@ -1053,9 +1054,8 @@ void goon_balloon_set_up(struct object *object)
 {
 	start_object_from_setup(object, goon_balloon_setup);
 	object->flags = OBJECT_SHOWN;
-	struct object *goon = parent_of(object);
-	ram.priority_bits = goon->attributes & OBJECT_PRIORITY;
-	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | ram.priority_bits;
+	struct object *goon = object->parent;
+	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | (goon->attributes & OBJECT_PRIORITY);
 	object->x_speed = goon->x_speed;
 	object->z_speed = goon->z_speed;
 	object->x = goon->x;
@@ -1064,14 +1064,14 @@ void goon_balloon_set_up(struct object *object)
 	object->state++;
 }
 
-/* Carried (state 1): lets go when its goon is hurt (state 4); the goon also lets go of it on its own. */
+/* Carried: lets go when its goon is hurt; the goon also lets go of it on its own. */
 void goon_balloon_carried(struct object *object)
 {
-	if (parent_of(object)->state == ENEMY_REACT)
+	if (object->parent->state == ENEMY_REACT)
 		object->state++;
 }
 
-/* Let go (state 2): starts rising. */
+/* Let go: starts rising. */
 void goon_balloon_let_go(struct object *object)
 {
 	object->z_speed = PIXELS(1);
@@ -1082,7 +1082,7 @@ void goon_balloon_let_go(struct object *object)
 void goon_balloon_rise(struct object *object)
 {
 	object->z_speed += PIXELS(1) / 64;
-	if (object->z >= 240u)
+	if (object->z < 0 || object->z >= 240)
 		object->flags = OBJECT_FREE;
 }
 
@@ -1099,7 +1099,7 @@ void goon_descent_set_up(struct object *object)
 		object->state = ENEMY_THINK;
 		return;
 	}
-	set_balloon(object, balloon);
+	object->goon_descent.balloon = balloon;
 	object->animation = ANIMATION_RESTART | 48;
 	object->timer = 104;
 	const struct descent_start *descent_start = &goon_descent_starts[object->parameter];
@@ -1112,10 +1112,10 @@ void goon_descent_set_up(struct object *object)
 	object->state++;
 }
 
-/* Its entrance (state 1): runs its step (action_step) and faces the way it moves. */
+/* Its entrance: runs its step (action_step) and faces its target. */
 void goon_descent_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case GOON_DESCENT_FLOAT:
 		goon_descent_float(object);
@@ -1130,12 +1130,12 @@ void goon_descent_step(struct object *object)
 /* Comes down keeping the height of the floor under it; when its time is up it lets go of the balloon. */
 void goon_descent_float(struct object *object)
 {
-	uint8_t floor_value = floor_at_offset(object, 0);
+	uint8_t cell = floor_at_offset(object, 0);
 
-	LOW_BYTE(object->floor_z) = (floor_value & 0xF) << 3;
+	object->floor_z = FLOOR_HEIGHT(cell);
 	if (--object->timer == 0)
 	{
-		balloon_of(object)->state = DESCENT_BALLOON_RELEASE;
+		object->goon_descent.balloon->state = DESCENT_BALLOON_RELEASE;
 		object->animation = ANIMATION_RESTART | 40;
 		object->action_step++;
 	}
@@ -1156,13 +1156,13 @@ void hat_goon_run_across_set_up(struct object *object)
 	hat_goon_set_up(object);
 	object->parameter = 0;
 	object->state++;
-	set_hit_box(object, hat_goon_entrance_box);
+	take_hit_box(object, hat_goon_entrance_box);
 }
 
-/* Its entrance (state 1): runs its step and takes the floor's priority and height under it. */
+/* Its entrance: runs its step and takes the floor's priority and height under it. */
 void hat_goon_run_across_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case HAT_GOON_RUN_ACROSS_POSE:
 		hat_goon_run_across_pose(object);
@@ -1214,7 +1214,7 @@ void hat_goon_run_across_running(void)
 {
 }
 
-/* Its state 0: a goon with an umbrella that will run the frames its spawn gives. */
+/* Its set-up: a goon with an umbrella that will run the frames its spawn gives. */
 void umbrella_goon_rush_in_set_up(struct object *object)
 {
 	umbrella_goon_set_up(object);
@@ -1233,10 +1233,10 @@ void shovel_goon_rush_in_set_up(struct object *object)
 	object->state++;
 }
 
-/* Its entrance (state 1): runs its step and takes the floor's priority and height under it. */
+/* Its entrance: runs its step and takes the floor's priority and height under it. */
 void shovel_goon_rush_in_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case SHOVEL_GOON_RUSH_IN_START:
 		shovel_goon_rush_in_start(object);
@@ -1266,18 +1266,18 @@ void shovel_goon_rush_in_swing(struct object *object)
 	{
 		if (object->timer & 3)
 		{
-			set_hit_box(object, goon_entrance_body_box);
+			take_hit_box(object, goon_entrance_body_box);
 			return;
 		}
-		set_hit_box(object, shovel_goon_rush_in_swing_box);
+		take_hit_box(object, shovel_goon_rush_in_swing_box);
 		return;
 	}
-	set_hit_box(object, goon_entrance_body_box);
+	take_hit_box(object, goon_entrance_body_box);
 	object->state = ENEMY_THINK;
 	object->timer = 0;
 }
 
-/* Its state 0: a striker goon that will run the frames its spawn gives. */
+/* Its set-up: a striker goon that will run the frames its spawn gives. */
 void goon_striker_rush_in_set_up(struct object *object)
 {
 	goon_striker_set_up(object);
@@ -1286,7 +1286,7 @@ void goon_striker_rush_in_set_up(struct object *object)
 	object->state++;
 }
 
-/* Its state 0: a goon that will run the frames its spawn gives. */
+/* Its set-up: a goon that will run the frames its spawn gives. */
 void goon_rush_in_set_up(struct object *object)
 {
 	enemy_goon_set_up(object);
@@ -1295,10 +1295,10 @@ void goon_rush_in_set_up(struct object *object)
 	object->state++;
 }
 
-/* The rush in (state 1): runs its step and takes the floor's priority and height under it. */
+/* The rush in: runs its step and takes the floor's priority and height under it. */
 void goon_rush_in_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case GOON_RUSH_IN_START:
 		goon_rush_in_start(object);
@@ -1336,7 +1336,7 @@ void goon_rush_in_run(struct object *object)
 }
 
 /* Shows a goon behind the layers' front, not to be hit yet, facing its nearest player. */
-void goon_show_at_back(struct object *object)
+void goon_show_at_front(struct object *object)
 {
 	object->state++;
 	object->animation = ANIMATION_RESTART | 3;
@@ -1346,35 +1346,35 @@ void goon_show_at_back(struct object *object)
 	enemy_face_target(object);
 }
 
-/* A new goon at the back: shown but not to be hit, with the sprite priority of the back, facing its
-   nearest player. */
-void goon_from_back_set_up(struct object *object)
+/* A new goon: shown but not to be hit, drawn behind the layers' front, facing its nearest player. */
+void goon_from_front_set_up(struct object *object)
 {
 	enemy_goon_set_up(object);
-	goon_show_at_back(object);
+	goon_show_at_front(object);
 }
 
-/* Its entrance (state 1): runs its step. */
-void goon_from_back_step(struct object *object)
+/* Its entrance: runs its step. */
+void goon_from_front_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
-	case GOON_FROM_BACK_PLACE:
-		goon_from_back_place(object);
+	case GOON_FROM_FRONT_PLACE:
+		goon_from_front_place(object);
 		return;
-	case GOON_FROM_BACK_REACH_FLOOR:
-		goon_from_back_reach_floor(object);
+	case GOON_FROM_FRONT_REACH_FLOOR:
+		goon_from_front_reach_floor(object);
 		return;
-	case GOON_FROM_BACK_WAIT:
-		goon_from_back_wait(object);
+	case GOON_FROM_FRONT_WAIT:
+		goon_from_front_wait(object);
 		return;
 	}
 }
 
-/* Step 0: at the x goon_from_back_xs gives, at the back (y 50), coming forward. */
-void goon_from_back_place(struct object *object)
+/* At the x goon_from_front_xs gives, in front of the floor (y 80), going toward the back at 1 pixel a
+   frame. */
+void goon_from_front_place(struct object *object)
 {
-	object->x = goon_from_back_xs[object->parameter];
+	object->x = goon_from_front_xs[object->parameter];
 	object->y = 80;
 	object->y_speed = PIXELS(1);
 	object->parameter = 0;
@@ -1384,21 +1384,21 @@ void goon_from_back_place(struct object *object)
 /* Turns to its target every 8 frames. */
 void goon_face_target_now_and_then(struct object *object)
 {
-	if (ram.frame_count & 7)
+	if (game.frame_count & 7)
 		return;
-	enemy_look_at_target(object, target_of(object));
+	enemy_look_at_target(object, object->target);
 	enemy_face_target(object);
 }
 
-/* Step 1: once there is floor under it, takes its height and can be hit; waits 64 frames. */
-void goon_from_back_reach_floor(struct object *object)
+/* Once there is floor under it, takes its height and can be hit, and walks on for 64 frames more. */
+void goon_from_front_reach_floor(struct object *object)
 {
-	uint8_t floor_value = floor_at_offset(object, 0);
+	uint8_t cell = floor_at_offset(object, 0);
 
-	if (!(floor_value & 0x80))
+	if (!(cell & 0x80))
 	{
-		object->next_floor_cell = floor_value;
-		LOW_BYTE(object->floor_z) = (floor_value & 0xF) << 3;
+		object->next_floor_cell = cell;
+		object->floor_z = FLOOR_HEIGHT(cell);
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->timer = 64;
 		object->action_step++;
@@ -1406,8 +1406,9 @@ void goon_from_back_reach_floor(struct object *object)
 	goon_face_target_now_and_then(object);
 }
 
-/* Step 2: waits facing its target (checked every 8 frames), then goes to choosing. */
-void goon_from_back_wait(struct object *object)
+/* Walks on toward the back for those 64 frames, facing its target (checked every 8 frames), then goes to
+   choosing. */
+void goon_from_front_wait(struct object *object)
 {
 	if (--object->timer != 0)
 	{
@@ -1423,7 +1424,7 @@ void hat_goon_waiting_set_up(struct object *object)
 {
 	hat_goon_set_up(object);
 	object->animation = ANIMATION_RESTART | 55;
-	const struct waiting_hat_goon_start *waiting_hat_goon_start = &waiting_hat_goon_starts[object->parameter];
+	const struct waiting_hat_goon_start *waiting_hat_goon_start = &waiting_hat_goon_starts[object->parameter & 0x7F];
 	object->hat_goon_waiting.trigger_x = waiting_hat_goon_start->trigger_x;
 	object->attributes = waiting_hat_goon_start->attributes;
 	object->hat_goon_waiting.start_flags = (object->parameter & 0x80) | waiting_hat_goon_start->flags;
@@ -1431,10 +1432,10 @@ void hat_goon_waiting_set_up(struct object *object)
 	object->state++;
 }
 
-/* Its entrance (state 1): runs its step. */
+/* Its entrance: runs its step. */
 void hat_goon_waiting_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case HAT_GOON_WAITING_SHOW:
 		hat_goon_waiting_show(object);
@@ -1464,7 +1465,7 @@ void hat_goon_waiting_show(struct object *object)
 		object->flags = OBJECT_SHOWN;
 	if (!(start_flags & 1))
 	{
-		set_hit_box(object, hat_goon_entrance_box);
+		take_hit_box(object, hat_goon_entrance_box);
 		object->animation = ANIMATION_RESTART | 34;
 	}
 	object->action_step++;
@@ -1484,12 +1485,13 @@ void hat_goon_waiting_for_scroll(struct object *object)
 	}
 }
 
-/* At the animation's end takes the hit box of its body and walks right and up toward the floor. */
+/* At the animation's end takes the hit box of its body and walks right and toward the front, onto the
+   floor. */
 void hat_goon_waiting_step_forward(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	set_hit_box(object, goon_entrance_body_box);
+	take_hit_box(object, goon_entrance_body_box);
 	object->animation = ANIMATION_RESTART | 17;
 	object->x_speed = PIXELS(1);
 	object->y_speed = -PIXELS(1);
@@ -1504,11 +1506,10 @@ void goon_walk_in_set_up(struct object *object)
 	start_object_from_setup(object, goon_walk_in_setup);
 	object->flags = OBJECT_IN_AIR;
 	object->enemy_class = ENEMY_CLASS_GOON;
-	const struct goon_walk_in_start *goon_walk_in_start = &goon_walk_in_starts[object->parameter];
-	ram.priority_bits = goon_walk_in_start->flags & OBJECT_PRIORITY;
-	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | ram.priority_bits;
+	const struct goon_walk_in_start *goon_walk_in_start = &goon_walk_in_starts[(int8_t)(object->parameter * 4) / 4];
+	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | (goon_walk_in_start->flags & OBJECT_PRIORITY);
 	object->retarget_time = goon_walk_in_start->flags & 0x80;
-	object->goon.trigger_x = goon_walk_in_start->trigger_x << 4;
+	object->goon.trigger_x = goon_walk_in_start->trigger_x * 16;
 	if (object->goon.trigger_x >= 256)
 		object->attributes |= OBJECT_FACES_LEFT;
 	else
@@ -1519,10 +1520,10 @@ void goon_walk_in_set_up(struct object *object)
 	object->state++;
 }
 
-/* Its entrance (state 1): runs its step. */
+/* Its entrance: runs its step. */
 void goon_walk_in_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case GOON_WALK_IN_WAIT_FOR_SCROLL:
 		goon_walk_in_wait_for_scroll(object);
@@ -1560,18 +1561,16 @@ void goon_walk_in_go(struct object *object)
 		angle = TURN / 8;
 	else
 		angle = (TURN * 7) / 8;
-	set_speeds_from_direction(object, angle, WALK_PIXELS(4));
+	set_speeds_from_direction(object, angle, WALK_HALF_PIXELS(4));
 	object->action_step++;
 }
 
 /* Takes the cell, the priority and the height of the floor it has reached and goes on. */
 void goon_take_floor(struct object *object, uint8_t floor_value)
 {
-	ram.cell_seen = floor_value;
 	object->next_floor_cell = floor_value;
-	ram.priority_bits = floor_value & OBJECT_PRIORITY;
-	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | ram.priority_bits;
-	LOW_BYTE(object->floor_z) = (ram.cell_seen & 0xF) << 3;
+	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | (floor_value & OBJECT_PRIORITY);
+	object->floor_z = FLOOR_HEIGHT(floor_value);
 	object->action_step++;
 }
 
@@ -1579,13 +1578,13 @@ void goon_take_floor(struct object *object, uint8_t floor_value)
    on. */
 void goon_reach_floor_level(struct object *object)
 {
-	uint8_t floor_value = floor_at_offset(object, 0);
+	uint8_t cell = floor_at_offset(object, 0);
 
-	if (!(floor_value & 0x80) && !(floor_value & 0xF))
-		goon_take_floor(object, floor_value);
+	if (!(cell & 0x80) && !(cell & 0xF))
+		goon_take_floor(object, cell);
 }
 
-/* An entrance's last step: after its wait can be hit, stops and goes to choosing (state 2). */
+/* An entrance's last step: after its wait can be hit, stops and goes to choosing. */
 void goon_entrance_end(struct object *object)
 {
 	if (--object->timer == 0)
@@ -1609,14 +1608,15 @@ void goon_delayed_set_up(struct object *object)
 	const struct delayed_start *delayed_start = &delayed_goon_starts[object->parameter];
 	object->goon_delayed.entrance_wait = delayed_start->wait;
 	object->timer = delayed_start->floor_wait;
-	object->goon_delayed.heading = (delayed_start->direction << 8) | delayed_start->speed;
+	object->goon_delayed.direction = delayed_start->direction;
+	object->goon_delayed.speed = delayed_start->speed;
 	object->parameter = 0;
 }
 
-/* Its entrance (state 1): runs its step. */
+/* Its entrance: runs its step. */
 void goon_delayed_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case GOON_DELAYED_START:
 		goon_delayed_start(object);
@@ -1636,8 +1636,7 @@ void goon_delayed_start(struct object *object)
 	if (--object->goon_delayed.entrance_wait != 0)
 		return;
 	object->flags = OBJECT_SHOWN;
-	uint16_t heading = object->goon_delayed.heading;
-	set_speeds_from_direction(object, heading >> 8, heading);
+	set_speeds_from_direction(object, object->goon_delayed.direction, object->goon_delayed.speed);
 	object->action_step++;
 }
 
@@ -1657,10 +1656,10 @@ void shovel_goon_step_out_set_up(struct object *object)
 	object->state++;
 }
 
-/* Its entrance (state 1): runs its step. */
+/* Its entrance: runs its step. */
 void shovel_goon_step_out_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case SHOVEL_GOON_STEP_OUT_SHOW:
 		shovel_goon_step_out_show(object);
@@ -1689,7 +1688,7 @@ void shovel_goon_step_out_show(struct object *object)
 	object->action_step++;
 }
 
-/* Step 1: after its wait walks right and up. */
+/* After its wait walks right and toward the front. */
 void shovel_goon_step_out_walk(struct object *object)
 {
 	if (--object->shovel_goon.entrance_wait == 0)
@@ -1720,14 +1719,14 @@ void shovel_goon_step_out_arm(struct object *object)
 	}
 }
 
-/* Its state 0: a goon with a hat in its entrance pose. */
+/* Its set-up: a goon with a hat in its entrance pose. */
 void hat_goon_step_out_set_up(struct object *object)
 {
 	hat_goon_set_up(object);
 	goon_take_entrance_pose(object);
 }
 
-/* Its state 0: a goon in its entrance pose. */
+/* Its set-up: a goon in its entrance pose. */
 void goon_step_out_set_up(struct object *object)
 {
 	enemy_goon_set_up(object);
@@ -1740,8 +1739,8 @@ void goon_take_entrance_pose(struct object *object)
 {
 	object->flags = OBJECT_SHOWN;
 	object->animation = ANIMATION_RESTART | 17;
-	object->goon.entrance_wait = goon_entrances[object->parameter].wait;
-	object->attributes = goon_entrances[object->parameter].attributes;
+	object->goon.entrance_wait = goon_entrances[object->parameter & 0x7F].wait;
+	object->attributes = goon_entrances[object->parameter & 0x7F].attributes;
 	object->timer = 8;
 	object->state++;
 }
@@ -1749,21 +1748,19 @@ void goon_take_entrance_pose(struct object *object)
 /* Takes the priority and the height of the floor under it, where there is floor. */
 void goon_follow_floor(struct object *object)
 {
-	uint8_t floor_value = floor_at_offset(object, 0);
+	uint8_t cell = floor_at_offset(object, 0);
 
-	if (!(floor_value & 0x80))
+	if (!(cell & 0x80))
 	{
-		ram.cell_seen = floor_value;
-		ram.priority_bits = floor_value & OBJECT_PRIORITY;
-		object->attributes = (object->attributes & ~OBJECT_PRIORITY) | ram.priority_bits;
-		LOW_BYTE(object->floor_z) = (ram.cell_seen & 0xF) << 3;
+		object->attributes = (object->attributes & ~OBJECT_PRIORITY) | (cell & OBJECT_PRIORITY);
+		object->floor_z = FLOOR_HEIGHT(cell);
 	}
 }
 
-/* Its entrance (state 1): runs its step. */
+/* Its entrance: runs its step. */
 void goon_step_out_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case GOON_STEP_OUT_CHECK:
 		goon_step_out_check(object);
@@ -1774,8 +1771,8 @@ void goon_step_out_step(struct object *object)
 	case GOON_STEP_OUT_POSE_END:
 		goon_step_out_pose_end(object);
 		return;
-	case GOON_STEP_OUT_WALK_UP_START:
-		goon_walk_up_start(object);
+	case GOON_STEP_OUT_WALK_FORWARD_START:
+		goon_walk_forward_start(object);
 		return;
 	case GOON_STEP_OUT_REACH_FLOOR_LEVEL:
 		goon_reach_floor_level(object);
@@ -1786,12 +1783,13 @@ void goon_step_out_step(struct object *object)
 	}
 }
 
-/* Step 0: with its spawn's bit 7 (the police car's doors) it strikes the pose, else it walks up at once. */
+/* First step: with 128 added to its parameter (the police car's doors) it strikes the pose, else it goes
+   straight to walking toward the front. */
 void goon_step_out_check(struct object *object)
 {
 	if (!(object->parameter & 0x80))
 	{
-		object->action_step = GOON_STEP_OUT_WALK_UP_START;
+		object->action_step = GOON_STEP_OUT_WALK_FORWARD_START;
 		return;
 	}
 	object->action_step++;
@@ -1818,8 +1816,8 @@ void goon_step_out_pose_end(struct object *object)
 	}
 }
 
-/* After its wait walks up the screen. */
-void goon_walk_up_start(struct object *object)
+/* After its wait walks toward the front, down the screen. */
+void goon_walk_forward_start(struct object *object)
 {
 	if (--object->goon.entrance_wait == 0)
 	{
@@ -1829,19 +1827,19 @@ void goon_walk_up_start(struct object *object)
 	}
 }
 
-/* Its entrance (state 1): runs its step. */
-void goon_walk_up_step(struct object *object)
+/* Its entrance: runs its step. */
+void goon_walk_forward_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
-	case GOON_WALK_UP_SHOW:
-		goon_walk_up_show(object);
+	case GOON_WALK_FORWARD_SHOW:
+		goon_walk_forward_show(object);
 		return;
-	case GOON_WALK_UP_START:
-		goon_walk_up_start(object);
+	case GOON_WALK_FORWARD_START:
+		goon_walk_forward_start(object);
 		return;
-	case GOON_WALK_UP_REACH_FLOOR:
-		goon_walk_up_reach_floor(object);
+	case GOON_WALK_FORWARD_REACH_FLOOR:
+		goon_walk_forward_reach_floor(object);
 		return;
 	case GOON_ENTRANCE_END:
 		goon_entrance_end(object);
@@ -1849,8 +1847,8 @@ void goon_walk_up_step(struct object *object)
 	}
 }
 
-/* Step 0: shown, behind the layers' front (priority 10). */
-void goon_walk_up_show(struct object *object)
+/* Shown, behind the layers' front. */
+void goon_walk_forward_show(struct object *object)
 {
 	object->flags = OBJECT_SHOWN;
 	object->attributes = OBJECT_PRIORITY_1;
@@ -1858,35 +1856,35 @@ void goon_walk_up_show(struct object *object)
 }
 
 /* Step 2: once over floor, takes its floor cell, priority and height and goes on. */
-void goon_walk_up_reach_floor(struct object *object)
+void goon_walk_forward_reach_floor(struct object *object)
 {
-	uint8_t floor_value = floor_at_offset(object, 0);
+	uint8_t cell = floor_at_offset(object, 0);
 
-	if (!(floor_value & 0x80))
-		goon_take_floor(object, floor_value);
+	if (!(cell & 0x80))
+		goon_take_floor(object, cell);
 }
 
-/* Its state 0: a striker goon entering from the side. */
+/* Its set-up: a striker goon entering from the side. */
 void goon_striker_from_side_set_up(struct object *object)
 {
 	goon_striker_set_up(object);
 	goon_from_side_place(object);
 }
 
-/* Its state 0: a goon entering from the side. */
+/* Its set-up: a goon entering from the side. */
 void goon_from_side_set_up(struct object *object)
 {
 	enemy_goon_set_up(object);
 	goon_from_side_place(object);
 }
 
-/* Shown with the attributes and the wait on the floor goon_side_entries gives, 1 health with its spawn's
-   bit 7, facing its nearest player; then its entrance. */
+/* Shown with the sprite attributes and the wait on the floor goon_side_entries gives, 1 health with 128
+   added to its parameter, its nearest player as its target; then its entrance. */
 void goon_from_side_place(struct object *object)
 {
 	object->flags = OBJECT_SHOWN;
 	object->floor_z = 0;
-	const struct goon_side_entry *goon_side_entry = &goon_side_entries[object->parameter];
+	const struct goon_side_entry *goon_side_entry = &goon_side_entries[object->parameter & 0x7F];
 	object->attributes = (object->attributes & ~(OBJECT_FACES_LEFT | OBJECT_PRIORITY)) | goon_side_entry->attributes;
 	object->timer = goon_side_entry->floor_wait;
 	if (object->parameter & 0x80)
@@ -1896,10 +1894,10 @@ void goon_from_side_place(struct object *object)
 	object->state++;
 }
 
-/* Its entrance (state 1): runs its step. */
+/* Its entrance: runs its step. */
 void goon_from_side_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case GOON_FROM_SIDE_WALK:
 		goon_from_side_walk(object);
@@ -1922,9 +1920,8 @@ void goon_from_side_walk(struct object *object)
 	object->action_step++;
 }
 
-/* Its state 0: a hidden goon, not counted among the stage's enemies yet, with the x the scroll must
-   bring it in at and its wait on the floor from goon_run_in_starts; 1 health when its parameter's bit 0
-   is clear. */
+/* Its set-up: a hidden goon, not counted among the stage's enemies yet, with the x the scroll must bring
+   it in at and its wait on the floor from goon_run_in_starts; 1 health when its parameter is even. */
 void goon_run_in_set_up(struct object *object)
 {
 	enemy_goon_set_up(object);
@@ -1933,7 +1930,7 @@ void goon_run_in_set_up(struct object *object)
 	if (!(object->parameter & 1))
 		object->vitality = 1;
 	const struct goon_run_in_start *goon_run_in_start = &goon_run_in_starts[object->parameter];
-	object->goon.trigger_x = goon_run_in_start->trigger_x << 4;
+	object->goon.trigger_x = goon_run_in_start->trigger_x * 16;
 	object->timer = goon_run_in_start->floor_wait;
 	object->attributes = (object->attributes & ~(OBJECT_FACES_LEFT | OBJECT_PRIORITY)) | OBJECT_PRIORITY_2;
 	object->enemy_class = -1;
@@ -1942,10 +1939,10 @@ void goon_run_in_set_up(struct object *object)
 	object->state++;
 }
 
-/* Its entrance (state 1): runs its step. */
+/* Its entrance: runs its step. */
 void goon_run_in_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case GOON_RUN_IN_GO:
 		goon_run_in_go(object);
@@ -1974,7 +1971,7 @@ void goon_run_in_go(struct object *object)
 	object->action_step++;
 }
 
-/* An entrance's step: once over floor, can be hit, behind the layers' front (priority 10), and goes on. */
+/* An entrance's step: once over floor, can be hit, behind the layers' front, and goes on. */
 void goon_reach_floor(struct object *object)
 {
 	if (!(floor_at_offset(object, 0) & 0x80))
@@ -2012,10 +2009,10 @@ void hat_goon_jump_in_set_up(struct object *object)
 	object->state++;
 }
 
-/* Its entrance (state 1): runs its step. */
+/* Its entrance: runs its step. */
 void hat_goon_jump_in_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case GOON_WAIT_FOR_SCROLL:
 		goon_wait_for_scroll(object);
@@ -2057,7 +2054,7 @@ void hat_goon_jump_in_show(struct object *object)
 	}
 }
 
-/* At the animation's end leaps high toward its nearest player. */
+/* At the animation's end leaps high, its target the nearest player. */
 void hat_goon_jump_in_leap(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_ENDED))
@@ -2068,26 +2065,27 @@ void hat_goon_jump_in_leap(struct object *object)
 	object->action_step++;
 }
 
-/* Step 3: flies up the screen until it is over floor lower than itself, then takes that floor's height
-   and priority. */
+/* Flies toward the front until it is over floor lower than itself, then takes that floor's height and
+   priority. */
 void hat_goon_jump_in_fly(struct object *object)
 {
 	object->y_speed = -PIXELS(2);
-	ram.priority_bits = floor_ahead(object);
-	if (ram.priority_bits & 0x80)
+	uint8_t priority_bits = floor_ahead(object);
+	if (priority_bits & 0x80)
 	{
 		goon_fall_to_floor(object);
 		return;
 	}
-	uint8_t z = (ram.priority_bits & 0xF) << 3;
-	if ((uint16_t)object->z <= z)
+	uint8_t z = FLOOR_HEIGHT(priority_bits);
+	uint16_t height = object->z;
+	if (height <= z)
 	{
 		goon_stop_and_fall(object);
 		return;
 	}
-	LOW_BYTE(object->floor_z) = z;
-	ram.priority_bits &= OBJECT_PRIORITY;
-	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | ram.priority_bits;
+	object->floor_z = z;
+	priority_bits &= OBJECT_PRIORITY;
+	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | priority_bits;
 	object->action_step++;
 }
 
@@ -2109,23 +2107,23 @@ void goon_fall_to_floor(struct object *object)
 	}
 }
 
-/* Its state 0: a goon with the floor's height under it and the x the scroll must bring it in at from
+/* Its set-up: a goon with the floor's height under it and the x the scroll must bring it in at from
    goon_drop_xs. */
 void goon_drop_set_up(struct object *object)
 {
 	enemy_goon_set_up(object);
-	object->floor_z = (floor_at_offset(object, 0) & 0xF) << 3;
+	object->floor_z = FLOOR_HEIGHT(floor_at_offset(object, 0));
 	object->flags = OBJECT_SHOWN;
 	object->enemy_class++;
-	object->goon.trigger_x = goon_drop_xs[object->parameter];
+	object->goon.trigger_x = goon_drop_xs[(int8_t)(object->parameter * 2) / 2];
 	object->parameter = 0;
 	object->state++;
 }
 
-/* Its entrance (state 1): runs its step. */
+/* Its entrance: runs its step. */
 void goon_drop_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case GOON_WAIT_FOR_SCROLL:
 		goon_wait_for_scroll(object);
@@ -2142,7 +2140,7 @@ void goon_drop_step(struct object *object)
 	}
 }
 
-/* Step 1: shown, facing its nearest player, then falls. */
+/* Shown, takes its nearest player and the distances to it, then falls. */
 void goon_drop_show(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
@@ -2159,19 +2157,18 @@ void umbrella_goon_float_down_set_up(struct object *object)
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->enemy_class = ENEMY_CLASS_GOON;
 	object->x = umbrella_goon_xs[object->parameter];
-	uint8_t floor_value = floor_at_offset(object, 0);
-	ram.priority_bits = floor_value & OBJECT_PRIORITY;
-	object->floor_z = (floor_value & 0xF) << 3;
-	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | ram.priority_bits;
+	uint8_t cell = floor_at_offset(object, 0);
+	object->floor_z = FLOOR_HEIGHT(cell);
+	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | (cell & OBJECT_PRIORITY);
 	object->timer = 1;
 	object->parameter = 0;
 	object->state++;
 }
 
-/* Its entrance (state 1): runs its step. */
+/* Its entrance: runs its step. */
 void umbrella_goon_float_down_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case UMBRELLA_GOON_FLOAT_DOWN_FACE:
 		umbrella_goon_float_down_face(object);
@@ -2219,11 +2216,11 @@ void bomb_goon_set_up(struct object *object)
 	object->attributes |= OBJECT_FACES_LEFT;
 	object->enemy_class = ENEMY_CLASS_GOON;
 	enemy_look_at_target(object, enemy_target_nearest_player(object));
-	object->behaviour = data_place(bomb_goon_set_up_enemy_behaviour);
+	object->behaviour = bomb_goon_set_up_enemy_behaviour;
 	object->retarget_time = 16;
 }
 
-/* Its state 0: set up, weakened when its spawn says so, straight to choosing. */
+/* Its set-up: weakened when its spawn says so, straight to choosing. */
 void bomb_goon_start(struct object *object)
 {
 	bomb_goon_set_up(object);
@@ -2240,11 +2237,11 @@ void hat_goon_set_up(struct object *object)
 	object->attributes |= OBJECT_FACES_LEFT;
 	object->enemy_class = ENEMY_CLASS_GOON;
 	enemy_look_at_target(object, enemy_target_nearest_player(object));
-	object->behaviour = data_place(hat_goon_set_up_enemy_behaviour);
+	object->behaviour = hat_goon_set_up_enemy_behaviour;
 	object->retarget_time = 16;
 }
 
-/* Its state 0: set up, weakened when its spawn says so, straight to choosing. */
+/* Its set-up: weakened when its spawn says so, straight to choosing. */
 void hat_goon_start(struct object *object)
 {
 	hat_goon_set_up(object);
@@ -2254,8 +2251,8 @@ void hat_goon_start(struct object *object)
 	object->state = ENEMY_THINK;
 }
 
-/* Sets the sprite attributes of the goons with an umbrella or a shovel: bit 7 and 6 in the low nibble,
-   its priority and facing kept. */
+/* Sets the sprite attributes of the goons with an umbrella or a shovel: their own colour, number 6,
+   their priority and facing kept. */
 void goon_set_armed_attributes(struct object *object)
 {
 	object->attributes = (object->attributes & (OBJECT_FACES_LEFT | OBJECT_PRIORITY)) | OBJECT_OWN_COLOUR | 6;
@@ -2276,11 +2273,11 @@ void umbrella_goon_set_up(struct object *object)
 {
 	start_object_from_setup(object, umbrella_goon_setup);
 	goon_set_up_armed(object);
-	object->behaviour = data_place(umbrella_goon_set_up_enemy_behaviour);
+	object->behaviour = umbrella_goon_set_up_enemy_behaviour;
 	object->retarget_time = 16;
 }
 
-/* Its state 0: set up, weakened when its spawn says so, straight to choosing. */
+/* Its set-up: weakened when its spawn says so, straight to choosing. */
 void umbrella_goon_start(struct object *object)
 {
 	umbrella_goon_set_up(object);
@@ -2295,11 +2292,11 @@ void shovel_goon_set_up(struct object *object)
 {
 	start_object_from_setup(object, shovel_goon_setup);
 	goon_set_up_armed(object);
-	object->behaviour = data_place(shovel_goon_set_up_enemy_behaviour);
+	object->behaviour = shovel_goon_set_up_enemy_behaviour;
 	object->retarget_time = 16;
 }
 
-/* Its state 0: set up, weakened when its spawn says so, straight to choosing. */
+/* Its set-up: weakened when its spawn says so, straight to choosing. */
 void shovel_goon_start(struct object *object)
 {
 	shovel_goon_set_up(object);
@@ -2325,10 +2322,10 @@ void goon_bomb_run_in_set_up(struct object *object)
 	face_movement(object);
 }
 
-/* Its entrance (state 1): runs its step. */
+/* Its entrance: runs its step. */
 void goon_bomb_run_in_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case GOON_BOMB_RUN_IN_STOP:
 		goon_bomb_run_in_stop(object);
@@ -2370,7 +2367,7 @@ void goon_bomb_run_in_end(struct object *object)
 		object->state++;
 }
 
-/* Its state 0: a striker goon at its place, running in. */
+/* Its set-up: a striker goon at its place, running in. */
 void goon_striker_jump_in_set_up(struct object *object)
 {
 	goon_jump_in_place(object);
@@ -2378,7 +2375,8 @@ void goon_striker_jump_in_set_up(struct object *object)
 	goon_jump_in_run(object);
 }
 
-/* Puts it at the x goon_jump_in_xs gives (by its parameter), with 1 health when its bit 7 is set. */
+/* Puts it at the x goon_jump_in_xs gives by its parameter, with 1 health when the parameter has 128
+   added. */
 void goon_jump_in_place(struct object *object)
 {
 	object->x = goon_jump_in_xs[object->parameter & 0x7F];
@@ -2387,7 +2385,7 @@ void goon_jump_in_place(struct object *object)
 	object->parameter = 0;
 }
 
-/* Its state 0: a goon at its place, running in. */
+/* Its set-up: a goon at its place, running in. */
 void goon_jump_in_set_up(struct object *object)
 {
 	goon_jump_in_place(object);
@@ -2404,7 +2402,7 @@ void goon_run_over_cemetery(struct object *object)
 		object->x_speed = -object->x_speed;
 	object->state++;
 	face_movement(object);
-	object->z_speed = ram.cemetery_scroll_speed;
+	object->z_speed = game.cemetery_scroll_speed;
 }
 
 /* The goon is shown running toward the middle at 2 pixels a frame, riding the cemetery's scrolling
@@ -2416,10 +2414,10 @@ void goon_jump_in_run(struct object *object)
 	goon_run_over_cemetery(object);
 }
 
-/* Its entrance (state 1): runs its step. */
+/* Its entrance: runs its step. */
 void goon_jump_in_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case GOON_JUMP_IN_LEAP:
 		goon_jump_in_leap(object);
@@ -2430,8 +2428,8 @@ void goon_jump_in_step(struct object *object)
 	}
 }
 
-/* Rides the cemetery's ground until there is floor ahead, then takes its height. True while it rides. */
-void goon_ride_until_floor(struct object *object)
+/* Leaps up at 4 pixels a frame with the jump animation and goes on to its next step. */
+void goon_start_leap(struct object *object)
 {
 	object->z_speed = PIXELS(4);
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
@@ -2446,12 +2444,12 @@ void goon_jump_in_leap(struct object *object)
 	object->floor_cell = floor_ahead_x(object);
 	if (object->floor_cell & 0x80)
 	{
-		object->z_speed = ram.cemetery_scroll_speed;
+		object->z_speed = game.cemetery_scroll_speed;
 		return;
 	}
-	LOW_BYTE(object->floor_z) = (object->floor_cell & 0xF) << 3;
+	object->floor_z = FLOOR_HEIGHT(object->floor_cell);
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
-	goon_ride_until_floor(object);
+	goon_start_leap(object);
 }
 
 /* Step 1: falls with gravity; landing, can be hit, takes its nearest player and goes to choosing. */
@@ -2472,7 +2470,7 @@ void goon_start_under_cemetery(struct object *object)
 	object->floor_z = 0;
 	if (object->x >= 224)
 		object->attributes |= OBJECT_FACES_LEFT;
-	object->z_speed = ram.cemetery_scroll_speed;
+	object->z_speed = game.cemetery_scroll_speed;
 	object->state++;
 }
 
@@ -2484,14 +2482,14 @@ void goon_from_below_set_up(struct object *object)
 	object->parameter = 0;
 	object->z = -128;
 	enemy_goon_set_up(object);
-	set_hit_box(object, goon_from_below_entrance_box);
+	take_hit_box(object, goon_from_below_entrance_box);
 	goon_start_under_cemetery(object);
 }
 
-/* Its entrance (state 1): runs its step. */
+/* Its entrance: runs its step. */
 void goon_from_below_step(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case GOON_FROM_BELOW_LEAP:
 		goon_from_below_leap(object);
@@ -2507,7 +2505,7 @@ void goon_from_below_leap(struct object *object)
 {
 	if (object->z < 0)
 	{
-		object->z_speed = ram.cemetery_scroll_speed;
+		object->z_speed = game.cemetery_scroll_speed;
 		return;
 	}
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
@@ -2527,7 +2525,7 @@ void goon_from_below_land(struct object *object)
 	if (!apply_gravity(object))
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	set_hit_box(object, goon_from_below_body_box);
+	take_hit_box(object, goon_from_below_body_box);
 	enemy_target_nearest_player(object);
 	object->state = ENEMY_THINK;
 }
@@ -2546,7 +2544,7 @@ void cemetery_umbrella_goon_set_up(struct object *object)
 		object->vitality = 1;
 	object->parameter = 0;
 	object->state++;
-	enemy_look_at_target(object, target_of(object));
+	enemy_look_at_target(object, object->target);
 	enemy_face_target(object);
 }
 
@@ -2567,7 +2565,7 @@ void cemetery_umbrella_goon_float_down(struct object *object)
    in. */
 void unused_goon_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GOON_START:
 		enemy_goon_enter(object);

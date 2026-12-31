@@ -3,7 +3,7 @@
  *    Description: the start: the screen set up, the memory cleared, the main loop that runs the jobs
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,14 +14,17 @@
 /* Empties the queues of the jobs and of the sound commands. */
 static void empty_queues(void)
 {
-	set_job_queue_write(QUEUED_JOB_NUMBER(0));
-	set_job_queue_read(QUEUED_JOB_NUMBER(0));
+	game.job_queue_write = &game.job_queue[0];
+	game.job_queue_read = &game.job_queue[0];
 	for (uint8_t entry = 0; entry < 30; entry++)
-		ELEMENT(ram.job_queue, entry) = 0xFFFF;
-	set_sound_queue_write(QUEUED_SOUND_NUMBER(0));
-	set_sound_queue_read(QUEUED_SOUND_NUMBER(0));
+	{
+		game.job_queue[entry].kind = -1;
+		game.job_queue[entry].argument = 0xFF;
+	}
+	game.sound_queue_write = &game.sound_queue[0];
+	game.sound_queue_read = &game.sound_queue[0];
 	for (uint8_t entry = 0; entry < 30; entry++)
-		ELEMENT(ram.sound_queue, entry) = 0xFFFF;
+		game.sound_queue[entry].command = 0xFFFF;
 }
 
 /* The main loop: draws the gauges and runs the jobs the queue holds, one at a time; with none left it waits
@@ -30,23 +33,22 @@ static void run_jobs(void)
 {
 	for (;;)
 	{
-		ram.window_bank = GAUGES_DATA;
 		gauges_draw();
-		struct queued_job *job_place = job_queue_read();
-		uint16_t job_word = job_place->job;
-		uint8_t job_kind = job_word >> 8;
-		uint8_t job_argument = job_word;
-		if (job_word & 0x8000)
+		struct queued_job *job_place = game.job_queue_read;
+		uint8_t job_kind = job_place->kind;
+		uint8_t job_argument = job_place->argument;
+		if (job_place->kind < 0)
 		{
 			next_frame();
 			continue;
 		}
-		job_place->job = 0xFFFF;
-		job_place = AFTER(job_place, 1);
-		if (queued_job_number(job_place) >= 30)
-			job_place = QUEUED_JOB_NUMBER(0);
-		set_job_queue_read(job_place);
-		switch (job_kind & 0x7F)
+		job_place->kind = -1;
+		job_place->argument = 0xFF;
+		job_place = job_place + 1;
+		if (job_place == game.job_queue + 30)
+			job_place = &game.job_queue[0];
+		game.job_queue_read = job_place;
+		switch (job_kind)
 		{
 		case JOB_CLEAR_SCREEN:
 			job_clear_screen(job_argument);
@@ -84,9 +86,9 @@ static void run_jobs(void)
 	}
 }
 
-/* The start: sets up the screen, clears memory, loads palettes, resets the queues, high scores and
-   settings, starts the frames and runs the main loop: the gauges' drawing and the queued jobs, one at a
-   time. */
+/* The start: sets up the screen, clears memory, loads palettes, resets the queues and high scores, loads
+   the settings, starts the frames and runs the main loop: the gauges' drawing and the queued jobs, one
+   at a time. */
 void boot(void)
 {
 	stop_frames();
@@ -99,11 +101,11 @@ void boot(void)
 	place_sprites_y(0);
 	set_layer_depths(4, 0x28, 0x18);
 	show_screen();
-	memset(&ram, 0, sizeof(ram));
-	clear_palette(PALETTE_AT(0), PALETTE_PLACES);
+	memset(&game, 0, sizeof(game));
+	fill_palettes(0, SCREEN_PALETTES, 0);
 	flip_sprites(false);
-	ram.sprites_pending = true;
-	while (ram.sprites_pending)
+	game.sprites_pending = true;
+	while (game.sprites_pending)
 		next_frame();
 	if (eeprom_read_byte(0x6F) != 0)
 		flip_layers(true);
@@ -111,25 +113,31 @@ void boot(void)
 		flip_layers(false);
 	scroll_layer_a(0, 0);
 	scroll_layer_b(0, 0);
-	load_palettes(PALETTE_AT(0), palette_sets_0_3, 15);
+	load_palettes(0, palette_sets_0_3, 15);
 	uint8_t palette_count = 3;
-	load_palettes(PALETTE_AT(32), palette_sets_0_0, palette_count);
-	load_palettes(PALETTE_AT(64), palette_sets_0_1, palette_count);
-	load_palettes(PALETTE_AT(80), palette_sets_0_2, palette_count);
+	load_palettes(32, palette_sets_0_0, palette_count);
+	load_palettes(64, palette_sets_0_1, palette_count);
+	load_palettes(80, palette_sets_0_2, palette_count);
 	clear_tile_layers();
 	clear_tile_layers();
-	ram.sprites_pending = true;
+	game.sprites_pending = true;
 	draw_boot_pattern();
 	empty_queues();
-	for (uint8_t entry = 0; entry < 80; entry++)
-		ELEMENT(ram.high_scores, entry) = default_high_scores[entry];
+	for (uint8_t entry = 0; entry < 10; entry++)
+	{
+		const uint8_t *record = &default_high_scores[8 * entry];
+
+		memcpy(game.high_scores[entry].initials, record, 3);
+		game.high_scores[entry].score = data_word(record + 3);
+		game.high_scores[entry].icon = record[5];
+	}
 	clear_objects();
 	eeprom_load_settings();
 	apply_settings();
-	ram.game_mode = MODE_ATTRACT;
-	set_cabinet_outputs(ram.cabinet_outputs);
-	ram.frame_busy = false;
-	ram.sprites_pending = true;
+	game.game_mode = MODE_ATTRACT;
+	set_cabinet_outputs(game.cabinet_outputs);
+	game.frame_busy = false;
+	game.sprites_pending = true;
 	start_frames();
 	run_jobs();
 }
@@ -143,73 +151,64 @@ void ignore_interrupt(void)
    flip (layers and sprites), the sound output bit and the first credit's extra coins. */
 void apply_settings(void)
 {
-	ram.slot_1_credits_per_coins = coinages[ram.coin_setting];
-	uint8_t coinage_byte = ram.slot_1_credits_per_coins;
-	ram.slot_1_credits_per_coins &= 0xF;
-	ram.slot_2_credits_per_coins = ram.slot_1_credits_per_coins;
-	ram.slot_1_coins_per_credit = coinage_byte >> 4;
-	ram.slot_2_coins_per_credit = ram.slot_1_coins_per_credit;
-	if (ram.coin_slots_setting == 0)
+	game.coin_slots[0].credits_per_coins = coinages[game.settings[SETTING_COINAGE]];
+	uint8_t coinage_byte = game.coin_slots[0].credits_per_coins;
+	game.coin_slots[0].credits_per_coins &= 0xF;
+	game.coin_slots[1].credits_per_coins = game.coin_slots[0].credits_per_coins;
+	game.coin_slots[0].coins_per_credit = coinage_byte >> 4;
+	game.coin_slots[1].coins_per_credit = game.coin_slots[0].coins_per_credit;
+	if (game.settings[SETTING_COIN_SLOTS] == 0)
 	{
-		ram.separate_coin_slots = true;
-		ram.four_coin_slots = true;
+		game.separate_coin_slots = true;
+		game.four_coin_slots = true;
 	}
 	else
 	{
-		ram.separate_coin_slots = false;
-		ram.four_coin_slots = false;
+		game.separate_coin_slots = false;
+		game.four_coin_slots = false;
 	}
-	ram.lives_per_credit = ram.lives_option + 1;
-	ram.difficulty_setting = ram.difficulty_option;
-	ram.attract_sound = ram.attract_sound_option;
-	if (ram.screen_flip_option)
+	game.lives_per_credit = game.settings[SETTING_LIVES] + 1;
+	game.difficulty_setting = game.settings[SETTING_DIFFICULTY];
+	game.attract_sound = game.settings[SETTING_ATTRACT_SOUND];
+	if (game.settings[SETTING_SCREEN_FLIP])
 	{
 		flip_layers(true);
 		flip_sprites(true);
-		ram.flip_screen = true;
+		game.flip_screen = true;
 		place_sprites_x(0x255);
-		ram.sprite_scroll_x = 0x255;
+		game.sprite_scroll_x = 0x255;
 		place_sprites_y(0x71);
-		ram.sprite_scroll_y = 0x71;
+		game.sprite_scroll_y = 0x71;
 	}
 	else
 	{
 		flip_layers(false);
 		flip_sprites(false);
-		ram.flip_screen = false;
+		game.flip_screen = false;
 		place_sprites_x(0x15);
-		ram.sprite_scroll_x = 0x15;
+		game.sprite_scroll_x = 0x15;
 		place_sprites_y(0x261);
-		ram.sprite_scroll_y = 0x261;
+		game.sprite_scroll_y = 0x261;
 	}
-	ram.sprite_scroll_x_pad = 0;
-	ram.sprite_scroll_y_pad = 0;
-	ram.cabinet_outputs = 0x30;
-	if (ram.sound_output_option != 0)
-		ram.cabinet_outputs |= 4;
-	ram.first_credit_extra_coins = ram.first_credit_coins_option;
+	game.sprite_scroll_x_pad = 0;
+	game.sprite_scroll_y_pad = 0;
+	game.cabinet_outputs = 0x30;
+	if (game.settings[SETTING_SOUND_OUTPUT] != 0)
+		game.cabinet_outputs |= 4;
+	game.first_credit_extra_coins = game.settings[SETTING_FIRST_CREDIT_COINS];
 }
 
 /* Fills the middle of the text layer, 36 tiles by 32 rows, with a repeating pattern of four tiles. */
 void draw_boot_pattern(void)
 {
-	uint16_t place = TEXT_AT(14, 0);
-
-	for (uint8_t rows_left = 16; rows_left != 0; rows_left--)
-	{
-		for (uint8_t pairs_left = 18; pairs_left != 0; pairs_left--)
+	for (uint8_t row = 0; row < LAYER_ROWS; row += 2)
+		for (uint8_t column = 14; column < 14 + 36; column += 2)
 		{
-			put_two_tiles(place, 0x2F2E);
-			place += 2;
+			set_cell_tile(LAYER_TEXT, column, row, 0x2F);
+			set_cell_tile(LAYER_TEXT, column + 1, row, 0x2E);
+			set_cell_tile(LAYER_TEXT, column, row + 1, 0x2D);
+			set_cell_tile(LAYER_TEXT, column + 1, row + 1, 0x2C);
 		}
-		place += LAYER_COLUMNS - 36;
-		for (uint8_t pairs_left = 18; pairs_left != 0; pairs_left--)
-		{
-			put_two_tiles(place, 0x2D2C);
-			place += 2;
-		}
-		place += LAYER_COLUMNS - 36;
-	}
 }
 
 /* Sends the sound program its reset command, without waiting. */

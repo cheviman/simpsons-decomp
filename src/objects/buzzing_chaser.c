@@ -3,7 +3,7 @@
  *    Description: the buzzing thing let out by the object falling off the shaking scenery
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Runs the buzzing thing that spirals out and chases a player for a while. */
 void buzzing_chaser_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case BUZZING_CHASER_START:
 		buzzing_chaser_start(object);
@@ -38,7 +38,7 @@ void buzzing_chaser_update(struct object *object, uint8_t state)
 	remove_off_screen(object, false);
 }
 
-/* Sets the chaser rising out with its sound, ready to spiral out four times. */
+/* Sets the chaser rising out with its sound, its chases_left at four. */
 void buzzing_chaser_start(struct object *object)
 {
 	start_object_from_setup(object, buzzing_chaser_setup);
@@ -47,7 +47,7 @@ void buzzing_chaser_start(struct object *object)
 	object->z_speed = PIXELS(1) / 4;
 	object->timer = 32;
 	object->buzzing_chaser.turn = 1;
-	object->buzzing_chaser.speed = WALK_PIXELS(4);
+	object->buzzing_chaser.speed = WALK_HALF_PIXELS(4);
 	object->buzzing_chaser.chases_left = 4;
 	queue_sound(SOUND_BUZZING);
 	object->state++;
@@ -66,7 +66,7 @@ void buzzing_chaser_rise(struct object *object)
 	buzzing_chaser_spiral(object);
 }
 
-/* Moves along a widening spiral: its direction turning faster, its speed falling. */
+/* Moves along a tightening spiral: its direction turning faster, its speed falling. */
 void buzzing_chaser_spiral(struct object *object)
 {
 	if (!(object->timer & 1))
@@ -94,7 +94,7 @@ void buzzing_chaser_spiral_end(struct object *object)
    four times. */
 void buzzing_chaser_chase(struct object *object)
 {
-	struct object *target = target_of(object);
+	struct object *target = object->target;
 
 	if (--object->timer != 0)
 	{
@@ -103,9 +103,10 @@ void buzzing_chaser_chase(struct object *object)
 			if (!(object->timer & 0xF))
 			{
 				uint16_t target_height = target->z + 48;
+				uint16_t height = object->z;
 				int16_t z_speed;
 
-				if ((uint16_t)object->z <= target_height)
+				if (height <= target_height)
 					z_speed = PIXELS(1) / 4;
 				else
 					z_speed = -PIXELS(1) / 4;
@@ -114,12 +115,12 @@ void buzzing_chaser_chase(struct object *object)
 			if (object->timer >= 15)
 			{
 				object->buzzing_chaser.direction = direction_to(object, target);
-				set_speeds_from_direction(object, object->buzzing_chaser.direction, WALK_PIXELS(4));
+				set_speeds_from_direction(object, object->buzzing_chaser.direction, WALK_HALF_PIXELS(4));
 				return;
 			}
 		}
 		object->buzzing_chaser.direction += TURN / 16;
-		set_speeds_from_direction(object, object->buzzing_chaser.direction, WALK_PIXELS(4));
+		set_speeds_from_direction(object, object->buzzing_chaser.direction, WALK_HALF_PIXELS(4));
 		buzzing_chaser_idle();
 		return;
 	}
@@ -135,7 +136,7 @@ void buzzing_chaser_chase(struct object *object)
 		return;
 	}
 	object->buzzing_chaser.direction = direction_to(object, target);
-	set_speeds_from_direction(object, object->buzzing_chaser.direction, WALK_PIXELS(4));
+	set_speeds_from_direction(object, object->buzzing_chaser.direction, WALK_HALF_PIXELS(4));
 }
 
 /* Does nothing. */
@@ -154,6 +155,6 @@ void buzzing_chaser_fly_off(struct object *object)
 		return;
 	}
 	object->buzzing_chaser.direction += TURN / 16;
-	set_speeds_from_direction(object, object->buzzing_chaser.direction, WALK_PIXELS(4));
+	set_speeds_from_direction(object, object->buzzing_chaser.direction, WALK_HALF_PIXELS(4));
 	buzzing_chaser_idle();
 }

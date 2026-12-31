@@ -3,7 +3,7 @@
  *    Description: the scenery that shakes when hit, and what falls off it
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Runs a small piece that falls off the shaking scenery when it is hit from above. */
 void shaken_bit_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case SHAKEN_BIT_START:
 		shaken_bit_start(object);
@@ -29,7 +29,7 @@ void shaken_bit_update(struct object *object, uint8_t state)
 /* Runs the scenery that shakes when a player hits it, dropping food five times. */
 void shaking_scenery_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case SHAKING_SCENERY_START:
 		shaking_scenery_start(object);
@@ -37,17 +37,17 @@ void shaking_scenery_update(struct object *object, uint8_t state)
 	case SHAKING_SCENERY_IDLE:
 		shaking_scenery_idle();
 		break;
-	case SHAKING_SCENERY_HIT_FROM_ABOVE_STEPS & 0x7F:
+	case SHAKING_SCENERY_HIT_FROM_ABOVE_STEPS:
 		shaking_scenery_hit_from_above_steps(object);
 		break;
-	case OBJECT_BEATEN & 0x7F:
+	case OBJECT_BEATEN:
 		shaking_scenery_shake_steps(object);
 		break;
-	case OBJECT_HURT & 0x7F:
+	case OBJECT_HURT:
 		shaking_scenery_hit_steps(object);
 		break;
 	}
-	object_take_special_hit(object);
+	object_take_flinching_hit(object);
 	shaking_scenery_check_hit_from_above(object);
 	remove_off_screen(object, false);
 }
@@ -55,7 +55,7 @@ void shaking_scenery_update(struct object *object, uint8_t state)
 /* Runs the object on the shaking scenery that falls off it when shaken and lets out a chaser. */
 void shaken_object_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case SHAKEN_OBJECT_START:
 		shaken_object_start(object);
@@ -90,7 +90,7 @@ void shaken_bit_start(struct object *object)
 /* Falls for 32 frames or until near the floor, then goes away. */
 void shaken_bit_fall(struct object *object)
 {
-	if (--object->timer == 0 || object->z < 16u)
+	if (--object->timer == 0 || (object->z >= 0 && object->z < 16))
 		object->flags = OBJECT_FREE;
 }
 
@@ -107,7 +107,7 @@ void shaken_object_start(struct object *object)
 /* Waits until the scenery under it shakes, then starts falling. */
 void shaken_object_wait(struct object *object)
 {
-	if (!(parent_of(object)->flags & OBJECT_HITTABLE))
+	if (!(object->parent->flags & OBJECT_HITTABLE))
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 		object->state++;
@@ -149,7 +149,7 @@ void shaking_scenery_check_hit_from_above(struct object *object)
 {
 	if (!(object->state & 0x80) && (object->flags & OBJECT_WAS_HIT))
 	{
-		uint16_t height_above_floor = hitter_of(object)->z - object->floor_z;
+		uint16_t height_above_floor = object->hit_by->z - object->floor_z;
 
 		if (height_above_floor >= 80)
 		{
@@ -218,16 +218,14 @@ void shaking_scenery_start(struct object *object)
 void scenery_block_floor(struct object *object)
 {
 	object->blocked++;
-	uint16_t cell_address = floor_cell_under(object);
-	object->scenery.floor_cell = FLOOR_CELL(cell_address)->value;
-	object->scenery.floor_start = cell_address;
-	object->scenery.floor_column = cell_address;
-	object->scenery.floor_row = cell_address & 0xFFC0;
-	uint8_t column = object->scenery.floor_column - 2;
-	for (ram.floor_columns_left = 3; ram.floor_columns_left != 0; ram.floor_columns_left--)
+	uint8_t row = floor_cell_under(object);
+	object->scenery.floor_cell = FLOOR_CELL_AT(game.floor_cell_column, row);
+	object->scenery.floor_start = game.floor_cell_column;
+	object->scenery.floor_row = row;
+	uint8_t column = object->scenery.floor_start - 2;
+	for (uint8_t floor_columns_left = 3; floor_columns_left != 0; floor_columns_left--)
 	{
-		column &= 0x3F;
-		FLOOR_CELL(object->scenery.floor_row + column)->value = 0xFF;
+		FLOOR_CELL_AT(column, row) = 0xFF;
 		column++;
 	}
 }
@@ -235,7 +233,7 @@ void scenery_block_floor(struct object *object)
 /* Runs the scenery's shake by its substep. */
 void shaking_scenery_shake_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case SHAKING_SCENERY_SHAKE:
 		shaking_scenery_shake(object);
@@ -264,7 +262,7 @@ void shaking_scenery_shake(struct object *object)
 	object->action_step++;
 }
 
-/* After the first animation of the shake, plays the second; at that one's mark, plays a sound. */
+/* Plays a sound at the first animation's mark; when that animation ends, plays the second. */
 void shaking_scenery_shake_second(struct object *object)
 {
 	if (object->animation_flags & ANIMATION_ENDED)
@@ -312,7 +310,7 @@ void shaking_scenery_shake_end(struct object *object)
 /* Runs the step of the reaction to a hit from above: the drop, then the recovery. */
 void shaking_scenery_hit_from_above_steps(struct object *object)
 {
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case SHAKING_SCENERY_DROP_BIT:
 		shaking_scenery_drop_bit(object);
@@ -330,7 +328,7 @@ void shaking_scenery_drop_bit(struct object *object)
 	object->animation = object->shaking_scenery.standing_animation + 1;
 	object->timer = 32;
 	object->action++;
-	if (object->kind != KIND_POLICE_CAR_AND_DOORS)
+	if (object->kind != KIND_STAGE_SCENERY)
 	{
 		spawn_child_object(object, shaking_scenery_bit_2);
 		return;
@@ -341,7 +339,7 @@ void shaking_scenery_drop_bit(struct object *object)
 /* Runs the step of the reaction to a hit: the drop of food, then the recovery. */
 void shaking_scenery_hit_steps(struct object *object)
 {
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case SHAKING_SCENERY_DROP_FOOD:
 		shaking_scenery_drop_food(object);
@@ -361,16 +359,16 @@ void shaking_scenery_drop_food(struct object *object)
 
 	if (food != NULL)
 	{
-		const uint8_t *food_data = LIST_OF(OBSTACLES_DATA, uint8_t, object->shaking_scenery.pattern);
+		const uint8_t *food_data = object->shaking_scenery.pattern;
 
 		if (--object->shaking_scenery.food_left == 0)
 			object->vitality = 0;
-		ram.food_state = food_data[object->shaking_scenery.food_left & 0xF];
-		if (ram.player_count <= (ram.food_state >> 2))
+		uint8_t food_state = food_data[object->shaking_scenery.food_left & 0xF];
+		if (game.player_count <= food_state / 4)
 			food->parameter = object->shaking_scenery.food_flags;
 		else
-			food->parameter = ram.food_state;
-		set_source(food, hitter_of(object));
+			food->parameter = food_state;
+		food->food_jump_out.source = object->hit_by;
 	}
 	queue_sound(SOUND_DROP);
 	object->animation = object->shaking_scenery.standing_animation + 1;

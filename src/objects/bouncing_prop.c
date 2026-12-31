@@ -1,9 +1,9 @@
 /**
  *    Name:        objects/bouncing_prop.c
- *    Description: the kind 05 prop a stage event drops in (5280 type FB)
+ *    Description: the prop a stage event drops in, which bounces
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,7 @@
    its third landing; removed off screen. */
 void bouncing_prop_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case BOUNCING_PROP_SETUP:
 		bouncing_prop_setup(object);
@@ -36,10 +36,10 @@ void bouncing_prop_update(struct object *object, uint8_t state)
 	case BOUNCING_PROP_KNOCKED:
 		bouncing_prop_knocked(object);
 		break;
-	case BOUNCING_PROP_LEAVE & 0x7F:
+	case BOUNCING_PROP_LEAVE:
 		bouncing_prop_leave(object);
 		break;
-	case BOUNCING_PROP_FALL_IN & 0x7F:
+	case BOUNCING_PROP_FALL_IN:
 		bouncing_prop_fall_in(object);
 		break;
 	}
@@ -52,7 +52,7 @@ void bouncing_prop_check_owner(struct object *object)
 {
 	if (!object->bouncing_prop.done)
 	{
-		if (owner_of(object)->flags == OBJECT_FREE)
+		if (object->bouncing_prop.owner->flags == OBJECT_FREE)
 			object->bouncing_prop.done++;
 	}
 }
@@ -60,7 +60,7 @@ void bouncing_prop_check_owner(struct object *object)
 /* The prop leaving, one stage of the action step at a time: among them, flying off into the distance. */
 void bouncing_prop_leave(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case BOUNCING_PROP_LEAVE_START:
 		bouncing_prop_leave_start(object);
@@ -94,9 +94,9 @@ void bouncing_prop_leave_start(struct object *object)
    rises out of the screen. */
 void bouncing_prop_fly_away(struct object *object)
 {
-	if (object->z < 64u)
+	if (object->z >= 0 && object->z < 64)
 		return;
-	if (ram.camera_x > 930)
+	if (game.camera_x > 930)
 	{
 		object->animation = ANIMATION_RESTART | 21;
 		object->action_step = BOUNCING_PROP_RISE_OUT;
@@ -125,7 +125,7 @@ void bouncing_prop_shrink_away(struct object *object)
 /* Frees the prop's slot once it has risen out of the screen. */
 void bouncing_prop_rise_out(struct object *object)
 {
-	if (object->z >= 240u)
+	if (object->z < 0 || object->z >= 240)
 		object->flags = OBJECT_FREE;
 }
 
@@ -142,7 +142,7 @@ void bouncing_prop_stop(struct object *object)
 void bouncing_prop_knocked(struct object *object)
 {
 	object->x_speed = PIXELS(2);
-	if (ram.random_number & 0x80)
+	if (random_byte() & 0x80)
 		object->x_speed = -object->x_speed;
 	bouncing_prop_bounce_start(object);
 }
@@ -150,7 +150,7 @@ void bouncing_prop_knocked(struct object *object)
 /* Starts the prop's bounce with its bouncing hit box; with the camera past 930 it leaves instead. */
 void bouncing_prop_bounce_start(struct object *object)
 {
-	if (ram.camera_x > 930)
+	if (game.camera_x > 930)
 	{
 		object->state = BOUNCING_PROP_LEAVE;
 		object->action = 0;
@@ -159,7 +159,7 @@ void bouncing_prop_bounce_start(struct object *object)
 	}
 	object->flags = OBJECT_SHOWN;
 	object->animation = ANIMATION_RESTART | 19;
-	set_hit_box(object, bouncing_prop_bounce_start_box);
+	take_hit_box(object, bouncing_prop_bounce_start_box);
 	face_movement(object);
 	object->z_speed = -PIXELS(1);
 	object->state = BOUNCING_PROP_BOUNCE;
@@ -167,7 +167,7 @@ void bouncing_prop_bounce_start(struct object *object)
 	object->action_step = 0;
 }
 
-/* Sets the prop up with three bounces, thrown up big from the back, falling in (step FF). */
+/* Sets the prop up with three bounces, thrown up tiny from the back, falling in. */
 void bouncing_prop_setup(struct object *object)
 {
 	start_object_from_setup(object, bouncing_prop_object_setup);
@@ -182,8 +182,8 @@ void bouncing_prop_setup(struct object *object)
 	object->state = BOUNCING_PROP_FALL_IN;
 }
 
-/* Pulls the prop down, shrinking it to its plain size, until it lands; then it can be hit and moves at
-   the players. */
+/* Pulls the prop down, growing it to its plain size, until it lands; then it can be hit and moves at the
+   players. */
 void bouncing_prop_fall_in(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 16;
@@ -221,7 +221,7 @@ void bouncing_prop_follow(struct object *object)
 {
 	if (object->bouncing_prop.carrier_kind != 0)
 		return;
-	if (!(ram.frame_count & 0x3F))
+	if (!(game.frame_count & 0x3F))
 	{
 		struct object *player = enemy_target_nearest_player(object);
 		int16_t difference_x = object->x - player->x;
@@ -240,7 +240,7 @@ void bouncing_prop_follow(struct object *object)
 				return;
 			}
 		}
-		set_speeds_from_direction(object, direction_to_beside(object, player, object->parameter), WALK_PIXELS(1));
+		set_speeds_from_direction(object, direction_to_beside(object, player, object->parameter), WALK_HALF_PIXELS(1));
 	}
 	if (object->x_speed == 0 || object->y_speed == 0 || !(floor_ahead(object) & 0x80))
 	{
@@ -261,7 +261,7 @@ void bouncing_prop_follow(struct object *object)
 /* Runs the prop's bounce: off the edge first, then the landing. */
 void bouncing_prop_bounce(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case BOUNCING_PROP_BOUNCE_OFF_EDGE:
 		bouncing_prop_bounce_off_edge(object);
@@ -288,7 +288,7 @@ void bouncing_prop_bounce_off_edge(struct object *object)
 	object->animation = ANIMATION_RESTART | 21;
 	object->bouncing_prop.carrier_kind = 0;
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
-	set_hit_box(object, bouncing_prop_bounce_off_edge_box);
+	take_hit_box(object, bouncing_prop_bounce_off_edge_box);
 }
 
 /* Pulls the prop down; when it lands, counts a bounce: after the third it is done, otherwise it can be

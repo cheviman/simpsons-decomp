@@ -1,9 +1,9 @@
 """
 Name:        sound_assets.py
 Description: The Simpsons' K053260 samples as WAV files, by the Z80 driver's sample table, and back byte for byte
-Version:     0.1.0
+Version:     0.2.0
 Created:     06-11-2026
-Modified:    06-11-2026
+Modified:    31-12-2026
 Author:      Sebastian Toyos
 
 A sample is a record of the driver's table (sound_symbols.txt's samples: 8 bytes, the K053260 channel's registers 0-6
@@ -17,6 +17,7 @@ back (the 16 steps are all different, mod 256). The region's bytes no sample pla
 at the region's start, what nothing uses) are WAVs of their bytes as they are (unused_XXXXX.wav), or, a few bytes,
 samples.txt's own lines (bytes PLACE HEX). samples.txt lists each file with where it goes.
 """
+import struct
 from pathlib import Path
 
 import asset_formats  # noqa: E402  (the core's WAV reader and writer)
@@ -39,6 +40,24 @@ def table(sound):
         found.append((record[4] | record[5] << 8 | (record[6] & 0x1F) << 16, record[2] | record[3] << 8,
                       record[0] | (record[1] & 0x0F) << 8, bool(record[7] & 1)))
     return found
+
+
+def names(sound):
+    """The name of each sample of the driver's table: of two with the same bytes, the first's"""
+    first = {}
+    return [first.setdefault((start, length, kadpcm), f"sample_{number:03d}")
+            for number, (start, length, _, kadpcm) in enumerate(table(sound))]
+
+
+def record(pitch, place, size, kind):
+    """The driver's record of a sample, by its pitch and its line of samples.txt"""
+    return struct.pack("<HHHBB", pitch, size, place - 1 & 0xFFFF, place - 1 >> 16, kind == "kadpcm")
+
+
+def listed(folder):
+    """{name: (place, bytes, kind)} of the WAVs in samples.txt"""
+    lines = (line.split() for line in (folder / "samples.txt").read_text(encoding="ascii").splitlines())
+    return {line[0]: (int(line[1], 16), int(line[2]), line[3]) for line in lines if line[0] != "bytes"}
 
 
 def decode_kadpcm(data):
@@ -65,13 +84,12 @@ def write(sound, region, folder):
     lines = []
     played = bytearray(len(region))
     seen = set()
-    for number, (start, length, pitch, kadpcm) in enumerate(table(sound)):
+    for name, (start, length, pitch, kadpcm) in zip(names(sound), table(sound)):
         first = start + 1
-        if (first, length, kadpcm) in seen or first + length > len(region):
+        if name in seen or first + length > len(region):
             continue
-        seen.add((first, length, kadpcm))
+        seen.add(name)
         data = region[first:first + length]
-        name = f"sample_{number:03d}"
         samples = decode_kadpcm(data) if kadpcm else bytes(byte ^ 0x80 for byte in data)
         asset_formats.write_wav(folder / f"{name}.wav", samples, CLOCK // max(1, 0x1000 - pitch), bits=8)
         lines.append(f"{name} {first:06X} {length} {'kadpcm' if kadpcm else 'pcm'}")

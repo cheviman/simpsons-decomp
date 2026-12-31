@@ -1,6 +1,6 @@
 /**
  *    Name:        scaffold_sound.h
- *    Description: the sound computer's answers to the original program (runtime/src/scaffold_sound.c)
+ *    Description: the sound program's answers to the original program (runtime/src/scaffold_sound.c)
  *    Version:     0.1.0
  *    Created:     30-12-2026
  *    Modified:    30-12-2026

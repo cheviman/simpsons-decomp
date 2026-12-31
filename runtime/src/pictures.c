@@ -22,7 +22,7 @@ struct sheet
 
 static struct sheet *g_sheets;
 static const uint32_t *g_tile[TILE_NUMBERS];
-static const uint64_t *g_cell[CELL_NUMBERS];
+static const uint64_t *g_cell[SPRITE_CELL_NUMBERS];
 static const uint32_t k_empty_tile[TILE_SIDE];
 static const uint64_t k_empty_cell[CELL_SIDE];
 
@@ -81,7 +81,7 @@ const char *pictures_add_sheet(enum picture_kind kind, const uint8_t *pixels, ui
 	{
 		const uint8_t *corner = &pixels[(size_t)(index / columns * side) * width + index % columns * side];
 
-		if (numbers[index] >= (kind == PICTURE_TILES ? TILE_NUMBERS : CELL_NUMBERS))
+		if (numbers[index] >= (kind == PICTURE_TILES ? TILE_NUMBERS : SPRITE_CELL_NUMBERS))
 			return "has a code the game cannot say";
 		for (uint32_t row = 0; row < side; row++, corner += width)
 			if (kind == PICTURE_TILES)
@@ -105,7 +105,7 @@ const uint32_t *picture_tile(uint32_t number)
 
 const uint64_t *picture_cell(uint32_t number)
 {
-	const uint64_t *cell = g_cell[number % CELL_NUMBERS];
+	const uint64_t *cell = g_cell[number % SPRITE_CELL_NUMBERS];
 
 	return cell ? cell : k_empty_cell;
 }

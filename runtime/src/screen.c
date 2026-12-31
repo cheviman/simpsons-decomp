@@ -181,7 +181,7 @@ static bool span_of(struct cell_span *span, int at, int size, bool flip, int low
 }
 
 /* A cell, 'width' by 'height' pixels on the screen */
-static void draw_cell(int cell, bool flip_x, bool flip_y, int left, int top, int width, int height,
+static void draw_sprite_cell(int cell, bool flip_x, bool flip_y, int left, int top, int width, int height,
 	const struct sprite_look *look)
 {
 	struct cell_span across, down;
@@ -263,10 +263,10 @@ static void draw_sprite(const struct screen *screen, const struct screen_sprite 
 			const int cell = (picture & ~0x3F) + k_column[(column_there + first_column) & 7]
 				+ k_row[(row_there + first_row) & 7];
 
-			draw_cell(cell, turned_x, turned_y, left, top, width, height, &look);
+			draw_sprite_cell(cell, turned_x, turned_y, left, top, width, height, &look);
 			/* (the shadows: a mirrored sprite one cell high is drawn again upside down) */
 			if (sprite->mirror_y && sprite->rows == 1)
-				draw_cell(cell, turned_x, !turned_y, left, top, width, height, &look);
+				draw_sprite_cell(cell, turned_x, !turned_y, left, top, width, height, &look);
 		}
 	}
 }

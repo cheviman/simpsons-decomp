@@ -3,7 +3,7 @@
  *    Description: the name entry for a high score
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,7 @@
    then the scores saved; returns nonzero when done. */
 bool name_entry(void)
 {
-	switch (ram.name_entry_state & 0x7F)
+	switch (game.name_entry_state)
 	{
 	case NAME_ENTRY_SET_UP:
 		return name_entry_set_up();
@@ -32,11 +32,11 @@ static struct sprite_entry *name_entry_print_score_digit(struct sprite_entry *sp
 {
 	if (digit == 0)
 	{
-		if (--ram.entry_digit_state == 0)
+		if (--game.entry_digit_state == 0)
 			digit = 0x10;
 	}
-	sprite = name_entry_print_tall_letter(sprite, digit + '0', 0xA + ram.entry_player);
-	ram.sprite_text_x += 16;
+	sprite = name_entry_print_tall_letter(sprite, digit + '0', 0xA + game.entry_player);
+	game.sprite_text_x += 16;
 	return sprite;
 }
 
@@ -44,93 +44,94 @@ static struct sprite_entry *name_entry_print_score_digit(struct sprite_entry *sp
    none. */
 static void name_entry_find_places(void)
 {
-	struct name_entry_rank *ranked = NAME_ENTRY_RANK_NUMBER(0);
+	struct name_entry_rank *ranked = &game.name_entry_ranking[0];
 
-	for (ram.players_ranked = 0; ram.players_ranked != 4; ram.players_ranked++)
+	for (uint8_t players_ranked = 0; players_ranked != 4; players_ranked++)
 	{
-		const struct name_entry_player *player_record = DATA_OF(ENDING_DATA, struct name_entry_player, name_entry_player_records[ranked->player]);
-		struct name_entry_slot *no_place_entry = NAME_ENTRY_SLOT_NUMBER(ranked->player);
+		const struct name_entry_player *player_record = name_entry_player_records[ranked->player];
+		struct name_entry_slot *no_place_entry = &game.name_entry_records[ranked->player];
 
-		high_score_rank(name_entry_player_score_of(player_record)->value);
-		uint8_t place = ram.high_score_place_found;
-		place += ram.players_ranked;
+		high_score_rank(*name_entry_player_score_of(player_record));
+		uint8_t place = game.high_score_place_found;
+		place += players_ranked;
 		if (place > 9)
 		{
 			ranked->place = -1;
-			ranked = AFTER(ranked, 1);
+			ranked = ranked + 1;
 			no_place_entry->place = 0xFF;
 		}
 		else
 		{
 			ranked->place = place;
-			ranked = AFTER(ranked, 1);
+			ranked = ranked + 1;
 			no_place_entry->place = place;
 		}
-		set_name_entry_slot_sprites(no_place_entry, name_entry_player_sprites_of(player_record));
+		no_place_entry->sprites = name_entry_player_sprites_of(player_record);
 	}
 }
 
 /* Draws the column of a player who made the table: its face, its place and its score. */
 static void name_entry_draw_column(const struct name_entry_player *player_record, struct name_entry_slot *entry, struct sprite_entry *sprite)
 {
-	name_entry_draw_picture(0, ram.entry_player);
-	name_entry_draw_picture(ram.entry_player, 4 + ram.entry_player);
-	ram.sprite_text_x = player_record->place_x;
-	ram.sprite_text_y = player_record->place_y;
-	ram.entry_digit_state = bcd_add8(entry->place, 1);
-	uint8_t place_tens = ram.entry_digit_state >> 4;
+	name_entry_draw_picture(0, game.entry_player);
+	name_entry_draw_picture(game.entry_player, 4 + game.entry_player);
+	game.sprite_text_x = player_record->place_x;
+	game.sprite_text_y = player_record->place_y;
+	game.entry_digit_state = bcd_add8(entry->place, 1);
+	uint8_t place_tens = game.entry_digit_state >> 4;
 	if (place_tens != 0)
-		sprite = print_sprite_letter(sprite, place_tens + '0', 0xA + ram.entry_player);
-	ram.sprite_text_x += 16;
-	sprite = print_sprite_letter(sprite, (ram.entry_digit_state & 0xFu) + '0', 0xA + ram.entry_player);
-	ram.sprite_text_x += 16;
+		sprite = print_sprite_letter(sprite, place_tens + '0', 0xA + game.entry_player);
+	game.sprite_text_x += 16;
+	sprite = print_sprite_letter(sprite, (game.entry_digit_state & 0xF) + '0', 0xA + game.entry_player);
+	game.sprite_text_x += 16;
 	const struct place_suffix *suffix = &place_suffixes[entry->place];
-	sprite = print_sprite_letter(sprite, suffix->first, 0xA + ram.entry_player);
-	ram.sprite_text_x += 16;
-	sprite = print_sprite_letter(sprite, suffix->second, 0xA + ram.entry_player);
-	ram.entry_digit_state = 0;
-	player_record = DATA_OF(ENDING_DATA, struct name_entry_player, ram.entry_player_record);
-	ram.sprite_text_x = player_record->score_x;
-	ram.sprite_text_y = player_record->score_y;
-	ram.entry_digit_state++;
-	sprite = name_entry_print_score_digit(sprite, ram.entry_score >> 12);
-	ram.entry_digit_state++;
-	sprite = name_entry_print_score_digit(sprite, (ram.entry_score >> 8) & 0xF);
-	ram.entry_digit_state++;
-	sprite = name_entry_print_score_digit(sprite, (uint8_t)ram.entry_score >> 4);
-	name_entry_print_tall_letter(sprite, (ram.entry_score & 0xFu) + '0', ram.entry_player + 0xA);
+	sprite = print_sprite_letter(sprite, suffix->first, 0xA + game.entry_player);
+	game.sprite_text_x += 16;
+	sprite = print_sprite_letter(sprite, suffix->second, 0xA + game.entry_player);
+	game.entry_digit_state = 0;
+	player_record = game.entry_player_record;
+	game.sprite_text_x = player_record->score_x;
+	game.sprite_text_y = player_record->score_y;
+	game.entry_digit_state++;
+	sprite = name_entry_print_score_digit(sprite, game.entry_score >> 12);
+	game.entry_digit_state++;
+	sprite = name_entry_print_score_digit(sprite, (game.entry_score >> 8) & 0xF);
+	game.entry_digit_state++;
+	sprite = name_entry_print_score_digit(sprite, (game.entry_score >> 4) & 0xF);
+	name_entry_print_tall_letter(sprite, (game.entry_score & 0xF) + '0', game.entry_player + 0xA);
 }
 
 /* Starts every player's initials at the letter A. */
 static void name_entry_start_initials(void)
 {
-	struct name_initials *player_initials = NAME_INITIALS_NUMBER(0);
+	struct name_initials *player_initials = &game.name_entry_initials[0];
 
-	for (ram.entry_player = 4; ram.entry_player != 0; ram.entry_player--)
+	for (game.entry_player = 4; game.entry_player != 0; game.entry_player--)
 	{
-		player_initials->initial_1 = 'A';
-		player_initials->initial_2 = '@';
-		player_initials->initial_3 = '@';
-		player_initials = AFTER(player_initials, 1);
+		player_initials->initials[0] = 'A';
+		player_initials->initials[1] = '@';
+		player_initials->initials[2] = '@';
+		player_initials = player_initials + 1;
 	}
 }
 
 /* Puts in the seven Maggies that walk along the bottom. */
 static void name_entry_put_maggies(void)
 {
-	ram.maggie_x_offset = 0;
-	struct object *object = OBJECT_NUMBER(8);
-	for (ram.entry_player = 7; ram.entry_player != 0; ram.entry_player--)
+	uint16_t maggie_x_offset = 0;
+	struct object *object = &game.objects[8];
+
+	for (game.entry_player = 7; game.entry_player != 0; game.entry_player--)
 	{
 		object->flags = OBJECT_SHOWN;
 		object->attributes = OBJECT_PRIORITY_2;
 		object->kind = KIND_MAGGIE;
 		object->animation = 1;
-		object->x = 48 + ram.maggie_x_offset;
+		object->x = 48 + maggie_x_offset;
 		object->y = 160;
 		object->x_speed = PIXELS(1);
-		ram.maggie_x_offset += 48;
-		object = AFTER(object, 1);
+		maggie_x_offset += 48;
+		object = object + 1;
 	}
 }
 
@@ -138,83 +139,86 @@ static void name_entry_put_maggies(void)
    place and score, starts its initials at the letter A, and sets Maggies walking along the bottom. */
 bool name_entry_set_up(void)
 {
-	reserve_objects_for_sprites(OBJECT_NUMBER(0), 8);
+	reserve_objects_for_sprites(&game.objects[0], 8);
 	name_entry_rank_players();
 	name_entry_find_places();
-	struct name_entry_slot *entry = NAME_ENTRY_SLOT_NUMBER(0);
-	for (ram.entry_player = 0; ram.entry_player != 4; ram.entry_player++)
+	struct name_entry_slot *entry = &game.name_entry_records[0];
+	for (game.entry_player = 0; game.entry_player != 4; game.entry_player++)
 	{
-		ram.entry_player_record = name_entry_player_records[ram.entry_player];
-		const struct name_entry_player *player_record = DATA_OF(ENDING_DATA, struct name_entry_player, ram.entry_player_record);
+		const struct name_entry_player *player_record = name_entry_player_records[game.entry_player];
+
+		game.entry_player_record = player_record;
 		struct sprite_entry *sprite = name_entry_player_sprites_of(player_record);
-		ram.entry_score = name_entry_player_score_of(player_record)->value;
+		game.entry_score = *name_entry_player_score_of(player_record);
 		if (!(entry->place & 0x80))
 			name_entry_draw_column(player_record, entry, sprite);
-		entry = AFTER(entry, 1);
+		entry = entry + 1;
 	}
 	name_entry_start_initials();
 	name_entry_put_maggies();
-	ram.name_entry_time = 0;
-	ram.name_entry_state++;
+	game.name_entry_time = 0;
+	game.name_entry_state++;
 	return false;
 }
 
-/* The players type their initials until all are done or the time (1,792 frames) runs out, with the sound
-   stopped near the end. */
+/* The players type their initials until all are done or the time (1,792 frames) runs out, with the music
+   fading out near the end. */
 bool name_entry_type_initials(void)
 {
-	int16_t timer = ram.name_entry_time + 1;
+	int16_t timer = game.name_entry_time + 1;
 
-	ram.name_entry_time = timer;
+	game.name_entry_time = timer;
 	if (timer == 1792)
 		return name_entry_save();
 	if (timer == 1728)
 		queue_sound_always(0xFD00);
 	if (timer <= 1408)
 	{
-		struct object *object = OBJECT_NUMBER(8);
+		struct object *object = &game.objects[8];
 
-		for (ram.entry_player = 7; ram.entry_player != 0; ram.entry_player--)
+		for (game.entry_player = 7; game.entry_player != 0; game.entry_player--)
 		{
-			if ((int16_t)object->x >= 384)
+			int16_t object_x = object->x;
+
+			if (object_x >= 384)
 				object->x = 48;
-			object = AFTER(object, 1);
+			object = object + 1;
 		}
 	}
-	struct name_entry_slot *entry = NAME_ENTRY_SLOT_NUMBER(0);
+	struct name_entry_slot *entry = &game.name_entry_records[0];
 	uint8_t all_done = 0x80;
 	for (uint8_t count = 0; count < 4; count++)
 	{
 		all_done &= entry->place;
-		entry = AFTER(entry, 1);
+		entry = entry + 1;
 	}
 	if (all_done & 0x80)
 	{
-		ram.name_entry_time = 0;
-		ram.name_entry_state++;
+		game.name_entry_time = 0;
+		game.name_entry_state++;
 		return false;
 	}
-	entry = NAME_ENTRY_SLOT_NUMBER(0);
-	ram.sprite_text_x = 96;
-	ram.sprite_text_y = 216;
-	for (ram.entry_player = 0; ram.entry_player != 4; ram.entry_player++)
+	entry = &game.name_entry_records[0];
+	game.sprite_text_x = 96;
+	game.sprite_text_y = 216;
+	for (game.entry_player = 0; game.entry_player != 4; game.entry_player++)
 	{
-		uint16_t sprite_text_x = ram.sprite_text_x;
+		uint16_t sprite_text_x = game.sprite_text_x;
 
 		if (!(entry->place & 0x80))
-			name_entry_edit_initials(entry, name_entry_player_records[ram.entry_player]);
-		ram.sprite_text_x = sprite_text_x + 72;
-		entry = AFTER(entry, 1);
+			name_entry_edit_initials(entry, name_entry_player_records[game.entry_player]);
+		game.sprite_text_x = sprite_text_x + 72;
+		entry = entry + 1;
 	}
 	return false;
 }
 
-/* The name entry: everyone done, waits 256 frames before saving. */
+/* The name entry: everyone done, waits 256 frames before saving, fading the music out at 192. */
 bool name_entry_linger(void)
 {
-	if (++ram.name_entry_time == 256)
+	if (++game.name_entry_time == 256)
 		return name_entry_save();
-	if (ram.name_entry_time == 192)
+	if (game.name_entry_time == 192)
 		queue_sound_always(0xFD00);
 	return false;
 }
@@ -222,21 +226,22 @@ bool name_entry_linger(void)
 /* The name entry: puts each player who made the table into it with its initials and score (true: done). */
 bool name_entry_save(void)
 {
-	struct name_entry_rank *ranked = NAME_ENTRY_RANK_NUMBER(0);
+	struct name_entry_rank *ranked = &game.name_entry_ranking[0];
 
 	for (uint8_t entries_to_save = 0; entries_to_save < 4; entries_to_save++)
 	{
 		if (ranked->place >= 0)
 		{
-			ram.new_high_score_player = ranked->player;
-			const struct name_entry_player *name_entry_player = DATA_OF(ENDING_DATA, struct name_entry_player, name_entry_player_records[ram.new_high_score_player]);
+			game.new_high_score_player = ranked->player;
+			const struct name_entry_player *name_entry_player = name_entry_player_records[game.new_high_score_player];
 			struct name_initials *initials_at = name_entry_player_initials_of(name_entry_player);
-			ram.new_high_score = (initials_at->initial_1 << 8) | initials_at->initial_2;
-			ram.new_high_score_initial_3 = initials_at->initial_3;
-			ram.new_high_score_points = name_entry_player_score_of(name_entry_player)->value;
+			game.new_high_score_initial_1 = initials_at->initials[0];
+			game.new_high_score_initial_2 = initials_at->initials[1];
+			game.new_high_score_initial_3 = initials_at->initials[2];
+			game.new_high_score_points = *name_entry_player_score_of(name_entry_player);
 			insert_high_score(ranked->place);
 		}
-		ranked = AFTER(ranked, 1);
+		ranked = ranked + 1;
 	}
 	return true;
 }
@@ -244,63 +249,61 @@ bool name_entry_save(void)
 /* The name entry: orders the four players by their scores, best first. */
 void name_entry_rank_players(void)
 {
-	struct name_entry_rank *ranked = NAME_ENTRY_RANK_NUMBER(0);
+	struct name_entry_rank *ranked = &game.name_entry_ranking[0];
 
-	ELEMENT(ram.name_entry_ranking, 0) = 0;
-	ELEMENT(ram.name_entry_ranking, 2) = 1;
-	ELEMENT(ram.name_entry_ranking, 4) = 2;
-	ELEMENT(ram.name_entry_ranking, 6) = 3;
-	const uint16_t *score_addresses = player_score_addresses;
-	for (ram.rank_place = 0; ram.rank_place != 4; ram.rank_place++)
+	game.name_entry_ranking[0].player = 0;
+	game.name_entry_ranking[1].player = 1;
+	game.name_entry_ranking[2].player = 2;
+	game.name_entry_ranking[3].player = 3;
+	for (uint8_t rank_place = 0; rank_place != 4; rank_place++)
 	{
-		struct name_entry_rank *other = AFTER(ranked, 1);
-		uint8_t next_place = ram.rank_place + 1;
+		struct name_entry_rank *other = ranked + 1;
+		uint8_t next_place = rank_place + 1;
 
 		if (next_place != 4)
 		{
-			ram.rank_other_place = next_place;
+			uint8_t rank_other_place = next_place;
+
 			do
 			{
-				ram.rank_other_score = WORD_VARIABLE(score_addresses[other->player])->value;
-				if (WORD_VARIABLE(score_addresses[ranked->player])->value <= ram.rank_other_score)
+				if (game.player_variables[ranked->player].score <= game.player_variables[other->player].score)
 				{
 					uint8_t player = ranked->player;
 
 					ranked->player = other->player;
 					other->player = player;
 				}
-				other = AFTER(other, 1);
-			} while (++ram.rank_other_place != 4);
+				other = other + 1;
+				rank_other_place++;
+			} while (rank_other_place != 4);
 		}
-		ranked = AFTER(ranked, 1);
+		ranked = ranked + 1;
 	}
 }
 
 /* The name entry: one player's initials: right and left change the letter (held, they repeat), a button
    takes it and moves on; draws them with the current letter pulsing. */
-void name_entry_edit_initials(struct name_entry_slot *entry, uint16_t name_entry_player)
+void name_entry_edit_initials(struct name_entry_slot *entry, const struct name_entry_player *player_record)
 {
-	const struct name_entry_player *player_record = DATA_OF(ENDING_DATA, struct name_entry_player, name_entry_player);
-
-	if (name_entry_player_repeat_wait_of(player_record)->value != 0)
-		name_entry_player_repeat_wait_of(player_record)->value--;
-	if ((name_entry_player_controls_pressed_of(player_record)->value & 2) || (name_entry_player_repeat_wait_of(player_record)->value == 0 && (name_entry_player_controls_held_of(player_record)->value & 2)))
+	if (*name_entry_player_repeat_wait_of(player_record) != 0)
+		(*name_entry_player_repeat_wait_of(player_record))--;
+	if ((*name_entry_player_controls_pressed_of(player_record) & 2) || (*name_entry_player_repeat_wait_of(player_record) == 0 && (*name_entry_player_controls_held_of(player_record) & 2)))
 	{
-		name_entry_player_repeat_wait_of(player_record)->value = 15;
+		*name_entry_player_repeat_wait_of(player_record) = 15;
 		queue_sound_always(0x4500);
-		struct byte_variable *letter_at = AFTER(BYTE_VARIABLE(player_record->initials), entry->initial);
-		if (++letter_at->value > 0x62)
-			letter_at->value = 0x40;
+		uint8_t *letter_at = &name_entry_player_initials_of(player_record)->initials[entry->initial];
+		if (++*letter_at > 0x62)
+			*letter_at = 0x40;
 	}
-	if ((name_entry_player_controls_pressed_of(player_record)->value & 1) || (name_entry_player_repeat_wait_of(player_record)->value == 0 && (name_entry_player_controls_held_of(player_record)->value & 1)))
+	if ((*name_entry_player_controls_pressed_of(player_record) & 1) || (*name_entry_player_repeat_wait_of(player_record) == 0 && (*name_entry_player_controls_held_of(player_record) & 1)))
 	{
-		name_entry_player_repeat_wait_of(player_record)->value = 15;
+		*name_entry_player_repeat_wait_of(player_record) = 15;
 		queue_sound_always(0x4500);
-		struct byte_variable *letter_at = AFTER(BYTE_VARIABLE(player_record->initials), entry->initial);
-		if (--letter_at->value < 0x40)
-			letter_at->value = 0x62;
+		uint8_t *letter_at = &name_entry_player_initials_of(player_record)->initials[entry->initial];
+		if (--*letter_at < 0x40)
+			*letter_at = 0x62;
 	}
-	if (name_entry_player_controls_pressed_of(player_record)->value & BUTTONS_ATTACK_JUMP)
+	if (*name_entry_player_controls_pressed_of(player_record) & BUTTONS_ATTACK_JUMP)
 	{
 		queue_sound_always(0x4400);
 		int8_t initial = entry->initial;
@@ -309,50 +312,51 @@ void name_entry_edit_initials(struct name_entry_slot *entry, uint16_t name_entry
 		else
 		{
 			initial++;
-			AFTER(BYTE_VARIABLE(player_record->initials), initial)->value = 0x41;
+			name_entry_player_initials_of(player_record)->initials[initial] = 0x41;
 			entry->initial = initial;
 		}
 	}
-	ram.entry_player_record = name_entry_player;
-	struct byte_variable *letter_at = BYTE_VARIABLE(player_record->initials);
-	struct sprite_entry *sprite = AFTER(name_entry_player_sprites_of(player_record), 8);
-	ram.initials_left = entry->initial + 1;
+	game.entry_player_record = player_record;
+	const uint8_t *letter_at = name_entry_player_initials_of(player_record)->initials;
+	struct sprite_entry *sprite = name_entry_player_sprites_of(player_record) + 8;
+	uint8_t initials_left = entry->initial + 1;
 	do
 	{
-		uint8_t letter = letter_at->value;
+		uint8_t letter = *letter_at;
 
-		letter_at = AFTER(letter_at, 1);
-		sprite = print_sprite_letter(sprite, letter, DATA_OF(ENDING_DATA, struct name_entry_player, ram.entry_player_record)->colour + 0xA);
-		if (entry->place != 0xFF && ram.initials_left == 1)
-			AFTER(sprite, -1)->zoom_y = name_entry_cursor_zooms[(ram.frame_count & 0x1F) >> 1];
-		ram.sprite_text_x += 16;
-	} while (--ram.initials_left != 0);
+		letter_at = letter_at + 1;
+		sprite = print_sprite_letter(sprite, letter, game.entry_player_record->colour + 0xA);
+		if (entry->place != 0xFF && initials_left == 1)
+			set_sprite_height(sprite - 1, name_entry_cursor_zooms[(game.frame_count & 0x1F) / 2]);
+		game.sprite_text_x += 16;
+		initials_left--;
+	} while (initials_left != 0);
 }
 
 /* The name entry: prints a letter as a taller sprite (the scores' digits). */
 struct sprite_entry *name_entry_print_tall_letter(struct sprite_entry *sprite, uint8_t letter, uint8_t colour)
 {
 	sprite = print_sprite_letter(sprite, letter, colour);
-	AFTER(sprite, -1)->zoom_y_word = (NORMAL_SIZE * 3) / 4;
+	set_sprite_height(sprite - 1, (NORMAL_SIZE * 3) / 4);
 	return sprite;
 }
 
 /* The name entry: draws one of the pictures of tiles (a box or a player's face) in a player's column, or
    blanks it. */
-void name_entry_draw_picture(uint8_t column_2, uint8_t picture)
+void name_entry_draw_picture(uint8_t column, uint8_t picture)
 {
-	uint8_t column_number = column_2 & 0x7F;
+	uint8_t column_number = column & 0x7F;
 	int8_t column_tiles = name_entry_columns[column_number].column;
 	uint8_t column_palette = name_entry_columns[column_number].palette;
 
-	draw_player_picture(column_2, name_entry_pictures[picture], column_tiles, column_palette);
+	draw_player_picture(column, name_entry_pictures[picture], column_tiles, column_palette);
 }
 
 /* The name entry phase, by game_step, the gauges hidden */
 void name_entry_phase(void)
 {
-	ram.gauges_shown = false;
-	switch (ram.game_step & 0x7F)
+	game.gauges_shown = false;
+	switch (game.game_step)
 	{
 	case NAME_ENTRY_START:
 		name_entry_start();
@@ -371,31 +375,27 @@ void name_entry_phase(void)
 void name_entry_start(void)
 {
 	queue_sound_always(SONG_NAME_ENTRY);
-	ram.objects_frozen = false;
+	game.objects_frozen = false;
 	set_scroll_x(-16);
 	set_scroll_y(0);
-	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request((7 << 8) | 13);
-	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request((8 << 8) | 128);
-	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request((8 << 8) | 134);
-	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	palette_request(0x3E36);
-	ram.map_scene = MAP_NAME_ENTRY;
-	ram.map_area = 0;
+	request_palette_sets(7, 13);
+	request_palette_sets(8, 128);
+	request_palette_sets(8, 134);
+	request_background_colour(0x3E36);
+	game.map_scene = MAP_NAME_ENTRY;
+	game.map_area = 0;
 	set_area_tile_banks();
 	blank_screen();
 	draw_layer_columns(0, 44);
 	show_screen();
-	ram.game_step++;
+	game.game_step++;
 }
 
 /* A frame of the name entry; when it is done the game goes on to its next step. */
 void name_entry_run(void)
 {
 	if (name_entry())
-		ram.game_step++;
+		game.game_step++;
 }
 
 /* Ends the name entry: the sprites and the sound stopped, the game's end, and the attract set to show
@@ -405,7 +405,6 @@ void name_entry_end(void)
 	clear_sprites();
 	queue_sound_always(SOUND_STOP);
 	end_game();
-	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	palette_request(0);
-	ram.mode_step = ATTRACT_HIGH_SCORES;
+	request_background_colour(0);
+	game.mode_step = ATTRACT_HIGH_SCORES;
 }

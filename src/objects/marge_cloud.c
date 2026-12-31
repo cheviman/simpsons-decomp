@@ -1,9 +1,9 @@
 /**
  *    Name:        objects/marge_cloud.c
- *    Description: stage 6's objects of type F9 (kind B9)
+ *    Description: stage 6's clouds with Marge's face
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,12 +14,14 @@
 /* Runs Marge's cloud one phase at a time, removing it once it is off the left of the screen. */
 void marge_cloud(struct object *object)
 {
-	if ((int16_t)object->x < PAST_LEFT(0))
+	int16_t object_x = object->x;
+
+	if (object_x < PAST_LEFT(0))
 	{
 		object->flags = OBJECT_FREE;
 		return;
 	}
-	switch (object->marge_cloud.phase & 0x7F)
+	switch (object->marge_cloud.phase)
 	{
 	case MARGE_CLOUD_START:
 		marge_cloud_start(object);
@@ -28,6 +30,7 @@ void marge_cloud(struct object *object)
 		marge_cloud_wait_for_player(object);
 		return;
 	case MARGE_CLOUD_WANDER:
+	case MARGE_CLOUD_WANDER_2:
 		marge_cloud_wander(object);
 		return;
 	case MARGE_CLOUD_APPEAR:
@@ -64,14 +67,14 @@ void marge_cloud(struct object *object)
 	}
 }
 
-/* Its state B with that state's wait and animation */
+/* Takes the state given, with that state's wait and animation. */
 void marge_cloud_set_state(struct object *object, uint8_t new_phase)
 {
 	const struct state_start *state_start = marge_cloud_state_starts;
 
 	object->marge_cloud.phase = new_phase;
-	object->marge_cloud.wait = state_start[new_phase & 0x7F].wait;
-	object->animation = state_start[new_phase & 0x7F].animation;
+	object->marge_cloud.wait = state_start[new_phase].wait;
+	object->animation = state_start[new_phase].animation;
 }
 
 /* Sets it up: kind, health, where it wanders to */
@@ -81,15 +84,15 @@ void marge_cloud_start(struct object *object)
 	object->enemy_class = -1;
 	object->entrance_pending = 0xFF;
 	object->vitality = 8;
-	object->marge_cloud.wander_x = ram.camera_x + 96 + object->x;
+	object->marge_cloud.wander_x = game.camera_x + 96 + object->x;
 	object->marge_cloud.phase = MARGE_CLOUD_WAIT_FOR_PLAYER;
 }
 
 /* Waits hidden for a player to come near, then shows itself */
 void marge_cloud_wait_for_player(struct object *object)
 {
-	ram.reach_x = 48;
-	ram.reach_y = 16;
+	game.reach_x = 48;
+	game.reach_y = 16;
 	if (stage_boss_find_near_player(object))
 	{
 		object->flags = OBJECT_SHOWN;
@@ -100,7 +103,9 @@ void marge_cloud_wait_for_player(struct object *object)
 /* Moves about, then with a sound starts its appearance */
 void marge_cloud_wander(struct object *object)
 {
-	if (object->marge_cloud.wander_x < (int16_t)(ram.camera_x + object->x))
+	int16_t stage_x = game.camera_x + object->x;
+
+	if (object->marge_cloud.wander_x < stage_x)
 		object->x_speed = 0;
 	if (floor_ahead(object) == 0xFF)
 	{
@@ -130,7 +135,7 @@ void marge_cloud_appear(struct object *object)
 /* Waits for its turn (by its x and the frame count), then acts with a sound */
 void marge_cloud_idle(struct object *object)
 {
-	uint8_t frame_phase = (ram.frame_count << 3) & 0x78;
+	uint8_t frame_phase = (game.frame_count << 3) & 0x78;
 
 	if (((object->x - 64) & 0x78) == frame_phase)
 	{
@@ -175,12 +180,12 @@ void marge_cloud_start_look(struct object *object)
 /* Looks for a player in reach to attack, else idles */
 void marge_cloud_look(struct object *object)
 {
-	ram.reach_x = 64;
-	ram.reach_y = 16;
+	game.reach_x = 64;
+	game.reach_y = 16;
 	if (stage_boss_find_near_player(object))
 	{
 		marge_cloud_set_state(object, MARGE_CLOUD_WINDUP);
-		if (!(ram.random_number & 3))
+		if (!(random_byte() & 3))
 			object->marge_cloud.wait = 1;
 		marge_cloud_check_leave(object);
 		return;
@@ -208,7 +213,7 @@ void marge_cloud_windup(struct object *object)
 		queue_sound(SOUND_DROP);
 		stage_boss_shield(object);
 		marge_cloud_set_state(object, MARGE_CLOUD_ATTACK);
-		stage_boss_set_hit_box(object, marge_cloud_windup_box);
+		stage_boss_set_hit_box(object, marge_cloud_attack_box);
 		stage_boss_face_nearest_player(object);
 		object->marge_cloud.actions++;
 	}
@@ -229,7 +234,7 @@ void marge_cloud_attack(struct object *object)
 	stage_boss_set_hit_box(object, marge_cloud_box);
 }
 
-/* Idles when a player is down; leaves after 3 actions */
+/* Idles when a player is down; leaves after more than 3 actions. */
 void marge_cloud_check_leave(struct object *object)
 {
 	if (stage_boss_any_player_down())
@@ -281,7 +286,7 @@ void marge_cloud_leave(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	set_speeds_from_direction(object, direction_to(object, stage_boss_pick_random_player()), WALK_PIXELS(6));
+	set_speeds_from_direction(object, direction_to(object, stage_boss_pick_random_player()), WALK_HALF_PIXELS(6));
 	object->flags = OBJECT_HIDDEN;
-	marge_cloud_set_state(object, 14);
+	marge_cloud_set_state(object, MARGE_CLOUD_WANDER_2);
 }

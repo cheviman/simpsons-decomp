@@ -78,7 +78,7 @@ MACROS = {"OBJECT": "struct object", "OBJECT_NUMBER": "struct object"}
 DATA = {"behaviour": "uint8_t", "cage_part_offsets": "struct cage_part_offset", "path": "uint16_t"}
 FIXED, BANK, WINDOW, PLACES = (0x78000, 0x8000), 0x2000, 0x6000, 0x100000
 LOADED = {**{f"palette_sets_0_{load}": "uint16_t" for load in range(4)},
-          **{f"bonus_result_{what}": "uint8_t" for what in ("text", "player_text", "absent_text")},
+          **{f"bonus_result_{what}": "uint8_t" for what in ("text", "player_text", "no_points_text")},
           "krusty_balloon_knocked_up_actions": "uint8_t", "krusty_balloon_volley_actions": "uint8_t"}
 
 # ---- what no general step can tell ----
@@ -124,11 +124,11 @@ FUNCTIONS = {
     "test_write_setting": [
         ("(int16_t)setting < 0x5A58 || setting > 0x5A67u", "setting < FIRST_SETTING_CELL || setting > LAST_SETTING_CELL",
          "one that is not the EEPROM's"),
-        ("setting - 0x59F0u", "setting - SETTING_CELLS", "the cell")],
+        ("setting - 0x59F0u", "setting", "the cell")],
     "test_read_setting": [
         ("(int16_t)setting < 0x5A58 || setting > 0x5A67u", "setting < FIRST_SETTING_CELL || setting > LAST_SETTING_CELL",
          "one that is not the EEPROM's"),
-        ("setting - 0x59F0u", "setting - SETTING_CELLS", "the cell")],
+        ("setting - 0x59F0u", "setting", "the cell")],
     "bonus_results_draw_box": [
         ("tiles = box_start - 0x2000u;", "tiles = box_start;", "the same tiles"),
         ("fill_bytes(tiles, colour, 8u);", "for (column = 0u; column < 8u; column++) put_tile_colour(tiles + column, colour);",
@@ -136,7 +136,7 @@ FUNCTIONS = {
     "bonus_results_place_next": [
         ("box_text = bonus_result_player_text_ADDRESS;", "const uint8_t *text = NULL; text = bonus_result_player_text;",
          "the text by name"),
-        ("box_text = bonus_result_absent_text_ADDRESS;", "text = bonus_result_absent_text;", "the text by name"),
+        ("box_text = bonus_result_no_points_text_ADDRESS;", "text = bonus_result_no_points_text;", "the text by name"),
         ("box_text = bonus_result_text_ADDRESS;", "text = bonus_result_text;", "the text by name"),
         ("box->bonus_results.text = box_text;", "box->bonus_results.text = data_place(text);", "where it is, for the state")],
     # (with no player left the balloon drops toward what the program has there, read as an object's place)
@@ -156,9 +156,9 @@ FUNCTIONS = {
     "stage_7_boss_set_hit_box": [
         ("OBJECT(stage_7_boss_hit_boxes_ADDRESS + (box_number + 1u) * 8u)",
          "OBJECT(data_place(box_record + 1))", "what follows the box, by the box")],
-    "stage_7_boss_order_throw": [
-        ("OBJECT_VARIABLE(object + (uint8_t)((helper_number << 1) + 0x33u))",
-         "AFTER(OBJECT_VARIABLE(ADDRESS(&object->stage_7_boss.helper_3)), helper_number)", "one of its four helpers")],
+    "stage_7_boss_order_ninja": [
+        ("OBJECT_VARIABLE(object + (uint8_t)((door_number << 1) + 0x33u))",
+         "AFTER(OBJECT_VARIABLE(ADDRESS(&object->stage_7_boss.door_3)), door_number)", "one of its four doors")],
     "robot_advance_shock_sparks": [
         ("CHILD_OBJECT(spark_record)", "DATA_LIST(struct child_object, spark_record)", "the record itself")],
     "robot_far_shock_sparks": [
@@ -246,7 +246,7 @@ HEADS = {
     "scene_put_placement": {"uint16_t default_object": "struct object *default_object"},
     "stage_7_scene_new_object": {"return": "struct object *"},
     "stage_7_scene_put_link": {"uint16_t new_object": "struct object *new_object"},
-    "stage_7_boss_order_throw": {"uint16_t object": "struct object *object"},
+    "stage_7_boss_order_ninja": {"uint16_t object": "struct object *object"},
     "load_palettes": {"uint16_t source": "const uint16_t *source"},
     "krusty_balloon_knocked_up_stomp": {"uint16_t step_handlers": None},
     "krusty_balloon_volley_shrink": {"uint16_t step_handlers": None},
@@ -270,10 +270,9 @@ NUMBERS = [
     "#define PALETTE_AT(palette) ((palette) * 2u * 16u)",
     "/* The places an object's 8 sprites take */\n"
     "#define OBJECT_SPRITES 0x80u",
-    "/* The test mode knows a setting the EEPROM keeps by its cell, counted from here (another is a variable, by its place) */\n"
-    "#define SETTING_CELLS 0x59F0u",
-    "#define FIRST_SETTING_CELL (SETTING_CELLS + 0x68u)",
-    "#define LAST_SETTING_CELL (SETTING_CELLS + 0x77u)",
+    "/* The test mode knows a setting the EEPROM keeps by its cell there: from the first to the last of them */\n"
+    "#define FIRST_SETTING_CELL 0x68u",
+    "#define LAST_SETTING_CELL 0x77u",
     "/* What a player's second sprite (its effects') is left with as its kind and its animation, a byte each, when it goes off:\n"
     "   the original left there the place of its program it was at, by the way the player came. Where that is a record just\n"
     "   read, data_place() says it; these are the others (LOOK_LEFT_BY_HELD is the hit of a throw in the air too) */\n"
@@ -282,5 +281,5 @@ NUMBERS = [
     "#define LOOK_LEFT_BY_HELD 0x7DE1u",
     "#define LOOK_LEFT_BY_HIT 0x7E3Bu",
     "#define LOOK_LEFT_BY_TEAM 0x7E3Du",
-    *(f"#define {name}_SETTING_CELL (SETTING_CELLS + 0x{cell:X}u)" for cell, name in SETTINGS.items()),
+    *(f"#define {name}_SETTING_CELL 0x{cell:X}u" for cell, name in SETTINGS.items()),
 ]

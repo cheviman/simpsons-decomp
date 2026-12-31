@@ -1638,6 +1638,12 @@ class File:
             while not self.accept(')'):
                 inside, type_ = type_.fields[self.take().text]
                 offset += inside
+                while self.accept('['):
+                    index = self.conditional()
+                    if index.constant is None or type_.kind != 'array':
+                        self.fail("an element that offsetof cannot say")
+                    self.take(']')
+                    offset, type_ = offset + index.constant * type_.to.size, type_.to
                 self.accept('.')
             return number(offset, U32)
         if text == 'sizeof':
@@ -1803,6 +1809,7 @@ class File:
         '__builtin_unreachable': 'void(void)',
         'fprintf': 'int(FILE *, const char *, ...)', 'exit': 'void(int)',
         'fopen': 'FILE *(const char *, const char *)', 'fclose': 'int(FILE *)',
+        'fgets': 'char *(char *, int, FILE *)',
         'fread': 'size_t(void *, size_t, size_t, FILE *)', 'fseek': 'int(FILE *, long, int)', 'ftell': 'long(FILE *)',
     }
 
@@ -2060,9 +2067,10 @@ class Module:
 
     def strtol(self, place, end, base):
         text = self.text(place).lstrip()
-        if text[:1] != '-':
+        if text[:1] not in ('-', '+'):
             return self.strtoul(place, end, base)
-        return -self.strtoul(place + self.text(place).index('-') + 1, end, base)
+        value = self.strtoul(place + self.text(place).index(text[0]) + 1, end, base)
+        return -value if text[0] == '-' else value
 
     def strrchr(self, place, value):
         found = self.M.rfind(value, place, self.M.index(0, place) + 1)
@@ -2097,7 +2105,14 @@ class Module:
 
     def bsearch(self, key, base, count, size, compare):
         function = self.space['FUNCTIONS'][compare]
-        return next((base + index * size for index in range(count) if function(key, base + index * size) == 0), 0)
+        low, high = 0, count
+        while low < high:
+            middle = (low + high) // 2
+            order = function(key, base + middle * size)
+            if order == 0:
+                return base + middle * size
+            low, high = (low, middle) if order < 0 else (middle + 1, high)
+        return 0
 
     def fprintf(self, file, form, *arguments):
         place = self.malloc(1024)
@@ -2130,6 +2145,11 @@ class Module:
         data = self.opened[file].read(size * count)
         self.M[place:place + len(data)] = data
         return len(data) // size if size else 0
+
+    def fgets(self, place, size, file):
+        line = self.opened[file].readline(size - 1)
+        self.M[place:place + len(line) + 1] = line + bytes(1)
+        return place if line else 0
 
     def fseek(self, file, offset, whence):
         self.opened[file].seek(offset, whence)

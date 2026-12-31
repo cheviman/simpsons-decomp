@@ -3,7 +3,7 @@
  *    Description: the hit checks: the players against the enemies, the child objects, list 1's objects and each other
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -11,9 +11,10 @@
  */
 #include "game.h"
 
-/* On a new special attack, credits the player who hit an enemy, gives them its points and sends the
-   object to its hit state, or its defeated state with no vitality left, safe from more hits. */
-void object_take_special_hit(struct object *object)
+/* When hit by a flinch, send-flying or knock-back blow, credits the player who hit an enemy, gives them
+   its points and sends the object to its hit state, or its defeated state with no vitality left, safe
+   from more hits. */
+void object_take_flinching_hit(struct object *object)
 {
 	if (!(object->flags & OBJECT_WAS_HIT))
 		return;
@@ -21,11 +22,11 @@ void object_take_special_hit(struct object *object)
 		return;
 	if (object->state & 0x80)
 		return;
-	struct object *attacker = hitter_of(object);
+	struct object *attacker = object->hit_by;
 	if ((object->kind & 0x80) && attacker->kind <= KIND_LISA)
 	{
 		attacker->player.blow_landed++;
-		set_object_hit(attacker, object);
+		attacker->player.object_hit = object;
 	}
 	object->points = (object->points & ~(POINTS_FOR_NO_ONE | POINTS_PLAYER)) | (attacker->shadow_player & (POINTS_FOR_NO_ONE | POINTS_PLAYER));
 	object->flags = OBJECT_SHOWN;
@@ -43,15 +44,15 @@ void check_hits_with_enemies(struct object *object)
 {
 	object->flags &= ~OBJECT_WAS_HIT;
 	object->hit = HIT_NONE;
-	struct object *other = OBJECT_NUMBER(14);
-	for (ram.hit_check_enemies_left = 8; ram.hit_check_enemies_left != 0; ram.hit_check_enemies_left--)
+	struct object *other = &game.objects[14];
+	for (uint8_t hit_check_enemies_left = 8; hit_check_enemies_left != 0; hit_check_enemies_left--)
 	{
 		if (other->flags & OBJECT_HITTABLE)
 		{
 			if (boxes_overlap(object, other))
 				trade_hits(object, other);
 		}
-		other = AFTER(other, 1);
+		other = other + 1;
 	}
 }
 
@@ -71,13 +72,13 @@ void check_collisions(void)
    stage's event object). */
 void clear_hits(void)
 {
-	struct object *object = OBJECT_NUMBER(0);
+	struct object *object = &game.objects[0];
 
 	for (uint8_t count = 0; count < 32; count++)
 	{
 		object->flags &= ~OBJECT_WAS_HIT;
 		object->hit = HIT_NONE;
-		object = AFTER(object, 1);
+		object = object + 1;
 	}
 }
 
@@ -85,25 +86,25 @@ void clear_hits(void)
    they trade hits. */
 void collide_players_with_enemies(void)
 {
-	struct object *object = OBJECT_NUMBER(0);
+	struct object *object = &game.objects[0];
 
-	for (ram.hit_check_players_left = 8; ram.hit_check_players_left != 0; ram.hit_check_players_left--)
+	for (uint8_t hit_check_players_left = 8; hit_check_players_left != 0; hit_check_players_left--)
 	{
 		if (object->flags & OBJECT_HITTABLE)
 		{
-			struct object *other = OBJECT_NUMBER(14);
+			struct object *other = &game.objects[14];
 
-			for (ram.hit_check_enemies_left = 8; ram.hit_check_enemies_left != 0; ram.hit_check_enemies_left--)
+			for (uint8_t hit_check_enemies_left = 8; hit_check_enemies_left != 0; hit_check_enemies_left--)
 			{
 				if (other->flags & OBJECT_HITTABLE)
 				{
 					if (boxes_overlap(object, other))
 						trade_hits_with_enemy(object, other);
 				}
-				other = AFTER(other, 1);
+				other = other + 1;
 			}
 		}
-		object = AFTER(object, 1);
+		object = object + 1;
 	}
 }
 
@@ -111,25 +112,25 @@ void collide_players_with_enemies(void)
    trade hits unless the player is attacking. */
 void collide_players_with_child_objects(void)
 {
-	struct object *object = OBJECT_NUMBER(0);
+	struct object *object = &game.objects[0];
 
-	for (ram.hit_check_players_left = 4; ram.hit_check_players_left != 0; ram.hit_check_players_left--)
+	for (uint8_t hit_check_players_left = 4; hit_check_players_left != 0; hit_check_players_left--)
 	{
 		if (object->flags & OBJECT_HITTABLE)
 		{
-			struct object *other = OBJECT_NUMBER(8);
+			struct object *other = &game.objects[8];
 
-			for (ram.hit_check_children_left = 6; ram.hit_check_children_left != 0; ram.hit_check_children_left--)
+			for (uint8_t hit_check_children_left = 6; hit_check_children_left != 0; hit_check_children_left--)
 			{
 				if (other->flags & OBJECT_HITTABLE)
 				{
 					if (boxes_overlap(object, other))
 						trade_hits_unless_attacking(object, other);
 				}
-				other = AFTER(other, 1);
+				other = other + 1;
 			}
 		}
-		object = AFTER(object, 2);
+		object = object + 2;
 	}
 }
 
@@ -137,16 +138,16 @@ void collide_players_with_child_objects(void)
    hits, unless the object is attacking. */
 static void collide_with_list_1_objects(struct object *object)
 {
-	struct object *other = OBJECT_NUMBER(22);
+	struct object *other = &game.objects[22];
 
-	for (ram.hit_check_list_1_left = 10; ram.hit_check_list_1_left != 0; ram.hit_check_list_1_left--)
+	for (uint8_t hit_check_list_1_left = 10; hit_check_list_1_left != 0; hit_check_list_1_left--)
 	{
 		if (other->flags & OBJECT_HITTABLE)
 		{
 			if (boxes_overlap(object, other))
 				trade_hits_unless_attacking(object, other);
 		}
-		other = AFTER(other, 1);
+		other = other + 1;
 	}
 }
 
@@ -154,13 +155,13 @@ static void collide_with_list_1_objects(struct object *object)
    overlap, they trade hits unless the player is attacking. */
 void collide_players_with_list_1_objects(void)
 {
-	struct object *object = OBJECT_NUMBER(0);
+	struct object *object = &game.objects[0];
 
-	for (ram.hit_check_players_left = 8; ram.hit_check_players_left != 0; ram.hit_check_players_left--)
+	for (uint8_t hit_check_players_left = 8; hit_check_players_left != 0; hit_check_players_left--)
 	{
 		if (object->flags & OBJECT_HITTABLE)
 			collide_with_list_1_objects(object);
-		object = AFTER(object, 1);
+		object = object + 1;
 	}
 }
 
@@ -176,77 +177,73 @@ void unused_collide_with_list_1_objects(struct object *checked)
    facing) and in height, each the distance between the boxes' centres against their two half sizes. */
 bool boxes_overlap(struct object *object, struct object *other)
 {
-	ram.box_distance = object->box_dy + object->y;
-	ram.box_distance = other->box_dy + other->y - ram.box_distance;
-	if (ram.box_distance & 0x8000)
-		ram.box_distance = -ram.box_distance;
-	if (object->box_depth + other->box_depth < ram.box_distance)
+	int16_t distance = other->box_dy + other->y - (object->box_dy + object->y);
+	uint16_t box_distance = distance < 0 ? -distance : distance;
+
+	if (object->box_depth + other->box_depth < box_distance)
 		return false;
-	ram.box_x_offset = object->box_dx;
+	int16_t box_x_offset = object->box_dx;
 	if (!(object->attributes & OBJECT_FACES_LEFT))
-		ram.box_distance = object->x + ram.box_x_offset;
+		box_distance = object->x + box_x_offset;
 	else
-		ram.box_distance = object->x - ram.box_x_offset;
-	ram.box_x_offset = other->box_dx;
+		box_distance = object->x - box_x_offset;
+	box_x_offset = other->box_dx;
 	uint16_t box_x;
 	if (!(other->attributes & OBJECT_FACES_LEFT))
-		box_x = other->x + ram.box_x_offset;
+		box_x = other->x + box_x_offset;
 	else
-		box_x = other->x - ram.box_x_offset;
-	ram.box_distance = box_x - ram.box_distance;
-	if (ram.box_distance & 0x8000)
-		ram.box_distance = -ram.box_distance;
-	if (object->box_width + other->box_width < ram.box_distance)
+		box_x = other->x - box_x_offset;
+	distance = box_x - box_distance;
+	box_distance = distance < 0 ? -distance : distance;
+	if (object->box_width + other->box_width < box_distance)
 		return false;
-	ram.box_distance = object->box_dz + object->z;
-	ram.box_distance = other->box_dz + other->z - ram.box_distance;
-	if (ram.box_distance & 0x8000)
-		ram.box_distance = -ram.box_distance;
-	return ram.box_distance <= object->box_height + other->box_height;
+	distance = other->box_dz + other->z - (object->box_dz + object->z);
+	box_distance = distance < 0 ? -distance : distance;
+	return box_distance <= object->box_height + other->box_height;
 }
 
 /* Every pair of the four players in the hit checks: where their boxes overlap, they touch (what the team
    moves start from). */
 void collide_players_with_players(void)
 {
-	struct object *object = OBJECT_NUMBER(2);
+	struct object *object = &game.objects[2];
 
-	if (OBJECT_NUMBER(0)->flags & OBJECT_HITTABLE)
+	if (game.objects[0].flags & OBJECT_HITTABLE)
 	{
-		for (ram.hit_check_players_left = 2; ram.hit_check_players_left != 0; ram.hit_check_players_left--)
+		for (uint8_t hit_check_players_left = 2; hit_check_players_left != 0; hit_check_players_left--)
 		{
 			if (object->flags & OBJECT_HITTABLE)
 			{
-				if (boxes_overlap(OBJECT_NUMBER(0), object))
-					players_touch(OBJECT_NUMBER(0), object);
+				if (boxes_overlap(&game.objects[0], object))
+					players_touch(&game.objects[0], object);
 			}
-			object = AFTER(object, 2);
+			object = object + 2;
 		}
 	}
-	object = OBJECT_NUMBER(4);
-	if (OBJECT_NUMBER(2)->flags & OBJECT_HITTABLE)
+	object = &game.objects[4];
+	if (game.objects[2].flags & OBJECT_HITTABLE)
 	{
-		for (ram.hit_check_players_left = 2; ram.hit_check_players_left != 0; ram.hit_check_players_left--)
+		for (uint8_t hit_check_players_left = 2; hit_check_players_left != 0; hit_check_players_left--)
 		{
 			if (object->flags & OBJECT_HITTABLE)
 			{
-				if (boxes_overlap(OBJECT_NUMBER(2), object))
-					players_touch(OBJECT_NUMBER(2), object);
+				if (boxes_overlap(&game.objects[2], object))
+					players_touch(&game.objects[2], object);
 			}
-			object = AFTER(object, 2);
+			object = object + 2;
 		}
 	}
-	object = OBJECT_NUMBER(6);
-	if ((OBJECT_NUMBER(4)->flags & OBJECT_HITTABLE) && (object->flags & OBJECT_HITTABLE))
+	object = &game.objects[6];
+	if ((game.objects[4].flags & OBJECT_HITTABLE) && (object->flags & OBJECT_HITTABLE))
 	{
-		if (boxes_overlap(OBJECT_NUMBER(4), object))
-			players_touch(OBJECT_NUMBER(4), object);
+		if (boxes_overlap(&game.objects[4], object))
+			players_touch(&game.objects[4], object);
 	}
-	object = OBJECT_NUMBER(0);
-	if (!(OBJECT_NUMBER(6)->flags & OBJECT_HITTABLE) || !(object->flags & OBJECT_HITTABLE))
+	object = &game.objects[0];
+	if (!(game.objects[6].flags & OBJECT_HITTABLE) || !(object->flags & OBJECT_HITTABLE))
 		return;
-	if (boxes_overlap(OBJECT_NUMBER(6), object))
-		players_touch(OBJECT_NUMBER(6), object);
+	if (boxes_overlap(&game.objects[6], object))
+		players_touch(&game.objects[6], object);
 }
 
 /* The object takes the other one's hit: it loses its power from its life, keeps the strongest kind of hit
@@ -259,11 +256,12 @@ static void take_hit_from(struct object *object, struct object *other)
 	object->vitality = old_vitality - damage;
 	if (old_vitality < damage)
 		object->vitality = 0;
-	uint8_t hit = object->hit;
-	if (hit == HIT_NONE || (int8_t)hit <= (int8_t)other->attack)
+	int8_t hit = object->hit;
+	int8_t attack = other->attack;
+	if (hit == HIT_NONE || hit <= attack)
 	{
 		object->hit = other->attack;
-		set_hitter(object, other);
+		object->hit_by = other;
 	}
 	object->flags |= OBJECT_WAS_HIT;
 }
@@ -287,18 +285,18 @@ void give_hit(struct object *hitter, struct object *target)
 	uint8_t damage = hitter->damage;
 	if (damage)
 	{
-		ram.hit_damage = damage;
-		uint8_t damage_dealt = ram.hit_damage;
 		uint8_t old_vitality = target->vitality;
-		target->vitality = old_vitality - damage_dealt;
-		if (old_vitality < damage_dealt)
+
+		target->vitality = old_vitality - damage;
+		if (old_vitality < damage)
 			target->vitality = 0;
 	}
-	uint8_t hit = target->hit;
-	if (hit == HIT_NONE || (int8_t)hit <= (int8_t)hitter->attack)
+	int8_t hit = target->hit;
+	int8_t attack = hitter->attack;
+	if (hit == HIT_NONE || hit <= attack)
 	{
 		target->hit = hitter->attack;
-		set_hitter(target, hitter);
+		target->hit_by = hitter;
 	}
 	target->flags |= OBJECT_WAS_HIT;
 }
@@ -334,10 +332,10 @@ void players_touch(struct object *object, struct object *other)
 	if (!(object->flags & OBJECT_WAS_HIT) && !(other->flags & OBJECT_WAS_HIT))
 	{
 		object->hit = other->attack;
-		set_hitter(object, other);
+		object->hit_by = other;
 		object->flags |= OBJECT_WAS_HIT;
 		other->hit = object->attack;
-		set_hitter(other, object);
+		other->hit_by = object;
 		other->flags |= OBJECT_WAS_HIT;
 	}
 }

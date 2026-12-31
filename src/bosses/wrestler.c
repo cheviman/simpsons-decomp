@@ -3,7 +3,7 @@
  *    Description: stage 1's boss, the wrestler
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -11,18 +11,16 @@
  */
 #include "game.h"
 
-/* The wrestler beaten (state FD), by its step: a wait, then it blinks out. */
-void wrestler_beaten(struct object *object, uint8_t state)
+/* The wrestler beaten, by its step: a wait, then it blinks out. */
+void wrestler_beaten(struct object *object, uint8_t countdown_value)
 {
-	uint8_t action_index = object->action;
-
-	switch (action_index & 0x7F)
+	switch (object->action)
 	{
 	case WRESTLER_BEATEN_WAIT:
 		wrestler_beaten_wait(object);
 		return;
 	case WRESTLER_BLINK_OUT:
-		wrestler_blink_out(object, state, (action_index & 0x80) != 0);
+		wrestler_blink_out(object, countdown_value);
 		return;
 	}
 }
@@ -32,8 +30,7 @@ static bool wrestler_wait_to_cry(struct object *object, uint16_t palette_effect)
 {
 	if (--object->action_step != 0)
 		return true;
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(palette_effect);
+	request_palette_effect(palette_effect);
 	queue_sound(SOUND_BOSS_CRIES);
 	return false;
 }
@@ -48,27 +45,26 @@ void wrestler_beaten_wait(struct object *object)
 
 /* The wrestler beaten: blinks for 64 frames, then it and its partner are gone, the boss counts as beaten
    and the step goes on. */
-void wrestler_blink_out(struct object *object, uint8_t state, bool action_high_bit)
+void wrestler_blink_out(struct object *object, uint8_t countdown_value)
 {
 	object->flags &= ~OBJECT_SHOWN;
-	uint8_t frame_bit = ram.frame_count & 1;
-	object->flags |= (frame_bit >> 2) | (frame_bit << 7) | (action_high_bit << 6);
+	object->flags |= (game.frame_count & 1) << 7;
 	if (++object->action_step == 64)
 	{
 		object->points |= POINTS_DUE | 1;
 		object->flags = OBJECT_FREE;
-		wrestler_partner_of(object)->flags = OBJECT_FREE;
-		ram.boss_beaten = true;
-		ram.step_phase++;
-		ram.step_subphase = 1;
-		ram.step_countdown = state;
+		object->wrestler.partner->flags = OBJECT_FREE;
+		game.boss_beaten = true;
+		game.step_phase++;
+		game.step_subphase = 1;
+		game.step_countdown = countdown_value;
 	}
 }
 
-/* The wrestler knocked down (state FE), by its step: falls, lies, gets up. */
+/* The wrestler knocked down, by its step: falls, lies, gets up. */
 void wrestler_knocked_down(struct object *object)
 {
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case WRESTLER_FALL:
 		wrestler_fall(object);
@@ -89,13 +85,13 @@ void wrestler_fall(struct object *object)
 		return;
 	object->x_speed = 0;
 	object->y_speed = 0;
-	if (object->vitality <= wrestler_beaten_health_by_players[ram.player_count - 1])
+	if (object->vitality <= wrestler_beaten_health_by_players[game.player_count - 1])
 	{
 		queue_sound_unless_attract(SONG_BOSS_DEFEATED);
 		object->flags = (object->flags & ~OBJECT_HITTABLE) | OBJECT_INVULNERABLE;
-		wrestler_partner_of(object)->z_speed = PIXELS(1);
+		object->wrestler.partner->z_speed = PIXELS(1);
 		wrestler_set_animation(object, 6);
-		object->points = hitter_of(object)->shadow_player & ~SHADOW;
+		object->points = object->hit_by->shadow_player & ~SHADOW;
 		object->action_step = 64;
 		object->vitality = 0;
 		object->state = WRESTLER_BEATEN;
@@ -125,10 +121,10 @@ void wrestler_get_up(struct object *object)
 	wrestler_pick_target(object);
 }
 
-/* The wrestler hit (state FF), by its step. */
+/* The wrestler hit, by its step. */
 void wrestler_flinch(struct object *object)
 {
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case WRESTLER_FLINCH_WAIT:
 		wrestler_flinch_wait(object);
@@ -155,10 +151,10 @@ void wrestler_flinch_land(struct object *object)
 	wrestler_pick_target(object);
 }
 
-/* The wrestler's entrance (state 0), by its step. */
+/* The wrestler's entrance, by its step. */
 void wrestler_entrance(struct object *object)
 {
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case WRESTLER_PUT_IN:
 		wrestler_put_in(object);
@@ -192,7 +188,7 @@ void wrestler_entrance(struct object *object)
 void wrestler_put_in(struct object *object)
 {
 	object->entrance_pending = 1;
-	if (ram.stage_scrolls_on)
+	if (game.stage_scrolls_on)
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	object->shadow_player = 1;
@@ -200,39 +196,38 @@ void wrestler_put_in(struct object *object)
 	wrestler_set_hit_box(object, 0);
 	object->x = 224;
 	object->y = 130;
-	object->z = 256 - ram.camera_y;
+	object->z = 256 - game.camera_y;
 	object->z_speed = -PIXELS(1);
 	object->vitality = 192;
 	object->wrestler.last_health = 192;
-	ram.boss_arrived++;
+	game.boss_arrived++;
 	struct object *partner_object;
 	take_free_object(&partner_object, 2);
 	partner_object->flags = OBJECT_SHOWN;
 	partner_object->animation_flags = ANIMATION_DRAW_NOW;
 	partner_object->type = 0;
-	partner_object->kind = KIND_POLICE_CAR_AND_DOORS;
+	partner_object->kind = KIND_STAGE_SCENERY;
 	partner_object->animation = ANIMATION_RESTART | 17;
 	partner_object->x = 224;
 	partner_object->y = 128;
-	partner_object->z = 344 - ram.camera_y;
+	partner_object->z = 344 - game.camera_y;
 	partner_object->z_speed = -PIXELS(1);
-	set_wrestler_partner(object, partner_object);
+	object->wrestler.partner = partner_object;
 	object->entrance_pending = 0;
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(22);
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(23);
+	request_palette_effect(22);
+	request_palette_effect(23);
 	object->action++;
 }
 
 /* The wrestler's entrance: the two fall until the partner is down, then hold. */
 void wrestler_entrance_drop(struct object *object)
 {
-	struct object *partner_object = wrestler_partner_of(object);
+	struct object *partner_object = object->wrestler.partner;
+	uint16_t screen_y = partner_object->z + partner_object->y - game.camera_y;
 
-	if ((uint16_t)(partner_object->z + partner_object->y - ram.camera_y) <= 304)
+	if (screen_y <= 304)
 	{
-		partner_object->z = 304 + ram.camera_y - partner_object->y;
+		partner_object->z = 304 + game.camera_y - partner_object->y;
 		object->action_step = 32;
 		object->z_speed = 0;
 		partner_object->z_speed = 0;
@@ -265,11 +260,9 @@ void wrestler_entrance_land(struct object *object)
 {
 	if (!apply_gravity(object))
 		return;
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(33);
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(38);
-	ram.screen_shake_on = 1;
+	request_palette_effect(33);
+	request_palette_effect(38);
+	game.screen_shake_on = 1;
 	queue_sound(SOUND_HEAVY_THUD);
 	object->y_speed = 0;
 	wrestler_set_animation(object, 11);
@@ -317,14 +310,14 @@ void wrestler_walk(struct object *object)
 	if (object->animation != 0)
 		wrestler_set_animation(object, 1);
 	wrestler_aim(object);
-	set_speeds_from_direction(object, object->wrestler.side_direction, wrestler_speeds_by_rank[ram.rank >> 1]);
+	set_speeds_from_direction(object, object->wrestler.side_direction, wrestler_speeds_by_rank[game.rank / 2]);
 	wrestler_face_target(object);
 }
 
-/* The wrestler punches (state 2), by its step. */
+/* The wrestler punches, by its step. */
 void wrestler_punch(struct object *object)
 {
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case WRESTLER_PUNCH_WIND_UP:
 		wrestler_punch_wind_up(object);
@@ -376,10 +369,10 @@ void wrestler_punch_recover(struct object *object)
 	wrestler_pick_target(object);
 }
 
-/* The wrestler guards (state 3). */
+/* The wrestler guards. */
 void wrestler_guard(struct object *object)
 {
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case 0:
 		break;
@@ -402,10 +395,10 @@ void wrestler_guarding(struct object *object)
 	wrestler_set_hit_box(object, own_box);
 }
 
-/* The wrestler jumps at a player (states 4 and 5), by its step. */
+/* The wrestler jumps at a player, by its step. */
 void wrestler_jump(struct object *object)
 {
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case WRESTLER_JUMP_RISE:
 		wrestler_jump_rise(object);
@@ -426,7 +419,7 @@ void wrestler_jump(struct object *object)
 void wrestler_jump_rise(struct object *object)
 {
 	apply_gravity(object);
-	if ((object->z_speed >> 8) != 0)
+	if (object->z_speed < 0 || object->z_speed >= PIXELS(1))
 		return;
 	wrestler_set_animation(object, 9);
 	object->action++;
@@ -438,7 +431,7 @@ void wrestler_jump_land(struct object *object)
 	if (!apply_gravity(object))
 		return;
 	object->flags |= OBJECT_HITTABLE;
-	ram.screen_shake_on = 1;
+	game.screen_shake_on = 1;
 	queue_sound(SOUND_HEAVY_THUD);
 	object->flags |= OBJECT_HITTABLE;
 	wrestler_set_hit_box(object, 3);
@@ -471,10 +464,10 @@ void wrestler_jump_end(struct object *object)
 	}
 }
 
-/* The wrestler with no target (state 6), by its step. */
+/* The wrestler with no target, by its step. */
 void wrestler_idle(struct object *object)
 {
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case WRESTLER_IDLE_LOOK:
 		wrestler_idle_look(object);
@@ -490,8 +483,7 @@ void wrestler_idle_look(struct object *object)
 {
 	object->x_speed = 0;
 	object->y_speed = 0;
-	uint8_t ignored_distance_low = 0;
-	if (!find_nearest_player(object, &ignored_distance_low))
+	if (!find_nearest_player(object, NULL))
 		return;
 	object->flags |= OBJECT_HITTABLE;
 	object->action_step = 96;
@@ -510,25 +502,21 @@ void wrestler_idle_end(struct object *object)
 	}
 }
 
-/* The wrestler waits while its target is down, then stands. */
+/* Unused (nothing puts the wrestler in this state): it waits while its target is down, then stands. */
 void wrestler_wait_target_up(struct object *object)
 {
-	if (!(wrestler_target_of(object)->state & 0x80))
+	if (!(object->wrestler.target->state & 0x80))
 		wrestler_stand(object);
 }
 
 /* The wrestler: when hit, takes the hit. */
 uint8_t wrestler_check_hit(struct object *object, uint8_t state)
 {
-	uint8_t state_or_hit = state;
-
-	if (object->flags & OBJECT_WAS_HIT)
-	{
-		state_or_hit = object->hit;
-		if (state_or_hit != 0 && !(object->hit & 0x80))
-			state_or_hit = wrestler_take_hit(object);
-	}
-	return state_or_hit;
+	if (!(object->flags & OBJECT_WAS_HIT))
+		return state;
+	if (object->hit == 0 || (object->hit & 0x80))
+		return object->hit;
+	return wrestler_take_hit(object);
 }
 
 /* Leaps the way it faces. Gives 1: it walks no more. */
@@ -553,24 +541,25 @@ static bool wrestler_start_leap(struct object *object)
 /* The wrestler walking: when facing its target and within reach, decides how to attack (true: it did). */
 bool wrestler_approach(struct object *object)
 {
-	struct object *object_2 = wrestler_target_of(object);
+	struct object *target = object->wrestler.target;
 
-	if ((int16_t)object->x < (int16_t)object_2->x)
+	if (is_left_of(object, target))
 	{
 		if (object->attributes & OBJECT_FACES_LEFT)
 			return false;
 	}
 	else if (!(object->attributes & OBJECT_FACES_LEFT))
 		return false;
-	if (!wrestler_within_reach(object, object_2))
+	if (!wrestler_within_reach(object, target))
 		return false;
-	if (wrestler_target_of(object)->state & 0x80)
+	if (object->wrestler.target->state & 0x80)
 		return wrestler_go_idle(object);
 	object->x_speed = 0;
 	object->y_speed = 0;
 	wrestler_face_target(object);
 	object->action_step = 0;
-	if (wrestler_quick_attack_chances_by_players[ram.player_count - 1] <= ram.random_number && (uint8_t)(object->wrestler.last_health - object->vitality) < 12)
+	uint8_t health_lost = object->wrestler.last_health - object->vitality;
+	if (wrestler_quick_attack_chances_by_players[game.player_count - 1] <= random_byte() && health_lost < 12)
 	{
 		object->state = WRESTLER_PUNCH;
 		object->action = WRESTLER_JUMP_RISE;
@@ -580,7 +569,7 @@ bool wrestler_approach(struct object *object)
 	object->wrestler.last_health = object->vitality;
 	if (wrestler_surrounded(object))
 	{
-		if (ram.random_number < wrestler_guard_chances_by_players[ram.player_count - 1])
+		if (random_byte() < wrestler_guard_chances_by_players[game.player_count - 1])
 		{
 			object->flags |= OBJECT_INVULNERABLE;
 			object->action_step = 64;
@@ -591,8 +580,8 @@ bool wrestler_approach(struct object *object)
 			return true;
 		}
 	}
-	ram.attack_roll = ram.random_number + ram.frame_count;
-	if (wrestler_jump_chances_by_rank[ram.rank >> 1] <= ram.attack_roll)
+	uint8_t attack_roll = random_byte() + game.frame_count;
+	if (wrestler_jump_chances_by_rank[game.rank / 2] <= attack_roll)
 	{
 		object->state = WRESTLER_PUNCH;
 		object->action = WRESTLER_JUMP_RISE;
@@ -604,19 +593,17 @@ bool wrestler_approach(struct object *object)
 /* The wrestler: keeps its target a while, then takes the nearest player; with none present, goes idle. */
 void wrestler_pick_target(struct object *object)
 {
-	uint8_t ignored_distance_low = 0;
-
-	if (!find_nearest_player(object, &ignored_distance_low))
+	if (!find_nearest_player(object, NULL))
 	{
 		wrestler_go_idle(object);
 		return;
 	}
-	struct object *nearest = nearest_player_found();
-	struct object *target_player = wrestler_target_of(object);
+	struct object *nearest = game.nearest_player_found;
+	struct object *target_player = object->wrestler.target;
 	if (target_player->flags == OBJECT_FREE || (target_player->state & 0x80) || object->wrestler.target_wait == 0)
 	{
 		object->wrestler.target_wait = 64;
-		set_wrestler_target(object, nearest);
+		object->wrestler.target = nearest;
 		return;
 	}
 	object->wrestler.target_wait--;
@@ -625,10 +612,10 @@ void wrestler_pick_target(struct object *object)
 /* The wrestler takes the direction to the side of its target and the direction to the target itself. */
 void wrestler_aim(struct object *object)
 {
-	struct object *target_player = wrestler_target_of(object);
+	struct object *target_player = object->wrestler.target;
 	uint8_t side_offset;
 
-	if ((int16_t)target_player->x < (int16_t)object->x)
+	if (is_left_of(target_player, object))
 		side_offset = 32;
 	else
 		side_offset = -32;
@@ -650,9 +637,9 @@ void wrestler_face_target(struct object *object)
 /* The wrestler: sets the given animation (wrestler_animations). */
 void wrestler_set_animation(struct object *object, uint8_t animation_number)
 {
-	uint8_t new_kind = wrestler_animations[animation_number & 0x7F].kind;
+	uint8_t new_kind = wrestler_animations[animation_number].kind;
 
-	object->animation = wrestler_animations[animation_number & 0x7F].animation | ANIMATION_RESTART;
+	object->animation = wrestler_animations[animation_number].animation | ANIMATION_RESTART;
 	object->kind = new_kind;
 }
 
@@ -664,15 +651,12 @@ void wrestler_set_hit_box(struct object *object, uint8_t box_number)
 	take_hit_box(object, box_record);
 }
 
-/* Where the boss's x speed takes it next, on the screen and in the stage. Gives its x in the stage. */
+/* Gives the x in the stage the boss's x speed takes it to next. */
 int16_t stage_boss_next_x(struct object *object)
 {
-	uint32_t moved_x = ((object->x << 8) | object->x_fraction) + object->x_speed;
+	uint32_t moved_x = PIXELS(object->x) + object->x_fraction + object->x_speed;
+	uint32_t moved_stage_x = moved_x + (PIXELS(game.camera_x) + game.camera_x_fraction);
 
-	ram.area_next_x = moved_x >> 8;
-	ram.area_next_x_fraction = moved_x;
-	uint32_t moved_stage_x = moved_x + ((ram.camera_x << 8) | ram.camera_x_fraction);
-	ram.area_next_stage_x_low = moved_stage_x;
 	return moved_stage_x >> 8;
 }
 
@@ -686,14 +670,16 @@ void wrestler_keep_in_area(struct object *object)
 }
 
 /* The wrestler: whether the given object is within its reach. */
-bool wrestler_within_reach(struct object *object, struct object *object_2)
+bool wrestler_within_reach(struct object *object, struct object *target)
 {
-	int16_t distance = object->x - object_2->x;
+	int16_t distance = object->x - target->x;
+	int16_t apart = distance < 0 ? -distance : distance;
 
-	if ((int16_t)(distance < 0 ? -distance : distance) <= 64)
+	if (apart <= 64)
 	{
-		distance = object->y - object_2->y;
-		if ((int16_t)(distance < 0 ? -distance : distance) <= 4)
+		distance = object->y - target->y;
+		apart = distance < 0 ? -distance : distance;
+		if (apart <= 4)
 			return true;
 	}
 	return false;
@@ -702,9 +688,9 @@ bool wrestler_within_reach(struct object *object, struct object *object_2)
 /* The wrestler: whether it should guard: alone with one player, or with two or more players within reach. */
 bool wrestler_surrounded(struct object *object)
 {
-	if (ram.player_count == 1)
+	if (game.player_count == 1)
 		return true;
-	struct object *player = OBJECT_NUMBER(0);
+	struct object *player = &game.objects[0];
 	uint8_t players_in_reach = 0;
 	for (uint8_t slots_left = 4; slots_left != 0; slots_left--)
 	{
@@ -713,7 +699,7 @@ bool wrestler_surrounded(struct object *object)
 			if (wrestler_within_reach(object, player))
 				players_in_reach++;
 		}
-		player = AFTER(player, 2);
+		player = player + 2;
 	}
 	return players_in_reach >= 2;
 }
@@ -743,10 +729,10 @@ bool wrestler_go_idle(struct object *object)
 /* The boss is struck: the player who did it has the blow noted, and the boss stops and can not be hit. */
 void stage_boss_stop_struck(struct object *object)
 {
-	struct object *striker = hitter_of(object);
+	struct object *striker = object->hit_by;
 
 	striker->player.blow_landed = 1;
-	set_object_hit(striker, object);
+	striker->player.object_hit = object;
 	object->flags &= ~(OBJECT_HITTABLE | OBJECT_INVULNERABLE);
 	object->x_speed = 0;
 	object->y_speed = 0;
@@ -758,8 +744,7 @@ void stage_boss_stop_struck(struct object *object)
 uint8_t wrestler_take_hit(struct object *object)
 {
 	stage_boss_stop_struck(object);
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(2);
+	request_palette_effect(2);
 	queue_sound(SOUND_BOSS_HIT);
 	wrestler_set_hit_box(object, 0);
 	if (object->vitality == 0)

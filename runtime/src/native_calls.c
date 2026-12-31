@@ -21,8 +21,8 @@
 /* Keeps the low byte in the cell the high one says */
 void eeprom_write(uint16_t cell)
 {
-	ram.eeprom_address = (uint8_t)(cell >> 8);
-	ram.eeprom_data = (uint8_t)cell;
+	game.eeprom_address = (uint8_t)(cell >> 8);
+	game.eeprom_data = (uint8_t)cell;
 	game_settings[cell >> 8 & (CABINET_SETTINGS - 1u)] = (uint8_t)cell;
 	cabinet_spend(SETTING_WRITE_TIME);
 }
@@ -30,8 +30,8 @@ void eeprom_write(uint16_t cell)
 /* What the cell holds, under its number */
 uint16_t eeprom_read(uint8_t cell)
 {
-	ram.eeprom_address = cell;
-	ram.eeprom_read_data = game_settings[cell & (CABINET_SETTINGS - 1u)];
+	game.eeprom_address = cell;
+	game.eeprom_read_data = game_settings[cell & (CABINET_SETTINGS - 1u)];
 	cabinet_spend(SETTING_READ_TIME);
-	return (uint16_t)(cell << 8 | ram.eeprom_read_data);
+	return (uint16_t)(cell << 8 | game.eeprom_read_data);
 }

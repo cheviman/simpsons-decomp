@@ -20,7 +20,7 @@ HOLDS = {
     "ram.bonus_2_player_number": (0, 4, "the number of the player bonus 2 works on, or the count of a loop of four"),
     "ram.staff_roll_line": (0, 23, "the titles and names of the staff are 24"),
     "ram.ending_family_step": (0, 7, "ending_family_waits has 7: the last one's animation does not end"),
-    "ram.boss_helper_number": (0, 4, "stage_7_boss_put_in: the count of a loop of four"),
+    "ram.boss_door_number": (0, 4, "stage_7_boss_put_in: the count of a loop of four"),
     "ram.jumper_order": (0, 4, "stage_end_put_jumpers: how many of the four players have been put"),
     "ram.wave_sine_quarter": (0, 0x3F, "wave_sine: the angle's low 6 bits"),
     "ram.orbit_quarter_angle": (0, 0x3F, "orbit_offset: the angle's low 6 bits"),
@@ -50,14 +50,14 @@ TABLES = {
 
 # an object's parameter is the state byte of the record that makes it (spawn, timed_spawn, child_object, door_spawn): for these
 # kinds the number of an entry of the kind's table. The most is that of the records the data has for the kind (assets/data:
-# spawns.txt, objects.txt, tables.txt), or the last entry of the table where no record makes one (*)
+# spawns.txt, objects.txt, tables.txt). Four kinds are not here because no record makes one, so nothing shows their range:
+# goon_walk_in_set_up, goon_drop_set_up, wandering_zombie_setup and rising_zombie_setup, that keep the original's mask
 MADE = "the records that make an object of this kind have no greater state"
-UNMADE = "no record of the data makes an object of this kind; the table has no more entries"
 MOST = {
-    "goon_descent_set_up": 6, "goon_from_back_place": 2, "hat_goon_waiting_set_up": 2, "goon_delayed_set_up": 2,
-    "shovel_goon_step_out_set_up": 11, "goon_take_entrance_pose": 9, "goon_from_side_place": 0, "goon_run_in_set_up": 3,
+    "goon_descent_set_up": 6, "goon_from_front_place": 2, "goon_delayed_set_up": 2,
+    "shovel_goon_step_out_set_up": 11, "goon_run_in_set_up": 3,
     "hat_goon_jump_in_set_up": 3, "umbrella_goon_float_down_set_up": 3, "goon_from_below_set_up": 1,
-    "fat_goon_drop_take_route": 1, "fat_goon_entrance_start": 8, "fat_goon_from_back_place": 3, "fat_goon_delayed_start": 3,
+    "fat_goon_drop_take_route": 1, "fat_goon_entrance_start": 8, "fat_goon_from_front_place": 3, "fat_goon_delayed_start": 3,
     "fat_goon_descent_start": 0, "fat_goon_from_below_start": 1, "krustyland_door_start": 2, "prop_start": 11,
     "cemetery_piece_start": 5, "police_car_start": 1, "cemetery_obstacle_start": 6, "police_car_door_start": 2,
     "police_car_door_open": 2, "running_animal_start": 2, "dreamland_obstacle_start": 7, "rising_scenery_start": 1,
@@ -67,10 +67,11 @@ MOST = {
     "ninja_choose_entrance": 10, "robot_piece_setup": 7, "robot_spark_setup": 3, "goon_lift_part_setup": 1,
     "flying_saxophone_setup": 6, "flying_saxophone_shot_setup": 5,
 }
-NONE = {"goon_walk_in_set_up": 3, "goon_drop_set_up": 1, "wandering_zombie_setup": 15, "rising_zombie_setup": 6}
-# the kinds whose records have 80 in the state as well: a flag of the kind's own, that the doubling of the number loses
+# the kinds whose records have 80 in the state as well: a flag of the kind's own, that the doubling of the number loses. The two of
+# the first line have no record with it, but their code asks for it: they keep the original's mask
 FLAGGED = {
-    "goon_jump_in_place": 1, "cemetery_umbrella_goon_set_up": 3, "fat_goon_jump_in_start": 1, "girl_with_food_drop_food": 3,
+    "hat_goon_waiting_set_up": 2, "goon_from_side_place": 0,
+    "goon_take_entrance_pose": 9, "goon_jump_in_place": 1, "cemetery_umbrella_goon_set_up": 3, "fat_goon_jump_in_start": 1, "girl_with_food_drop_food": 3,
     "knight_choose_entrance": 14, "donut_choose_entrance": 11, "scripted_object": 9, "zombie_setup": 4,
     "bluebird_start": 3, "dreamland_boss_chain_link_setup": 23,
     "dreamland_boss_chain_head_setup": 23,
@@ -87,13 +88,12 @@ DOOR = "the door's list: the state of the record that makes it, or the list of i
 LIST = "one of the four lists of objects"
 IN = {
     **{function: {"object->parameter": (0, most, MADE)} for function, most in MOST.items()},
-    **{function: {"object->parameter": (0, most, UNMADE)} for function, most in NONE.items()},
     **{function: {"object->parameter": (0, most, MADE, 0x80)} for function, most in FLAGGED.items()},
     "shaking_scenery_start": {"object->parameter": (0, 5, MADE, 0x80), "variant": (0, 5, MADE, 0x80)},
     "bluebird_wait_launch": {"object->parameter": (0, 2, STARTED)},
     "stage_end_jumper_wait": {"object->parameter": (0, 4, JUMPER)},
     "boulder_start": {"drop_number": (0, 3, "boulder_drops has no more records")},
-    "bonus_2_place_meter": {"player->kind": (0, 3, KIND)},
+    "bonus_2_place_meter": {"player->kind": (0x0A, 0x0D, "the four players of bonus 2 are of the kinds 0A to 0D")},
     "player_ground_attack": {"player->kind": (0, 3, KIND),
                              "state_value": (6, 12, "the attacks' states; player_attack_boxes has seven of four players")},
     "player_team_set_animation": {"player->kind": (0, 3, KIND), "player->player.team_move_number": (0, 3, MOVE)},
@@ -116,7 +116,7 @@ IN = {
     "high_scores_print_entries": {"kept_icon": (0, 3, "a player's number, and default_high_scores' are 0 to 3")},
     "print_sprite_letter": {"letter": (0x30, 0x80, "the font's characters are 30 to 80")},
     "bonus_1_put_players": {"ram.balloon_part": (0, 2, "the count of a loop of three")},
-    "stage_7_boss_put_in": {"helper_start_record->slot": (0x33, 0x39, "the values stage_7_boss_helper_starts has")},
+    "stage_7_boss_put_in": {"door_start_record->slot": (0x33, 0x39, "the values stage_7_boss_door_starts has")},
     "blank_absent_player": {"ram.blank_player": (0, 3, PLAYER)},
     "floor_blocker_write_cells": {"object->floor_blocker.part": (0, 2, "the parts of floor_blocker_steps, one after the other")},
     "story_actor_player_speaks": {"player->kind": (0, 3, KIND)},
@@ -137,8 +137,8 @@ IN = {
     "bonus_results_animate": {"hop": (0, 0x1F, "bonus_results_place_next starts it at 1F, and it goes down")},
     "bonus_put_placement": {"record_number": (0, 27, "bonus_placements has no more records, and every caller's is one")},
     "scene_put_placement": {"record_number": (0, 50, "scene_placements has no more records")},
-    "stage_7_boss_helper_start_move": {"object->state": (1, 6, "stage_7_boss_helper_speeds has six moves, from state 1 on")},
-    "stage_7_boss_helper_moving": {"object->state": (1, 6, "stage_7_boss_helper_speeds has six moves, from state 1 on")},
+    "stage_7_boss_door_start_move": {"object->state": (1, 6, "stage_7_boss_door_speeds has six moves, from state 1 on")},
+    "stage_7_boss_door_moving": {"object->state": (1, 6, "stage_7_boss_door_speeds has six moves, from state 1 on")},
     "stage_5_scroll": {"ram.stage_scroll_step": (0, 8, "the stage's scroll has 9 parts, and the last one leaves it there")},
     "camera_scroll_layers": {"main_layer": (0, 1, LAYER)},
     "krusty_balloon_set_animation": {"animation_number": (0, 12, "krusty_balloon_animations has no more")},
@@ -154,13 +154,13 @@ IN = {
                                     (0, 0x1FFF, "flying_saxophone_steer leaves 0 to F in its high half; the table has 32")},
     "dreamland_boss_beaten": {"object->dreamland_boss.phase": (0, 4, "every value put in it")},
     "dreamland_boss_hit": {"object->dreamland_boss.phase": (0, 4, "every value put in it")},
-    "dreamland_boss_chase_leg": {"object->dreamland_boss.legs_left": (0, 8, "it starts at 8 or 4, and goes down to 0")},
-    "dreamland_boss_leap_take_off": {"object->dreamland_boss.leap_distance": (0, 0xF, "set from 4 bits, above")},
+    "dreamland_boss_chase_leg": {"object->dreamland_boss.count": (0, 8, "it starts at 8 or 4, and goes down to 0")},
+    "dreamland_boss_leap_take_off": {"object->dreamland_boss.holder_attributes_seen": (0, 0xF, "set from 4 bits, above")},
     "dreamland_boss_chain_head_choose_lash": {"path_choice": (0, 2, "the values of dreamland_boss_lash_choices"),
                                               "ram.lash_number": (0, 2, "the values of dreamland_boss_lash_choices")},
     "car_doors_let_out_enemies": {"object->car_doors.spawn_list": (0, 1, "door_spawn_lists has two lists")},
     "door_glass_start": {"object->door.spawn_list": (0, 3, DOOR)},
-    "door_shop_start": {"object->door.spawn_list": (0, 3, DOOR)},
+    "door_shop_start": {"object->door.spawn_list": (0, 2, DOOR)},
     "door_street_start": {"object->door.spawn_list": (0, 3, DOOR)},
     "door_let_out_list": {"object->door.spawn_list": (0, 3, DOOR)},
     "stage_8_boss_start_state": {"new_phase": (0, 30, "the phases of stage_8_boss_state_starts")},
@@ -190,10 +190,9 @@ IN = {
     "demo_play": {"ram.demo_player": (0, 3, PLAYER)},
     "palette_job_load_sets": {"set_number": (0, 18, "palette_sets has 14 and palette_sets_high 19")},
     "palette_job_fade": {"palette_job->fade.range": (0, 15, "at 10 it starts again, above")},
-    "find_layer_column": {"layer": (0, 1, LAYER), "scene_number": (0, 14, MAPPED),
-                          "map_edge_x": (0, 0x3FFF, "a map is less than 40 screens wide")},
-    "find_layer_row": {"layer": (0, 1, LAYER), "scene_number": (0, 14, MAPPED),
-                       "map_scroll_x": (0, 0x3EFF, "a map is less than 40 screens wide")},
+    # (the scroll is no number from 0 on: a layer goes some pixels left of its map's first strip, and what is read there is drawn)
+    "find_layer_column": {"layer": (0, 1, LAYER), "scene_number": (0, 14, MAPPED)},
+    "find_layer_row": {"layer": (0, 1, LAYER), "scene_number": (0, 14, MAPPED)},
     "find_layer_a_block": {"scene_number": (0, 14, MAPPED)},
     "find_layer_b_block": {"scene_number": (0, 14, MAPPED)},
     "set_area_tile_banks": {"scene_number": (0, 14, MAPPED)},

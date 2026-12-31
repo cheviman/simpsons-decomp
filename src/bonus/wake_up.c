@@ -3,7 +3,7 @@
  *    Description: bonus 2: wake up (the step after stage 6), yelling to fill a level
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,7 @@
 void bonus_2_start_music(void)
 {
 	queue_sound(SONG_BONUS_START);
-	ram.bonus_2_state++;
+	game.bonus_2_state++;
 }
 
 /* Bonus 2's introduction: the title and the camera's pan, then the first player in the game is put in
@@ -29,63 +29,71 @@ void bonus_2_intro_set_up(void)
 	uint8_t player_number = bonus_first_player_in_game();
 	if (player_number & 0x80)
 	{
-		ram.bonus_2_state++;
+		game.bonus_2_state++;
 		return;
 	}
-	ram.bonus_2_player_number = player_number;
-	ram.bonus_2_player_bits = 0xF;
-	struct object *object = OBJECT_NUMBER(0);
+	game.bonus_2_player_number = player_number;
+	game.bonus_2_player_bits = 0xF;
+	struct object *object = &game.objects[0];
 	bonus_2_put_player(object);
 	object->parameter = 1;
-	bonus_2_move_player(168 - OBJECT_NUMBER(0)->x, WORD_VARIABLE(ADDRESS(&object->x)));
-	bonus_2_move_player(40, WORD_VARIABLE(ADDRESS(&object->z)));
+	bonus_2_move_player(168 - game.objects[0].x, false);
+	bonus_2_move_player(40, true);
 	object->attributes = OBJECT_PRIORITY_3;
-	ram.bonus_2_state++;
+	game.bonus_2_state++;
 }
 
-/* Bonus 2: adds an amount to a field of a player's object and of its two partners. */
-void bonus_2_move_player(uint16_t amount, struct word_variable *player)
+/* Bonus 2: moves the first player's object and its two partners by an amount, across or up. */
+void bonus_2_move_player(uint16_t amount, bool up)
 {
-	ram.bonus_2_move_amount = amount;
-	player->value += ram.bonus_2_move_amount;
-	AFTER(player, 48)->value += ram.bonus_2_move_amount;
-	AFTER(player, 1056)->value += ram.bonus_2_move_amount;
+	if (up)
+	{
+		game.objects[0].z += amount;
+		game.objects[1].z += amount;
+		game.objects[22].z += amount;
+	}
+	else
+	{
+		game.objects[0].x += amount;
+		game.objects[1].x += amount;
+		game.objects[22].x += amount;
+	}
 }
 
-/* Bonus 2's introduction: the shown player reacts to the first player's presses while the hints blink. */
+/* Bonus 2's introduction: the shown player yells on its own, its presses of attack drawn at random,
+   while the hints blink. */
 void bonus_2_intro_try(void)
 {
 	bonus_blink_hints();
 	bonus_title(1);
-	ram.bonus_2_player_number = 0;
-	uint8_t controls = ELEMENT(ram.player_controls, 2);
+	game.bonus_2_player_number = 0;
+	uint8_t controls = game.player_controls[0].pressed;
 	uint8_t bit = 0;
-	bonus_2_player(PLAYER_VALUES_NUMBER(0), OBJECT_NUMBER(0), &controls, &bit);
+	bonus_2_player(&game.player_variables[0], &game.objects[0], &controls, &bit);
 }
 
 /* Bonus 2's contest: puts the four players, shows READY and sets the timer to 10 seconds. */
 void bonus_2_set_up(void)
 {
-	struct object *player_object = OBJECT_NUMBER(0);
+	struct object *player_object = &game.objects[0];
 
-	ram.bonus_2_player_bits = ram.players_playing;
-	for (ram.bonus_2_player_number = 0; ram.bonus_2_player_number < 4; ram.bonus_2_player_number++)
+	game.bonus_2_player_bits = game.players_playing;
+	for (game.bonus_2_player_number = 0; game.bonus_2_player_number < 4; game.bonus_2_player_number++)
 	{
 		bonus_2_put_player(player_object);
-		player_object = AFTER(player_object, 2);
+		player_object = player_object + 2;
 	}
-	ram.marge_entry_status = 0;
-	ram.homer_entry_status = 0;
-	ram.bart_entry_status = 0;
-	ram.lisa_entry_status = 0;
-	uint8_t ignored_last_controls, ignored_bit;
-	bonus_2_all_players(&ignored_last_controls, &ignored_bit);
-	ram.bonus_2_state = BONUS_2_COUNTDOWN;
-	ram.bonus_2_timer = 100;
+	game.player_variables[0].entry_status = 0;
+	game.player_variables[1].entry_status = 0;
+	game.player_variables[2].entry_status = 0;
+	game.player_variables[3].entry_status = 0;
+	bonus_2_all_players(NULL, NULL);
+	game.bonus_2_state = BONUS_2_COUNTDOWN;
+	game.bonus_2_timer = 100;
 	bonus_show_ready();
-	ram.bonus_seconds = 0x10;
-	ram.bonus_draw_x = 224;
-	ram.bonus_draw_y = 184;
+	game.bonus_seconds = 0x10;
+	game.bonus_draw_x = 224;
+	game.bonus_draw_y = 184;
 	bonus_2_draw_sign();
 	bonus_draw_timer();
 	bonus_2_show_portraits();
@@ -96,39 +104,37 @@ void bonus_2_set_up(void)
 void bonus_2_put_player(struct object *player)
 {
 	player->flags = OBJECT_SHOWN;
-	AFTER(player, 1)->flags = OBJECT_SHOWN;
-	AFTER(player, 22)->flags = OBJECT_SHOWN;
-	player->kind = ram.bonus_2_player_number + 0xA;
-	AFTER(player, 1)->kind = player->kind;
+	player[1].flags = OBJECT_SHOWN;
+	player[22].flags = OBJECT_SHOWN;
+	player->kind = game.bonus_2_player_number + 0xA;
+	player[1].kind = player->kind;
 	player->animation = ANIMATION_RESTART | 8;
-	AFTER(player, 1)->animation = ANIMATION_RESTART | 17;
+	player[1].animation = ANIMATION_RESTART | 17;
 	player->x = bonus_2_portrait_x();
-	LOW_BYTE(player->y) = 0xC0;
-	ram.bonus_2_meter_offset = 0;
+	player->y = 0xC0;
+	game.bonus_2_meter_offset = 0;
 	uint16_t placed_x = bonus_2_place_meter(player);
-	AFTER(player, 22)->kind = KIND_SCREEN_PIECES;
-	AFTER(player, 22)->x = placed_x + bonus_2_side_object_x_offsets[ram.bonus_2_player_number];
-	LOW_BYTE(AFTER(player, 22)->y) = 0x90;
-	LOW_BYTE(AFTER(player, 22)->z) = 0x30;
-	AFTER(player, 22)->animation = ANIMATION_RESTART | 8;
-	uint8_t player_bits_before = ram.bonus_2_player_bits;
-	ram.bonus_2_player_bits = player_bits_before >> 1;
+	player[22].kind = KIND_SCREEN_PIECES;
+	player[22].x = placed_x + bonus_2_side_object_x_offsets[game.bonus_2_player_number];
+	player[22].y = 0x90;
+	player[22].z = 0x30;
+	player[22].animation = ANIMATION_RESTART | 8;
+	uint8_t player_bits_before = game.bonus_2_player_bits;
+	game.bonus_2_player_bits = player_bits_before >> 1;
 	if (!(player_bits_before & 1))
-		AFTER(player, 22)->animation = ANIMATION_RESTART | 69;
-	AFTER(player, 22)->bonus_2.sign_kept_animation = AFTER(player, 22)->animation;
+		player[22].animation = ANIMATION_RESTART | 69;
+	player[22].bonus_2.sign_kept_animation = player[22].animation;
 }
 
 /* The second bonus's contest: waits 100 frames with the players reacting, then starts the music and the
    yelling. */
 void bonus_2_countdown(void)
 {
-	uint8_t ignored_last_controls, ignored_bit;
-
-	bonus_2_all_players(&ignored_last_controls, &ignored_bit);
-	if (--ram.bonus_2_timer == 0)
+	bonus_2_all_players(NULL, NULL);
+	if (--game.bonus_2_timer == 0)
 	{
 		queue_sound(SONG_BONUS_2);
-		ram.bonus_2_state = BONUS_2_YELL;
+		game.bonus_2_state = BONUS_2_YELL;
 	}
 	bonus_2_show_portraits();
 }
@@ -138,17 +144,16 @@ void bonus_2_countdown(void)
 void bonus_2_yell(void)
 {
 	bonus_show_go();
-	uint8_t ignored_last_controls, ignored_bit;
-	if (bonus_2_all_players(&ignored_last_controls, &ignored_bit) || bonus_timer_tick())
+	if (bonus_2_all_players(NULL, NULL) || bonus_timer_tick())
 	{
 		queue_sound(SONG_BONUS_END);
-		ram.bonus_2_state = BONUS_2_RESULTS;
-		ram.bonus_2_timer = 40;
+		game.bonus_2_state = BONUS_2_RESULTS;
+		game.bonus_2_timer = 40;
 	}
 	else
 	{
-		ram.bonus_draw_x = 224;
-		ram.bonus_draw_y = 184;
+		game.bonus_draw_x = 224;
+		game.bonus_draw_y = 184;
 		bonus_draw_timer();
 	}
 	bonus_2_show_portraits();
@@ -157,34 +162,34 @@ void bonus_2_yell(void)
 /* Bonus 2's end: shows the results; when they are done, the players take their end pose. */
 void bonus_2_results(void)
 {
-	if (ram.bonus_2_timer != 0)
-		ram.bonus_2_timer--;
-	uint8_t ignored_last_controls, ignored_bit;
-	bonus_2_all_players(&ignored_last_controls, &ignored_bit);
+	if (game.bonus_2_timer != 0)
+		game.bonus_2_timer--;
+	bonus_2_all_players(NULL, NULL);
 	if (bonus_results())
 	{
-		ram.bonus_2_state = BONUS_2_END;
-		ram.bonus_2_timer = 10;
-		OBJECT_NUMBER(0)->parameter = 6;
-		OBJECT_NUMBER(2)->parameter = 6;
-		OBJECT_NUMBER(4)->parameter = 6;
-		OBJECT_NUMBER(6)->parameter = 6;
+		game.bonus_2_state = BONUS_2_END;
+		game.bonus_2_timer = 10;
+		game.objects[0].parameter = 6;
+		game.objects[2].parameter = 6;
+		game.objects[4].parameter = 6;
+		game.objects[6].parameter = 6;
 	}
 	bonus_2_show_portraits();
 }
 
-/* Bonus 2's last state: after a wait, gives the winner its health and goes on to the step's next part. */
+/* Bonus 2's last state: after a wait, gives each player in first place with points 20 health, up to 40,
+   and goes on to the step's next part. */
 void bonus_2_end(void)
 {
-	uint8_t step_offset, step_countdown;
+	uint8_t step_offset = 0, step_countdown = 0;
 
 	bonus_2_all_players(&step_offset, &step_countdown);
-	if (--ram.bonus_2_timer == 0)
+	if (--game.bonus_2_timer == 0)
 	{
 		bonus_reward_winners();
-		ram.step_phase++;
-		ram.step_subphase = step_offset;
-		ram.step_countdown = step_countdown;
+		game.step_phase++;
+		game.step_subphase = step_offset;
+		game.step_countdown = step_countdown;
 	}
 	bonus_2_show_portraits();
 }
@@ -192,42 +197,44 @@ void bonus_2_end(void)
 /* Bonus 2: shows the players' portraits along the bottom. */
 void bonus_2_show_portraits(void)
 {
-	ram.bonus_draw_x = 120;
-	ram.bonus_draw_y = 168;
-	ram.portrait_animation = ANIMATION_RESTART | 16;
+	game.bonus_draw_x = 120;
+	game.bonus_draw_y = 168;
+	game.portrait_animation = ANIMATION_RESTART | 16;
 	bonus_show_player_portraits();
 }
 
 /* Bonus 2: runs each player's reactions with its presses, until one has filled its level (true). */
 bool bonus_2_all_players(uint8_t *p_last_controls, uint8_t *p_bit)
 {
-	ram.bonus_2_player_number = 0;
-	uint8_t controls = ELEMENT(ram.player_controls, 2);
+	game.bonus_2_player_number = 0;
+	uint8_t controls = game.player_controls[0].pressed;
 	uint8_t bit = 1;
-	bool level_full = bonus_2_player(PLAYER_VALUES_NUMBER(0), OBJECT_NUMBER(0), &controls, &bit);
+	bool level_full = bonus_2_player(&game.player_variables[0], &game.objects[0], &controls, &bit);
 	if (!level_full)
 	{
-		ram.bonus_2_player_number = 1;
-		controls = ELEMENT(ram.player_controls, 6);
+		game.bonus_2_player_number = 1;
+		controls = game.player_controls[1].pressed;
 		bit = 2;
-		level_full = bonus_2_player(PLAYER_VALUES_NUMBER(1), OBJECT_NUMBER(2), &controls, &bit);
+		level_full = bonus_2_player(&game.player_variables[1], &game.objects[2], &controls, &bit);
 		if (!level_full)
 		{
-			ram.bonus_2_player_number = 2;
-			controls = ELEMENT(ram.player_controls, 10);
+			game.bonus_2_player_number = 2;
+			controls = game.player_controls[2].pressed;
 			bit = 4;
-			level_full = bonus_2_player(PLAYER_VALUES_NUMBER(2), OBJECT_NUMBER(4), &controls, &bit);
+			level_full = bonus_2_player(&game.player_variables[2], &game.objects[4], &controls, &bit);
 			if (!level_full)
 			{
-				ram.bonus_2_player_number = 3;
-				controls = ELEMENT(ram.player_controls, 14);
+				game.bonus_2_player_number = 3;
+				controls = game.player_controls[3].pressed;
 				bit = 8;
-				level_full = bonus_2_player(PLAYER_VALUES_NUMBER(3), OBJECT_NUMBER(6), &controls, &bit);
+				level_full = bonus_2_player(&game.player_variables[3], &game.objects[6], &controls, &bit);
 			}
 		}
 	}
-	*p_last_controls = controls;
-	*p_bit = bit;
+	if (p_last_controls != NULL)
+		*p_last_controls = controls;
+	if (p_bit != NULL)
+		*p_bit = bit;
 	return level_full;
 }
 
@@ -238,17 +245,16 @@ bool bonus_2_player(struct player_values *player_vars, struct object *player, ui
 	uint8_t bit = *p_bit;
 	uint8_t controls = *p_controls;
 
-	ram.bonus_2_meter_offset = 0;
-	LOW_BYTE(player->target_dy) = controls;
-	ram.bonus_2_player_bit = bit;
-	set_bonus_2_player_variables(player_vars);
-	if ((uint8_t)AFTER(player, 14)->target_dy != 3)
+	game.bonus_2_meter_offset = 0;
+	player->player.controls_pressed = controls;
+	game.bonus_2_player_variables = player_vars;
+	if (player[14].bonus_results.look != 3)
 	{
-		player->target_dy &= 0xFF00;
-		if ((((player->kind - 0xA) ^ ram.random_number) & 0xF) < 2)
-			LOW_BYTE(player->target_dy) = 0x10;
+		player->player.controls_pressed = 0;
+		if ((((player->kind - 0xA) ^ random_byte()) & 0xF) < 2)
+			player->player.controls_pressed = BUTTON_ATTACK;
 	}
-	if (AFTER(player, 22)->animation_flags & ANIMATION_MARK)
+	if (player[22].animation_flags & ANIMATION_MARK)
 	{
 		controls = 0x49;
 		bit = 0;
@@ -302,7 +308,7 @@ bool bonus_2_player(struct player_values *player_vars, struct object *player, ui
 /* Bonus 2: a player waits for the yelling to start. */
 void bonus_2_wait_start(struct object *player)
 {
-	if (ram.bonus_2_state == BONUS_2_YELL)
+	if (game.bonus_2_state == BONUS_2_YELL)
 		player->bonus_2.reaction = BONUS_2_LEVEL;
 }
 
@@ -311,10 +317,10 @@ bool bonus_2_end_pose(struct object *player, uint8_t *p_controls, uint8_t *p_bit
 {
 	player->bonus_2.reaction++;
 	HIGH_BYTE(player->bonus_2.level) = 0x5C;
-	if (AFTER(player, 14)->bonus_2.result_place == 1)
+	if (player[14].bonus_2.result_place == 1)
 	{
 		player->animation = ANIMATION_RESTART | 10;
-		AFTER(player, 22)->animation = AFTER(player, 22)->bonus_2.sign_kept_animation + 2;
+		player[22].animation = player[22].bonus_2.sign_kept_animation + 2;
 	}
 	return bonus_2_level(player, p_controls, p_bit);
 }
@@ -322,8 +328,10 @@ bool bonus_2_end_pose(struct object *player, uint8_t *p_controls, uint8_t *p_bit
 /* Bonus 2: a player whose level is full: its meter shows it. */
 void bonus_2_full(struct object *player)
 {
-	if ((uint8_t)(ram.random_number + player->kind) == 0)
-		AFTER(player, 1)->animation = ANIMATION_RESTART | 11;
+	uint8_t roll = random_byte() + player->kind;
+
+	if (roll == 0)
+		player[1].animation = ANIMATION_RESTART | 11;
 	bonus_2_not_full();
 }
 
@@ -334,71 +342,89 @@ bool bonus_2_shake(struct object *player, uint8_t *p_controls, uint8_t *p_bit)
 	{
 		player->bonus_2.reaction = BONUS_2_LEVEL;
 		player->x = bonus_2_portrait_x();
-		AFTER(player, 22)->animation = AFTER(player, 22)->bonus_2.sign_kept_animation;
+		player[22].animation = player[22].bonus_2.sign_kept_animation;
 	}
 	else
 	{
-		player->x = bonus_2_portrait_x() + bonus_2_shake_x_offsets[player->bonus_2.reaction_time >> 1];
+		player->x = bonus_2_portrait_x() + bonus_2_shake_x_offsets[player->bonus_2.reaction_time / 2];
 		player->animation |= ANIMATION_RESTART;
 	}
 	return bonus_2_level(player, p_controls, p_bit);
 }
 
-/* Bonus 2: a reaction to yelling: the player squashes and stretches. */
+/* Bonus 2: a reaction to yelling: the player squashes and stretches, once its level is past 48 of the 84
+   that fill it. */
 bool bonus_2_squash(struct object *player, uint8_t *p_controls, uint8_t *p_bit)
 {
 	if (--player->bonus_2.reaction_time == 0)
 	{
 		player->bonus_2.reaction = BONUS_2_LEVEL;
 		player->x = bonus_2_portrait_x();
-		AFTER(player, 22)->animation = AFTER(player, 22)->bonus_2.sign_kept_animation;
+		player[22].animation = player[22].bonus_2.sign_kept_animation;
 	}
-	else if ((int8_t)(player->bonus_2.level >> 8) > 48)
+	else
 	{
-		player->flags = OBJECT_SHOWN | OBJECT_ZOOMED;
-		AFTER(player, 1)->flags = OBJECT_SHOWN | OBJECT_ZOOMED;
-		uint8_t zoom_index = player->bonus_2.reaction_time >> 1;
-		player->zoom_y = bonus_2_squash_zooms_y[zoom_index];
-		player->zoom_x = bonus_2_squash_zooms_x[zoom_index];
-		AFTER(player, 1)->zoom_x = player->zoom_x;
-		AFTER(player, 1)->zoom_y = player->zoom_y;
+		int8_t level = player->bonus_2.level >> 8;
+
+		if (level > 48)
+		{
+			player->flags = OBJECT_SHOWN | OBJECT_ZOOMED;
+			player[1].flags = OBJECT_SHOWN | OBJECT_ZOOMED;
+			uint8_t zoom_index = player->bonus_2.reaction_time / 2;
+			player->zoom_y = bonus_2_squash_zooms_y[zoom_index];
+			player->zoom_x = bonus_2_squash_zooms_x[zoom_index];
+			player[1].zoom_x = player->zoom_x;
+			player[1].zoom_y = player->zoom_y;
+		}
 	}
 	return bonus_2_level(player, p_controls, p_bit);
 }
 
-/* Bonus 2: a reaction to yelling: the level meter moves aside. */
+/* Bonus 2: a reaction to yelling: the level meter moves aside, once the level is past 72 of the 84 that
+   fill it. */
 bool bonus_2_meter_jumps(struct object *player, uint8_t *p_controls, uint8_t *p_bit)
 {
 	if (--player->bonus_2.reaction_time == 0)
 	{
 		player->bonus_2.reaction = BONUS_2_LEVEL;
 		player->x = bonus_2_portrait_x();
-		AFTER(player, 22)->animation = AFTER(player, 22)->bonus_2.sign_kept_animation;
+		player[22].animation = player[22].bonus_2.sign_kept_animation;
 	}
-	else if ((int8_t)(player->bonus_2.level >> 8) > 72)
+	else
 	{
-		uint8_t jump_step = player->bonus_2.reaction_time >> 1;
+		int8_t level = player->bonus_2.level >> 8;
 
-		ram.bonus_2_meter_offset = bonus_2_level_object_x_moves[jump_step + ram.bonus_2_player_number * 8];
-		if (jump_step == 7)
-			player->animation = ANIMATION_RESTART | 9;
+		if (level > 72)
+		{
+			uint8_t jump_step = player->bonus_2.reaction_time / 2;
+
+			game.bonus_2_meter_offset = bonus_2_level_object_x_moves[jump_step + game.bonus_2_player_number * 8];
+			if (jump_step == 7)
+				player->animation = ANIMATION_RESTART | 9;
+		}
 	}
 	return bonus_2_level(player, p_controls, p_bit);
 }
 
-/* Bonus 2: a reaction to yelling: the player bounces up and down. */
+/* Bonus 2: a reaction to yelling: the player bounces up and down, once its level is past 24 of the 84
+   that fill it. */
 bool bonus_2_bounce(struct object *player, uint8_t *p_controls, uint8_t *p_bit)
 {
 	if (--player->bonus_2.reaction_time == 0)
 	{
 		player->bonus_2.reaction = BONUS_2_LEVEL;
 		player->x = bonus_2_portrait_x();
-		AFTER(player, 22)->animation = AFTER(player, 22)->bonus_2.sign_kept_animation;
+		player[22].animation = player[22].bonus_2.sign_kept_animation;
 	}
-	else if ((int8_t)(player->bonus_2.level >> 8) > 24)
+	else
 	{
-		player->y = 192 + (((player->bonus_2.reaction_time & 2) << 2) - 4);
-		player->animation |= ANIMATION_RESTART;
+		int8_t level = player->bonus_2.level >> 8;
+
+		if (level > 24)
+		{
+			player->y = 192 + (((player->bonus_2.reaction_time & 2) << 2) - 4);
+			player->animation |= ANIMATION_RESTART;
+		}
 	}
 	return bonus_2_level(player, p_controls, p_bit);
 }
@@ -407,31 +433,32 @@ bool bonus_2_bounce(struct object *player, uint8_t *p_controls, uint8_t *p_bit)
    starts a reaction, and a long silence drops it. True when it is full. */
 bool bonus_2_level(struct object *player, uint8_t *p_controls, uint8_t *p_bit)
 {
-	uint32_t random_rolled_once = 0, random_rolled_twice = 0;
-	bool level_full = false;
-	uint8_t level_quarter = 0, random_bits = 0, reaction = 0, wake_up_state = 0, controls = 0, bit = 0;
-
 	bonus_2_place_meter(player);
-	level_quarter = player->bonus_2.level >> 10;
-	AFTER(player, 1)->animation = (level_quarter >> 2) - 111;
+	uint8_t level_quarter = player->bonus_2.level >> 10;
+	player[1].animation = level_quarter / 4 - 111;
+	bool level_full;
+	uint8_t controls, bit;
 	if (level_quarter <= 20)
 	{
-		wake_up_state = ram.bonus_2_state;
+		uint8_t wake_up_state = game.bonus_2_state;
+
 		if (wake_up_state == BONUS_2_INTRO_TRY || wake_up_state == BONUS_2_YELL)
 		{
-			player->bonus_2.level -= 8;
-			if (player->bonus_2.level & 0x8000)
+			if (player->bonus_2.level < 8)
 				player->bonus_2.level = 0;
-			if (!(player->target_dy & 0x30))
+			else
+				player->bonus_2.level -= 8;
+			if (!(player->player.controls_pressed & BUTTONS_ATTACK_JUMP))
 			{
 				if (player->bonus_2.quiet_frames == 15)
 				{
-					player->bonus_2.level -= 176;
-					if (player->bonus_2.level & 0x8000)
+					if (player->bonus_2.level < 176)
 					{
 						player->bonus_2.level = 0;
 						player->bonus_2.quiet_frames = 0;
 					}
+					else
+						player->bonus_2.level -= 176;
 				}
 				else
 					player->bonus_2.quiet_frames++;
@@ -443,30 +470,22 @@ bool bonus_2_level(struct object *player, uint8_t *p_controls, uint8_t *p_bit)
 			else
 			{
 				player->bonus_2.level += 384;
-				level_quarter = player->bonus_2.level;
+				uint8_t level = player->bonus_2.level;
 				player->bonus_2.quiet_frames = 0;
-				reaction = player->bonus_2.reaction;
-				level_full = reaction < BONUS_2_NOT_FULL_2;
-				if ((int8_t)reaction < BONUS_2_NOT_FULL_2)
+				if (player->bonus_2.reaction < BONUS_2_NOT_FULL_2)
 				{
-					level_quarter &= 3;
-					if (level_quarter == 0)
+					level &= 3;
+					if (level == 0)
 					{
-						random_bits = ram.random_number;
-						random_rolled_once = (random_bits << 1) | level_full;
-						level_full = (random_bits & 0x80) != 0;
-						random_bits = random_rolled_once;
-						random_rolled_twice = (random_bits << 1) | level_full;
-						level_full = (random_bits & 0x80) != 0;
-						level_quarter = 16;
-						player->bonus_2.reaction = (((random_rolled_twice << 1) | level_full) & 3) + 8;
+						level = 16;
+						player->bonus_2.reaction = (random_byte() >> 6) + 8;
 						player->bonus_2.reaction_time = 16;
 						player->animation = ANIMATION_RESTART | 8;
-						AFTER(player, 22)->animation = AFTER(player, 22)->bonus_2.sign_kept_animation + 1;
+						player[22].animation = player[22].bonus_2.sign_kept_animation + 1;
 						player->y = 192;
 					}
 				}
-				bit = level_quarter;
+				bit = level;
 				bonus_2_not_full();
 				level_full = false;
 				controls = 0;
@@ -482,8 +501,9 @@ bool bonus_2_level(struct object *player, uint8_t *p_controls, uint8_t *p_bit)
 	}
 	else
 	{
-		reaction = player->bonus_2.reaction;
-		if ((int8_t)reaction < BONUS_2_SHAKE)
+		uint8_t reaction = player->bonus_2.reaction;
+
+		if (reaction < BONUS_2_SHAKE)
 		{
 			level_quarter = 7;
 			player->bonus_2.reaction = BONUS_2_FULL;
@@ -505,18 +525,18 @@ void bonus_2_not_full(void)
 /* Bonus 2: the x of the current player's portrait (the middle while it shows how it goes). */
 uint16_t bonus_2_portrait_x(void)
 {
-	if (ram.bonus_2_state != BONUS_2_INTRO_TRY)
-		return bonus_2_player_x[ram.bonus_2_player_number];
+	if (game.bonus_2_state != BONUS_2_INTRO_TRY)
+		return bonus_2_player_x[game.bonus_2_player_number];
 	return 168;
 }
 
 /* Bonus 2: places a player's level meter beside its portrait. */
 uint16_t bonus_2_place_meter(struct object *player)
 {
-	AFTER(player, 1)->x = player->x + bonus_2_level_object_offsets[player->kind].dx + ram.bonus_2_meter_offset;
-	AFTER(player, 1)->y = player->y - 2;
-	AFTER(player, 1)->z = player->z + bonus_2_level_object_offsets[player->kind].dz;
-	return AFTER(player, 1)->x;
+	player[1].x = player->x + bonus_2_level_object_offsets[player->kind].dx + game.bonus_2_meter_offset;
+	player[1].y = player->y - 2;
+	player[1].z = player->z + bonus_2_level_object_offsets[player->kind].dz;
+	return player[1].x;
 }
 
 /* Does nothing: the sign that would go with bonus 2 (unused_bonus_2_put_sign, right after it) is not
@@ -528,12 +548,12 @@ void bonus_2_draw_sign(void)
 /* Unused: would put a sign 40 pixels left of the bonus screen's drawing position. */
 void unused_bonus_2_put_sign(void)
 {
-	OBJECT_NUMBER(31)->flags = OBJECT_SHOWN;
-	OBJECT_NUMBER(31)->x = ram.bonus_draw_x - 40;
-	OBJECT_NUMBER(31)->y = 160;
-	OBJECT_NUMBER(31)->z = ram.bonus_draw_y;
-	OBJECT_NUMBER(31)->kind = KIND_SCREEN_PIECES;
-	OBJECT_NUMBER(31)->animation = ANIMATION_RESTART | 15;
+	game.objects[31].flags = OBJECT_SHOWN;
+	game.objects[31].x = game.bonus_draw_x - 40;
+	game.objects[31].y = 160;
+	game.objects[31].z = game.bonus_draw_y;
+	game.objects[31].kind = KIND_SCREEN_PIECES;
+	game.objects[31].animation = ANIMATION_RESTART | 15;
 }
 
 /* Unused: a bare return. */
@@ -544,5 +564,5 @@ void unused_bonus_rts(void)
 /* Unreached: would take the sign of unused_bonus_2_put_sign off. */
 void unreached_bonus_clear_sign(void)
 {
-	OBJECT_NUMBER(31)->flags = OBJECT_FREE;
+	game.objects[31].flags = OBJECT_FREE;
 }

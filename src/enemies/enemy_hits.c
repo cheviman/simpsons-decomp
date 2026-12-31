@@ -3,7 +3,7 @@
  *    Description: an enemy taking a hit, the reaction it starts, letting go of its target
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -11,11 +11,11 @@
  */
 #include "game.h"
 
-/* Starts the reaction a hit of kind 11 to 14 calls for: a flinch or a fall, sent flying, or knocked down.
-   True for one of these hits. */
+/* Starts the reaction a hit calls for by its kind: a flinch or a fall, sent flying, or knocked down. True
+   for a hit of one of these kinds. */
 static bool enemy_react_to_heavy_hit(struct object *object)
 {
-	switch (object->hit & 0x7F)
+	switch (object->hit)
 	{
 	case HIT_FLINCH:
 	case HIT_FLINCH_HARD:
@@ -31,8 +31,8 @@ static bool enemy_react_to_heavy_hit(struct object *object)
 	return false;
 }
 
-/* The enemies' hit check: a special attack starts the reaction it calls for, or the defeat when the
-   enemy's vitality is gone. */
+/* The hit check of the timed lists' goon: a player's attack starts the reaction it calls for, or, with
+   its vitality gone, the defeat. */
 void enemy_take_special_hit_or_fall(struct object *object)
 {
 	if (enemy_take_hit(object))
@@ -58,18 +58,17 @@ bool enemy_take_hit(struct object *object)
 {
 	if (!(object->flags & OBJECT_WAS_HIT) || object->hit < HIT_FLINCH || object->hit > HIT_KNOCK_BACK || (object->state & 0x80))
 		return true;
-	struct object *hitter_player = hitter_of(object);
+	struct object *hitter_player = object->hit_by;
 	if ((object->kind & 0x80) && hitter_player->kind <= KIND_LISA)
 	{
 		hitter_player->player.blow_landed++;
-		set_object_hit(hitter_player, object);
+		hitter_player->player.object_hit = object;
 	}
 	object->flags = OBJECT_SHOWN;
 	object->state = 4;
 	object->hit_from_behind = object->attributes & OBJECT_FACES_LEFT;
-	struct object *hitter = hitter_of(object);
-	uint16_t x_speed = hitter->x_speed;
-	enemy_set_knock_direction(object, hitter, x_speed == 0, (x_speed & 0x8000) != 0);
+	struct object *hitter = object->hit_by;
+	enemy_set_knock_direction(object, hitter, hitter->x_speed == 0, hitter->x_speed < 0);
 	return false;
 }
 
@@ -104,7 +103,7 @@ void enemy_react_to_hit(struct object *object)
 {
 	if (object->vitality == 0 || object->z_speed != 0)
 	{
-		if (!(--ram.knockdown_turn & 1))
+		if (!(--game.knockdown_turn & 1))
 		{
 			enemy_react_knocked_down(object);
 			return;
@@ -157,10 +156,13 @@ void enemy_release_target(struct object *object)
 {
 	if (object->enemy_class < 0)
 		return;
-	struct object *target = target_of(object);
+	/* (the goons' bomb has no target, and gives one back when it goes off the screen) */
+	struct object *target = object_or_nobody(object->target);
 	if (--target->player.attackers < 0)
 		target->player.attackers = 0;
 	enemy_leave_side(object, target);
+	if (object->target == NULL)
+		leave_in_colours(target);
 }
 
 /* Gives the target's side back when the enemy holds one. */

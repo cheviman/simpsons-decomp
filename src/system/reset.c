@@ -3,7 +3,7 @@
  *    Description: clearing the variables of a stage, of a game, and the scores
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Clears the stage's variables, then places the sprites and clears the objects and their variables. */
 void reset_for_stage(void)
 {
-	memset(ram.stage_variables, 0, sizeof(ram.stage_variables));
+	CLEAR_FIELDS(&game, text_colour, players_push_y);
 	reset_sprites_and_objects();
 }
 
@@ -22,41 +22,41 @@ void reset_for_stage(void)
    palette jobs and each player's entry status. */
 void reset_sprites_and_objects(void)
 {
-	if (ram.flip_screen)
+	if (game.flip_screen)
 	{
 		place_sprites_x(0x255);
-		ram.sprite_scroll_x = 0x255;
+		game.sprite_scroll_x = 0x255;
 		place_sprites_y(0x71);
-		ram.sprite_scroll_y = 0x71;
+		game.sprite_scroll_y = 0x71;
 	}
 	else
 	{
 		place_sprites_x(0x15);
-		ram.sprite_scroll_x = 0x15;
+		game.sprite_scroll_x = 0x15;
 		place_sprites_y(0x261);
-		ram.sprite_scroll_y = 0x261;
+		game.sprite_scroll_y = 0x261;
 	}
-	ram.sprite_scroll_x_pad = 0;
-	ram.sprite_scroll_y_pad = 0;
+	game.sprite_scroll_x_pad = 0;
+	game.sprite_scroll_y_pad = 0;
 	clear_objects();
-	memset(ram.scene_variables, 0, sizeof(ram.scene_variables));
-	memset(ram.object_run_variables, 0, sizeof(ram.object_run_variables));
-	memset(ram.stage_run_variables, 0, sizeof(ram.stage_run_variables));
+	CLEAR_FIELDS(&game, scene_state, maggie_rescuer);
+	CLEAR_FIELDS(&game, least_attacked_player, enemy_random_number);
+	CLEAR_FIELDS(&game, back_scroll_line_y, player_balloons_off);
 	clear_objects();
-	memset(ram.palette_job_slots, 0, sizeof(ram.palette_job_slots));
-	ram.marge_entry_status = 0;
-	ram.homer_entry_status = 0;
-	ram.bart_entry_status = 0;
-	ram.lisa_entry_status = 0;
+	memset(game.palette_job_slots, 0, sizeof(game.palette_job_slots));
+	game.player_variables[0].entry_status = 0;
+	game.player_variables[1].entry_status = 0;
+	game.player_variables[2].entry_status = 0;
+	game.player_variables[3].entry_status = 0;
 }
 
 /* Clears the four players' scores, then the game's variables. */
 void reset_for_game(void)
 {
-	ram.marge_score = 0;
-	ram.homer_score = 0;
-	ram.bart_score = 0;
-	ram.lisa_score = 0;
+	game.player_variables[0].score = 0;
+	game.player_variables[1].score = 0;
+	game.player_variables[2].score = 0;
+	game.player_variables[3].score = 0;
 	reset_for_play();
 }
 
@@ -64,27 +64,27 @@ void reset_for_game(void)
    objects and their variables. */
 void reset_for_play(void)
 {
-	memset(ram.play_variables, 0, sizeof(ram.play_variables));
-	memset(ram.name_entry_variables, 0, sizeof(ram.name_entry_variables));
-	ram.marge_grab_hints = 0;
-	ram.homer_grab_hints = 0;
-	ram.bart_grab_hints = 0;
-	ram.lisa_grab_hints = 0;
-	ram.marge_gauge_step = 0;
-	ram.marge_gauge_delay = 0;
-	ram.unused_marge_word_2 = 0;
-	ram.unused_marge_byte = 0;
-	ram.homer_gauge_step = 0;
-	ram.homer_gauge_delay = 0;
-	ram.unused_homer_word_2 = 0;
-	ram.unused_homer_byte = 0;
-	ram.bart_gauge_step = 0;
-	ram.bart_gauge_delay = 0;
-	ram.unused_bart_word_2 = 0;
-	ram.unused_bart_byte = 0;
-	ram.lisa_gauge_step = 0;
-	ram.lisa_gauge_delay = 0;
-	ram.unused_lisa_word_2 = 0;
-	ram.unused_lisa_byte = 0;
+	CLEAR_FIELDS(&game, rank, players_push_y);
+	CLEAR_FIELDS(&game, name_entry_state, name_entry_repeat_waits);
+	game.player_variables[0].grab_hints = 0;
+	game.player_variables[1].grab_hints = 0;
+	game.player_variables[2].grab_hints = 0;
+	game.player_variables[3].grab_hints = 0;
+	game.player_gauges[0].gauge_step = 0;
+	game.player_gauges[0].gauge_delay = 0;
+	game.player_gauges[0].unused_04 = 0;
+	game.player_gauges[0].unused_06 = 0;
+	game.player_gauges[1].gauge_step = 0;
+	game.player_gauges[1].gauge_delay = 0;
+	game.player_gauges[1].unused_04 = 0;
+	game.player_gauges[1].unused_06 = 0;
+	game.player_gauges[2].gauge_step = 0;
+	game.player_gauges[2].gauge_delay = 0;
+	game.player_gauges[2].unused_04 = 0;
+	game.player_gauges[2].unused_06 = 0;
+	game.player_gauges[3].gauge_step = 0;
+	game.player_gauges[3].gauge_delay = 0;
+	game.player_gauges[3].unused_04 = 0;
+	game.player_gauges[3].unused_06 = 0;
 	reset_sprites_and_objects();
 }

@@ -1,9 +1,9 @@
 /**
  *    Name:        objects/fireman_goon.c
- *    Description: stage 1's kind 90 enemy that throws, and what it throws
+ *    Description: stage 1's goon dressed as a fireman, which throws, and what it throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Runs the fireman goon of stage 1, who throws things: his entrance, then the enemies' shared fight. */
 void fireman_goon_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case FIREMAN_GOON_SETUP:
 		fireman_goon_setup(object);
@@ -42,7 +42,7 @@ void fireman_goon_update(struct object *object, uint8_t state)
 /* The fireman goon throws at his target, by the step of this action. */
 void fireman_goon_throw_update(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case FIREMAN_GOON_THROW_WIND_UP:
 		fireman_goon_throw_wind_up(object);
@@ -60,7 +60,7 @@ void fireman_goon_throw_update(struct object *object, uint8_t step)
 /* Runs what the fireman goon throws, gone when its animation ends. */
 void fireman_goon_missile_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case FIREMAN_GOON_MISSILE_START:
 		fireman_goon_missile_start(object);
@@ -90,7 +90,7 @@ void fireman_goon_setup(struct object *object)
 	object->flags = OBJECT_HIDDEN;
 	object->enemy_class = -1;
 	object->fireman_goon.vanishes = 1;
-	object->behaviour = data_place(fireman_goon_setup_enemy_behaviour);
+	object->behaviour = fireman_goon_setup_enemy_behaviour;
 	object->retarget_time = 16;
 	const struct fireman_goon_start *fireman_goon_start = &fireman_goon_starts[object->parameter];
 	object->fireman_goon.start_x = fireman_goon_start->x;
@@ -99,7 +99,7 @@ void fireman_goon_setup(struct object *object)
 	else
 		object->attributes &= ~OBJECT_FACES_LEFT;
 	object->timer = fireman_goon_start->wait;
-	object->fireman_goon.throws_left = fireman_goon_start->throws;
+	object->fireman_goon.throw_count = fireman_goon_start->throws;
 	object->parameter = 0;
 	object->state++;
 }
@@ -107,7 +107,7 @@ void fireman_goon_setup(struct object *object)
 /* Runs the firefighter goon's entrance, one step at a time. */
 void fireman_goon_entrance_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case FIREMAN_GOON_WAIT_CAMERA:
 		fireman_goon_wait_camera(object);
@@ -127,7 +127,7 @@ void fireman_goon_entrance_steps(struct object *object)
 /* Waits for the camera to reach 976, then shows the firefighter goon in play facing the nearest player. */
 void fireman_goon_wait_camera(struct object *object)
 {
-	if (ram.camera_x < 976)
+	if (game.camera_x < 976)
 		return;
 	object->flags = OBJECT_SHOWN;
 	object->entrance_pending = 0;
@@ -142,7 +142,7 @@ void fireman_goon_walk_out(struct object *object)
 	if (--object->timer != 0)
 		return;
 	object->enemy_class = ENEMY_CLASS_NONE;
-	set_speeds_from_direction(object, (TURN * 7) / 8, WALK_PIXELS(4));
+	set_speeds_from_direction(object, (TURN * 7) / 8, WALK_HALF_PIXELS(4));
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	object->animation = ANIMATION_RESTART | 2;
 	object->action_step++;
@@ -180,7 +180,7 @@ void fireman_goon_throw(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	if (ram.difficulty >= 3)
+	if (game.difficulty >= 3)
 	{
 		if (!fireman_goon_put_in_missile(object))
 		{
@@ -188,7 +188,7 @@ void fireman_goon_throw(struct object *object)
 			return;
 		}
 	}
-	else if (!(--object->fireman_goon.throws_left & 3) || !fireman_goon_put_in_missile(object))
+	else if (!(--object->fireman_goon.throw_count & 3) || !fireman_goon_put_in_missile(object))
 	{
 		fireman_goon_throw_end(object);
 		return;
@@ -208,11 +208,11 @@ void fireman_goon_throw_end(struct object *object)
 /* Puts in what the firefighter goon throws, and gives the goon its parent's sprite priority. */
 bool fireman_goon_put_in_missile(struct object *object)
 {
-	struct object *ignored = spawn_list_2_child(object, fireman_goon_put_in_missile_child);
+	struct object *missile = spawn_list_2_child(object, fireman_goon_put_in_missile_child);
 
-	ram.priority_bits = parent_of(object)->attributes & OBJECT_PRIORITY;
-	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | ram.priority_bits;
-	return ignored != NULL;
+	/* (no one put the goon in: it is of the stage's list) */
+	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | (object_or_nobody(object->parent)->attributes & OBJECT_PRIORITY);
+	return missile != NULL;
 }
 
 /* Sets up the thrown thing at its thrower's priority. */
@@ -220,8 +220,8 @@ void fireman_goon_missile_start(struct object *object)
 {
 	start_object_from_setup(object, fireman_goon_missile_setup);
 	object->flags = OBJECT_SHOWN;
-	ram.priority_bits = parent_of(object)->attributes & (OBJECT_PRIORITY | 0x40);
-	object->attributes = (object->attributes & ~(OBJECT_FACES_LEFT | OBJECT_PRIORITY)) | ram.priority_bits;
+	uint8_t priority_bits = object->parent->attributes & (OBJECT_PRIORITY | 0x40);
+	object->attributes = (object->attributes & ~(OBJECT_FACES_LEFT | OBJECT_PRIORITY)) | priority_bits;
 	object->state++;
 }
 

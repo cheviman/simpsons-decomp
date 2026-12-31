@@ -33,7 +33,7 @@
  *        program polls the YM2151's timer B: sound_symbols.txt's "loop" line). A pass waits there for timer B
  *        (some 2 ms), so the Z80 may be a pass ahead of the board; the 053248 only reaches it through the ports
  *        and the interrupt, which the Z80 takes at the next pass's EI.
- *    The reset's ROM test is the board's (runtime/sound_replaced.txt): the game has no program ROM to add up.
+ *    The reset's ROM test is the board's (runtime/sound_board_replaced.txt): the game has no program ROM to add up.
  *    A jump of the program to its reset (command FF, 0499) leaves whatever it was in: the board starts the
  *    reset again from its own loop, as the Z80's stack starts over (sound_reset).
  */
@@ -206,7 +206,7 @@ void sound_invalid_jump(uint32_t address)
 	exit(3);
 }
 
-/* ---- the board's own in place of the program's (runtime/sound_replaced.txt) ---- */
+/* ---- the board's own in place of the program's (runtime/sound_board_replaced.txt) ---- */
 
 /* The reset. Run by the board at power on, it runs up to the main loop's top and returns; reached by the program
    itself (command FF: "JP 0000" from the interrupt's handler), it does the same, and then the board leaves what

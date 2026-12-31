@@ -3,7 +3,7 @@
  *    Description: stage 8, the Springfield Nuclear Power Plant
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,13 +14,13 @@
 /* Step 15, stage 8 (the Springfield Nuclear Power Plant), by step_phase */
 void step_stage_8(void)
 {
-	switch (ram.step_phase & 0x7F)
+	switch (game.step_phase)
 	{
 	case STAGE_8_SETUP:
 		stage_8_setup();
 		return;
 	case STAGE_8_TITLE:
-		stage_8_title();
+		stage_title_card();
 		return;
 	case STAGE_8_ENTRANCE:
 		stage_8_entrance();
@@ -32,7 +32,7 @@ void step_stage_8(void)
 		stage_8_opening();
 		return;
 	case STAGE_8_PLAY:
-		stage_8_play();
+		stage_run();
 		return;
 	case STAGE_8_FIRST_PART_EXIT:
 		stage_8_first_part_exit();
@@ -44,13 +44,13 @@ void step_stage_8(void)
 		stage_8_robot_entrance();
 		return;
 	case STAGE_8_FINAL_FIGHT:
-		stage_8_final_fight();
+		stage_run();
 		return;
 	case STAGE_8_OVER:
-		stage_8_over();
+		stage_over();
 		return;
 	case STAGE_8_EXIT:
-		stage_8_exit();
+		stage_players_exit();
 		return;
 	case STAGE_8_CLOSING_SCENE:
 		stage_8_closing_scene();
@@ -66,30 +66,23 @@ void step_stage_8(void)
 }
 
 /* Stage 8's setup: the gauges hidden, the screen and the scene's variables cleared, the sound stopped,
-   its stage entry, the step's scene and stage_players */
+   its stage entry, the step's scene and players_present. */
 void stage_8_setup(void)
 {
 	stage_clear_for_setup();
-	ram.stage_record_entry = stage_slots[8].record;
+	game.stage_record_entry = stage_slots[8].entries;
 	set_step_scene();
-	ram.players_present = ram.players_playing;
-	ram.step_phase++;
-}
-
-/* Runs stage 8's title card. */
-void stage_8_title(void)
-{
-	stage_title_card();
+	game.players_present = game.players_playing;
+	game.step_phase++;
 }
 
 /* Runs stage 8's first scene until it clears scene_running, then moves to the next phase. */
 void stage_8_entrance(void)
 {
-	ram.scene_running = 1;
-	ram.window_bank = SCENES_DATA;
+	game.scene_running = 1;
 	stage_8_start();
-	if (!ram.scene_running)
-		ram.step_phase++;
+	if (!game.scene_running)
+		game.step_phase++;
 }
 
 /* Starts stage 8: its scroll, palettes, palette effects and music, its map on both layers, and its
@@ -98,27 +91,22 @@ void stage_8_begin(void)
 {
 	set_scroll_x(0);
 	set_scroll_y(0);
-	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request((8 << 8) | 128);
-	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request((0xF << 8) | 142);
-	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request((8 << 8) | 146);
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(61);
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(62);
+	request_palette_sets(8, 128);
+	request_palette_sets(0xF, 142);
+	request_palette_sets(8, 146);
+	request_palette_effect(61);
+	request_palette_effect(62);
 	play_stage_music();
 	blank_screen();
-	ram.map_scene = MAP_STAGE_8;
-	ram.map_area = 1;
+	game.map_scene = MAP_STAGE_8;
+	game.map_area = 1;
 	set_area_tile_banks();
 	draw_layer_columns(0, 44);
 	draw_layer_columns_with_floor_map(1, 44);
 	start_stage_objects();
 	scene_load_story_settings();
 	show_screen();
-	ram.step_phase++;
+	game.step_phase++;
 }
 
 /* Stage 8's opening, its scene's routine with the spawns running; when it is done the music's next part
@@ -127,14 +115,14 @@ void stage_8_opening(void)
 {
 	spawn_stage_objects();
 	stage_opening();
-	if (!ram.scene_running)
+	if (!game.scene_running)
 	{
-		ram.stage_part++;
+		game.stage_part++;
 		play_stage_music();
-		ram.layer_a_offset_x = 0;
-		ram.layer_b_offset_x = 0;
-		ram.layer_a_offset_y = 0;
-		ram.layer_b_offset_y = 0;
+		game.layer_a_offset_x = 0;
+		game.layer_b_offset_x = 0;
+		game.layer_a_offset_y = 0;
+		game.layer_b_offset_y = 0;
 		draw_layer_columns(0, 64);
 		draw_layer_columns_with_floor_map(1, 64);
 	}
@@ -142,16 +130,10 @@ void stage_8_opening(void)
 	update_players();
 }
 
-/* A frame of stage 8's first part; when boss_arrived is set the music moves to the stage's next part */
-void stage_8_play(void)
-{
-	stage_run();
-}
-
 /* Marks the first part over for the players' objects and runs their leaving */
 void stage_8_first_part_exit(void)
 {
-	ram.players_stop_request = 1;
+	game.players_stop_request = 1;
 	stage_players_exit();
 }
 
@@ -159,13 +141,13 @@ void stage_8_first_part_exit(void)
    stage_cue lets Mr. Burns' robot come in. */
 void stage_8_story(void)
 {
-	ram.boss_beaten = false;
-	ram.scene_running = 1;
+	game.boss_beaten = false;
+	game.scene_running = 1;
 	story_burns_robot_entrance();
-	if (!ram.scene_running)
+	if (!game.scene_running)
 	{
-		ram.stage_cue = true;
-		ram.step_phase++;
+		game.stage_cue = true;
+		game.step_phase++;
 	}
 	run_list_1_objects();
 	run_child_objects();
@@ -177,10 +159,10 @@ void stage_8_story(void)
    until it moves the phase on */
 void stage_8_robot_entrance(void)
 {
-	if (ram.boss_arrived)
+	if (game.boss_arrived)
 	{
-		ram.boss_arrived = 0;
-		ram.stage_part++;
+		game.boss_arrived = 0;
+		game.stage_part++;
 		play_stage_music();
 	}
 	run_list_1_objects();
@@ -189,34 +171,16 @@ void stage_8_robot_entrance(void)
 	update_players();
 }
 
-/* A frame of stage 8's fight with Mr. Burns' robot; boss_arrived moves the music to the next part */
-void stage_8_final_fight(void)
-{
-	stage_run();
-}
-
-/* Stage 8 over: the enemies cleared */
-void stage_8_over(void)
-{
-	stage_over();
-}
-
-/* Stage 8's players leaving */
-void stage_8_exit(void)
-{
-	stage_players_exit();
-}
-
 /* Runs stage 8's closing story script for the actor until it clears scene_running, then moves to the
    next phase. */
 void stage_8_closing_scene(void)
 {
-	ram.scene_running = 1;
+	game.scene_running = 1;
 	story_stage_8_end();
 	run_list_1_objects();
 	run_child_objects();
-	if (!ram.scene_running)
-		ram.step_phase++;
+	if (!game.scene_running)
+		game.step_phase++;
 	stage_scroll();
 	update_players();
 }
@@ -231,16 +195,15 @@ void stage_8_objects_wait(void)
 /* Runs stage 8's end until it clears scene_running, then moves to the next game step, the ending. */
 void stage_8_end_phase(void)
 {
-	ram.scene_running = 1;
-	ram.window_bank = SCENES_DATA;
+	game.scene_running = 1;
 	stage_8_end();
 	run_list_1_objects();
 	run_child_objects();
-	if (!ram.scene_running)
+	if (!game.scene_running)
 	{
-		ram.game_step++;
-		ram.step_phase = ENDING_SETUP;
-		ram.step_subphase = 0;
-		ram.step_countdown = 0;
+		game.game_step++;
+		game.step_phase = ENDING_SETUP;
+		game.step_subphase = 0;
+		game.step_countdown = 0;
 	}
 }

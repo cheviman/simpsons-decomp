@@ -3,7 +3,7 @@
  *    Description: the game start's four portraits
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,10 +14,9 @@
 /* Runs the game start's portraits screen and counts the players' presses */
 void game_start_portraits(void)
 {
-	ram.window_bank = TEST_MODE_DATA;
-	ram.scene_running = 0;
+	game.scene_running = 0;
 	game_start_join_players();
-	switch (ram.step_subphase & 0x7F)
+	switch (game.step_subphase)
 	{
 	case GAME_START_DRAW_PORTRAITS:
 		game_start_draw_portraits();
@@ -26,26 +25,26 @@ void game_start_portraits(void)
 		game_start_run_portraits();
 		break;
 	}
-	uint8_t old_skip_wait = ram.skip_wait;
-	ram.skip_wait = old_skip_wait + 1;
-	if ((uint8_t)(old_skip_wait + 1) < old_skip_wait)
-		ram.skip_wait = 255;
-	if (ram.skip_wait < 32)
+	uint8_t old_skip_wait = game.skip_wait;
+	game.skip_wait = old_skip_wait + 1;
+	if (old_skip_wait == 0xFF)
+		game.skip_wait = 255;
+	if (game.skip_wait < 32)
 		return;
-	struct player_input *controls = PLAYER_INPUT(ADDRESS(&ram.player_controls) + 2);
-	ram.portrait_player_bit = 1;
-	for (ram.portrait_players_left = 4; ram.portrait_players_left != 0; ram.portrait_players_left--)
+	struct player_input *controls = &game.player_controls[0];
+	uint8_t portrait_player_bit = 1;
+	for (uint8_t portrait_players_left = 4; portrait_players_left != 0; portrait_players_left--)
 	{
-		if (ram.players_joined & ram.portrait_player_bit)
+		if (game.players_joined & portrait_player_bit)
 		{
-			if (controls->now & 0xB0)
+			if (controls->pressed & 0xB0)
 			{
-				ram.skip_wait = 0;
-				ram.scene_running++;
+				game.skip_wait = 0;
+				game.scene_running++;
 			}
 		}
-		controls = AFTER(controls, 1);
-		ram.portrait_player_bit <<= 1;
+		controls = controls + 1;
+		portrait_player_bit <<= 1;
 	}
 }
 
@@ -53,97 +52,93 @@ void game_start_portraits(void)
    credits, those pressing a button. */
 void game_start_join_players(void)
 {
-	if (ram.separate_coin_slots)
+	if (game.separate_coin_slots)
 	{
-		struct coin_slot *slot_credit = COIN_SLOT_NUMBER(0);
+		struct coin_slot *slot_credit = &game.coin_slots[0];
+		uint8_t join_slot_bit = 1;
 
-		ram.join_slot_bit = 1;
-		for (ram.join_bit_or_slots = 4; ram.join_bit_or_slots != 0; ram.join_bit_or_slots--)
+		for (uint8_t join_bit_or_slots = 4; join_bit_or_slots != 0; join_bit_or_slots--)
 		{
 			if (slot_credit->own_credits != 0)
-				ram.players_joined |= ram.join_slot_bit;
-			slot_credit = AFTER(slot_credit, 1);
-			ram.join_slot_bit <<= 1;
+				game.players_joined |= join_slot_bit;
+			slot_credit = slot_credit + 1;
+			join_slot_bit <<= 1;
 		}
 		return;
 	}
-	if (ram.credits == 0)
+	if (game.credits == 0)
 		return;
-	struct player_input *controls = PLAYER_INPUT(ADDRESS(&ram.player_controls) + 2);
-	ram.join_bit_or_slots = 1;
+	struct player_input *controls = &game.player_controls[0];
+	uint8_t join_bit_or_slots = 1;
 	for (uint8_t count = 0; count < 4; count++)
 	{
-		if (controls->now & 0xB0)
-			ram.players_joined |= ram.join_bit_or_slots;
-		controls = AFTER(controls, 1);
-		ram.join_bit_or_slots <<= 1;
+		if (controls->pressed & 0xB0)
+			game.players_joined |= join_bit_or_slots;
+		controls = controls + 1;
+		join_bit_or_slots <<= 1;
 	}
 }
 
-/* Draws the portraits' screen: palettes, scene 80 and each portrait's colours */
+/* Draws the portraits' screen: its palettes, the MAP_PORTRAITS screen and each portrait's colours. */
 void game_start_draw_portraits(void)
 {
 	blank_screen();
-	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request((4 << 8) | 8);
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(27);
-	ram.map_scene = MAP_PORTRAITS;
-	ram.map_area = 0;
+	request_palette_sets(4, 8);
+	request_palette_effect(27);
+	game.map_scene = MAP_PORTRAITS;
+	game.map_area = 0;
 	set_area_tile_banks();
 	draw_layer_columns(0, 44);
 	draw_layer_columns(1, 44);
-	for (ram.portrait_number = 0; ram.portrait_number != 4; ram.portrait_number++)
+	for (uint8_t portrait_number = 0; portrait_number != 4; portrait_number++)
 	{
-		const struct portrait_area *area_record = &portrait_areas[ram.portrait_number];
-		uint16_t tile = area_record->tiles;
+		const struct portrait_area *area_record = &portrait_areas[portrait_number];
+		uint8_t column = cell_column(area_record->tiles);
+		uint8_t row = cell_row(area_record->tiles);
 
-		for (ram.portrait_rows_left = 20; ram.portrait_rows_left != 0; ram.portrait_rows_left--)
+		for (uint8_t portrait_rows_left = 20; portrait_rows_left != 0; portrait_rows_left--)
 		{
-			for (ram.portrait_columns_left = 9; ram.portrait_columns_left != 0; ram.portrait_columns_left--)
+			for (uint8_t portrait_columns_left = 9; portrait_columns_left != 0; portrait_columns_left--)
 			{
-				put_tile_colour(tile, area_record->colour);
-				tile++;
-				tile = LAYER_A_AT(0, 0) + tile % LAYER_TILES;
+				set_cell_colours(LAYER_A, column, row, area_record->colour);
+				column++;
 			}
-			tile += LAYER_COLUMNS - 9;
-			tile = LAYER_A_AT(0, 0) + tile % LAYER_TILES;
+			column -= 9;
+			row++;
 		}
 	}
 	show_screen();
-	ram.step_subphase++;
+	game.step_subphase++;
 }
 
 /* Runs the four portrait objects */
 void game_start_run_portraits(void)
 {
-	struct object *object = OBJECT_NUMBER(14);
+	struct object *object = &game.objects[14];
 
-	ram.portrait_player_bit = 1;
 	for (uint8_t portrait_index = 0; portrait_index < 4; portrait_index++)
 	{
-		portrait_run(object, test_player_records[portrait_index]);
-		object = AFTER(object, 2);
-		ram.portrait_player_bit <<= 1;
+		portrait_run(object, portrait_records[portrait_index]);
+		object = object + 2;
 	}
 }
 
 /* Runs a portrait by its step */
-void portrait_run(struct object *object, const struct test_player *test_player)
+void portrait_run(struct object *object, const struct portrait_record *portrait_record)
 {
-	switch (object->portrait.step & 0x7F)
+	switch (object->portrait.step)
 	{
 	case PORTRAIT_START:
-		portrait_start(object, test_player);
+		portrait_start(object, portrait_record);
 		return;
 	case PORTRAIT_WAIT_JOIN:
-		portrait_wait_join(object, test_player);
+		portrait_wait_join(object, portrait_record);
 		return;
 	case PORTRAIT_WAIT:
 		portrait_wait(object);
 		return;
 	case PORTRAIT_COME_ALIVE:
-		portrait_come_alive(object, test_player);
+		portrait_come_alive(object, portrait_record);
 		return;
 	case PORTRAIT_BLINK_NOW_AND_THEN:
 		portrait_blink_now_and_then(object);
@@ -155,33 +150,34 @@ void portrait_run(struct object *object, const struct test_player *test_player)
 }
 
 /* Sets the portrait and its shadow up from its record */
-void portrait_start(struct object *object, const struct test_player *test_player)
+void portrait_start(struct object *object, const struct portrait_record *portrait_record)
 {
 	object->flags = OBJECT_SHOWN;
-	object->kind = test_player->kind;
-	object->animation = test_player->animation | ANIMATION_RESTART;
-	object->x = test_player->x;
+	object->kind = portrait_record->kind;
+	object->animation = portrait_record->animation | ANIMATION_RESTART;
+	object->x = portrait_record->x;
 	object->y = 128;
-	object->z = test_player->z;
-	AFTER(object, 1)->kind = test_player->shadow_kind;
-	AFTER(object, 1)->animation = test_player->shadow_animation;
-	AFTER(object, 1)->x = test_player->shadow_x;
-	AFTER(object, 1)->y = 128;
-	AFTER(object, 1)->z = 88;
+	object->z = portrait_record->z;
+	object[1].kind = portrait_record->shadow_kind;
+	object[1].animation = portrait_record->shadow_animation;
+	object[1].x = portrait_record->shadow_x;
+	object[1].y = 128;
+	object[1].z = 88;
 	object->portrait.step++;
 }
 
 /* Waits for its player to join */
-void portrait_wait_join(struct object *object, const struct test_player *test_player)
+void portrait_wait_join(struct object *object, const struct portrait_record *portrait_record)
 {
-	if (test_player->button & ram.players_joined)
+	if (portrait_record->player_bit & game.players_joined)
 	{
 		object->portrait.wait = 32;
 		object->portrait.step++;
 	}
 }
 
-/* Waits 20 frames after its player joins */
+/* Goes on at once after its player joins (its 32-frame count is tested the wrong way round), readying
+   the coming-alive animation. */
 void portrait_wait(struct object *object)
 {
 	if (--object->portrait.wait != 0)
@@ -193,7 +189,7 @@ void portrait_wait(struct object *object)
 }
 
 /* Animates the portrait coming alive, then its colours and its voice */
-void portrait_come_alive(struct object *object, const struct test_player *test_player)
+void portrait_come_alive(struct object *object, const struct portrait_record *portrait_record)
 {
 	if (--object->portrait.frame_wait != 0)
 		return;
@@ -205,12 +201,10 @@ void portrait_come_alive(struct object *object, const struct test_player *test_p
 		object->animation = frame | ANIMATION_RESTART;
 		return;
 	}
-	AFTER(object, 1)->flags = OBJECT_SHOWN;
-	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request((6 << 8) | test_player->palette_set);
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(test_player->palette_effect);
-	queue_sound_always(test_player->sound);
+	object[1].flags = OBJECT_SHOWN;
+	request_palette_sets(6, portrait_record->palette_set);
+	request_palette_effect(portrait_record->palette_effect);
+	queue_sound_always(portrait_record->sound);
 	object->portrait.step++;
 	object->animation = frame | ANIMATION_RESTART;
 }
@@ -218,7 +212,7 @@ void portrait_come_alive(struct object *object, const struct test_player *test_p
 /* Now and then (at random) plays its idle animation */
 void portrait_blink_now_and_then(struct object *object)
 {
-	if (!((ADDRESS(object) + ram.random_number) & 0xF7))
+	if (!((96 * object_number(object) + 64 + random_byte()) & 0xF7))
 	{
 		object->animation = ANIMATION_RESTART | 11;
 		object->portrait.step++;

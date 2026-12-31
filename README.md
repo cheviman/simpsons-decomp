@@ -5,7 +5,8 @@ own opcodes, with a Z80 sound board) into platform-agnostic C, not an emulator, 
 [segasonic-decomp](https://github.com/cheviman/segasonic-decomp),
 [outrunners-decomp](https://github.com/cheviman/outrunners-decomp) and
 [tmntarcade-decomp](https://github.com/cheviman/tmntarcade-decomp): both of the game's programs decompiled one
-function at a time into readable C, and checked frame by frame against MAME in state, picture and sound.
+function at a time into readable C. Up to commit `9053c56c` it was checked frame by frame against MAME in state, picture
+and sound; what came after has not been compiled yet ("Status").
 
 **This repository contains no game data.** As with [n64decomp/sm64](https://github.com/n64decomp/sm64), you
 bring your own ROM set (MAME's `simpsons`) for everything else: the tools verify it, extract the assets, and
@@ -13,10 +14,20 @@ you build your own executable, which runs from the assets and opens no ROM.
 
 ## Status
 
-As of 30-12-2026. The comparisons with the reference below (the 25 scenarios, the runtime's checks) are of the game as it
-was on the arcade's emulated board, video and sound. Since then its own sound engine, screen, memory and controls took that
-board's place, and the C was written anew by the last passes ("Reading the C"): none of it has been compiled, nor compared
-with the reference, yet. It has been compared with the C before it, function by function and in eleven plays, run in Python:
+As of 31-12-2026. The comparisons with the reference below (the 25 scenarios, the runtime's checks) are of commit
+`9053c56c` (29-11-2026), compiled, on the arcade's emulated board, video and sound. Since then its own sound layer, screen,
+memory and controls took that board's place, and the C was written anew by the last passes ("Reading the C"): none of it has
+been compiled, nor compared with the reference, yet. What compares it with the C before it runs the C of both in Python:
+
+- 16 of the scripts, whole (294,700 frames): each frame's picture and the bytes of the game's memory against `9053c56c`'s. The
+  pictures are the same in all 16. The memory is the same in 14, and in the other two (stages 5 and 7) but for the number a
+  balloon keeps, which the game no longer works out (`docs/ram_design.md`). What the game asks of the sound differs in one
+  frame, the second, where the power-on test was.
+- That was the C of 31-12-2026 before its last changes (the objects, variables and settings the data names, the second
+  sprite's look). Over today's, stage 8 (without the data's part of them) and the attract mode have been run again, and are
+  the same.
+- The other nine scripts (the EEPROM's reset and the test mode's pages) have not been run whole.
+- Function by function, from states of the plays and from random ones: still running, and not yet read to the end.
 
 - [x] ROM set verification (MAME set `simpsons`, 4 Players World, set 1), by CRC32 and SHA-1 of every file
 - [x] A reference: the original programs on MAME's 053248 and Z80 cores, with MAME's K053260 and ymfm's YM2151,
@@ -25,8 +36,9 @@ with the reference, yet. It has been compared with the C before it, function by 
 - [x] Control scripts that play the game through (`tests/controls/`, `tools/make_scenarios.py`): the attract mode,
       the test mode's pages, games of one and four players, every stage and bonus game to its boss's end, and the
       ending; 25 scenarios, 343,270 frames on the reference
-- [x] The same scenarios compared frame by frame with the decompiled game: all 25 the same in state, picture and
-      sound
+- [x] The same scenarios compared frame by frame with the decompiled game of `9053c56c`: all 25 the same in state, picture
+      and sound
+- [ ] The same with today's
 - [x] A decoder and disassembler for the 053248 in the shared core, the same text as MAME's at every offset of
       every program bank and of every opcode with every postbyte
 - [x] The 053248's static analysis: all the code the scenarios run (42,668 places), found without traces, its
@@ -37,51 +49,45 @@ with the reference, yet. It has been compared with the C before it, function by 
 - [x] Frame timing (`runtime/include/simpsons/frame.h`): the board moves on to its next frame where the program
       waits for one, as on a board fast enough never to lag, the reference's default (`--timing cycles` for MAME's
       pace)
-- [x] The 053248 program translated to C an instruction at a time (`tools/recompile.py`, the translation scaffold),
-      the same as the reference in every scenario, frame by frame, in state and picture (25 scenarios, 343,270
-      frames)
+- [x] The 053248 program translated to C an instruction at a time (`tools/recompile.py`, the translation scaffold): it was
+      the same as the reference in every scenario, frame by frame, in state and picture
 - [x] The Z80's static analysis: all the code the scenarios run (6,155 places), found without traces
 - [x] The Z80's program and banks explained, every byte: code, described data (its tables, the 48 songs' tracks,
       the YM2151's and the K053260's patches) or fill
 - [x] Every byte of the 053248's program explained: code (the unused routines among it), described data (what the
       engines read, walked from where the code hands it over, and the tables `symbols.txt` names), or fill (the
       assembler's leftovers between and after a bank's pieces)
-- [x] The board's runtime in C, checked against MAME's frame by frame in all 25 scenarios: the video (the K052109,
-      the K053246/K053247, the K053251 and the palette, pixel for pixel), the sound chips (the YM2151 and the K053260,
-      sample for sample) and the board's own code in place of the boot's ROM test
-- [x] The Z80 sound program decompiled to readable C (`src/sound/`, `tools/decompile_sound.py`), on a timing model the
-      reference keeps too (`kref --sound-timing`): the same samples and RAM in every scenario
-- [x] The game from its assets, in a window (`simpsons`, SDL2) or headless: it opens no ROM, and no executable holds
-      any of it (`tools/rom_in_executables.py`); the same as the reference in all 25 scenarios in state, picture and
-      sound
-- [x] The 053248 program decompiled to structured C (`src/`, `tools/decompile.py`): no goto, the same as the
-      reference in all 25 scenarios in state, picture and sound; the game in its window runs it
+- [x] The board in C, which only the tools use now, checked then against MAME's frame by frame in all 25 scenarios: the
+      video (the K052109, the K053246/K053247, the K053251 and the palette, pixel for pixel; the game's own screen draws it
+      since) and the sound chips (the YM2151 and the K053260, sample for sample)
+- [x] The Z80 sound program decompiled to readable C (`tools/decompile_sound.py`), on a timing model the reference keeps
+      too (`kref --sound-timing`): the same samples and RAM in every scenario. That is the C with the chips' registers and
+      the Z80's time, which only the reference tools build now (`--timed`); the game's (`src/sound/`) is written from the
+      same analysis without them
+- [x] The game from its assets, in a window (`simpsons`, SDL2) or headless: it opens no ROM, and no executable of that build
+      held any of it (`tools/rom_in_executables.py`)
+- [x] The 053248 program decompiled to structured C (`src/`, `tools/decompile.py`), with no goto
 - [x] The 053248's C by subject (`src/attract`, `enemies`, `players`, `stages`, `test_mode`...), its objects as
-      `struct object` with each kind's own fields, every function named and commented by what it does in the
-      game; still the same as the reference in all 25 scenarios in state, picture and sound
+      `struct object` with each kind's own fields, every function named and commented by what it does in the game
 - [x] The sound program's C named and commented throughout: its 12 channel records as `struct channel` (the YM2151's
       and the K053260's fields by family), every patch loaded by name, every function commented, no variable named
       after a register or an address
 - [x] The 053248's work RAM named throughout (the direct page's scratch bytes by the routine that uses them), its data
-      and unused code named by what they are, and most of its parameters and locals named by what they hold
-- [x] What the 053248's routines leave in Y for the ones they call is a parameter of them, and the global that kept it
-      for later ones (`leftover_y`, as TMNT's carried registers) is gone; its temporaries named,
-      and its work RAM's records (palette jobs, sprite entries, coin slots, the players' records) as structures
-- [x] The variables the 053248 keeps in the K052109's RAM (scene waits, counts, signals): the ones at 1840-18FF are
-      fields of the game's state with the rest, the few at 3840-38FF are read and written by name
+      and unused code named by what they are, and its parameters and locals named by what they hold
+- [x] What the 053248's routines leave in Y for the ones they call is a parameter of them: no global holds a register. Its
+      work RAM's records (palette jobs, sprite entries, coin slots, the players' records) are structures
+- [x] The variables the 053248 keeps in the K052109's RAM (scene waits, counts, signals, at 1840-18FF and 3840-386F) are
+      fields of the game's state with the rest
 - [x] Every object field the 053248's C reaches named, by the family that owns it (no `->unk_XX` left)
-- [x] The flags a 053248 routine hands its caller named by what they say (the 6809's convention: a carry for
-      `landed`, `slot_found`, `gone`, `player_down`...): named where the routine works it out, and the name goes up
-      by itself to every caller whose flag only comes from routines that say the same
-- [x] What the 053248's handlers only pass along to each other in a register or a flag (a `d`, `u` or `carry` that
-      comes in and goes on untouched) counted apart, as what the register held between routines, which the C
-      hands on as the original does (`tools/noise_report.py`: `passed_registers`, `passed_flags`)
+- [x] What a 053248 routine answers in a flag (the 6809's convention: a carry, mostly) is its result, a `bool`
+      (`take_free_object`), and none only passes a register or a flag along (`tools/noise_report.py`: `passed_registers`,
+      `passed_flags`, 0)
 - [x] Every table of handlers the 053248 jumps through with its real first and last entry (590 of them, each with
       what shows its length, in `symbols.txt`), so a `switch` has the cases its index can reach and no others
 - [x] The sound program's flags named the same way (`voice_ended`, `timer_ran_out`, `no_song`...), and both programs'
       temporaries and the 053248's stack slots named by what they hold (a loop's count, a pointer saved across a call)
-- [x] The 053248's C as readable as its machine code lets it be: what still keeps a register's, a flag's or a
-      stack slot's name, and why, is counted and listed under "Reading the C"
+- [x] No register's, flag's nor stack slot's name in the 053248's C: what it still keeps of the machine, and why, is counted
+      and listed under "Reading the C"
 - [x] The assets extracted by subject and checked byte for byte (`tools/extract_assets.py --check`): the sprites by
       the objects whose animations show them, the tiles by the stages whose maps show them, the K053260's samples
       as WAV files, the music as Standard MIDI Files (a song a file, as the Z80's driver plays it), and every other
@@ -89,40 +95,40 @@ with the reference, yet. It has been compared with the C before it, function by 
       they point at; every piece named by what names it in the program (the function whose code reads it, the piece
       that points at it, an object kind's animations by what they show), none by its place; and the same assets
       whether or not the reference's runs are at hand
-- [x] The assets loaded back in C byte for byte (`kref --assets-check`), the factory EEPROM among them
+- [x] The assets loaded back in C byte for byte (`kref --assets-check`), the factory EEPROM among them: the loader as it was
+      until 30-12-2026. Today's gives the 053248's data by name, and has been run in Python only
+      (`tools/check_loaded_data.py`, `tools/check_asset_files.py`)
 - [ ] The game's pictures drawn from the assets' sheets, each loaded on its own, with no image of the graphics chips: the
       65,536 tiles and cells of the 185 sheets the same as the ROM set's, and the pictures the same pixel for pixel, run in
       Python; not compiled yet
-- [x] Both programs' data read by name by the decompiled C, from the assets' pieces: the game builds no image of the
-      ROM's regions, and neither program's C reads its data through an address of the ROM (`tools/noise_report.py`,
-      `rom_reads` 0); an address a program keeps in its state (a pointer into its data) is found among the pieces by
-      the place it names
+- [x] Both programs' data read from the assets' pieces: the game builds no image of the ROM's regions. Their C reads
+      its tables by name and what they lead to by pointer: no function of either knows a place of its ROM
+      (`tools/check_data_places.py`, `tools/noise_report.py`'s `rom_reads`)
 
-Ready for its ports, which go on alongside the rest of the decompilation:
+Written, and waiting for a compiler:
 
 - [ ] The game's own screen, memory and controls in place of the board's model ([docs/native_video.md](docs/native_video.md)):
-      written. The game links with no video chip, register, port, interrupt nor bank of the CPU: its C has 0 accesses to the
-      board (449 before). Compared only by running the C in Python (`tools/c_model.py`), against the game on the board's
-      model: 21,840 frames of eight scripts the same in memory, tiles, colours, scrolls, sprites and settings, and 2,700
-      of them as a big-endian computer too. Not compiled nor seen yet, nor the 25 scenarios run with it
-- [ ] The game's own sound engine in place of the emulated sound board ([docs/native_sound.md](docs/native_sound.md)):
-      written, and the same as the original's sound program tick by tick in what each voice is told to play
-      (`tools/check_native_sound.py`); not compiled nor listened to yet, nor the 25 scenarios run with it
-- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): 4,415 of the 4,426. One
-      is the original's own, a jump through a table that holds no code, in a function nothing runs; eight have more than
-      one answer, and leave the others at a place they are given; what the C still keeps of the machine's is listed under "Reading the C"
+      written. The game links with no video chip, register, port, interrupt nor bank of the CPU, and its C has no access to
+      the board. Compared only by running the C in Python (`tools/c_model.py`). Not compiled nor seen yet, nor the 25
+      scenarios run with it
+- [ ] The game's sound played by the decompiled sound program (`src/sound/`) over a synthesizer and a sampler of its own, in
+      place of the emulated sound board ([docs/native_sound.md](docs/native_sound.md)): written, and the same as the original's
+      pass by pass in its memory and in what each voice is told to play (`tools/check_native_sound.py`); not compiled nor
+      listened to yet, nor the 25 scenarios run with it
+- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): 4,315 of the 4,325, and all of the
+      sound program's. Of the other 10, one is the original's own, a jump through a table that holds no code, in a function
+      nothing runs; eight have more than one answer, and leave the others at a place they are given; and one gives two
+      numbers in one, a byte each (`rescued_maggie_sound`). What the C still keeps of the machine's is listed under "Reading the C"
 - [ ] Nothing of the game tries the arcade's board out: the power-on test and the test mode's checks (memories, ROMs, sound
       computer, screen, colours, switches and coin slots, sounds) are out of it, 68 functions; the credits and the options
-      stay. Against the game with them, run in Python: four scripts of 1,500 to 1,800 frames, one of 1,200 and the big-endian
-      computer's 700 the same but for the test's own scratch (three bytes, up to frame 4) and the sound reset taken a frame
-      sooner (127 for 128), and every option's page the same in what it shows and keeps; not compiled yet
-- [ ] The game's state as C ([docs/ram_design.md](docs/ram_design.md)), laid out as the board's work RAM so that every
-      frame still compares byte for byte with the original's, on a big-endian host too: the work RAM (4000-5FFF) is
-      one structure whose fields the code reaches by name (`ram.game_mode`), and the objects and records are C pointers
-      (`object->flags`), and the program's data (tables and records) is read in the host's order too; written, but not
-      yet compiled nor compared with the original
-- [ ] C that does not lean on the 053248: the work RAM kept the other way round for its big-endian values, D as A and
-      B, the signed byte index, the carry as a routine's answer
+      stay. Against the game with them, run in Python on 30-12-2026, five scripts of up to 1,800 frames were the same but for
+      the test's own scratch (three bytes, up to frame 4) and the sound reset taken a frame sooner; not compiled yet
+- [ ] The game's state as C ([docs/ram_design.md](docs/ram_design.md)): one plain structure (`game.game_mode`), its
+      objects and records with C pointers from one to another (`object->parent`), the same in both byte orders; to compare
+      a frame with the original's, a table made from the structures turns it back into the original's bytes. The program's
+      data (tables and records) is read in the host's order too. Compared in Python with the version before, function
+      by function and frame by frame; not yet compiled
+- [ ] C that does not lean on the 053248: no register, flag nor bank of its is in it; not compiled yet
 - [ ] Ports to other platforms, from `ports/sdl2/`
 
 ## Getting started
@@ -131,8 +137,8 @@ Requirements: Python 3.10 or newer (the tools use its standard library only), CM
 compiler (Visual Studio 2026 Build Tools on Windows) and, for the game's window, the SDL2 development files: on
 Windows, unpack `SDL2-devel-2.x.x-VC.zip` from [SDL's releases](https://github.com/libsdl-org/SDL/releases) into
 `build/downloads/sdl2/`; elsewhere, the system's package (`libsdl2-dev`). Without SDL2 only the headless builds
-are made. The game has been built and played on Windows; the build is written for other compilers too, but has not
-been tried there yet.
+are made. The game was built and played on Windows up to `9053c56c`; what is here now has not been built yet, there nor with
+the other compilers it is written for.
 
 1. Clone with the shared core, [arcade-decomp](https://github.com/cheviman/arcade-decomp), which this repository
    keeps in `tools/core` as a git submodule (the tools are the same for every game; a clone made without
@@ -170,7 +176,9 @@ been tried there yet.
    ```
 
    Both take the ROM set's folder or .zip first (`rom/` by default), and `--out FOLDER` for another place than
-   `assets/`. "The assets" below says what they are.
+   `assets/`. "The assets" below says what they are. The first also leaves two files for the tools, which are no assets
+   and the game does not read: `build/data_places.txt` and `build/program_data.bin` (with `--out`, in that folder). Assets
+   extracted before 31-12-2026 do not load: extract them again.
 
 4. Build the game and the development tools into `build/bin/`:
 
@@ -242,14 +250,15 @@ the script's `end`, by default), `--sound-wav FILE` (the sound the ports play, 1
 tiles and colours at the end of those frames, as `kref --dump` writes them).
 
 A control script (`runtime/include/simpsons/script.h` has the format) is a line an event, applied when a frame's
-VBLANK starts: `FRAME press INPUT [FRAMES]`, `hold INPUT`, `release INPUT`, `poke ADDRESS VALUE` (a byte of the
+VBLANK starts: `FRAME press INPUT [FRAMES]`, `hold INPUT`, `release INPUT`, `poke PLACE VALUE` (a byte of the
 game's memory) and `end`, where `FRAME` is a frame number or `+N` after the previous event, and the inputs are `coin1` to
 `coin4`, `service`, and for each player `leftN`, `rightN`, `upN`, `downN`, `attackN`, `jumpN` and `startN`.
 
 ## Changing the decompilation
 
 `src/` is written by the decompiler from your ROM set, `symbols.txt`, `tools/game_profile.py` and the names of the
-assets' data pieces (`assets/data/layout.txt`); `src/sound/` from the sound program and `sound_symbols.txt`.
+assets' data pieces, with where the ROM has each (`build/data_places.txt`, which the extractor
+leaves: the assets of that program do not say); `src/sound/` from the sound program and `sound_symbols.txt`.
 Change those (names, types, comments, what the analysis cannot work out alone), not the C, and write it again.
 Extract the assets first, and again after a change to `symbols.txt` that names data: the C reads the program's
 data by the names the assets give it.
@@ -262,30 +271,57 @@ python tools/decompile.py
 python tools/decompile_sound.py
 ```
 
+The reference tools build the sound program with the chips' registers and the Z80's time in it, which the game's C has not:
+
+```bash
+python tools/decompile_sound.py --timed --out build/sound_timed
+```
+
 `decompile_sound.py` also writes the Z80's timing table, `build/sound/timing.txt`, which the reference needs to
-keep the sound program's time as our own model of the sound board does: run it once in a new clone before the checks
+keep the sound program's time as our own model of the sound board does: run both once in a new clone before the checks
 below. Then build again (step 4 of "Getting started").
 
-`build/bin/kref` runs the original programs on MAME's cores against the same board model. Both it and the game
+`build/bin/kref` runs the original programs on MAME's cores and the board's model in C. Both it and the game
 take the control scripts of `tests/controls/` (written by `tools/make_scenarios.py`), and both write hashes of
 every frame. This runs every script on both, compares them frame by frame in state and picture, and
-checks that the static analysis alone finds all the code the reference ran (results in `build/scenarios/`, or
+checks that the static analysis alone finds all the code the reference ran (results in `build/scenarios_game_state/`, or
 `--out DIR`; `--native-only` reuses the reference's results of an earlier run there; scripts named by their file
-name, without `.txt`, run alone):
+name, without `.txt`, run alone; [docs/first_run.md](docs/first_run.md) has the commands from a new clone, and what
+could stop them):
 
 ```bash
 python tools/check_scenarios.py --video --jobs 6
 ```
 
 The nine scripts of the power-on settings' reset and the test mode's pages (`eeprom_reset`, `test_*`) are the reference's and
-the translation scaffold's: the game has no such pages. The state is compared from frame 5 on: until then the original's
-memory keeps three bytes its power-on test worked with.
+the translation scaffold's: they go through the arcade's power-on test or its test menu, which the game does not have. The
+state is compared from frame 5 on: until then the original's memory keeps three bytes its power-on test worked with.
 
-The game's sound engine against the decompiled sound program, every song and every effect, tick by tick, with no
-compiler (it runs the C of both in Python; some minutes, `--only 81` or `--only effects` for a part):
+**The sound is compared by what the sound program asks for, not by its samples.** The scripts above compare the state
+and the picture: the game plays through its own synthesizer and sampler, which make no samples that could be the board's,
+so `--sound` goes only with `--reference-only`. In their place, `tools/check_native_sound.py` runs the Z80's program
+twice, with the chips' registers (`build/sound_timed`, above) and over the game's own layer, every song and every effect
+pass by pass, and wants the same calls to the chips in the same order, the same 2 KB of the program's memory and the
+layer's voices set as the registers say; of the synthesizer's notes beside the reference's YM2151 it compares the pitch
+and the loudness alone. It runs the C of both in Python, with no compiler (some minutes; `--only 81` or `--only effects`
+for a part). What it can not say is how it sounds: **nobody has listened to the game's sound yet**, nor has a compiler
+built it ([docs/native_sound.md](docs/native_sound.md) has what was compared, with the numbers, and what is left for a
+build and a pair of ears):
 
 ```bash
 python tools/check_native_sound.py --jobs 6
+```
+
+The game's data as its loader gives them, against the ROM set's, byte by byte and link by link, and the tables it makes of them
+for the C; and the files of `assets/`: that the game opens each one and finds each one it asks for, with the pieces nothing leads to
+(both run the loader in Python, a few minutes; the extraction above has to be of the same `symbols.txt`):
+
+```bash
+python tools/check_loaded_data.py
+```
+
+```bash
+python tools/check_asset_files.py
 ```
 
 The emulated sound board, which only the reference tools have, against MAME's, sample for sample and byte for byte of
@@ -360,26 +396,29 @@ rom/                      your ROM set (not in the repository)
 assets/, build/           made on your machine (not in the repository)
 src/                      the 053248 program's C, decompiled (tools/decompile.py writes it), in files by subject
 src/board/                the program's functions that only served the arcade's board, to be read: nothing builds them
-src/sound/                the Z80 sound program's C (tools/decompile_sound.py writes it): what the game's sound
-                          engine is checked against; the game does not build it
+src/sound/                the Z80 sound program's C (tools/decompile_sound.py writes it), which plays the game's sound
 symbols.txt               the 053248 program's names, types, structures and fields, parameters and locals, what
                           pointers point at, the files, and the layout of the tables the analysis cannot measure
                           alone; its comments keep the evidence for each name, and its "comment" lines are what
                           the C says above each function
 sound_symbols.txt         the same for the sound program
-runtime/                  what the game runs on: its screen (screen.c), its memory (memory.c), its controls, coins and
-                          settings (cabinet.c), its frame and the programs' data by name (game_program.c), its own for
-                          what only looked after the arcade (native_calls.c), the hash of its state (state.c), the sound
-                          engine (native_sound.c, sound_bank.c, sound_sequencer.c, sound_scripts.c, sound_synth.c,
-                          sound_mixer.c; game_sound.c joins it to the program's commands), the assets (assets.c, png.c,
-                          music.c; pictures.c has the sheets) and the game as the ports run it (game.c). What only the tools use: the arcade's board
-                          in C (machine.c, and board_video.c, its video in the screen's terms), the arcade's sound board
-                          emulated (sound_board.c, sound_cpu.c, ym2151.c, k053260.c, and sound.c, the board as the
-                          reference's Z80 sees it), the ROM set's reader (rom_set.c, inflate.c), the scripts (script.c)
-                          and the translation scaffold's runtime (scaffold_game.c, scaffold_sound.c, konami_cpu.c, konami_ops.c,
-                          board_code.c)
+runtime/                  what the game runs on: its screen (screen.c), the colours of its tiles (memory.c), its
+                          controls, coins and settings (cabinet.c), its frame and the programs' data by name
+                          (game_program.c), that data as the C's records (program_data.c), what is read past a map's
+                          end (past_data.c), the original's 16 bits of a pointer to data (data_numbers.c), its own for
+                          what only looked after the arcade (native_calls.c), its state as the original's bytes, to
+                          compare the two (projection.c), and the hash of that (state.c), what the sound program plays
+                          on (native_sound.c, sound_program.c, sound_schedule.c, sound_synth.c, sound_sampler.c;
+                          game_sound.c joins it to the game's commands), the assets (assets.c, png.c,
+                          inflate.c, music.c; pictures.c has the sheets) and the game as the ports run it (game.c). What only the tools
+                          use: the arcade's board in C (machine.c, and board_video.c, its video in the screen's
+                          terms), the arcade's sound board emulated (sound_board.c, sound_cpu.c, ym2151.c, k053260.c,
+                          and sound.c, the board as the reference's Z80 sees it), the ROM set's reader (rom_set.c),
+                          its regions and the data by the original's places (game_data.c, data_places.c),
+                          the scripts (script.c) and the translation scaffold's runtime (scaffold_game.c,
+                          scaffold_sound.c, konami_cpu.c, konami_ops.c, board_code.c)
 runtime/replaced.txt      the functions the runtime has its own for (the settings'), and
-runtime/sound_replaced.txt  the sound program's (its reset and its ROM test)
+runtime/sound_replaced.txt  the sound program's (its self test); sound_board_replaced.txt, the ones of the reference tools' board
 ports/headless/           the game with no screen or sound, for the checks (simpsons_game_headless; with the
                           translation scaffold, simpsons_headless)
 ports/sdl2/               the game in a window, on SDL2: picture, sound, keyboard and game controllers
@@ -401,18 +440,42 @@ tools/coverage.py, sound_coverage.py   every byte of each program as code, data 
 tools/decompile.py, decompile_sound.py   the programs as C
 tools/recompile.py        the translation scaffold: build/generated/
 tools/check_scenarios.py, check_sound_board.py, check_structure.py, rom_in_executables.py   the checks
-tools/check_native_sound.py, c_model.py   the sound engine against the original's sound program, and what runs the
+tools/check_native_sound.py, c_model.py   the game's sound against the original's sound program, and what runs the
                           C of both in Python
-tools/check_open_ram.py, check_c_types.py   the C with the work RAM as a structure against the C from before that step
-                          (as the decompiler has it before it takes the board out), and its types and the places of its fields, with no compiler
+tools/check_build.py      what would stop a build or get a warning, with no compiler: the targets' files, includes, types, flow and links
+tools/check_c_types.py    the C's types, and where the original has each field of its state (state_places.c), with no compiler
+tools/check_open_ram.py, check_same_values.py   the C with the work RAM as a structure and the records as pointers against
+                          the C without that step; each expression two versions write in two ways, taken alone
+tools/check_same_state.py two versions of the C that have their state in two forms: every function run in both from random
+                          states, and what each leaves turned into the original's bytes to compare
+tools/check_shared_bytes.py   that what the original has at the same bytes by two names, and the C apart, is never written by one and read by the other
+tools/check_against_verified.py   every function against the last version that the 25 scenarios verified (commit 9053c56c), each on its own
+                          runtime, from real states of plays (play_verified.py) changed where a condition asks for it
+                          (ways_in.py); both_versions.py puts one state in the two and says what each leaves
+tools/replay_cases.py, state_side.py, map_scrolls.py   the calls that check found and kept, run again in the two versions; the original's
+                          bytes as the C's state, and back; the maps at every scroll they can have
+tools/check_data_places.py    the functions that still know a place or a bank of the ROM: none
+tools/check_loaded_data.py    the data as the runtime loads them, against the ROM set's; loaded_assets.py, for the tools that run the C
+tools/check_asset_files.py    which files of the assets the game loads, and which pieces of the data nothing leads to
+tools/check_screen.py, check_cells.py   the functions that reach the screen but by its layer, and the layer's calls by column and row
+                          against the same by the original's places
+tools/check_masks.py, values_given.py, check_story_places.py   whether a mask that was taken out would have done something; every number
+                          given to a state against the cases of the switch that goes by it; the variables that the scripts and
+                          the texts name
+tools/check_null_links.py   every link that the C follows where nothing shows that it is set, by kind of object and by state, or its why
+tools/left_out.py         what the comparison of the state leaves out, by runtime/include/game/state.h
 tools/check_wide_sums.py  the sums and shifts the 053248 does in two steps with a carry, as the C's one, from random states
+tools/data_records.py, data_links.py   the records of the program's data that lead to other data, for the extractor and for the generator
+tools/placed/             the headers the generator's first passes read, of when the memory was by places; the game has none of it
 tools/record_rules/       the profile's rules for the functions that read their data and their records through pointers,
                           a file for each part of the game (the decompiler's records.py)
 tools/plain_rules/        what only this game can tell the last passes over the C, a file for each (the decompiler's plainer.py)
 tools/check_same_c.py     two versions of the game's C that should say the same: every function they write in two ways
                           run in both from random states (c_model.py), in either byte order, with no compiler
 tools/ram_inventory.py    docs/ram_inventory.md: the work RAM's variables, records and odd addresses
-tools/noise_report.py     what the C still has of the CPU, against tools/noise_baseline.txt
+tools/noise_report.py     what the C still has of the CPU and of the board, against tools/noise_baseline.txt; check_noise_report.py, that it counts right
+docs/                     the design of the state, the screen and the sound, and left_out.md: the functions of the original that the
+                          game does not have, or has written by hand, each with its why
 ```
 
 ## The assets
@@ -432,7 +495,9 @@ sprites/     the K053247's 16 x 16 cells in 114 sheets, by the animation set who
 sounds/      the K053260's 163 samples by the sound driver's sample table (sample_000.wav ...), the bytes no
              sample plays (unused_XXXXXX.wav), and samples.txt: where each goes
 sound_data/  the Z80 program's data as text: patches.txt (the YM2151's and the K053260's), tables.txt (the
-             driver's), other.txt (fill), layout.txt; music/ a Standard MIDI File a song (attract.mid,
+             driver's; its samples by their numbers, each with its WAV's name and its pitch), other.txt (its tables of
+             routines, which the C has as switches, and what has no name), layout.txt (each piece's name, place, length and
+             file, for the tools that build the ROM's data back); music/ a Standard MIDI File a song (attract.mid,
              stage_1.mid ... stage_8_boss_1.mid, bonus_1.mid, name_entry.mid, ending.mid...; song_XX for the seven
              songs nothing in the program starts, two of them empty), and music.txt: the song commands each file
              plays for, and what the game plays it for
@@ -441,7 +506,8 @@ data/        the 053248 program's data as text, a file a subject (animations, sp
              a piece, every piece named; code_read.txt, the fixed program's code the map engines read as tiles or
              as a map past a map's edge, which the game has to be given as data; structures.txt, the structures
              the record lines name, so that the files read back without symbols.txt; layout.txt, each piece's
-             name, place, length and file
+             name, length and file, in their order: an empty line starts another set of data, and "- LENGTH" is
+             code the original has between two pieces
 eeprom.txt   the ER5911's 128 bytes as the board leaves the factory (the settings the game starts with)
 ```
 
@@ -450,7 +516,8 @@ eeprom.txt   the ER5911's 128 bytes as the board leaves the factory (the setting
   them: an approximation, for the eye; the game reads the pens only, and its colours are the palettes of
   `data/palettes.txt`. A tile or a cell goes to the first sheet that shows it.
 - **Data.** A piece is a section, `[name] kind`, of typed lines that give its bytes back in order: numbers (`u8`,
-  `u16` in hex, `s8`, `s16` in decimal), `ref NAME[+N]` for the address of a piece or of code (`code_PLACE`),
+  `u16` in hex, `s8`, `s16` in decimal), `ref NAME[+N]` for a link to a piece (`set`, for the start of a kind's animations; what leads to a routine is a number),
+  `object` for one of the game's 33 objects, by its number, and `name` for one of its variables (`unread` where the game does not ask for it),
   `frame` and `end` for an animation, `sprite` for a sprite list's entry, `colours` for a palette (xBGR 555),
   `text` for the game's texts (`@` a space), `record STRUCT` for a record of a table `symbols.txt` describes, field
   by field, and lines of their own for a scene's map and blocks (`area`), a palette set's loads (`load`), an
@@ -460,8 +527,9 @@ eeprom.txt   the ER5911's 128 bytes as the board leaves the factory (the setting
   lists: `goon_animations_3_sprites`), an object kind's animations by what they show; a piece nothing names but
   the one before it is that one's rest (`_rest`) or fill (`_fill`); none by its place. The same assets come out
   whether or not the reference's runs are at hand. `tools/data_assets.py`'s docstring has every line's format.
-- **Music.** A file's track 1 is the song (its name, its tempo events, which give the game's speed: within 0.3 %
-  root mean square of the reference's on 16 songs timed against it, 0.8 % at most), and tracks 2 to 13 the
+- **Music.** A file's track 1 is the song (its name, its tempo events, for whoever plays the file: within 0.3 %
+  root mean square of the reference's speed on 16 songs timed against it, 0.8 % at most; the game does not read them, its speed is
+  the sound program's own), and tracks 2 to 13 the
   driver's channels (the YM2151's eight, the K053260's four), with their loops and parts played as the driver plays
   them; 24 ticks a quarter note, one tick 32 of the driver's units; a note is a Note On and Off at its key (the
   drums on General MIDI's percussion), and what MIDI has no event for (the octave, the instrument, the gate,
@@ -469,19 +537,22 @@ eeprom.txt   the ER5911's 128 bytes as the board leaves the factory (the setting
   the driver's bytes. A file shows at most some 3 minutes of its song. The board wires only the YM2151's left
   output; the files pan as the program asks. `tools/sound_music.py`'s docstring has the format.
 
-Edit them and run the game: it loads them. A piece keeps its size (the code reaches the data at fixed places),
-and so do a song's channels and a sample; a note's pitch and length, a palette's colours, a tile's or a sprite's
-pens can change. A note a loop or a part plays more than once has to be the same each time it is shown.
+Edit them and run the game: it loads them. A piece keeps its size (`layout.txt` has it, and the loader stops at one that gives
+another), and so do a song's channels and a sample; a note's pitch and length, a palette's colours, a tile's or a sprite's
+pens can change. A note a loop or a part plays more than once has to be the same each time it is shown. A sample that
+`samples.txt` calls `kadpcm` goes from each level to the next by one of the K053260's 16 steps (none; 1, 2, 4... 64 up; 1, 2, 4... 128 down),
+and the loader stops at any other. The game reads every file, and the ones it has no use for as well: the tiles and the
+cells nothing shows, the data nothing leads to, the bytes no sample plays (`tools/check_asset_files.py` says which).
 
 ## Reading the C
 
 The 053248 program's C lives in `src/`, in files by subject:
 
 ```
-game.h  ram.h  table.c   the prototypes; the work RAM as a structure and the objects' and records',
+game.h  ram.h  table.c   the prototypes; the game's state (struct game) and its objects' and records' structures,
                          the data's tables and records; what the runtime calls (the start, the frame's routine and
                          what follows the sprites' copy) and the registry of the tables the game loads by name
-ram_places.c             no code: it does not compile if a variable of the work RAM is not at its place
+state_places.c           no code: where the original has each field of the state, for what compares the two (projection.c)
 system/   boot.c         the start: the screen set up, the memory cleared, the main loop that runs the jobs
           interrupts.c   the frame's routine (run_frame: the controls, the coin counters, the jobs) and what
                          follows the sprites' copy (sprites_taken)
@@ -509,7 +580,7 @@ enemies/  enemy_states.c  enemy_moves.c  enemy_targets.c  enemy_hits.c  enemy_hi
           robot.c  knight.c  lumberjack.c  gorilla.c  donut.c  cloud_devil.c  ghost_on_rope.c  flying_saxophone.c
                          each kind of enemy, its actions and what it throws
 bosses/   wrestler.c  krusty_balloon.c  stage_3_boss.c  football_player.c  bear.c  dreamland_boss.c
-          dreamland_boss_objects.c  stage_7_boss.c  stage_7_boss_helper.c  stage_8_boss.c  burns_robot.c
+          dreamland_boss_objects.c  stage_7_boss.c  stage_7_boss_door.c  stage_8_boss.c  burns_robot.c
           burns_robot_parts.c  stage_bosses.c   each stage's boss (1 to 8, then Mr. Burns' robot), its objects, and
                          what the bosses of stages 3, 4 and 5 share
 objects/  object_lists.c  object_setup.c  spawning.c  collisions.c   the four object lists' dispatchers, an object's
@@ -525,169 +596,197 @@ test_mode/  menu.c  options.c   the game's options, which the test switch opens
 board/    boot.c  eeprom.c  checks.c  rom_check.c  sound_test.c  ...   what only served the arcade's board: the power-on
                          test, the test mode's pages that try the parts out, and the settings' chip, signal by signal;
                          to be read, not built
-sound/    sound.h  main.c  music.c  chips.c  fm_effects.c  pcm_effects.c  drums.c  unused_effects.c  tables.c
-                         the Z80's: the reset, the commands and the main loop; the music; the chips; the effects;
-                         the drums; the tables it reads by name
+sound/    sound.h  main.c  music.c  chips.c  fm_effects.c  pcm_effects.c  drums.c  unused_effects.c  tables.c  self_test.c
+                         the Z80's: the reset, the commands and the main loop; the music; what it asks of the voices;
+                         the effects; the drums; the tables it reads by name; and its self test, to be read, not built
 ```
 
 Each file's header says what it holds; `symbols.txt`'s `file` lines give each stretch of the program to its file,
 and a file's functions are in the order of their addresses. What the C uses besides memory is in
 `runtime/include/game/support.h`.
 
-- **Memory.** The work RAM (4000-5FFF) is one structure, `ram`, and the game's variables are its fields
-  (`ram.game_mode`, `ram.step_phase`, `ram.camera_x`), each at the place the program knows it by; the 24 bytes every family of
-  functions uses its own way (48E8-48FF) are a union. A little-endian host keeps the work RAM the other way round, so
-  that a value of the big-endian 053248 of any width at any address is a value of the host's; a big-endian one keeps
-  it as the board does. The structures are declared in both orders, and what else depends on the order has a name: an
-  element of an array is `ELEMENT(ram.player_controls, 2)`, the 16 bits from a byte into a variable on
-  `ACROSS16(ram.layer_a_scroll_x, 1)`, a variable's 16-bit address `ADDRESS(&ram.sound_queue)`. The decompiler does
-  all this in a last step over its C (`tools/core/decompiler/open_ram.py`, the profile's `OPEN_RAM`), which
-  `tools/check_open_ram.py` undoes to compare it with the C from before it (`decompile.py --closed DIR`). The RAM's
-  structures are reached through pointers (`struct object *object`: the 33 objects from 4A40, `OBJECT_ADDRESS(n)`, the
-  four players at 4A40 + C0 x n, each with its second sprite's object 60 after it, then the four lists the dispatchers
-  run, 4D40 x 6, 4F80 x 8, 5280 x 10 and 5640; and the palette jobs,
-  the sprite entries, the coin slots, the players' inputs, values and counters); the next ones in an array are
-  `AFTER(object, 1)`. A record that leads to another one keeps its 16-bit address, as the original's, and only the
-  functions at the end of `ram.h` know of it: `parent_of(object)` is the object it leads to and
-  `set_parent(object, player)` makes it lead to another, `NO_OBJECT` to none (the original's 0, a place it follows now
-  and then, and not NULL). A record of an array goes by its number (`OBJECT_NUMBER(2)`, `PLAYER_VALUES_NUMBER(0)`;
-  `is_enemy(object)`, `object_number(object)`). What holds two things at once stays an address: `OBJECT(place)` is the
-  object at one and `ADDRESS(object)` the address of one (`PALETTE_JOB`, `SPRITE_ENTRY`... for the other structures). The
-  sprites the program writes, the order of the objects by depth and the palette jobs are in the same memory
-  (`runtime/include/game/memory.h`), so a place outside the work RAM has a pointer as any other. The fields
+- **State.** All the game keeps is one plain C structure, `game` (`struct game`, in `ram.h`): its variables by name
+  (`game.game_mode`, `game.step_phase`, `game.camera_x`), its arrays (`game.player_controls[2].held`, `game.floor_map[]`) and
+  its records (`game.objects[33]`, the four players at 0, 2, 4 and 6, each with its second sprite's object after it, then the
+  four lists the dispatchers run; `game.sprites[256]`, `game.depth_rows[192]`, `game.palette_job_slots[64]`). A record that
+  leads to another has a pointer to it (`object->parent`, `object->target`), `NULL` where the original has 0. Nothing is where
+  it is because the arcade had it there, and there is one declaration for both byte orders. To compare a frame with the
+  original's, `runtime/src/projection.c` turns the state into the original's bytes at the original's places, by the table the decompiler
+  writes from the structures (`src/state_places.c`); the game does not use it. The decompiler does this in a last step over its C
+  (`tools/core/decompiler/{scratch,native,state_variables}.py`, its rules in `tools/plain_rules/`), which `tools/check_same_state.py`
+  compares with the C from before it. Where the original has two things at the same bytes by turns,
+  `game` has a field for each, and `tools/check_shared_bytes.py` looks that nothing is written by the name of one and read by the other's.
+  The design, and what the original does by accident (with a link that is 0, with what the last thing at a place left there), is in
+  [docs/ram_design.md](docs/ram_design.md). The fields
   every object has are the object's own (`object->animation`); what each kind keeps in the rest of its bytes is a view
   of the object for its family of functions (`boss->stage_3_boss.join_wait`), and a family whose name starts with
   another's reads that one's fields too.
-- **Data and banks.** The program's data are read by name from the assets: tables, by the number of their entry
-  (`goon_hold_animations[i]`), and records, which the C hands on
-  as pointers (`set_hit_box(object, ninja_body_box)`, `const struct hit_box *box`, `const uint8_t *text`;
-  `tools/core/decompiler/records.py`). A table of places is a table of pointers, which the loader makes
-  (`scroll = layer_scroll_records[main_layer]`; `game_pointer_tables`, in `src/table.c`). An address the program keeps in
-  its state becomes a pointer where it is read, and the C says of which data it is, what the original told by the bank of
-  the ROM it had chosen: `DATA_OF(DREAMLAND_BOSS_DATA, struct hit_box, object->hit_box)`,
-  `LIST_OF(area->bank, ...)`, `DATA_BESIDE(setup, ...)` (`tools/core/decompiler/banks.py`). A picture or a text
-  with a few bytes before its tiles or its letters is a list of bytes (`picture[2]`, `data_word(picture)`), and a
-  function that goes through one and hands back where it got to takes a pointer to the pointer (`const uint8_t
-  **p_text`). A story's script is a list of bytes too, read through a
-  pointer; the state keeps where it goes on as the original's 16 bits, which the runtime gives for the pointer
-  (`object->story_actor.script = data_place(script + 2)`). One place stays an address in the C (`NAME_ADDRESS`,
-  outside `src/sound` and `src/board`): the test mode's palettes, which it reads from their second byte. The bank the
-  original had chosen is only written now (`ram.window_bank = STAGES_DATA;`), for the state to be the original's byte by
-  byte: nothing is read by it. The variables the program
-  keeps in a part of the video's memory that draws nothing (1840-18FF) are fields of `ram` as the others are
-  (`ram.bonus_2_state`).
-- **The screen and the cabinet.** The C says what it wants on the screen: `put_tile(place, tile)`,
-  `scroll_layer_a(x, y)`, `set_palette_colour`, `set_layer_depths`, `blank_screen`; and asks for the
-  controls, `player_switches(player)`, and the settings, `eeprom_read(cell)`. No register, port nor chip is named
+- **Data.** The game's data are read by name, with their types, and neither the C nor the assets know where the ROM had
+  them: no function of `src/` (but those of `src/board/`, kept to be read) has an address or a bank of the program's ROM
+  (`tools/check_data_places.py` counts them). `game_tables` (`src/table.c`) says each table the C reads and the kind of record it
+  is of, and `game_records` what each kind is made of: its numbers and what its links lead to. The loader
+  (`runtime/src/program_data.c`, `game/program_data.h`) makes the C's arrays of the assets' pieces of those names, and a link
+  in them a pointer: a table of tables is one of pointers (`layer_maps[layer]`), and a
+  record leads to its lists by its fields (`stage_slots[0].entries`, `setup->box`, `object->behaviour->ranges`). Records and
+  lists go from function to function as pointers (`take_hit_box(object, ninja_body_box)`, `const uint8_t *text`;
+  `tools/core/decompiler/records.py`). Where the game's state keeps its place in the data (a script's next byte, the next enemy
+  of a wave) the field is a pointer of the type of what it leads to (`object->story_actor.script = script + 1`,
+  `game.spawn_next = game.spawn_next + 1`; `tools/core/decompiler/by_name.py` says which they are and `native.py` puts them): the
+  original's 16 bits of it are worked out only to compare a frame (`game_data_number`). Where the camera comes to the end of a map, the screen's edge asks for a strip that is not there, and the original
+  takes the tiles' colours for one, and what they say for the number of a block, any number: `map_strip()`, `find_map_row()`
+  and `data_past()` (`runtime/src/past_data.c`) go on past the data as it does, for the floor there comes of it. A map's column
+  that goes on past the map's last row takes for blocks whatever follows, links too (the card of stage 5 shows one): so the
+  loader leaves in a link's two bytes the number the original has there, which it works out by where the link leads
+  (`put_link_numbers`, `runtime/src/assets.c`), and no asset has it. A picture or a text
+  with a few bytes before its tiles or its letters is a list of bytes (`picture[2]`, `data_word(menu + 1)`), and a
+  function that goes through one hands back where it got to (`test_print`). The variables the program
+  keeps in parts of the video's memory that draw nothing (1840-18FF, 3840-386F) are fields of `game` as the others are
+  (`game.bonus_2_state`).
+- **The screen and the cabinet.** The C says what it wants on the screen: `draw_cell(LAYER_TEXT, column, row, tile, colours)`,
+  `scroll_layer_a(x, y)`, `set_layer_depths`, `blank_screen`; and asks for the
+  controls, `player_switches(player)`, and the settings, `eeprom_read_byte(cell)`. No register, port nor chip is named
   (`tools/core/decompiler/board_calls.py` turns the original's accesses into those calls, by the profile's rules).
   The 78 functions that only served the board are kept apart, in `src/board/`, to be read.
 - **Numbers with a name.** What a number means is its name where the code that uses it shows it: the sounds, the kinds of
   objects, an object's state, flags and animation, a mode's steps, what an attack does to whom it hits
   (`object->state = OBJECT_HURT`, `case PLAYER_THROW_WEAPON_AWAY:`). They are the enums and defines of `src/ram.h`, from
   `tools/plain_rules/numbers.py` and the names of the handlers the numbers lead to.
-- **The last passes.** Over the C as the machine's code gives it go eighteen more, each for one kind of what the CPU's ways
+- **The last passes.** Over the C as the machine's code gives it go twenty-nine more, each for one kind of what the CPU's ways
   left in it (`tools/core/decompiler/plainer.py`, the profile's `PLAINER`): `places` (screen positions, settings, objects
   and data the C had as numbers), `fields` (two fields of a byte that the original moves as one word, each by its name),
   `halves` (a variable or parameter that carried two values, as the two of them), `indexes` (tables by the number of the
   entry, not by it doubled), `loops` (`for`, steps and tests as they are written by hand), `banks` and `numbers`, above,
   `casts` (which fields and variables are signed, and no cast that changes nothing), `bytes` (a byte of a word written
-  alone, `LOW_BYTE(object->floor_z) = height;`), `results` (what a function hands back is its result, not a place it is
+  alone, `HIGH_BYTE(object->z_speed) = 0xF8;`), `results` (what a function hands back is its result, not a place it is
   given to write), `flags` (what is only true or false is a `bool`), `links` (a record that leads to another one, above),
-  `board` (a cell drawn and not its two halves, `draw_tile(place, tile, colour)`; records cleared and copied by their
+  `board` (a cell drawn and not its two halves, `draw_cell(layer, column, row, tile, colours)`; records cleared and copied by their
   fields), `units` (a number in what it counts: 60 frames, `PIXELS(3) / 2`, a heading), `direct` (a call goes to the function
   itself, where the original went through a table of jumps to get to another bank), `repeated` (the same code written several
-  times, once, and the long functions in their parts), `literals` (`0`, not `0u`, where C gives the same value) and
-  `declared` (each variable where it is first set, and none for a value used once).
+  times, once, and the long functions in their parts), `requests` (a caller calls what it asks for, not an entry that jumps
+  by a number put before), `pairs` (a word that is two things, a state and its wait, is two parameters or two fields),
+  `masks` (`switch (object->state)`, not `& 0x7F`, where no state has the top bit), `carry_bits` (what a jump's doubling left
+  in the carry, always 0), `heads` (a result nobody asks for is not given, a parameter nobody reads is not taken), `wholes`
+  (a half that is written alone where the other is 0 is the whole, and the other sums of the processor's bytes as the
+  numbers they are), `second_names` (a function that only calls another is not one more), `literals` (`0`, not `0u`, where
+  C gives the same value),
+  `declared` (each variable where it is first set, and none for a value used once), `cells` (a cell of the screen or of the
+  floor by its column and its row), `by_name` (the data by their names and types, above), `scratch` (the bytes any routine takes for
+  what it is doing, as variables of each) and `native` (the state in `struct game`, by name and by pointer, above).
 - **Registers.** Everything a function keeps in registers is a parameter, a result or a local, named by
   `symbols.txt` or by what it holds (the object a handler runs on is `object`, a player's record `player`). What
   one routine leaves in Y for another it calls is a parameter of that one (`tools/core/decompiler/handed.py`, which
   follows the value through the whole program): no global variable holds a register.
 - **Results and flags.** A function hands back one value as its return value and more through pointers
-  (`uint16_t *p_text`); a caller's variable goes in and comes out. What a routine happens to leave in a register is
+  (`uint8_t *p_column`); a caller's variable goes in and comes out. What a routine happens to leave in a register is
   neither: a result, a parameter or a pointer that nothing in the program reads is not in the C, nor one that hands
   back what it was given (`tools/core/decompiler/demand.py` and `steady.py`, over the whole program at once). A 6809 routine often answers in a flag, the
-  carry mostly: in the C that is a result named by what it says, where the routine works it out (`landed`,
-  `slot_found`, `no_floor`, `gone`, `player_down`), and the name goes up to every caller whose flag only comes from
-  routines that say the same.
+  carry mostly: in the C that is a `bool`, which the comment above the function explains
+  (`if (take_free_object(&balloon, 2))`).
 - **Sums.** The 053248 adds 16 bits at most: it moves a place (a word and its fraction, a byte) by its speed in two
   steps joined by the carry, and in the C that is one 32-bit sum (`moved_x`, a 16.8 value: `moved_x >> 8` is the
   place). A shift of 16 bits it does a byte at a time, the bit between them in the carry, is one shift too
-  (`robot->x_speed >> 2`). The scores, the clocks and the places in a table are decimal, two digits a byte: `bcd_add8` and
+  (`robot->x_speed >>= 2`). The scores, the clocks and the places in a table are decimal, two digits a byte: `bcd_add8` and
   `bcd_add16` (`runtime/include/game/support.h`) add them, and adding 0x99 takes one away.
-- **Memory reached by a place.** A pointer the code moves has its type in `symbols.txt`: a record, a variable
-  (`BYTE_VARIABLE(place)->value`), the program's data (`PICTURE_TILE(source)`) or a place of the screen's,
-  read and written by functions that say what is there (`runtime/include/game/support.h`): `draw_tile` and
-  `erase_tile` for a cell of the tile layers, `put_tile` for its tile alone, `set_palette_colour`, `set_line_scroll`. A
+- **No memory by its place.** What the code goes along is an array of the state or of the data (`sprite = sprite + 1`,
+  `&game.objects[8]`), and the screen is reached by the drawing layer, by a column and a row (`runtime/include/game/screen.h`). A
   stretch the CPU clears or copies with one of its block instructions is a whole record, the variables that go together
-  (`memset(ram.scene_variables, 0, sizeof(ram.scene_variables))`) or a record's fields from one to another
-  (`CLEAR_FIELDS(player, damage, per_kind_58)`, `COPY_FIELDS`).
+  (`CLEAR_FIELDS(&game, scene_state, maggie_rescuer)`) or a record's fields from one on
+  (`CLEAR_FROM(player, damage)`). The program's data has none either. A placement, a story's start and the lists of objects say an
+  object by its number (`&game.objects[placement_record->object]`), and a story's script, a page of the test mode or a profile's text says a
+  variable by its name in the assets, which is a number in the game (`runtime/include/game/data_names.h`) with a case for each
+  (`object_named` and `set_named`, in `src/scenes/story_actor.c`; `tools/check_story_places.py`). Where the
+  original goes by the number of an object's place itself, the C says what it comes to, by which object it is: the last boss's first
+  random number, where it aims, a count of stage 3's second boss. `docs/ram_design.md` has them one by one.
+  `tools/noise_report.py` counts all of it in the game's C: 0 `ram_addresses`; 0 `pointer_conversions`; 15 `ram_blocks`, the runs of
+  fields cleared or copied by the structure's order; and 5 `table_addresses` in
+  5 `rom_functions`, where it reads past a table or a map as the original does (`data_past`, `map_strip`, `find_map_row`).
+- **What nobody reads is not written.** A few bytes the original leaves and no function reads are not in the C; the comparison of the state
+  leaves them out by name (`runtime/include/game/state.h`, `STATE_UNREAD`), and `tools/check_shared_bytes.py` looks at every function for
+  one that reads them.
 - **Comments.** Every function has a comment above it in the game's terms (the `comment` lines of `symbols.txt`
   and `sound_symbols.txt`); code nothing runs starts with "Unused:". The rest of `symbols.txt`'s comments keep the
   evidence: the instructions of the listing that show each name.
 - **Control flow.** Loops, `if`, `switch` and `return` come from the original's branches; there is no `goto`. A
   jump through a table of handlers (a mode's steps, an object's states) is a `switch` on the number that picks the
-  handler (`switch (ram.step_phase & 0x7F)`), each case the call of the handler the table holds there. The mask is
-  what the original does: it doubles the number in a byte for a table of words, so bit 7 never counts. The cases are
-  the numbers the game writes, and a state it keeps as 0xFE, an entry before the table's start, reads
-  `case OBJECT_BEATEN & 0x7F:`. The original does not check the index; `symbols.txt` gives each table its first and last entry, with
+  handler (`switch (game.step_phase)`), each case the call of the handler the table holds there. The original
+  doubles the number in a byte for a table of words, so bit 7 never counts: where it may be set, the C has the mask
+  (`switch (object_type & 0x7F)`). The cases are the numbers the game writes. The original does not check the index; `symbols.txt` gives each table its first and last entry, with
   what shows them, and `decompile.py --checks` writes a build that stops at an index outside them. In the sound
-  program, the handler a channel's record keeps is a `switch` on
-  that handler, its cases named after them (`case fm_effect_02_ADDRESS:`). Where the original's jumps cross in a
+  program, the handler a channel keeps is a pointer to the function (`channel->handler`). Where the original's jumps cross in a
   way blocks cannot, the place they meet at is a function of its own, with its name (`enemy_pick_action`,
   `player_team_go_on`, `music_play_note`): no variable is there only to say which way the code came. A
   function whose every path returns from a switch ends with `unreachable()`. A routine that drops its own return
-  address and returns to its caller's caller hands back `left_caller` set, and its caller returns at once (an enemy's
-  death, a hit not taken, the floor under an obstacle).
+  address and returns to its caller's caller hands back `true`, and its caller returns at once (`left_caller`, in an enemy's
+  death).
 - **The frame.** There is no interrupt. `next_frame()` is where the program has nothing left to do in a frame (the main
-  loop with no job, and three waits of the start); the runtime shows the screen, hands the frame to the port and calls
+  loop with no job, and a wait of the start); the runtime shows the screen, hands the frame to the port and calls
   `run_frame`, what the original does at each VBLANK, and `sprites_taken`, what it does once the sprites are copied.
   The settings' reads and writes are the runtime's own (`runtime/replaced.txt`), and what tried the board out (the
   power-on test of its memories, ROMs and sound computer, and the test mode's pages for them, the switches, the coin
   slots, the screen, the colours and the sounds) is not in the game: 68 functions, kept in `src/board/` to be read
   (`BOARD_TESTS`, in `tools/game_profile.py`). The credits are the game's, and stay. The sound program's are in `runtime/sound_replaced.txt`.
-- **The sound program.** The game does not run it (its sound is its own engine, below): it is what the arcade does, for
-  the reference tools. `src/sound/` is the Z80 program the same way: its 12 channel records as `struct channel`,
-  by the chip's channel each drives (`CHANNEL(FM_0)` to `CHANNEL(FM_7)` for the YM2151's, `CHANNEL(PCM_0)` to
-  `CHANNEL(PCM_3)` for the K053260's voices), their fields by the family of handlers that uses them
-  (`CHANNEL(channel)->pcm.key_bit`); its tables by name from the assets (`src/sound/tables.c`), the self test's
-  results it keeps in the Z80's other registers as globals (`self_test_failures`, `program_rom_sum`), the chips
-  through the board's bus; `z80_block(cycles)` opens each stretch of code with the time it takes, so the chips'
-  timers, the interrupt and the samples happen when they did on the board, and `z80_halt()` waits for the
-  K053260's NMI.
+- **The sound program.** `src/sound/` is the Z80 program the same way, and plays the game's sound over a layer of the game's own
+  ([docs/native_sound.md](docs/native_sound.md)): what it knows is
+  one structure, `struct driver`, with its 12 channels as an array of `struct channel` (`FM_0` to `FM_7` the synthesizer's, `PCM_0` to
+  `PCM_3` the sampler's), and a function takes a pointer to a channel; what moves a channel's sound on is a function it keeps
+  (`channel->handler`); its data is pointers by name that the assets give (`src/sound/tables.c`), and a song's jumps are positions in the
+  song. The self test's results it kept in the Z80's other registers are globals (`self_test_failures`, `program_rom_sum`), and where it
+  wrote the chips there is a call by name (`synth_key_on`, `sample_choose`...). The reference tools' (`--timed`) has the chips through the
+  board's bus, its channels and its data by the Z80's addresses, and `z80_block(cycles)` at each stretch of code with the time it takes, so
+  the chips' timers, the interrupt and the samples happen when they did on the board. `tools/noise_report.py` counts none of the kinds of
+  the sound's memory model in the game's (`sound_structures`, `sound_table_addresses`, `sound_places`...).
 
-What the C keeps of the original's machine code, and why (`python tools/noise_report.py`):
+What the C keeps of the original's machine code, and why (`python tools/noise_report.py`, on 31-12-2026):
 
 - No variable is a flag of the CPU (`flag_variables`, `passed_flags`: 0): what a routine answers in one has the name of what
-  it says, and the carries between the two bytes of a sum or a shift are gone. Two say more of the machine than of the
+  it says, and the carries between the two bytes of a sum or a shift are gone. One says more of the machine than of the
   game, because the original does: `stage_7_boss_keep_in_y` subtracts the low part of a place and then adds the high one
-  with what the first borrowed (`borrow`), and the two bosses that blink out (`wrestler_blink_out`,
-  `stage_7_boss_blink_out`) put in the object's flags the carry their step's number left (`action_high_bit`).
-- 39 copies of a variable into another or of a table's address into a variable (`copies`): the start of a loop's
-  count or pointer, a value kept because the original changes the one it came from, and what a branch picks.
-- 75 partial writes, `LOW_BYTE(x) = y` (`partial_writes`): one byte of a variable or, most of them, of an object's
-  field changed in place (the 053248's A and B are the halves of D, and it writes a field's low byte alone:
-  `object->floor_z`). 3 put a part of one value into another (`mixed_partial_writes`). Two bytes
-  that hold two things have a name each (`object->football_player.wait`).
-- 11 places that read or write several fields at once (`ACROSS16`...), ten of them the sound program's: the original does.
-- 11 answers left at a place the caller gives, right before the function's own one (`copy_backs`, in 8 functions): they have
-  more than one, and somebody reads each.
-- No place reaches memory by a number and not by a name (`mem_access`: 0). In 6 the original names one of the lowest places
-  (002F) where it means a field of the object, or a number, and what it reads and writes is the colour of one of the first
-  tiles: the C says that (`tile_colour_at(TEXT_AT(47, 0))`, in `src/bosses/bear.c`, `stage_8_boss.c`,
-  `src/players/states.c`). What puts tiles and colours at a place it works out says what it puts there (35 calls:
-  `put_tile`...), and one block instruction is still a call by a place (`fill_bytes`): the rest are cells drawn and records
-  cleared by their fields, both above. There is no access to a device
+  with what the first borrowed (`borrow`).
+- 19 partial writes, `LOW_BYTE(x) = y` (`partial_writes`), all in the game's own code: one byte of a field changed in place and
+  the other left as it was, which is not 0 or is not known to be. Nine give an object the whole pixels of a speed and leave the fraction
+  (`HIGH_BYTE(object->z_speed) = 0xF8;` in `cap_fall_and_land`), `food_jump_out_start` puts a random fraction,
+  `bonus_2_end_pose` and `bonus_1_blow_until_done` the high half of a level, which is what the bonuses' results go by, and
+  `goon_hat_floor_priority` writes a height one byte before its place, a fault of the original's. `portraits_run` puts its last wait in
+  the high byte of the timer it was counting, and `bonus_2_wait` counts in the low byte of the instructions' time, from what a button
+  left of it. The other four are in `set_named`: a story's script has an operation that writes one byte of a variable it
+  names, and four of those are half of an object's `y`, `y_speed` or `z`. Two bytes that hold two things have a name each (`object->football_player.wait`), and no value is made of a part of
+  another (`mixed_partial_writes`: 0).
+- 11 sums in decimal (`cpu_helpers`: `bcd_add8`, `bcd_add16`, `bcd_add8_carry`): the scores, the seconds, the places and the credits are
+  kept in decimal digits, as the screen shows them. 6 of them take one off by adding 99.
+- 11 copies of a variable into another or of a table's address into a variable (`copies`), all in the game's own code: where a
+  text's next line begins (10, `test_print`), and a value kept because the original changes the one it came from.
+- No function reaches the tiles by a cell's number nor goes round the drawing layer (`tile_functions`: 0). The link a sprite
+  has to the object that lends more of them (`borrowed_object`) is the game's own and no part of the picture, and is not counted.
+- No place reads or writes several fields at once, as the original does with a word over two bytes (`wide_access`: 0).
+- 11 answers left at a place the caller gives, right before the function's own one (`copy_backs`, in 6 functions): they have
+  more than one, and somebody reads each (`take_free_object` says whether there was a free one, and leaves it in `*p_slot`).
+- 24 places reach the original's memory by its places and not by a field's name (`mem_access`). Where a link of the
+  original's is 0 and it goes on, what it reads and writes at place 0 is the colours of the first tiles, and the C says that
+  (`object_or_nobody`, `sprite_in_colours`, `nobody_word`): an enemy with no target, a player who carries nothing, the
+  sprites past an object's last.
+  None is copied or filled by one of the CPU's block instructions (`block_operations`: 0), and there is no access to a device
   of the board (`board_registers`: 0).
-- 490 casts, 299 of them in the game's own code; no value the decompiler works out once nor stack slot is left named by a number or its place
-  (`temp_names`, `stack_names`: 0).
-- 107 functions that only call another one with their own arguments (`only_calls`), most of them the steps of a table where the original
-  goes straight to a routine others share (`stage_1_opening`, which is `stage_opening`), each with the name of its step.
-- 178 `unreachable()` after a switch whose every case returns; and one jump through a table that holds no code
+- In nine places of five files the original names one of the lowest places (002F, 0031, 003C...) where it means a field of the
+  object, or a number, and what it reads and writes is the colour of one of the first tiles: the C says that
+  (`cell_colours(LAYER_TEXT, 47, 0)`, in `src/bosses/bear.c`, `football_player.c`, `stage_8_boss.c`, `src/bonus/results.c` and
+  `src/players/states.c`).
+- One of all those works out the place it reaches, because the original does: `stage_8_boss_reel` has the address of its table
+  of limits for a cell's number, adds how many players there are, and takes its limit from the colours of that cell.
+- 7 casts, all in the game's own code: two products of 16 by 16 bits (`bonus_1_stretch_width`, `_height`), the
+  low byte of the original's number of a floor cell, left in a speed's fraction (`stage_8_boss_phase_2`), and four tables
+  read by an object's `parameter`, which the original turns into bytes in 8 bits (`goon_walk_in_set_up`, `goon_drop_set_up`, `rising_zombie_setup`, `wandering_zombie_setup`): from
+  32 on, or 64, the byte goes round, and no record of the data makes an object of these four kinds, so nothing shows how
+  far it gets. Where the data shows it the cut is gone. No value the decompiler works out once nor stack slot is left
+  named by a number or its place (`temp_names`, `stack_names`: 0).
+- 15 functions that only call another one with their own arguments (`only_calls`), 5 of them in the game's own code: the three names by
+  which the runtime calls the program (`game_entry`, `game_frame_routine`, `game_sprites_taken`), the program's name of the settings'
+  reading, which is the runtime's (`eeprom_read_byte`), and `unused_enemy_run_action_jump`.
+- 174 `unreachable()` after a switch whose every case returns; and one jump through a table that holds no code
   (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs): the original would jump to 0000, and the game
   stops there.
 
-With nothing of all that but the copies and the casts, 4,351 of the 4,426 functions (98.3 %) and 99.8 % of the lines of
-code; with nothing but the fields at once and the parts changed in place, 4,415. The 78 functions of
+With nothing of all that but the copies and the casts, 4,301 of the 4,325 functions (99.4 %) and 99.9 % of the lines of
+code; with nothing but those and the parts changed in place, 4,315. The 78 functions of
 `src/board/` are not counted.
 
 ## How the port works
@@ -697,20 +796,21 @@ code; with nothing but the fields at once and the parts changed in place, 4,415.
   next frame comes where it has nothing left to do, as on a board fast enough never to lag.
 - **Data.** The game loads its assets (`runtime/src/assets.c`, `png.c`, `music.c`), each file as it is, and never puts the
   ROM's regions together again: the sheets of tiles and of sprites' cells, each on its own (`runtime/src/pictures.c`), the
-  samples and the songs for the sound engine, the factory settings, and the programs' data, piece by piece. The numbers the
+  samples and the songs for the sound program, the factory settings, and the programs' data, piece by piece. The numbers the
   original keeps in its state and in its maps (a tile's, a cell's, the address of a piece of data) are names for those, and
   an index says which sheet or piece each is in. The tables the C reads by name are copies the loader makes, each
-  element in the host's byte order (`src/table.c`); a read of a byte only the original's code holds stops the game. It
+  element in the host's byte order (`src/table.c`); a read past the end of all the data stops the game. It
   opens no ROM.
 - **Video.** A screen of the game's own (`runtime/include/game/screen.h`): three layers of tiles, up to 256 sprites and
   2048 colours, as plain values, and `runtime/src/screen.c`, which draws them into a picture of 320 x 224, in integers.
   [docs/native_video.md](docs/native_video.md) has the design, what was compared, and what was not. The arcade's video
   chips are only in the reference.
-- **Sound.** An engine of the game's own (`runtime/include/game/native_sound.h`), with no sound chip, no Z80 and none of
-  its times: a sequencer plays the songs of the MIDI files, scripts the effects, a synthesizer of four operators the
-  instruments of `patches.txt`, and the WAV files are its samples; it mixes in 16-bit stereo at 48000 Hz, in integers.
-  `runtime/src/game_sound.c` hands it what the program asks for. The emulation it had before (the
-  decompiled Z80 program on a timing model, a YM2151 and a K053260) is built only with the reference tools
+- **Sound.** The arcade's own sound program, decompiled (`src/sound/`), plays the songs and the effects, over a sound layer of
+  the game's own (`runtime/include/sound/layer.h`): a synthesizer of four operators for the voices that were the YM2151's,
+  and a sampler that plays the extracted WAV files for the K053260's. There is no Z80, chip, register nor interrupt in it.
+  `runtime/src/game_sound.c` hands it what the game asks for, `sound_schedule.c` runs its passes when they would have come, and
+  `native_sound.c` mixes in 16-bit stereo, in integers, at the rate the port asks for. The same program with the chips'
+  registers and the Z80's clocks, over a YM2151 and a K053260, is built only with the reference tools
   (`SIMPSONS_REFERENCE_TOOLS`), for `kref` and `tools/check_sound_board.py`. [docs/native_sound.md](docs/native_sound.md)
   has the design, what was compared with the original, and what was not.
 - **Platforms.** A port provides a window, input, audio output and the frame's pace (59.185 frames a second),
@@ -718,8 +818,8 @@ code; with nothing but the fields at once and the parts changed in place, 4,415.
   every frame) the controls (`runtime/include/game/controls.h`) and the picture
   (`runtime/include/game/screen.h`); `ports/sdl2/` is the first.
 - **A wider screen.** The places where the code takes an object away, stops it or keeps it in at a side of the
-  screen are written by the edge and the margin past it (`symbols.txt`'s screen-edge section: `PAST_LEFT(0x30)`,
-  `SCREEN_SPAN(0x30, 0x30)`, `X_BETWEEN(x, PAST_LEFT(0x40), PAST_RIGHT(0x40))`, in
+  screen are written by the edge and the margin past it (`symbols.txt`'s screen-edge section: `PAST_LEFT(0)`,
+  `SCREEN_SPAN(0, 0)`, `X_BETWEEN(object->x, PAST_LEFT(64), PAST_RIGHT(64))`, in
   `runtime/include/game/support.h`). By themselves they are the original's numbers; a build with `SIMPSONS_CONSOLE`
   reads the extra width at each side from `screen_more_left` and `screen_more_right`, which the port defines and
   sets every frame, and the edges move with it.

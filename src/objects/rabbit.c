@@ -1,9 +1,9 @@
 /**
  *    Name:        objects/rabbit.c
- *    Description: the kind 95 character of stage 2
+ *    Description: stage 2's rabbit
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Runs the rabbit of stage 2, which flinches when hit and runs off when beaten. */
 void rabbit_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case RABBIT_START:
 		rabbit_start(object);
@@ -22,17 +22,17 @@ void rabbit_update(struct object *object, uint8_t state)
 	case RABBIT_STAND:
 		rabbit_stand();
 		break;
-	case RABBIT_WAIT & 0x7F:
+	case RABBIT_WAIT:
 		rabbit_wait();
 		break;
-	case OBJECT_BEATEN & 0x7F:
+	case OBJECT_BEATEN:
 		rabbit_beaten(object);
 		break;
-	case OBJECT_HURT & 0x7F:
+	case OBJECT_HURT:
 		rabbit_hit_steps(object);
 		break;
 	}
-	object_take_special_hit(object);
+	object_take_flinching_hit(object);
 	remove_off_screen(object, false);
 }
 
@@ -49,7 +49,7 @@ void rabbit_beaten(struct object *object)
 /* Runs its reaction to a hit by its substep. */
 void rabbit_hit_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case RABBIT_HIT:
 		rabbit_hit(object);

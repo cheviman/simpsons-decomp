@@ -3,7 +3,7 @@
  *    Description: the hit reaction of the enemies with their own hit animations, and the plain goon they turn into
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -16,13 +16,13 @@
    out; it keeps them inside the screen and stops them at the walls. */
 void enemy_hurt(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case ENEMY_HURT_START:
 		enemy_hurt_start(object);
 		break;
 	case ENEMY_HURT_RECOVER:
-		enemy_hurt_recover(object);
+		enemy_back_to_thinking_after_animation(object);
 		break;
 	case ENEMY_HURT_FALL_DEFEATED:
 		enemy_hurt_fall_defeated(object);
@@ -59,7 +59,8 @@ void enemy_hurt_become_goon(struct object *object)
 }
 
 /* Starts the reaction to a hit: the hit's sound and the hit animation of its action; a flinch for
-   actions 0 and 1, else knocked up and away from the hitter; with no vitality left, the defeat. */
+   ENEMY_FLINCH_FROM_BEHIND and ENEMY_FLINCH_HARD, else knocked up and away from the hitter; with no
+   vitality left, the defeat. */
 void enemy_hurt_start(struct object *object)
 {
 	queue_sound(SOUND_HIT);
@@ -83,7 +84,8 @@ void enemy_hurt_start(struct object *object)
 	object->y_speed = 0;
 	object->z_speed = PIXELS(4);
 	object->x_speed = -PIXELS(2);
-	struct object *hitter = hitter_of(object);
+	/* (one that a player broke free of is hurt with nobody that hit it) */
+	struct object *hitter = object_or_nobody(object->hit_by);
 	if (hitter->x_speed >= 0)
 	{
 		if (hitter->x_speed == 0)
@@ -95,12 +97,6 @@ void enemy_hurt_start(struct object *object)
 			object->x_speed = -object->x_speed;
 	}
 	object->action_step = ENEMY_HURT_FALL;
-}
-
-/* Once the hit animation has run, gives the enemy its hit box back and sends it back to its state 2. */
-void enemy_hurt_recover(struct object *object)
-{
-	enemy_back_to_thinking_after_animation(object);
 }
 
 /* Lets the defeated enemy fall; once it lands it lies down. */
@@ -167,7 +163,7 @@ void enemy_hurt_get_up(struct object *object)
 {
 	if (--object->timer != 0)
 		return;
-	set_hit_box(object, DATA_OF(ENEMY_DATA(object), struct hit_box, object->hit_box));
+	take_hit_box(object, object->hit_box);
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	object->animation = ANIMATION_RESTART | 15;
 	object->action_step = ENEMY_HURT_RECOVER;

@@ -59,9 +59,9 @@ typedef struct
 
 extern simpsons_sound_board simpsons_sound;
 
-/* Where the sound program's data byte at a place (its region's offset: 0000-7FFF, the banks' from 10000) is: the
-   game's assets' pieces (game/assets.h's game_assets_sound_at); unset, game/data.h's game_sound, the ROM set's (the
-   tools that check the board against MAME's). NULL where there is none (the program's code) */
+/* Where the sound program's data byte at a place (its region's offset: 0000-7FFF, the banks' from 10000) is, for
+   who has it elsewhere than in game/data.h's game_sound, the ROM set's, where it is while this is unset. NULL where there
+   is none (the program's code) */
 extern const uint8_t *(*simpsons_sound_data)(uint32_t place);
 
 /* The sound board at power on, at the board's present (simpsons_board.cycles): its chips on the samples' memory

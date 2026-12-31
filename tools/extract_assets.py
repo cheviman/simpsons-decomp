@@ -62,7 +62,7 @@ LAYER_PALETTES = 64             # the layers' (0800 on)
 # first frames); a set left out is kind_XX
 SET_NAMES = {0x00: "marge", 0x01: "homer", 0x02: "bart", 0x03: "lisa", 0x04: "hit_sparks", 0x07: "hammer",
              0x09: "food", 0x0A: "marge_portrait", 0x0B: "homer_portrait", 0x0C: "bart_portrait",
-             0x0D: "lisa_portrait", 0x0F: "police_car_and_doors", 0x11: "maggie", 0x14: "family", 0x80: "goon",
+             0x0D: "lisa_portrait", 0x0F: "stage_scenery", 0x11: "maggie", 0x14: "family", 0x80: "goon",
              0x81: "fat_goon", 0x82: "goon_with_umbrella", 0x83: "goon_with_shovel", 0x84: "goon_with_hat",
              0x86: "dog", 0x89: "squirrel",
              0x8B: "bird", 0x8D: "lumberjack", 0x8F: "robot", 0x92: "football_player", 0x94: "wrestler",
@@ -319,6 +319,9 @@ def main():
         position = arguments.index("--out")
         out = Path(arguments[position + 1])
         del arguments[position:position + 2]
+    # (where each piece of the program's data is in it, and those bytes at their places: for the tools alone, tools/data_assets.py)
+    beside = ROOT / "build" if out == ROOT / "assets" else out
+    places_file = beside / "data_places.txt"
     source = Path(arguments[0]) if arguments else ROOT / "rom"
     found_set = rom.load_set(source)
     if check:
@@ -333,7 +336,7 @@ def main():
                 failures += not same
                 print(f"{name}: {'the same' if same else 'DIFFERENT'}")
         program = rom.build_program(found_set)
-        data = data_assets.build(out / "data", len(program))
+        data = data_assets.build(out / "data", data_assets.read_places(places_file))
         wrong = sum(1 for place, byte in data.items() if program[place] != byte)
         failures += bool(wrong)
         print(f"the program's data: {len(data)} bytes, {'the same' if not wrong else f'{wrong} DIFFERENT'}")
@@ -417,8 +420,9 @@ def main():
                                          {place for place, kind in classes.items() if kind == coverage.FILL}, names,
                                          out / "data", set(analysis.instructions),
                                          data_assets.Layouts(ROOT / "symbols.txt"), walk.code_reads,
-                                         readers=readers, taken=taken, function_at=function_at)
+                                         readers=readers, taken=taken, function_at=function_at, places_file=places_file)
     print(f"data: {count} pieces in {len(families)} files")
+    data_assets.write_program(beside / "program_data.bin", data_assets.build(out / "data", data_assets.read_places(places_file)), len(image))
     sound = rom.build_sound(found_set)
     program = z80_analysis.load_program(sound, ROOT / "sound_symbols.txt")
     code = {byte for address, instruction in program.analysis.instructions.items()

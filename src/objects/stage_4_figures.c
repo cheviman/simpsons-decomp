@@ -1,9 +1,9 @@
 /**
  *    Name:        objects/stage_4_figures.c
- *    Description: the figures of stages 4 and 5: kinds 87, 9E, 8E (5280 types 1D, 22, 20), 8C, 8A (4F80 22, 21)
+ *    Description: the figures of stages 4 and 5
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,7 @@
    he is hit; he can be hit and is removed off screen. */
 void barney_bystander_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case BARNEY_BYSTANDER_SETUP:
 		barney_bystander_setup(object);
@@ -23,23 +23,23 @@ void barney_bystander_update(struct object *object, uint8_t state)
 	case BARNEY_BYSTANDER_POSE:
 		barney_bystander_pose(object);
 		break;
-	case BARNEY_BYSTANDER_LEAVE & 0x7F:
+	case BARNEY_BYSTANDER_LEAVE:
 		barney_bystander_leave(object);
 		break;
-	case OBJECT_BEATEN & 0x7F:
-	case OBJECT_HURT & 0x7F:
+	case OBJECT_BEATEN:
+	case OBJECT_HURT:
 		barney_bystander_hurt(object);
 		break;
 	}
-	object_take_special_hit(object);
+	object_take_flinching_hit(object);
 	remove_off_screen(object, false);
 }
 
-/* Runs the woman in green of stage 4: she brings in a goon on her back, sets it down and runs off; she
+/* Runs the woman in green of stage 4: she brings in an obstacle on her back, tosses it and runs off; she
    can be hit and is removed off screen. */
 void woman_in_green_carrier_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case WOMAN_IN_GREEN_CARRIER_SETUP:
 		woman_in_green_carrier_setup(object);
@@ -59,20 +59,20 @@ void woman_in_green_carrier_update(struct object *object, uint8_t state)
 	case WOMAN_IN_GREEN_CARRIER_DONE:
 		woman_in_green_carrier_done(object);
 		break;
-	case OBJECT_BEATEN & 0x7F:
-	case OBJECT_HURT & 0x7F:
+	case OBJECT_BEATEN:
+	case OBJECT_HURT:
 		woman_in_green_carrier_hurt(object);
 		break;
 	}
-	object_take_special_hit(object);
+	object_take_flinching_hit(object);
 	enemy_remove_off_screen(object);
 }
 
-/* Runs a woman in an apron of stage 4: she waits for the scroll, walks up into the street, turns and
-   walks off; removed off screen. */
+/* Runs a woman in an apron of stage 4: she waits for the scroll, steps out toward the front into the
+   street, turns and walks off; removed off screen. */
 void walking_woman_in_apron_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case WALKING_WOMAN_IN_APRON_SETUP:
 		walking_woman_in_apron_setup(object);
@@ -103,7 +103,7 @@ void walking_woman_in_apron_update(struct object *object, uint8_t state)
    rising scenery's cue and can then be hit; removed off screen. */
 void belly_dancer_watcher_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case BELLY_DANCER_WATCHER_SETUP:
 		belly_dancer_watcher_setup(object);
@@ -125,7 +125,7 @@ void belly_dancer_watcher_update(struct object *object, uint8_t state)
    paces until the scroll moves on and leaves. */
 void moe_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case MOE_SETUP:
 		moe_setup(object);
@@ -253,7 +253,7 @@ void moe_stop(struct object *object)
 	{
 		object->x_speed = 0;
 		object->moe.stopped = 1;
-		struct object *parent = parent_of(object);
+		struct object *parent = object->parent;
 		parent->flags = OBJECT_HIDDEN;
 		parent->animation_flags = ANIMATION_DRAW_NOW;
 		object->animation = ANIMATION_RESTART | 2;
@@ -274,7 +274,7 @@ void moe_wait_pose(struct object *object)
 /* Waits for the scroll to reach 568 pixels, then plays Moe's next animation. */
 void moe_wait_for_scroll(struct object *object)
 {
-	if (ram.camera_x >= 568)
+	if (game.camera_x >= 568)
 	{
 		object->animation = ANIMATION_RESTART | 4;
 		object->state++;
@@ -286,7 +286,7 @@ void moe_show_parent(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	struct object *parent = parent_of(object);
+	struct object *parent = object->parent;
 	parent->flags = OBJECT_SHOWN;
 	parent->animation_flags = ANIMATION_DRAW_NOW;
 	object->animation = ANIMATION_RESTART | 1;
@@ -305,7 +305,7 @@ void moe_walk_right(struct object *object)
 		object->animation = ANIMATION_RESTART;
 		object->state++;
 	}
-	if (ram.camera_x >= 832)
+	if (game.camera_x >= 832)
 	{
 		object->x_speed = 0;
 		object->animation = ANIMATION_RESTART;
@@ -322,7 +322,7 @@ void moe_wander(struct object *object)
 	object->animation = ANIMATION_RESTART | 1;
 	object->timer = 32;
 	object->x_speed = PIXELS(1);
-	if (ram.random_number & 0x80)
+	if (random_byte() & 0x80)
 		object->x_speed = -object->x_speed;
 	object->state++;
 	face_movement(object);
@@ -332,7 +332,7 @@ void moe_wander(struct object *object)
    wait. */
 void moe_pace(struct object *object)
 {
-	if (ram.camera_x >= 832)
+	if (game.camera_x >= 832)
 	{
 		object->x_speed = 0;
 		object->animation = ANIMATION_RESTART;
@@ -402,12 +402,12 @@ void belly_dancer_watcher_stand(void)
    dancer hittable. */
 void belly_dancer_watcher_wait_signal(struct object *object)
 {
-	if (ram.rising_scenery_cue != 0)
+	if (game.rising_scenery_cue != 0)
 	{
-		OBJECT_NUMBER(0)->player.pose_animation = ANIMATION_RESTART | 31;
-		OBJECT_NUMBER(2)->player.pose_animation = ANIMATION_RESTART | 31;
-		OBJECT_NUMBER(4)->player.pose_animation = ANIMATION_RESTART | 31;
-		OBJECT_NUMBER(6)->player.pose_animation = ANIMATION_RESTART | 31;
+		game.objects[0].player.pose_animation = ANIMATION_RESTART | 31;
+		game.objects[2].player.pose_animation = ANIMATION_RESTART | 31;
+		game.objects[4].player.pose_animation = ANIMATION_RESTART | 31;
+		game.objects[6].player.pose_animation = ANIMATION_RESTART | 31;
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->state++;
 	}
@@ -431,7 +431,7 @@ void unused_belly_dancer_watcher_no_op(void)
 /* Runs the step of Barney leaving as a bystander: turning away, walking off, then walking. */
 void barney_bystander_leave(struct object *object)
 {
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case BARNEY_BYSTANDER_TURN_AWAY:
 		barney_bystander_turn_away(object);
@@ -457,7 +457,7 @@ void barney_bystander_turn_away(struct object *object)
 /* Runs the step of bystander Barney when hit: he reels and walks off. */
 void barney_bystander_hurt(struct object *object)
 {
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case BARNEY_BYSTANDER_REEL:
 		barney_bystander_reel(object);
@@ -511,12 +511,12 @@ void barney_bystander_setup(struct object *object)
    he leaves. */
 void barney_bystander_pose(struct object *object)
 {
-	if (!(ram.frame_count & 0x7F))
+	if (!(game.frame_count & 0x7F))
 	{
 		object->barney_bystander.pose++;
 		object->animation = barney_animations[object->barney_bystander.pose & 3];
 	}
-	if (ram.camera_x >= 624)
+	if (game.camera_x >= 624)
 	{
 		object->flags = OBJECT_SHOWN;
 		object->state = BARNEY_BYSTANDER_LEAVE;
@@ -524,10 +524,10 @@ void barney_bystander_pose(struct object *object)
 	}
 }
 
-/* Runs the step of the woman in green carrier when hit or once her goon is set down: she runs off. */
+/* Runs the step of the woman in green carrier when hit or once her obstacle is tossed: she runs off. */
 void woman_in_green_carrier_hurt(struct object *object)
 {
-	switch (object->action & 0x7F)
+	switch (object->action)
 	{
 	case WOMAN_IN_GREEN_CARRIER_RUN_OFF:
 		woman_in_green_carrier_run_off(object);
@@ -561,7 +561,7 @@ void woman_in_green_carrier_setup(struct object *object)
 	object->state++;
 }
 
-/* Puts in the goon she carries and walks in with it; with no free slot she runs off. */
+/* Puts in the obstacle she carries and walks in with it; with no free slot she runs off. */
 void woman_in_green_carrier_pick_up(struct object *object)
 {
 	struct object *child = spawn_child_object(object, woman_in_green_carrier_pick_up_child);
@@ -572,7 +572,7 @@ void woman_in_green_carrier_pick_up(struct object *object)
 		object->action = 0;
 		return;
 	}
-	set_carried_goon(object, child);
+	object->woman_in_green_carrier.carried_obstacle = child;
 	object->timer = 64;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	object->x_speed = -PIXELS(1);
@@ -581,20 +581,20 @@ void woman_in_green_carrier_pick_up(struct object *object)
 	face_movement(object);
 }
 
-/* Keeps the goon on the carrier's back while it walks in; when its walk is over it stops; if the goon is
-   hit the carrier lets it go. */
+/* Keeps the obstacle on the carrier's back while it walks in; when its walk is over it stops; if the
+   obstacle is hit the carrier lets it go. */
 void woman_in_green_carrier_carry(struct object *object)
 {
-	if (carried_goon_of(object)->state & 0x80)
+	if (object->woman_in_green_carrier.carried_obstacle->state & 0x80)
 	{
 		object->state = WOMAN_IN_GREEN_CARRIER_DONE;
 		return;
 	}
-	struct object *carried_goon = carried_goon_of(object);
-	carried_goon->animation_flags |= ANIMATION_DRAW_NOW;
-	carried_goon->x = object->x;
-	carried_goon->y = object->y - 4;
-	carried_goon->z = object->z + 64;
+	struct object *carried_obstacle = object->woman_in_green_carrier.carried_obstacle;
+	carried_obstacle->animation_flags |= ANIMATION_DRAW_NOW;
+	carried_obstacle->x = object->x;
+	carried_obstacle->y = object->y - 4;
+	carried_obstacle->z = object->z + 64;
 	if (--object->timer == 0)
 	{
 		object->timer = 16;
@@ -604,11 +604,11 @@ void woman_in_green_carrier_carry(struct object *object)
 	}
 }
 
-/* Plays the carrier setting the goon down and lets the goon fight (its step 2). */
+/* Plays the carrier's toss and sends the obstacle flying. */
 void woman_in_green_carrier_set_down(struct object *object)
 {
 	object->animation = ANIMATION_RESTART | 4;
-	carried_goon_of(object)->state = 2;
+	object->woman_in_green_carrier.carried_obstacle->state = 2;
 	object->state++;
 }
 
@@ -622,7 +622,7 @@ void woman_in_green_carrier_straighten(struct object *object)
 	}
 }
 
-/* When that animation ends, sends the carrier off (step FE). */
+/* When that animation ends, sends the carrier off. */
 void woman_in_green_carrier_done(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_ENDED))

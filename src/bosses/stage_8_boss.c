@@ -1,9 +1,9 @@
 /**
  *    Name:        bosses/stage_8_boss.c
- *    Description: stage 8's first boss (4F80 type F6, kind 9C): its states and phases, the bombs it throws, its speech balloon
+ *    Description: stage 8's first boss: its states and phases, the bombs it throws, its speech balloon
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,18 +15,19 @@
    falls to 72, and runs its current state. */
 void stage_8_boss_run(struct object *boss)
 {
-	uint8_t random_or_vitality = stage_8_boss_next_random(WORD_VARIABLE(ADDRESS(&boss->stage_8_boss.random)));
+	boss->stage_8_boss.random = stage_8_boss_next_random(boss->stage_8_boss.random);
+	uint8_t countdown_value = boss->stage_8_boss.random;
 
 	if (boss->stage_8_boss.phases_left != STAGE_8_BOSS_PHASE_3)
 	{
-		random_or_vitality = boss->vitality;
-		if (random_or_vitality <= 72)
+		countdown_value = boss->vitality;
+		if (countdown_value <= 72)
 		{
 			boss->stage_8_boss.phases_left--;
 			boss->vitality = 128;
 		}
 	}
-	switch (boss->stage_8_boss.phase & 0x7F)
+	switch (boss->stage_8_boss.phase)
 	{
 	case STAGE_8_BOSS_START:
 		stage_8_boss_start(boss);
@@ -86,6 +87,7 @@ void stage_8_boss_run(struct object *boss)
 		stage_8_boss_dash(boss);
 		return;
 	case STAGE_8_BOSS_REEL:
+	case STAGE_8_BOSS_REEL_2:
 		stage_8_boss_reel(boss);
 		return;
 	case STAGE_8_BOSS_FALL_DOWN:
@@ -99,7 +101,7 @@ void stage_8_boss_run(struct object *boss)
 		stage_8_boss_defeat_wait(boss);
 		return;
 	case STAGE_8_BOSS_VANISH:
-		stage_8_boss_vanish(boss, random_or_vitality);
+		stage_8_boss_vanish(boss, countdown_value);
 		return;
 	case STAGE_8_BOSS_ATTACK_WIND_UP:
 		stage_8_boss_attack_wind_up(boss);
@@ -107,8 +109,8 @@ void stage_8_boss_run(struct object *boss)
 	}
 }
 
-/* The speech balloon the stage 8 boss puts above itself when it speaks: shows its animation for 96
-   frames, another one turned over in one of the scenes, then goes. */
+/* The speech balloon stage 3's and stage 8's bosses put above themselves when they speak: shows its
+   animation for 96 frames (another one, recoloured, in the cemetery), then goes. */
 void boss_speech_balloon_run(struct object *balloon)
 {
 	if (balloon->flags == OBJECT_HIDDEN)
@@ -116,7 +118,7 @@ void boss_speech_balloon_run(struct object *balloon)
 		balloon->attributes = 0;
 		balloon->flags = OBJECT_SHOWN;
 		balloon->animation = ANIMATION_RESTART | 4;
-		if (ram.scene == SCENE_CEMETERY)
+		if (game.scene == SCENE_CEMETERY)
 		{
 			balloon->animation = ANIMATION_RESTART | 2;
 			balloon->attributes = OBJECT_OWN_COLOUR;
@@ -131,7 +133,7 @@ void boss_speech_balloon_run(struct object *balloon)
 /* A bomb the stage 8 boss throws: runs its state (thrown, flying, blast, bouncing). */
 void stage_8_boss_bomb_run(struct object *bomb)
 {
-	switch (bomb->stage_8_boss_bomb.phase & 0x7F)
+	switch (bomb->stage_8_boss_bomb.phase)
 	{
 	case STAGE_8_BOSS_BOMB_THROW:
 		stage_8_boss_bomb_throw(bomb);
@@ -149,19 +151,14 @@ void stage_8_boss_bomb_run(struct object *bomb)
 	unreachable();
 }
 
-/* Returns 1 when a player in the game is reeling or down, 0 otherwise. */
-bool stage_8_boss_player_down(void)
-{
-	return stage_boss_any_player_down();
-}
-
 /* Stops the bomb and sets its animation, state and timer. */
-void stage_8_boss_bomb_set_state(struct object *bomb, uint16_t state_wait, uint8_t animation_number)
+void stage_8_boss_bomb_set_state(struct object *bomb, uint8_t phase, uint8_t timer, uint8_t animation_number)
 {
 	bomb->animation = animation_number;
 	bomb->x_speed = 0;
 	bomb->y_speed = 0;
-	bomb->stage_8_boss_bomb.phase_and_timer = state_wait;
+	bomb->stage_8_boss_bomb.phase = phase;
+	bomb->stage_8_boss_bomb.state_timer = timer;
 }
 
 /* Marks the object in the air. */
@@ -197,18 +194,18 @@ static bool stage_8_boss_settle(struct object *boss, int16_t floor_height)
    on the floor. */
 bool stage_8_boss_move(struct object *boss)
 {
-	uint8_t floor_value = floor_ahead(boss);
+	uint8_t cell = floor_ahead(boss);
 
-	if (floor_value & 0x80)
+	if (cell & 0x80)
 	{
-		floor_value = floor_ahead_x(boss);
-		if (!(floor_value & 0x80))
+		cell = floor_ahead_x(boss);
+		if (!(cell & 0x80))
 			boss->y_speed = 0;
 		else
 		{
 			boss->x_speed = 0;
-			floor_value = floor_ahead_y(boss);
-			bool no_floor = (floor_value & 0x80) != 0;
+			cell = floor_ahead_y(boss);
+			bool no_floor = (cell & 0x80) != 0;
 			if (no_floor)
 			{
 				if (no_floor)
@@ -221,9 +218,8 @@ bool stage_8_boss_move(struct object *boss)
 			}
 		}
 	}
-	ram.priority_bits = floor_value & OBJECT_PRIORITY;
-	boss->attributes = (boss->attributes & ~OBJECT_PRIORITY) | ram.priority_bits;
-	int16_t floor_height = (floor_value & 0xF) << 3;
+	boss->attributes = (boss->attributes & ~OBJECT_PRIORITY) | (cell & OBJECT_PRIORITY);
+	int16_t floor_height = FLOOR_HEIGHT(cell);
 	if (boss->z < floor_height)
 	{
 		boss->y_speed = 0;
@@ -238,31 +234,25 @@ bool stage_8_boss_move(struct object *boss)
 /* Gives a random player that is in play. */
 struct object *stage_8_boss_pick_player(void)
 {
-	struct object *player = stage_8_boss_next_player(OBJECT_NUMBER((ram.random_number & 3) * 2));
+	struct object *player = stage_boss_next_player_slot(&game.objects[(random_byte() & 3) * 2]);
 
 	if (player->flags == OBJECT_FREE)
 	{
-		player = stage_8_boss_next_player(player);
+		player = stage_boss_next_player_slot(player);
 		if (player->flags == OBJECT_FREE)
 		{
-			player = stage_8_boss_next_player(player);
+			player = stage_boss_next_player_slot(player);
 			if (player->flags == OBJECT_FREE)
-				player = stage_8_boss_next_player(player);
+				player = stage_boss_next_player_slot(player);
 		}
 	}
 	return player;
 }
 
-/* The next player's object after U (from the first after the fourth); Z when it is not in play. */
-struct object *stage_8_boss_next_player(struct object *player)
-{
-	return stage_boss_next_player_slot(player);
-}
-
 /* Notes which player hit it, for the score. */
 void stage_8_boss_credit_hitter(struct object *boss)
 {
-	boss->points = hitter_of(boss)->shadow_player & ~SHADOW;
+	boss->points = boss->hit_by->shadow_player & ~SHADOW;
 }
 
 /* Marks its score for the player who beat it. */
@@ -275,30 +265,23 @@ void stage_8_boss_give_score(struct object *boss)
    whether there is one. */
 bool stage_8_boss_find_close_player(struct object *boss)
 {
-	uint8_t playing_bits = ram.players_playing;
-	bool player_close = stage_8_boss_player_is_close(boss, OBJECT_NUMBER(0), playing_bits);
+	uint8_t playing_bits = game.players_playing;
+	bool player_close = stage_boss_player_is_near(boss, &game.objects[0], playing_bits);
 
 	playing_bits >>= 1;
 	if (!player_close)
 	{
-		player_close = stage_8_boss_player_is_close(boss, OBJECT_NUMBER(2), playing_bits);
+		player_close = stage_boss_player_is_near(boss, &game.objects[2], playing_bits);
 		playing_bits >>= 1;
 		if (!player_close)
 		{
-			player_close = stage_8_boss_player_is_close(boss, OBJECT_NUMBER(4), playing_bits);
+			player_close = stage_boss_player_is_near(boss, &game.objects[4], playing_bits);
 			playing_bits >>= 1;
 			if (!player_close)
-				player_close = stage_8_boss_player_is_close(boss, OBJECT_NUMBER(6), playing_bits);
+				player_close = stage_boss_player_is_near(boss, &game.objects[6], playing_bits);
 		}
 	}
 	return player_close;
-}
-
-/* Says whether the given player, if in the game by its bit in p_playing_bits, is within reach_x across
-   and reach_y in depth of the boss. */
-bool stage_8_boss_player_is_close(struct object *boss, struct object *object, uint8_t playing_bits)
-{
-	return stage_boss_player_is_near(boss, object, playing_bits);
 }
 
 /* The boss can not be hurt. */
@@ -314,8 +297,9 @@ void stage_8_boss_make_vulnerable(struct object *boss)
 	boss->flags &= ~OBJECT_INVULNERABLE;
 }
 
-/* Takes a player's blow of strength 17 or more: sounds and marks its spark on the player; says not hit,
-   or beaten when its health is at or below the limit for the players in the game, noting the hitter. */
+/* Takes a player's blow of strength 17 or more: sounds and marks its spark on the player; beaten when
+   its health is at or below the limit for the players in the game, noting the hitter. Returns false when
+   no such blow landed. */
 bool stage_8_boss_take_hit(struct object *boss, const uint8_t *limits)
 {
 	if (!(boss->flags & OBJECT_WAS_HIT))
@@ -325,7 +309,7 @@ bool stage_8_boss_take_hit(struct object *boss, const uint8_t *limits)
 		return false;
 	stage_boss_take_blow(boss, hit);
 	uint8_t health = boss->vitality;
-	uint8_t players = ram.player_count;
+	uint8_t players = game.player_count;
 	if (health <= limits[players])
 		health = boss->vitality;
 	if (health <= limits[players])
@@ -348,8 +332,8 @@ bool stage_8_boss_blink_out(struct object *boss)
 	return true;
 }
 
-/* At its animation's hit frames hits with Y and can be hurt, else no hit; true when the animation has
-   ended. */
+/* At its animation's marked frames hits with a blow that knocks up and can be hurt, else no hit; true
+   when the animation has ended. */
 bool stage_8_boss_hit_on_frame(struct object *boss)
 {
 	uint8_t attack = HIT_KNOCK_UP;
@@ -367,12 +351,6 @@ bool stage_8_boss_hit_on_frame(struct object *boss)
 	return (boss->animation_flags & ANIMATION_ENDED) != 0;
 }
 
-/* Sets the object's box from the 4 bytes Y points at. */
-void stage_8_boss_set_box(struct object *self, const struct boss_box *box)
-{
-	stage_boss_set_hit_box(self, box);
-}
-
 /* Faces the way it moves, starting its animation again when it turns. */
 void stage_8_boss_face_motion(struct object *boss)
 {
@@ -387,20 +365,30 @@ void stage_8_boss_face_motion(struct object *boss)
 	}
 }
 
+/* What the boss's random numbers go on from, by the player it goes for: the original keeps them where another enemy has its target,
+   and takes what is left there of it. */
+static uint16_t stage_8_boss_random_from(const struct object *target_player)
+{
+	return target_player != NULL ? 0x4A40 + 96 * object_number(target_player) : 0;
+}
+
 /* Faces the nearest player. */
 void stage_8_boss_face_nearest_player(struct object *boss)
 {
 	struct object *target_player = enemy_target_nearest_player(boss);
 
+	boss->target = NULL;
+	boss->stage_8_boss.random = stage_8_boss_random_from(target_player);
+
 	boss->attributes &= ~OBJECT_FACES_LEFT;
-	if ((int16_t)target_player->x < (int16_t)boss->x)
+	if (is_left_of(target_player, boss))
 		boss->attributes |= OBJECT_FACES_LEFT;
 }
 
 /* Unused: sets its speeds from a direction and the speed a table gives for the rank. */
 void unused_stage_8_boss_set_speed_by_rank(struct object *object, const uint8_t *speeds_by_rank, uint8_t direction)
 {
-	set_speeds_from_direction(object, direction, speeds_by_rank[ram.rank >> 1]);
+	set_speeds_from_direction(object, direction, speeds_by_rank[game.rank / 2]);
 }
 
 /* True when it has no x or y speed. */
@@ -412,10 +400,10 @@ bool stage_8_boss_is_still(struct object *boss)
 /* Unused: shades the boss by its vitality, in steps a table gives for the players in the game. */
 void unused_stage_8_boss_shade_by_players(struct object *object, const uint8_t *piece_health_by_players, uint8_t gauge_number)
 {
-	boss_shade_by_vitality(object, piece_health_by_players[ram.player_count], gauge_number);
+	boss_shade_by_vitality(object, piece_health_by_players[game.player_count], gauge_number);
 }
 
-/* Stops it and starts state B. */
+/* Stops it and starts the state given. */
 void stage_8_boss_stop_and_start_state(struct object *boss, uint8_t new_phase)
 {
 	boss->x_speed = 0;
@@ -423,7 +411,7 @@ void stage_8_boss_stop_and_start_state(struct object *boss, uint8_t new_phase)
 	stage_8_boss_start_state(boss, new_phase);
 }
 
-/* Starts state B with its timer and animation from stage_8_boss_state_starts. */
+/* Starts the state given with its timer and animation from stage_8_boss_state_starts. */
 void stage_8_boss_start_state(struct object *boss, uint8_t new_phase)
 {
 	const struct state_start *state_start_table = stage_8_boss_state_starts;
@@ -449,7 +437,9 @@ void stage_8_boss_start(struct object *boss)
 	boss->stage_8_boss.health_mark = 128;
 	boss->stage_8_boss.phase = STAGE_8_BOSS_WAIT_TO_ENTER;
 	boss->stage_8_boss.run_speed = 2;
-	ram.stage_8_boss_bomb_random = ram.random_state;
+	/* (the original has the number over the kept door) */
+	game.stage_kept_object = NULL;
+	game.stage_8_boss_bomb_random = game.random_state;
 	boss->stage_8_boss.phases_left = 2;
 	boss->x = 416;
 }
@@ -457,7 +447,7 @@ void stage_8_boss_start(struct object *boss)
 /* Waits while the stage still scrolls, then shows itself and walks in from the right. */
 void stage_8_boss_wait_to_enter(struct object *boss)
 {
-	if (!ram.stage_scrolls_on)
+	if (!game.stage_scrolls_on)
 	{
 		boss->x_speed = -PIXELS(2);
 		boss->flags = OBJECT_SHOWN;
@@ -470,8 +460,8 @@ void stage_8_boss_wait_to_enter(struct object *boss)
    at the end of its time goes to the next state. */
 void stage_8_boss_timed_state(struct object *boss)
 {
-	ram.camera_x_held = 1;
-	ram.camera_y_held = true;
+	game.camera_x_held = 1;
+	game.camera_y_held = true;
 	stage_8_boss_move(boss);
 	if (--boss->stage_8_boss.state_timer == 0)
 		stage_8_boss_next_state(boss);
@@ -490,12 +480,13 @@ void stage_8_boss_start_music(struct object *boss)
 {
 	if (--boss->stage_8_boss.state_timer == 0)
 	{
-		ram.boss_arrived = 1;
+		game.boss_arrived = 1;
 		stage_8_boss_stop_and_start_state(boss, boss->stage_8_boss.phase + 1);
 	}
 }
 
-/* Speaks: puts its speech balloon above it, plays its voice and goes to the next state. */
+/* In the second of its two speaking states puts its speech balloon above it and plays its voice; in both
+   it then goes to the next state. */
 void stage_8_boss_speak(struct object *boss)
 {
 	if (--boss->stage_8_boss.state_timer != 0 || boss->stage_8_boss.phase == STAGE_8_BOSS_SPEAK_2)
@@ -516,13 +507,13 @@ void unused_stage_8_boss_no_op(void)
 void stage_8_boss_opening_throw(struct object *boss)
 {
 	if (boss->animation_flags & ANIMATION_MARK)
-		stage_8_boss_throw_bombs(boss, ram.player_count << 1);
+		stage_8_boss_throw_bombs(boss, game.player_count * 2);
 	if (!(boss->animation_flags & ANIMATION_ENDED))
 		return;
 	boss->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	boss->damage = 0;
 	boss->attack = HIT_NONE;
-	stage_8_boss_set_box(boss, stage_8_boss_box);
+	stage_boss_set_hit_box(boss, stage_8_boss_box);
 	boss->stage_8_boss.count_down = 86;
 	stage_8_boss_next_state(boss);
 }
@@ -530,9 +521,9 @@ void stage_8_boss_opening_throw(struct object *boss)
 /* The fight: frees the scroll and runs its phase (first, second or third by its phases to go). */
 void stage_8_boss_fight(struct object *boss)
 {
-	ram.camera_x_held = 0;
-	ram.camera_y_held = false;
-	switch (boss->stage_8_boss.phases_left & 0x7F)
+	game.camera_x_held = 0;
+	game.camera_y_held = false;
+	switch (boss->stage_8_boss.phases_left)
 	{
 	case STAGE_8_BOSS_PHASE_3:
 		stage_8_boss_phase_3(boss);
@@ -561,7 +552,7 @@ void stage_8_boss_phase_1(struct object *boss)
 		stage_8_boss_choose_way(boss);
 		return;
 	}
-	if (stage_8_boss_speed(boss) <= PIXELS(3) / 4 || !(ram.random_number & 0x3F))
+	if (stage_8_boss_speed(boss) <= PIXELS(3) / 4 || !(random_byte() & 0x3F))
 	{
 		stage_8_boss_choose_way(boss);
 		return;
@@ -577,10 +568,16 @@ void stage_8_boss_choose_way(struct object *boss)
 	if (!(angle & 1))
 		angle &= ~3;
 	else
-		angle = direction_to(boss, enemy_target_nearest_player(boss));
-	set_speeds_from_direction(boss, angle, stage_8_boss_walk_speeds_by_players[ram.player_count]);
+	{
+		struct object *target_player = enemy_target_nearest_player(boss);
+
+		boss->target = NULL;
+		boss->stage_8_boss.random = stage_8_boss_random_from(target_player);
+		angle = direction_to(boss, target_player);
+	}
+	set_speeds_from_direction(boss, angle, stage_8_boss_walk_speeds_by_players[game.player_count]);
 	stage_8_boss_turn_to_motion(boss);
-	boss->x_speed = boss->x_speed + boss->x_speed;
+	boss->x_speed *= 2;
 	stage_8_boss_walk_on(boss);
 }
 
@@ -591,18 +588,18 @@ void stage_8_boss_walk_on(struct object *boss)
 	{
 		queue_sound(SOUND_BOSS_LAUGHS);
 		stage_8_boss_stop_and_start_state(boss, STAGE_8_BOSS_LAUGH);
-		boss->stage_8_boss.phase_1_hits++;
+		boss->stage_8_boss.laughs++;
 		stage_8_boss_move_and_take_hits(boss);
 		return;
 	}
 	if (++boss->stage_8_boss.laugh_frames > 120)
 	{
 		boss->stage_8_boss.laugh_frames = 0;
-		if (stage_8_boss_player_down())
+		if (stage_boss_any_player_down())
 		{
 			queue_sound(SOUND_BOSS_LAUGHS);
 			stage_8_boss_stop_and_start_state(boss, STAGE_8_BOSS_LAUGH);
-			boss->stage_8_boss.phase_1_hits++;
+			boss->stage_8_boss.laughs++;
 		}
 	}
 	stage_8_boss_move_and_take_hits(boss);
@@ -612,7 +609,7 @@ void stage_8_boss_walk_on(struct object *boss)
    player. */
 void stage_8_boss_choose_throw(struct object *boss)
 {
-	if (ram.random_number > 0xC0 || stage_8_boss_speed(boss) <= PIXELS(3) / 4)
+	if (random_byte() > 0xC0 || stage_8_boss_speed(boss) <= PIXELS(3) / 4)
 	{
 		stage_8_boss_stop_and_start_state(boss, STAGE_8_BOSS_THROW);
 		stage_8_boss_face_nearest_player(boss);
@@ -627,7 +624,8 @@ void stage_8_boss_choose_throw(struct object *boss)
 void stage_8_boss_wait_to_throw(struct object *boss)
 {
 	boss->stage_8_boss.count_down = 86;
-	if ((int8_t)ram.random_number <= stage_8_boss_stop_throwing_chances_by_players[ram.player_count])
+	int8_t roll = random_byte();
+	if (roll <= stage_8_boss_stop_throwing_chances_by_players[game.player_count])
 	{
 		stage_8_boss_check_close_player(boss);
 		return;
@@ -655,8 +653,7 @@ void stage_8_boss_throw(struct object *boss)
 		stage_8_boss_resume(boss);
 		return;
 	}
-	ram.bombs_left = stage_8_boss_bombs_by_players[ram.player_count];
-	stage_8_boss_throw_bombs(boss, ram.bombs_left);
+	stage_8_boss_throw_bombs(boss, stage_8_boss_bombs_by_players[game.player_count]);
 	stage_8_boss_check_close_player(boss);
 }
 
@@ -665,17 +662,17 @@ void stage_8_boss_phase_2(struct object *boss)
 {
 	stage_8_boss_start_state(boss, STAGE_8_BOSS_RUN_AROUND);
 	boss->y_speed = 0;
-	uint8_t chosen_speed = stage_8_boss_run_speeds_by_players[ram.player_count];
-	if (ram.random_number & 0x80)
+	uint8_t chosen_speed = stage_8_boss_run_speeds_by_players[game.player_count];
+	if (random_byte() & 0x80)
 		chosen_speed = -chosen_speed;
-	ram.floor_offset_x = boss->x_speed;
-	ram.floor_offset_y = boss->y_speed;
-	uint16_t cell_address = floor_cell_at(boss);
-	uint8_t cell_ahead = FLOOR_CELL(cell_address)->value;
+	game.floor_offset_x = boss->x_speed;
+	game.floor_offset_y = boss->y_speed;
+	uint8_t row = floor_cell_at(boss);
+	uint8_t cell_ahead = FLOOR_CELL_AT(game.floor_cell_column, row);
 	boss->stage_8_boss.run_speed = chosen_speed;
 	if (cell_ahead & 0x80)
 		boss->stage_8_boss.run_speed = -boss->stage_8_boss.run_speed;
-	boss->x_speed = (boss->stage_8_boss.run_speed << 8) | (uint8_t)cell_address;
+	boss->x_speed = (boss->stage_8_boss.run_speed << 8) | (uint8_t)(row << 6) | game.floor_cell_column;
 	boss->stage_8_boss.steps_left = 128;
 	stage_8_boss_run_around(boss);
 }
@@ -689,20 +686,17 @@ void stage_8_boss_run_around(struct object *boss)
 	if (floor_ahead(boss) & 0x80)
 	{
 		boss->stage_8_boss.run_speed = -boss->stage_8_boss.run_speed;
-		boss->x_speed = boss->stage_8_boss.run_speed << 8;
+		boss->x_speed = PIXELS(boss->stage_8_boss.run_speed);
 	}
 	if (boss->animation_flags & ANIMATION_MARK)
 	{
 		if (++boss->stage_8_boss.steps & 6)
-		{
-			ram.bombs_left = ram.player_count << 1;
-			stage_8_boss_throw_bombs(boss, ram.bombs_left);
-		}
+			stage_8_boss_throw_bombs(boss, game.player_count * 2);
 	}
 	stage_8_boss_turn_to_motion(boss);
 	if (--boss->stage_8_boss.steps_left != 0)
 	{
-		if (ram.random_number < stage_8_boss_run_skip_attack_chances_by_players[ram.player_count])
+		if (random_byte() < stage_8_boss_run_skip_attack_chances_by_players[game.player_count])
 		{
 			stage_8_boss_take_hits(boss);
 			return;
@@ -711,17 +705,18 @@ void stage_8_boss_run_around(struct object *boss)
 		return;
 	}
 	struct object *target_player = stage_8_boss_pick_player();
-	uint8_t angle = direction_to_beside(boss, target_player, ADDRESS(OBJECT_NUMBER((ram.random_number & 3) * 2)));
-	set_speeds_from_direction(boss, angle, stage_8_boss_walk_speeds_by_players[ram.player_count]);
+	uint8_t angle = direction_to_beside(boss, target_player, 64 - 64 * (random_byte() & 3));
+	set_speeds_from_direction(boss, angle, stage_8_boss_walk_speeds_by_players[game.player_count]);
 	stage_8_boss_start_state(boss, STAGE_8_BOSS_WALK_AND_BOMB);
 	stage_8_boss_face_motion(boss);
 	stage_8_boss_take_hits(boss);
 }
 
-/* Walks at its player dropping a bomb every 4 frames until its timer runs out, then fights on. */
+/* Walks at its player until its timer runs out, then fights on; it drops a bomb every 4 frames only when
+   the count of its run's marked frames is a multiple of 4. */
 void stage_8_boss_walk_and_bomb(struct object *boss)
 {
-	if (!(boss->stage_8_boss.steps & 3) && !(ram.frame_count & 3))
+	if (!(boss->stage_8_boss.steps & 3) && !(game.frame_count & 3))
 		stage_8_boss_throw_bombs(boss, 1);
 	if (--boss->stage_8_boss.state_timer != 0)
 	{
@@ -734,7 +729,7 @@ void stage_8_boss_walk_and_bomb(struct object *boss)
 /* Starts its third phase: picks a random player to keep away from. */
 void stage_8_boss_phase_3(struct object *boss)
 {
-	set_marked_player(boss, stage_8_boss_pick_player());
+	boss->stage_8_boss.marked_player = stage_8_boss_pick_player();
 	stage_8_boss_start_state(boss, STAGE_8_BOSS_KEEP_AWAY);
 	boss->x_speed = 1;
 	boss->stage_8_boss.count++;
@@ -747,28 +742,28 @@ void stage_8_boss_phase_3(struct object *boss)
    dashes at one every 64 frames when its count runs out. */
 void stage_8_boss_keep_away(struct object *boss)
 {
-	if (!(ram.frame_count & 0x3F))
+	if (!(game.frame_count & 0x3F))
 	{
 		if (--boss->stage_8_boss.steps_left == 0)
 		{
 			uint8_t angle = direction_to_beside(boss, stage_8_boss_pick_player(), 20);
 
-			set_speeds_from_direction(boss, angle, stage_8_boss_dash_speeds_by_players[ram.player_count]);
+			set_speeds_from_direction(boss, angle, stage_8_boss_dash_speeds_by_players[game.player_count]);
 			stage_8_boss_face_motion(boss);
 			stage_8_boss_start_state(boss, STAGE_8_BOSS_DASH);
 			boss->stage_8_boss.steps_left = 3;
 			stage_8_boss_move_and_take_hits(boss);
 			return;
 		}
-		set_marked_player(boss, stage_8_boss_pick_player());
+		boss->stage_8_boss.marked_player = stage_8_boss_pick_player();
 	}
 	if (stage_8_boss_is_still(boss) || boss->stage_8_boss.count > 5)
 	{
 		stage_8_boss_start_state(boss, STAGE_8_BOSS_JUMP);
 		boss->z_speed = PIXELS(9);
-		LOW_BYTE(boss->z)++;
+		boss->z++;
 		uint8_t angle = direction_to(boss, stage_8_boss_pick_player());
-		set_speeds_from_direction(boss, angle, stage_8_boss_jump_speeds_by_players[ram.player_count]);
+		set_speeds_from_direction(boss, angle, stage_8_boss_jump_speeds_by_players[game.player_count]);
 		stage_8_boss_set_in_air(boss);
 		stage_8_boss_face_motion(boss);
 		boss->stage_8_boss.count_down = 0;
@@ -776,8 +771,8 @@ void stage_8_boss_keep_away(struct object *boss)
 		stage_8_boss_move_and_take_hits(boss);
 		return;
 	}
-	uint8_t angle = direction_to(boss, marked_player_of(boss));
-	set_speeds_from_direction(boss, angle - TURN / 2, stage_8_boss_retreat_speeds_by_players[ram.player_count]);
+	uint8_t angle = direction_to(boss, boss->stage_8_boss.marked_player);
+	set_speeds_from_direction(boss, angle - TURN / 2, stage_8_boss_retreat_speeds_by_players[game.player_count]);
 	stage_8_boss_face_motion(boss);
 	stage_8_boss_move_and_take_hits(boss);
 }
@@ -791,7 +786,7 @@ void stage_8_boss_jump(struct object *boss)
 		return;
 	}
 	boss->stage_8_boss.count_down++;
-	if (ram.player_count > stage_8_boss_jump_bomb_player_limits[boss->stage_8_boss.count_down])
+	if (game.player_count > stage_8_boss_jump_bomb_player_limits[boss->stage_8_boss.count_down])
 	{
 		boss->stage_8_boss.count_down = 0;
 		stage_8_boss_throw_bombs(boss, 1);
@@ -818,17 +813,18 @@ void stage_8_boss_dash(struct object *boss)
 void stage_8_boss_resume(struct object *boss)
 {
 	stage_8_boss_stop_and_start_state(boss, STAGE_8_BOSS_FIGHT);
-	stage_8_boss_set_box(boss, stage_8_boss_box);
+	stage_boss_set_hit_box(boss, stage_8_boss_box);
 	stage_8_boss_take_hits(boss);
 }
 
-/* A player is close: winds up, then turns to the nearest player and attacks, safe meanwhile. */
+/* A player is close: winds up, then turns to the nearest player and attacks, safe from the end of the
+   wind-up except on the attack's hit frames. */
 void stage_8_boss_attack_wind_up(struct object *boss)
 {
 	stage_8_boss_make_vulnerable(boss);
 	if (--boss->stage_8_boss.state_timer == 0)
 	{
-		stage_8_boss_set_box(boss, stage_8_boss_wind_up_box);
+		stage_boss_set_hit_box(boss, stage_8_boss_wind_up_box);
 		stage_8_boss_face_nearest_player(boss);
 		stage_8_boss_make_invulnerable(boss);
 		stage_8_boss_stop_and_start_state(boss, STAGE_8_BOSS_ATTACK);
@@ -869,21 +865,22 @@ void stage_8_boss_laugh(struct object *boss)
 	stage_8_boss_resume(boss);
 }
 
-/* The boss's idle state: does nothing. */
+/* Unused (nothing puts the boss in its idle state): does nothing. */
 void stage_8_boss_idle(void)
 {
 }
 
-/* With a player within 48 across and 16 in depth, starts its close attack (a short wind-up when it lost
-   16 health since the last), then moves and takes hits. */
+/* With a player within 48 across and 16 in depth, starts its close attack (at once when it lost more
+   than 16 health since the last such time, else after 20 frames), then moves and takes hits. */
 void stage_8_boss_check_close_player(struct object *boss)
 {
-	ram.reach_x = 48;
-	ram.reach_y = 16;
+	game.reach_x = 48;
+	game.reach_y = 16;
 	if (stage_8_boss_find_close_player(boss))
 	{
 		stage_8_boss_stop_and_start_state(boss, STAGE_8_BOSS_ATTACK_WIND_UP);
-		if ((uint8_t)(boss->stage_8_boss.health_mark - boss->vitality) > 16)
+		uint8_t health_lost = boss->stage_8_boss.health_mark - boss->vitality;
+		if (health_lost > 16)
 			boss->stage_8_boss.health_mark = boss->vitality;
 		else
 			boss->stage_8_boss.state_timer = 20;
@@ -892,7 +889,7 @@ void stage_8_boss_check_close_player(struct object *boss)
 }
 
 /* Unused: stops it and starts its attack's wind-up, then moves it and takes its hits. */
-void unused_stage_8_boss_start_state_1d(struct object *boss)
+void unused_stage_8_boss_start_wind_up(struct object *boss)
 {
 	stage_8_boss_stop_and_start_state(boss, STAGE_8_BOSS_ATTACK_WIND_UP);
 	stage_8_boss_move_and_take_hits(boss);
@@ -906,7 +903,7 @@ void stage_8_boss_move_and_take_hits(struct object *boss)
 }
 
 /* Takes a player's blow: flashes, turns to the hitter and reels, or falls if the blow is strong or it is
-   in the air; beaten, it cries out and starts its defeat. */
+   in the air; beaten, it laughs and starts its defeat. */
 void stage_8_boss_take_hits(struct object *boss)
 {
 	if (!stage_8_boss_take_hit(boss, stage_8_boss_beaten_healths_by_players))
@@ -917,14 +914,14 @@ void stage_8_boss_take_hits(struct object *boss)
 		stage_8_boss_stop_and_start_state(boss, STAGE_8_BOSS_TIMED_STATE_4);
 		return;
 	}
-	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
 	if (boss->stage_8_boss.phases_left == STAGE_8_BOSS_PHASE_3)
-		palette_request(65);
+		request_palette_effect(65);
 	else
-		palette_request(64);
-	if (!((hitter_of(boss)->attributes ^ boss->attributes) & 0x40))
+		request_palette_effect(64);
+	if (!((boss->hit_by->attributes ^ boss->attributes) & 0x40))
 		boss->attributes ^= OBJECT_FACES_LEFT;
-	if ((int8_t)boss->hit >= HIT_SEND_FLYING)
+	int8_t hit = boss->hit;
+	if (hit >= HIT_SEND_FLYING)
 	{
 		stage_8_boss_stop_and_start_state(boss, STAGE_8_BOSS_FALL_DOWN);
 		return;
@@ -953,8 +950,10 @@ void stage_8_boss_reel(struct object *boss)
 		return;
 	}
 	boss->stage_8_boss.count++;
-	uint8_t players = ram.player_count;
-	if (boss->stage_8_boss.count <= tile_colour_at(TEXT_AT(0, 0) + stage_8_boss_hit_limits_address[0] + players))
+	uint8_t players = game.player_count;
+	/* the original has the table's place for a cell's, and takes its limit from the colours that are there */
+	uint16_t limits_cell = CELL_NUMBERS + stage_8_boss_hit_limits_address[0];
+	if (boss->stage_8_boss.count <= cell_colours(LAYER_TEXT, cell_column(limits_cell) + players, cell_row(limits_cell)))
 	{
 		stage_8_boss_resume(boss);
 		return;
@@ -971,15 +970,15 @@ void stage_8_boss_fall_down(struct object *boss)
 	stage_8_boss_move(boss);
 	if (!(boss->animation_flags & ANIMATION_ENDED))
 		return;
-	stage_8_boss_stop_and_start_state(boss, 30);
+	stage_8_boss_stop_and_start_state(boss, STAGE_8_BOSS_REEL_2);
 }
 
 /* Its defeat: holds the scroll; at the animation's frame a blast with a sound hits around it, and at the
    animation's end comes the next state. */
 void stage_8_boss_defeat_blast(struct object *boss)
 {
-	ram.camera_x_held = 1;
-	ram.camera_y_held = true;
+	game.camera_x_held = 1;
+	game.camera_y_held = true;
 	boss->damage = 0;
 	boss->attack = HIT_NONE;
 	boss->flags = OBJECT_SHOWN;
@@ -997,11 +996,11 @@ void stage_8_boss_defeat_blast(struct object *boss)
 	boss->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 }
 
-/* Lies beaten, holding the scroll, until its timer runs out, then sends a sound and goes on. */
+/* Lies beaten, holding the scroll, until its timer runs out, then fades the sound out and goes on. */
 void stage_8_boss_defeat_wait(struct object *boss)
 {
-	ram.camera_x_held = 1;
-	ram.camera_y_held = true;
+	game.camera_x_held = 1;
+	game.camera_y_held = true;
 	stage_8_boss_move(boss);
 	if (--boss->stage_8_boss.state_timer != 0)
 		return;
@@ -1015,12 +1014,12 @@ void stage_8_boss_vanish(struct object *boss, uint8_t countdown_value)
 {
 	if (stage_8_boss_blink_out(boss))
 	{
-		ram.camera_x_held = 0;
-		ram.camera_y_held = false;
-		ram.boss_beaten = true;
-		ram.step_phase++;
-		ram.step_subphase = 1;
-		ram.step_countdown = countdown_value;
+		game.camera_x_held = 0;
+		game.camera_y_held = false;
+		game.boss_beaten = true;
+		game.step_phase++;
+		game.step_subphase = 1;
+		game.step_countdown = countdown_value;
 	}
 }
 
@@ -1033,37 +1032,36 @@ void stage_8_boss_bomb_throw(struct object *bomb)
 	bomb->animation = ANIMATION_RESTART | 9;
 	stage_8_boss_set_in_air(bomb);
 	bomb->shadow_player = 2;
-	ram.bomb_spread = ((ram.stage_8_boss_bomb_random >> 8) & 7) - 3;
+	int8_t bomb_spread = ((game.stage_8_boss_bomb_random >> 8) & 7) - 3;
 	struct object *target_player = stage_8_boss_pick_player();
 	uint8_t angle;
 	if (!(target_player->state & 0x80))
 		angle = direction_to(bomb, target_player);
 	else
-		angle = ram.random_number;
-	set_speeds_from_direction(bomb, angle + ram.bomb_spread, (((ram.stage_8_boss_bomb_random >> 8) & 0x78) >> 2) + WALK_PIXELS(13) / 8);
-	bomb->x_speed = bomb->x_speed + bomb->x_speed;
-	if (stage_8_boss_bomb_thrower_of(bomb)->stage_8_boss.phase == 0xE)
+		angle = random_byte();
+	set_speeds_from_direction(bomb, angle + bomb_spread, (((game.stage_8_boss_bomb_random >> 8) & 0x78) >> 2) + WALK_HALF_PIXELS(13) / 8);
+	bomb->x_speed *= 2;
+	if (bomb->stage_8_boss_bomb.thrower->stage_8_boss.phase == 0xE)
 	{
-		bomb->stage_8_boss_bomb.phase_and_timer = (STAGE_8_BOSS_BOMB_BOUNCE << 8) | 160;
+		bomb->stage_8_boss_bomb.phase = STAGE_8_BOSS_BOMB_BOUNCE;
+		bomb->stage_8_boss_bomb.state_timer = 160;
 		return;
 	}
 	int16_t x_difference = bomb->x - target_player->x;
-	ram.bomb_distance = x_difference < 0 ? -x_difference : x_difference;
+	int16_t bomb_distance = x_difference < 0 ? -x_difference : x_difference;
 	int16_t y_difference = bomb->y - target_player->y;
 	uint16_t y_distance = y_difference < 0 ? -y_difference : y_difference;
-	int16_t reach = y_distance + ram.bomb_distance + ram.bomb_distance;
-	ram.bomb_distance = reach;
-	reach += ram.bomb_distance;
-	bomb->z_speed = reach;
-	if (reach < 0x2C0)
+	bomb->z_speed = y_distance + bomb_distance * 2;
+	bomb->z_speed += bomb->z_speed;
+	if (bomb->z_speed < 0x2C0)
 	{
-		if (bomb->z > 64u)
+		if (bomb->z < 0 || bomb->z > 64)
 			queue_sound(SOUND_FALL);
 	}
 	else
 		queue_sound(SOUND_FALL);
 	bomb->stage_8_boss_bomb.phase++;
-	stage_8_boss_next_random(WORD_VARIABLE(ADDRESS(&ram.stage_8_boss_bomb_random)));
+	game.stage_8_boss_bomb_random = stage_8_boss_next_random(game.stage_8_boss_bomb_random);
 }
 
 /* A dropped bomb bouncing until its timer runs out, then it blows up. */
@@ -1091,12 +1089,12 @@ void stage_8_boss_bomb_fly(struct object *bomb)
 		}
 		return;
 	}
-	if (stage_8_boss_player_down())
+	if (stage_boss_any_player_down())
 	{
 		stage_8_boss_bomb_explode(bomb);
 		return;
 	}
-	struct object *thrower = stage_8_boss_bomb_thrower_of(bomb);
+	struct object *thrower = bomb->stage_8_boss_bomb.thrower;
 	if (thrower->vitality == 0)
 	{
 		stage_8_boss_bomb_explode(bomb);
@@ -1109,15 +1107,15 @@ void stage_8_boss_bomb_fly(struct object *bomb)
 			stage_8_boss_bomb_explode(bomb);
 			return;
 		}
-		stage_8_boss_next_random(WORD_VARIABLE(ADDRESS(&ram.stage_8_boss_bomb_random)));
-		if (ram.stage_8_boss_bomb_random >= 0)
+		game.stage_8_boss_bomb_random = stage_8_boss_next_random(game.stage_8_boss_bomb_random);
+		if (game.stage_8_boss_bomb_random >= 0)
 		{
 			stage_8_boss_bomb_explode(bomb);
 			return;
 		}
 	}
-	bomb->x_speed = (int16_t)(bomb->x_speed * 2 + bomb->x_speed) >> 2;
-	bomb->y_speed = (int16_t)(bomb->y_speed * 2 + bomb->y_speed) >> 2;
+	bomb->x_speed = (bomb->x_speed * 3) >> 2;
+	bomb->y_speed = (bomb->y_speed * 3) >> 2;
 	bomb->z_speed = -(bomb->z_speed >> 1);
 	bomb->z = 0;
 }
@@ -1133,10 +1131,10 @@ void stage_8_boss_bomb_explode(struct object *bomb)
 	bomb->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	queue_sound(SOUND_EXPLOSION);
 	stage_8_boss_set_on_floor(bomb);
-	stage_8_boss_bomb_set_state(bomb, STAGE_8_BOSS_BOMB_BLAST << 8, ANIMATION_RESTART | 10);
+	stage_8_boss_bomb_set_state(bomb, STAGE_8_BOSS_BOMB_BLAST, 0, ANIMATION_RESTART | 10);
 	bomb->damage = 4;
 	bomb->attack = HIT_STUN_2;
-	stage_8_boss_set_box(bomb, stage_8_boss_bomb_blast_box);
+	stage_boss_set_hit_box(bomb, stage_8_boss_bomb_blast_box);
 }
 
 /* The blast: harms only until its hit frame, gone when the animation ends. */
@@ -1154,7 +1152,8 @@ void stage_8_boss_bomb_blast(struct object *bomb)
    floor inside the play area, also puts in an object under it. */
 void stage_8_boss_throw_bombs(struct object *boss, uint8_t bomb_count)
 {
-	ram.bombs_left = bomb_count;
+	uint8_t bombs_left = bomb_count;
+
 	do
 	{
 		if (spawn_list_2_child(boss, stage_8_boss_throw_child_1) == NULL)
@@ -1162,7 +1161,8 @@ void stage_8_boss_throw_bombs(struct object *boss, uint8_t bomb_count)
 			spawn_child_object(boss, stage_8_boss_throw_child_2);
 			return;
 		}
-	} while (--ram.bombs_left != 0);
+		bombs_left--;
+	} while (bombs_left != 0);
 	if (boss->z == 0)
 	{
 		int16_t x_place = boss->x;
@@ -1172,13 +1172,10 @@ void stage_8_boss_throw_bombs(struct object *boss, uint8_t bomb_count)
 	}
 }
 
-/* Steps the random number in seed, five times it plus a fixed amount, and returns it. */
-uint8_t stage_8_boss_next_random(struct word_variable *seed)
+/* The random number that comes after seed: five times it plus a fixed amount. */
+uint16_t stage_8_boss_next_random(uint16_t seed)
 {
-	uint16_t previous = seed->value;
-
-	seed->value = previous + seed->value + seed->value + seed->value + previous + 0x3711;
-	return seed->value;
+	return seed * 5 + 0x3711;
 }
 
 /* Turns it to the way it moves, starting its animation again (as stage_8_boss_face_motion). */

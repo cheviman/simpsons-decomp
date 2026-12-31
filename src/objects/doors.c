@@ -1,9 +1,9 @@
 /**
  *    Name:        objects/doors.c
- *    Description: the doors that open when the stage reaches them and let out enemies (kinds 0F, 10, 12), the car whose doors let enemies out, the kind-93 passer-by
+ *    Description: the doors that open when the stage reaches them and let out enemies, the car whose doors let enemies out, the passer-by
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* The street door of stages 1 and 4: runs its step and leaves the screen with it. */
 void door_street_run(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case STREET_DOOR_START:
 		door_street_start(object);
@@ -44,7 +44,7 @@ void door_street_run(struct object *object, uint8_t state)
 /* The door of stage 4's shop fronts: runs its step and leaves the screen with it. */
 void door_shop_run(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case SHOP_DOOR_START:
 		door_shop_start(object);
@@ -71,7 +71,7 @@ void door_shop_run(struct object *object, uint8_t state)
 /* A glass door of stage 7: runs its step and is gone once it leaves the screen. */
 void door_glass_run(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case GLASS_DOOR_START:
 		door_glass_start(object);
@@ -107,7 +107,7 @@ void door_glass_run(struct object *object, uint8_t state)
 /* The kid in sunglasses who passes by in stage 1: runs its step and leaves the screen with it. */
 void kid_in_sunglasses_run(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case KID_IN_SUNGLASSES_START:
 		kid_in_sunglasses_start(object);
@@ -124,8 +124,8 @@ void kid_in_sunglasses_run(struct object *object, uint8_t state)
 	case KID_IN_SUNGLASSES_WAIT_FOR_FLOOR:
 		kid_in_sunglasses_wait_for_floor(object);
 		break;
-	case KID_IN_SUNGLASSES_WALK_DOWN:
-		kid_in_sunglasses_walk_down(object);
+	case KID_IN_SUNGLASSES_WALK_BACK_RIGHT:
+		kid_in_sunglasses_walk_back_right(object);
 		break;
 	case KID_IN_SUNGLASSES_STOP:
 		kid_in_sunglasses_stop(object);
@@ -151,7 +151,7 @@ void kid_in_sunglasses_run(struct object *object, uint8_t state)
    left of the screen. */
 void car_doors_run(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case CAR_DOORS_START:
 		car_doors_start(object);
@@ -192,7 +192,7 @@ void car_doors_run(struct object *object, uint8_t state)
 		object->flags = OBJECT_FREE;
 }
 
-/* Sets the kid in sunglasses up, shown, at its first priority, and goes on to wait for the scroll. */
+/* Sets the kid in sunglasses up, shown, with priority 2, and goes on to wait for the scroll. */
 void kid_in_sunglasses_start(struct object *object)
 {
 	start_object_from_setup(object, kid_in_sunglasses_setup);
@@ -201,10 +201,10 @@ void kid_in_sunglasses_start(struct object *object)
 	object->state++;
 }
 
-/* Waits until the stage has scrolled to 120. */
+/* Waits until the stage has scrolled to 288. */
 void kid_in_sunglasses_wait_for_scroll(struct object *object)
 {
-	if (ram.camera_x >= 288)
+	if (game.camera_x >= 288)
 		object->state++;
 }
 
@@ -229,12 +229,12 @@ void kid_in_sunglasses_turn_away(struct object *object)
 {
 	if (--object->timer != 0)
 		return;
-	set_speeds_from_direction(object, (TURN * 29) / 32, WALK_PIXELS(3));
+	set_speeds_from_direction(object, (TURN * 29) / 32, WALK_HALF_PIXELS(3));
 	object->animation = ANIMATION_RESTART | 1;
 	object->state++;
 }
 
-/* Waits until it stands on a floor of height 0, then takes the second priority. */
+/* Waits until it stands on a floor of height 0, then takes priority 1. */
 void kid_in_sunglasses_wait_for_floor(struct object *object)
 {
 	uint8_t cell = floor_at_offset(object, 0);
@@ -245,8 +245,8 @@ void kid_in_sunglasses_wait_for_floor(struct object *object)
 	object->state++;
 }
 
-/* Walks right and down (1.25 pixels across and half a pixel down a frame) for 12 frames. */
-void kid_in_sunglasses_walk_down(struct object *object)
+/* Walks right and toward the back (1.25 pixels across and half a pixel back a frame) for 12 frames. */
+void kid_in_sunglasses_walk_back_right(struct object *object)
 {
 	object->y_speed = PIXELS(1) / 2;
 	kid_in_sunglasses_go(object, PIXELS(5) / 4, 12);
@@ -318,10 +318,10 @@ void car_doors_start(struct object *object)
 	object->state++;
 }
 
-/* Waits until the stage has scrolled to 120, then 44 frames more. */
+/* Waits until the stage has scrolled to 288, then 44 frames more. */
 void car_doors_wait_for_scroll(struct object *object)
 {
-	if (ram.camera_x >= 288)
+	if (game.camera_x >= 288)
 	{
 		object->timer = 44;
 		object->state++;
@@ -372,12 +372,12 @@ void car_doors_shake_and_unload(struct object *object)
 	uint8_t timer_now = object->timer;
 
 	if (timer_now >= 24)
-		LOW_BYTE(object->z) ^= timer_now & 1;
+		object->z ^= timer_now & 1;
 	if (--object->timer != 0)
 		return;
 	car_doors_let_out_enemies(object);
 	object->timer = 54;
-	object->z &= 0xFF00;
+	object->z = 0;
 	object->state++;
 }
 
@@ -386,20 +386,13 @@ void car_doors_shake_and_unload(struct object *object)
 void car_doors_let_out_enemies(struct object *object)
 {
 	object->car_doors.spawned = 0;
-	const uint8_t *record = door_spawn_lists[object->car_doors.spawn_list];
-	for (;;)
+	for (const struct let_out *let_out = door_spawn_lists[object->car_doors.spawn_list]; let_out->players != 0x7F; let_out++)
 	{
-		uint8_t fewest_players = *record;
-
-		record++;
-		if (fewest_players == 0x7F)
-			break;
-		if (fewest_players < ram.stage_player_count)
+		if (let_out->players < game.stage_player_count)
 		{
 			object->car_doors.spawned++;
-			spawn_child_object(object, DATA_AT(struct child_object, record));
+			spawn_child_object(object, &let_out->child);
 		}
-		record += 8;
 	}
 	object->car_doors.spawned <<= 4;
 }
@@ -434,10 +427,10 @@ void car_doors_shake(struct object *object)
 	uint8_t timer_now = object->timer;
 
 	if (timer_now >= 24)
-		LOW_BYTE(object->z) ^= timer_now & 1;
+		object->z ^= timer_now & 1;
 	if (--object->timer == 0)
 	{
-		object->z &= 0xFF00;
+		object->z = 0;
 		object->state++;
 	}
 	car_doors_idle();
@@ -510,7 +503,7 @@ void door_shop_open(struct object *object)
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	object->attack = HIT_FLING;
 	queue_sound(SOUND_DOOR_OPENS);
-	object->kind = KIND_POLICE_CAR_AND_DOORS;
+	object->kind = KIND_STAGE_SCENERY;
 	object->animation = ANIMATION_RESTART | 21;
 	object->attributes = (object->attributes & OBJECT_PRIORITY) | OBJECT_OWN_COLOUR | 3;
 	object->state++;
@@ -575,15 +568,13 @@ void door_street_let_out_enemies(struct object *object)
 	door_let_out_list(object, door_street_enemy_lists);
 }
 
-/* Puts in the enemies of the door's list (U, by spawn_list) that the players in the game call for, and
-   waits 16 frames for each (24 if none). */
-void door_let_out_list(struct object *object, const uint8_t **lists)
+/* Puts in the enemies of the door's list (the one its spawn_list picks of those given) that the players
+   in the game call for, and waits 16 frames for each (24 when the list is empty). */
+void door_let_out_list(struct object *object, const struct let_out **lists)
 {
-	const uint8_t *record = lists[object->door.spawn_list];
-	uint8_t fewest_players = *record;
+	const struct let_out *let_out = lists[object->door.spawn_list];
 
-	record++;
-	if (fewest_players == 0x7F)
+	if (let_out->players == 0x7F)
 	{
 		object->timer = 24;
 		object->state++;
@@ -591,16 +582,14 @@ void door_let_out_list(struct object *object, const uint8_t **lists)
 	}
 	do
 	{
-		if (fewest_players < ram.stage_player_count)
+		if (let_out->players < game.stage_player_count)
 		{
 			object->door.spawned++;
-			spawn_child_object(object, DATA_AT(struct child_object, record));
+			spawn_child_object(object, &let_out->child);
 		}
-		record += 8;
-		fewest_players = *record;
-		record++;
-	} while (fewest_players != 0x7F);
-	object->timer = object->door.spawned << 4;
+		let_out++;
+	} while (let_out->players != 0x7F);
+	object->timer = object->door.spawned * 16;
 	object->state++;
 }
 

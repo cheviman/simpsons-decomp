@@ -3,7 +3,7 @@
  *    Description: ROM, screen, colour and I/O checks: what only the arcade's board needs, not built
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -17,7 +17,7 @@ void test_rom_check_page(uint16_t scroll_fraction_left)
 	uint32_t line_chosen = 0;
 	uint16_t ignored16 = 0, setting = 0;
 
-	switch ((uint16_t)(test_rom_check_page_steps_ADDRESS + (int8_t)(ram.test_page_step << 1)))
+	switch ((uint16_t)(test_rom_check_page_steps_ADDRESS + (int8_t)(game.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);
@@ -85,7 +85,7 @@ void test_rom_check_page(uint16_t scroll_fraction_left)
 		test_factory_setting_apply(test_rom_check_page_steps_ADDRESS, &ignored16, &line_chosen);
 		return;
 	case 0x646Fu:
-		test_factory_setting_wait(&ignored16, &line_chosen);
+		test_menu_update(&ignored16, &line_chosen);
 		return;
 	}
 }
@@ -100,7 +100,7 @@ uint32_t test_rom_check_open(uint16_t tiles)
 /* Unused: the ROM check page's next step. */
 void unused_test_rom_check_next_step(void)
 {
-	ram.test_page_step++;
+	game.test_page_step++;
 }
 
 /* Runs the ROM check's next step and the page's menu */
@@ -110,7 +110,7 @@ void test_rom_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	struct word_variable *ignored16 = WORD_VARIABLE(0u);
 
 	io_write8(0x26DDu, 0x10u);
-	test_unmark_row(0x26DDu, &ignored16, p_menu_line);
+	test_colour_row(0x26DDu, &ignored16, p_menu_line);
 	*p_menu_line = test_rom_check_step(*p_menu_line);
 	test_menu_update(p_menu_line, &line_chosen);
 	*p_line_chosen = line_chosen;
@@ -122,7 +122,7 @@ void test_screen_check_page(uint16_t scroll_fraction_left)
 	uint32_t line_chosen = 0;
 	uint16_t ignored16 = 0, setting = 0;
 
-	switch ((uint16_t)(test_screen_check_page_steps_ADDRESS + (int8_t)(ram.test_page_step << 1)))
+	switch ((uint16_t)(test_screen_check_page_steps_ADDRESS + (int8_t)(game.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);
@@ -190,7 +190,7 @@ void test_screen_check_page(uint16_t scroll_fraction_left)
 		test_factory_setting_apply(test_screen_check_page_steps_ADDRESS, &ignored16, &line_chosen);
 		return;
 	case 0x646Fu:
-		test_factory_setting_wait(&ignored16, &line_chosen);
+		test_menu_update(&ignored16, &line_chosen);
 		return;
 	}
 }
@@ -228,7 +228,7 @@ void test_color_check_page(uint16_t scroll_fraction_left)
 	uint32_t line_chosen = 0;
 	uint16_t ignored16 = 0, setting = 0;
 
-	switch ((uint16_t)(test_color_check_page_steps_ADDRESS + (int8_t)(ram.test_page_step << 1)))
+	switch ((uint16_t)(test_color_check_page_steps_ADDRESS + (int8_t)(game.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);
@@ -296,7 +296,7 @@ void test_color_check_page(uint16_t scroll_fraction_left)
 		test_factory_setting_apply(test_color_check_page_steps_ADDRESS, &ignored16, &line_chosen);
 		return;
 	case 0x646Fu:
-		test_factory_setting_wait(&ignored16, &line_chosen);
+		test_menu_update(&ignored16, &line_chosen);
 		return;
 	}
 }
@@ -391,7 +391,7 @@ void test_io_check_page(uint16_t scroll_fraction_left)
 	uint32_t line_chosen = 0;
 	uint16_t ignored16 = 0, setting = 0;
 
-	switch ((uint16_t)(test_io_check_page_steps_ADDRESS + (int8_t)(ram.test_page_step << 1)))
+	switch ((uint16_t)(test_io_check_page_steps_ADDRESS + (int8_t)(game.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);
@@ -459,7 +459,7 @@ void test_io_check_page(uint16_t scroll_fraction_left)
 		test_factory_setting_apply(test_io_check_page_steps_ADDRESS, &ignored16, &line_chosen);
 		return;
 	case 0x646Fu:
-		test_factory_setting_wait(&ignored16, &line_chosen);
+		test_menu_update(&ignored16, &line_chosen);
 		return;
 	}
 }
@@ -506,7 +506,7 @@ void test_io_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	player = player_1_input_port;
 	tiles = 0x22CCu;
 	players_left = 4u;
-	test_coin_bits = ram.coin_inputs;
+	test_coin_bits = game.coin_inputs;
 	do
 	{
 		switches = read_inputs(player);

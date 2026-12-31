@@ -4,23 +4,24 @@ Description: runs every control script on kref with the game's own sound board b
              frames differ in each
 Version:     0.1.0
 Created:     06-11-2026
-Modified:    11-11-2026
+Modified:    31-12-2026
 Author:      Sebastian Toyos
 
 Usage: python tools/check_sound_board.py [NAME ...] [--jobs N] [--bin DIR] [--out DIR] [--timing FILE]
                                          [--references DIR]
   NAME          scripts of tests/controls to run (file names without .txt); all of them by default
   --jobs N      scripts at a time (3 by default)
-  --bin         where kref is (build/bin by default), built with the game's sound board (src/sound/: K_GAME_SOUND)
+  --bin         where kref is (build/bin by default), built with the board's model of the sound (build/sound_timed: K_GAME_SOUND)
   --out         where the runs go (build/sound_check by default)
   --timing      the timing model's table (build/sound/timing.txt by default, which tools/decompile_sound.py writes)
-  --references  the scenarios' reference runs, a folder a script (build/scenarios by default, where
-                tools/check_scenarios.py writes them)
+  --references  the scenarios' reference runs, a folder a script (the profile's SCENARIOS_RESULTS by default,
+                where tools/check_scenarios.py writes them)
 
 For each script, kref runs the original 053248 program (with its default frame timing) with MAME's sound board
 under the game's timing model (--sound-timing) and the game's own sound board beside it (--sound-board-check: the
-decompiled sound program of src/sound/ on runtime/src/sound_cpu.c and sound_board.c), fed the same commands at the
-same times; per frame the hashes of the samples of the two chips and of the Z80's RAM (without its stack, with its
+decompiled sound program with its time, tools/decompile_sound.py --timed --out build/sound_timed, on
+runtime/src/sound_cpu.c and sound_board.c; the game plays the same program without either, which
+tools/check_native_sound.py checks), fed the same commands at the same times; per frame the hashes of the samples of the two chips and of the Z80's RAM (without its stack, with its
 two answers to the 053248) are compared, and OUT/NAME.txt has them ("FRAME REFERENCE_SAMPLES REFERENCE_RAM
 OWN_SAMPLES OWN_RAM"). Each run's 053248 state hashes (OUT/NAME_hashes.txt) are compared with the scenario's
 reference (REFERENCES/NAME/hashes.txt): "state same" or the first frame that differs; a run of another number of
@@ -35,6 +36,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import game_profile  # noqa: E402  (the scenarios' folder)
 CONTROLS = ROOT / "tests" / "controls"
 
 
@@ -74,7 +77,7 @@ def main():
     arguments = sys.argv[1:]
     jobs, bin_dir, out = 3, ROOT / "build" / "bin", ROOT / "build" / "sound_check"
     timing = ROOT / "build" / "sound" / "timing.txt"
-    references = ROOT / "build" / "scenarios"
+    references = ROOT / game_profile.SCENARIOS_RESULTS
     names = []
     while arguments:
         argument = arguments.pop(0)

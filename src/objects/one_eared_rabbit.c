@@ -1,9 +1,9 @@
 /**
  *    Name:        objects/one_eared_rabbit.c
- *    Description: Krustyland's kind 98 enemy, let out by the doors
+ *    Description: Krustyland's rabbit with one ear, let out by the doors
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Runs the one-eared rabbit enemy of Krustyland: its walk out of a door, then the enemies' shared fight. */
 void one_eared_rabbit_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case ONE_EARED_RABBIT_START:
 		one_eared_rabbit_start(object);
@@ -42,7 +42,7 @@ void one_eared_rabbit_update(struct object *object, uint8_t state)
 /* The one-eared rabbit strikes, by the step of this action. */
 void one_eared_rabbit_strike_update(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ONE_EARED_RABBIT_STRIKE_SWING:
 		one_eared_rabbit_strike_swing(object);
@@ -60,16 +60,16 @@ void one_eared_rabbit_strike_update(struct object *object, uint8_t step)
 	unreachable();
 }
 
-/* The one-eared rabbit steps back from its target, by the step of this action. */
-void one_eared_rabbit_step_back_update(struct object *object, uint8_t step)
+/* The one-eared rabbit steps toward its target, by the step of this action. */
+void one_eared_rabbit_step_forward_update(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
-	case ONE_EARED_RABBIT_STEP_BACK:
-		one_eared_rabbit_step_back(object);
+	case ONE_EARED_RABBIT_STEP_FORWARD:
+		one_eared_rabbit_step_forward(object);
 		return;
-	case ONE_EARED_RABBIT_STEP_BACK_END:
-		one_eared_rabbit_step_back_end(object);
+	case ONE_EARED_RABBIT_STEP_FORWARD_END:
+		enemy_end_action_with_time(object);
 		return;
 	}
 	unreachable();
@@ -82,7 +82,7 @@ void one_eared_rabbit_start(struct object *object)
 	start_object_from_setup(object, one_eared_rabbit_setup);
 	object->one_eared_rabbit.vanishes = 1;
 	object->one_eared_rabbit.setup_count++;
-	object->behaviour = data_place(one_eared_rabbit_behaviour);
+	object->behaviour = one_eared_rabbit_behaviour;
 	if (enemy_start_fighting(object))
 		return;
 	object->flags = OBJECT_SHOWN;
@@ -93,7 +93,7 @@ void one_eared_rabbit_start(struct object *object)
 /* Runs the one-eared rabbit's walk out of the door, one step at a time. */
 void one_eared_rabbit_entrance_steps(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case ONE_EARED_RABBIT_ENTRANCE_SHOW:
 		one_eared_rabbit_entrance_show(object);
@@ -161,8 +161,8 @@ void one_eared_rabbit_entrance_reach_floor(struct object *object)
 	}
 }
 
-/* Steps back from its target for 32 frames. */
-void one_eared_rabbit_step_back(struct object *object)
+/* Steps toward its target for 32 frames. */
+void one_eared_rabbit_step_forward(struct object *object)
 {
 	object->animation = ANIMATION_RESTART | 7;
 	face_target(object);
@@ -171,12 +171,6 @@ void one_eared_rabbit_step_back(struct object *object)
 	if (object->attributes & OBJECT_FACES_LEFT)
 		object->x_speed = -object->x_speed;
 	object->action_step++;
-}
-
-/* Goes back to the fight. */
-void one_eared_rabbit_step_back_end(struct object *object)
-{
-	enemy_end_action_with_time(object);
 }
 
 /* Starts its strike facing the target. */
@@ -192,14 +186,14 @@ void one_eared_rabbit_strike_hit(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
-	set_hit_box(object, one_eared_rabbit_strike_hit_box);
+	take_hit_box(object, one_eared_rabbit_strike_hit_box);
 	object->action_step++;
 }
 
 /* Takes its body's hit box back and waits for the animation's end. */
 void one_eared_rabbit_strike_recover(struct object *object)
 {
-	set_hit_box(object, one_eared_rabbit_body_box);
+	take_hit_box(object, one_eared_rabbit_body_box);
 	object->action_step++;
 	one_eared_rabbit_strike_end(object);
 }

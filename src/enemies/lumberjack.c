@@ -1,9 +1,9 @@
 /**
  *    Name:        enemies/lumberjack.c
- *    Description: stage 5's lumberjack (type 2F) and its axe (action 22)
+ *    Description: stage 5's lumberjack and its axe
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,7 @@
    its hits and removes it off screen. */
 void lumberjack_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case LUMBERJACK_SETUP:
 		lumberjack_setup(object);
@@ -40,10 +40,10 @@ void lumberjack_update(struct object *object, uint8_t state)
 	enemy_remove_off_screen(object);
 }
 
-/* The lumberjack's attack (action 22) by its step: swings of the axe, then a pause. */
+/* The lumberjack's attack, by its step: swings of the axe, then a pause. */
 void lumberjack_axe_action(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case LUMBERJACK_AXE_START:
 		lumberjack_axe_start(object);
@@ -70,14 +70,14 @@ void lumberjack_axe_action(struct object *object, uint8_t step)
 	unreachable();
 }
 
-/* Sets the lumberjack up with its behaviour lumberjack_behaviour, turned to its player: state 0 joins
-   the fight at once, the others jump in first. */
+/* Sets the lumberjack up with its behaviour lumberjack_behaviour, turned to its player: with a parameter
+   of 0 it joins the fight at once, another jumps in first. */
 void lumberjack_setup(struct object *object)
 {
 	start_object_from_setup(object, lumberjack_object_setup);
 	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	object->lumberjack.vanishes = 1;
-	object->behaviour = data_place(lumberjack_behaviour);
+	object->behaviour = lumberjack_behaviour;
 	if (enemy_start_fighting(object))
 		return;
 	object->flags = OBJECT_SHOWN;
@@ -88,7 +88,7 @@ void lumberjack_setup(struct object *object)
 /* The lumberjack's way in, by its action_step: a walk, then a jump down into the stage. */
 void lumberjack_jump_in(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case LUMBERJACK_WALK_IN:
 		lumberjack_walk_in(object);
@@ -159,7 +159,7 @@ void lumberjack_axe_swing(struct object *object)
 		return;
 	object->action_step++;
 	queue_sound(SOUND_SWING);
-	set_hit_box(object, lumberjack_axe_swing_box);
+	take_hit_box(object, lumberjack_axe_swing_box);
 	if (--object->lumberjack.swings & 1)
 		object->action_step = LUMBERJACK_AXE_REST;
 }
@@ -167,13 +167,12 @@ void lumberjack_axe_swing(struct object *object)
 /* Gives the lumberjack back its plain hit box and ends the action when the swing ends. */
 void lumberjack_axe_recover(struct object *object)
 {
-	set_hit_box(object, lumberjack_body_box);
+	take_hit_box(object, lumberjack_body_box);
 	object->action_step++;
 	enemy_end_action_with_animation(object);
 }
 
-/* Ends the enemy's action when its animation ends (shared by the lumberjack's and the gorilla's
-   attacks). */
+/* Ends the enemy's action when its animation ends (shared by many enemies' attacks). */
 void enemy_end_action_with_animation(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_ENDED))
@@ -185,7 +184,7 @@ void enemy_end_action_with_animation(struct object *object)
 /* Gives the lumberjack back its plain hit box and goes on to its pause. */
 void lumberjack_axe_rest(struct object *object)
 {
-	set_hit_box(object, lumberjack_body_box);
+	take_hit_box(object, lumberjack_body_box);
 	object->action_step++;
 	lumberjack_axe_pause(object);
 }
@@ -197,7 +196,7 @@ void lumberjack_axe_pause(struct object *object)
 	if (object->animation_flags & ANIMATION_ENDED)
 	{
 		object->animation = ANIMATION_RESTART | 6;
-		object->lumberjack.pause_loops = lumberjack_pause_loops_by_players[ram.player_count];
+		object->lumberjack.pause_loops = lumberjack_pause_loops_by_players[game.player_count];
 		object->action_step++;
 	}
 }

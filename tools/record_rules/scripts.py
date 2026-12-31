@@ -134,10 +134,10 @@ FUNCTIONS = {
          "object_2 = OBJECT(OBJECT_VARIABLE(ADDRESS(target_address))->object);",
          "object_2 = OBJECT(OBJECT_VARIABLE(STORY_VARIABLE_OPERANDS(script)->variable)->object); script += 2u;", "")],
     "story_actor_set_target": [
-        ("margin_and_speed = ((STORY_TARGET_OPERANDS(script)->margin << 8) | STORY_TARGET_OPERANDS(script)->walk_speed); "
-         "script += 2u; object->story_actor.target_margin = (uint8_t)(margin_and_speed >> 8); "
+        ("margin_and_speed = ((STORY_TARGET_OPERANDS(script)->x_offset << 8) | STORY_TARGET_OPERANDS(script)->walk_speed); "
+         "script += 2u; object->story_actor.target_x_offset = (uint8_t)(margin_and_speed >> 8); "
          "object->story_actor.walk_speed = (uint8_t)margin_and_speed;",
-         "object->story_actor.target_margin = STORY_TARGET_OPERANDS(script)->margin; "
+         "object->story_actor.target_x_offset = STORY_TARGET_OPERANDS(script)->x_offset; "
          "object->story_actor.walk_speed = STORY_TARGET_OPERANDS(script)->walk_speed; script += 2u;", "")],
     "story_actor_set_hit_box": [
         ("width_and_depth = ((STORY_HIT_BOX_OPERANDS(script)->width << 8) | STORY_HIT_BOX_OPERANDS(script)->depth); "

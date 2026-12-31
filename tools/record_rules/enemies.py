@@ -64,7 +64,7 @@ FUNCTIONS = {
     "rising_zombie_aim": [
         ("drift_target = object->rising_zombie.drift_target;", "", "read where it is used"),
         ("OBJECT(drift_target)", "OBJECT(object->rising_zombie.drift_target)", "the object it drifts to")],
-    "object_take_special_hit": [
+    "object_take_flinching_hit": [
         ("hitter = object->hit_by;", "struct object *attacker = NULL; attacker = OBJECT(object->hit_by);",
          "the object that hit it"),
         ("OBJECT(hitter)", "attacker", "the object that hit it", 4)],

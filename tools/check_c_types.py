@@ -4,7 +4,8 @@ Description: stands in for the C compiler this machine lacks, over a whole gener
              types of its C (names declared, fields that exist, pointers and integers never mixed, calls and
              prototypes, names a macro of the headers would replace) and the layout of struct work_ram and of its
              records in both byte orders, against the program's own _Static_assert lines, symbols.txt and
-             ram_places.c. It reads the C the decompiler writes (decompiler/c_text.py), not C in general, and it does
+             ram_places.c; or, where the state is a structure of C's own (struct game: decompiler/native.py), what
+             state_places.c says the original's place of each thing of it is, against symbols.txt and the rules. It reads the C the decompiler writes (decompiler/c_text.py), not C in general, and it does
              not replace a compiler. Usage: python tools/check_c_types.py [DIR]
 Version:     0.1.0
 Created:     29-12-2026
@@ -22,6 +23,7 @@ ROOT = TOOLS.parent
 INCLUDE = ROOT / "runtime" / "include"
 sys.path[:0] = [str(TOOLS / "core"), str(TOOLS)]
 
+import data_records  # noqa: E402
 import game_profile  # noqa: E402
 from decompiler import c_text  # noqa: E402
 
@@ -217,6 +219,7 @@ class Declarations:
         self.typedefs = dict(NAMED_TYPES)
         self.tokens = re.findall(r'"(?:[^"\\]|\\.)*"|\w+|<<|>>|->|==|!=|&&|\|\||\.\.\.|\S', "\n".join(unit.code))
         self.at, self.packed, self.anonymous = 0, 0, 0
+        self.kinds = ()         # the kinds of record of the game's data (table.c's game_records)
         while self.at < len(self.tokens):
             start = self.at
             try:
@@ -430,6 +433,15 @@ class Declarations:
             if macro is None or macro.params is not None or name in seen:
                 raise ValueError(f"{name} is no constant")
             return f"({self.evaluate(macro.body, seen + (name,))})"
+
+        def expanded(found):
+            """A macro that takes something, with what it is given"""
+            macro = self.macros.get(found.group(1))
+            if macro is None or macro.params is None:
+                return found.group()
+            given = dict(zip(macro.params, found.group(2).split(",")))
+            return "(" + re.sub(r"\b[A-Za-z_]\w*\b", lambda name: f"({given.get(name.group(), name.group())})", macro.body) + ")"
+        text = re.sub(r"\b([A-Za-z_]\w*)\(([^()]*)\)", expanded, str(text))
         text = re.sub(r"\b(0[xX][0-9A-Fa-f]+|\d+)[uUlL]*\b", lambda found: str(int(found.group(1), 0)), str(text))
         text = re.sub(r"\b[A-Za-z_]\w*\b", value, text)
         if not re.fullmatch(r"[\d\s()+\-*/%<>&|^~]+", text):
@@ -592,8 +604,12 @@ class Checker:
         kind = decay(kind)
         if kind.kind == "ptr" and kind.base.kind == "ptr":
             return self.is_data(kind.base)      # (a table of pointers to them)
+        if kind.kind == "ptr" and kind.base.kind == "int" and "game" in self.d.native:      # (the state's arrays are C's)
+            return True
+        if kind.kind == "ptr" and kind.base.kind == "struct" and kind.base.name in self.d.native:
+            return True                         # (the state's own: decompiler/native.py)
         return kind.kind == "ptr" and kind.base.const and (kind.base.kind == "int" or kind.base.kind == "struct" and any(
-            word in self.d.macros and "data_record" in str(self.d.macros[word].body) for word in (kind.base.name.upper(),)))
+            kind.base.name in kinds for kinds in (data_records.RECORDS, data_records.BYTES, self.d.kinds)))
 
     def number(self, kind, node, what):
         kind = decay(kind)
@@ -711,7 +727,8 @@ class Checker:
                         self.number(one, node, node.value)
                         self.number(other, node, node.value)
                 return INT, False
-            if node.value == "-" and self.is_data(one) and self.is_data(other) and same(decay(one).base, decay(other).base):
+            if node.value == "-" and self.is_data(one) and self.is_data(other) and \
+                    str(decay(one).base).replace("const ", "") == str(decay(other).base).replace("const ", ""):
                 return INT, False
             if node.value in ("+", "-") and self.is_data(one) and decay(other).kind == "int":
                 return decay(one), False
@@ -875,30 +892,6 @@ class Checker:
                 self.number(arg(0)[0], node, "ram()'s address")
                 self.number(arg(1)[0], node, "ram()'s size")
             return pointer(VOID), False
-        if name in ("DATA_LIST", "DATA_AT") and macro is not None:
-            if not count(2):
-                return UNKNOWN, False
-            if name == "DATA_LIST":
-                self.number(arg(1)[0], node, "DATA_LIST's address")
-            elif arg(1)[0].kind not in ("ptr", "array"):
-                self.report(node, "DATA_AT of what is no pointer")
-            return pointer(self.type_from_words(node.parts[1].value).with_const()), False
-        if name in ("DATA_OF", "LIST_OF", "DATA_BESIDE") and macro is not None:
-            if not count(3):
-                return UNKNOWN, False
-            if name == "DATA_BESIDE":
-                if not self.is_data(arg(0)[0]):
-                    self.report(node, "DATA_BESIDE what is no pointer to the program's data")
-            else:
-                self.number(arg(0)[0], node, f"{name}'s data")
-            self.number(arg(2)[0], node, f"{name}'s place")
-            return pointer(self.type_from_words(node.parts[2].value).with_const()), False
-        if name in ("TABLE8", "TABLE16") and macro is not None:
-            if count(2):
-                if args[0].kind != "name" or f"{args[0].value}_ADDRESS" not in self.macros:
-                    self.report(node, f"{name} of no table")
-                self.number(arg(1)[0], node, f"{name}'s offset")
-            return UINT, False
         if name == "unreachable":
             count(0)
             return VOID, False
@@ -906,9 +899,24 @@ class Checker:
             if count(1):
                 arg(0)
             return UINT, False
+        if name == "memcpy" and name not in self.d.functions:
+            if count(3):
+                for at in (0, 1):
+                    if decay(arg(at)[0]).kind != "ptr":
+                        self.report(node, f"memcpy with {arg(at)[0]}, no pointer")
+                self.number(arg(2)[0], node, "memcpy's size")
+            return VOID, False
         if name == "memset" and name not in self.d.functions:
             if count(3):
                 self.cleared(node, args, arg, scope)
+            return VOID, False
+        if name in ("ADDRESS", "AFTER") and macro is not None and args:
+            found = decay(arg(0)[0])
+            if found.kind == "ptr" and found.base.kind == "struct" and found.base.name in self.d.native:
+                self.report(node, f"{name} of a record the state has as C does, which has no place in the memory")
+        if name == "CLEAR_FROM" and macro is not None:
+            if count(2) and decay(arg(0)[0]).kind == "ptr":
+                self.field_of(node, decay(arg(0)[0]).base, args[1])
             return VOID, False
         if name in ("CLEAR_FIELDS", "COPY_FIELDS") and macro is not None:
             if count(len(macro.params)):
@@ -1009,7 +1017,7 @@ class Checker:
                 outer = scope.find(name)
                 if name not in scope and outer is not None and not same(outer, declared):
                     self.report(None, f"{name} hides another of another type")
-                if declared.kind in ("struct", "void"):
+                if declared.kind == "void":
                     self.report(None, f"{name} is declared as {declared} (a missing '*'?)")
                 if value is not None:
                     scope[name] = declared
@@ -1134,6 +1142,56 @@ class Layout:
                 offset += size
 
 
+def native_places(folder):
+    """{structure: {path: (place, what it is, how many, the path of a cell's row or "")}} of the records the state has as C does (decompiler/native.py), as
+    state_places.c says them for the projection"""
+    path, found = Path(folder) / "state_places.c", {}
+    if path.is_file():
+        for struct, name, place, what, count, of, row in re.findall(
+                r"\{ offsetof\(struct (\w+), ([\w.]+)\), 0x([0-9A-F]+), STATE_(\w+), (\d+)(?:, offsetof\(struct (\w+), ([\w.]+)\))? \}",
+                path.read_text(encoding="ascii")):
+            found.setdefault(struct, {})[name] = (int(place, 16), what, int(count), row if of in ("", struct) else f"{of}?")
+    return found
+
+
+def cell_rules(places):
+    """{structure: {path: (place, what it is, the path of its row)}} of the cells the state has by column and row (the rules of
+    native.py where the C says the screen by its cells), and the variables that are more there; nothing where it does not"""
+    if not any(what.endswith(CELL_KINDS) for table in places.values() for _, what, *_ in table.values()):
+        return {}, {}
+    from plain_rules import native
+    return native.AFTER_CELLS["CELLS"], native.AFTER_CELLS["MORE"]
+
+
+CELL_KINDS = ("_CELL", "_ROW", "FLOOR_BYTE")
+
+
+def native_rules():
+    """{structure: {path: (place, bytes, how many, whether it is a link)}}: the fields the rules of decompiler/native.py add"""
+    from plain_rules import native
+    added = {}
+    for struct, fields in getattr(native, "ARRAYS", {}).items():
+        for path, (kind, place, count, _) in fields.items():
+            added.setdefault(struct, {})[path] = (place, 2 if kind.startswith("struct ") else int(re.search(r"\d+", kind)[0]) // 8, count,
+                                                      kind.startswith("struct "))
+    for struct, path, (kind, place) in [(struct, path, said) for table in (getattr(native, "FIELDS", {}), native.AFTER_CELLS["FIELDS"])
+                                        for struct, fields in table.items() for path, said in fields.items()]:
+        link = kind.startswith("struct ")
+        added.setdefault(struct, {})[path] = (place, 2 if link else int(re.search(r"\d+", kind)[0]) // 8, 1, link)
+    for struct, fields in native.LOW_BYTES.items():         # (of a link to the data, the low byte alone)
+        added.setdefault(struct, {}).update({path: (place, 1, 1, True) for path, (_, place) in fields.items()})
+    return added
+
+
+def each_ones(text):
+    """The first and the last place of the bytes whose names are variables of each function that uses them, where nothing goes
+    from one to another (decompiler/scratch.py): one that is no field is no variable of the work RAM, and nothing says "ram." of it"""
+    from plain_rules import scratch
+    first, last = scratch.PLACES
+    said = set(re.findall(r"\b(?:ram|game)\.(\w+)", text))
+    return lambda name, address: first <= address <= last and name not in said
+
+
 def scalar(kind):
     """(bits, signed, count) of a leaf's type, bits None where it is no number"""
     count = None
@@ -1184,6 +1242,7 @@ def check_layout(orders, folder, report):
     """'orders': {big_endian: Declarations}"""
     names, arrays = load_symbols(report)
     layouts, members = {}, {}
+    native, added = native_places(folder), native_rules()
     ram_names = None
     for big, declarations in orders.items():
         layout = layouts[big] = Layout(declarations)
@@ -1205,8 +1264,13 @@ def check_layout(orders, folder, report):
             if got != wanted:
                 report("ram.h", f"struct {struct}", text[:120], f"size 0x{got:X}, not 0x{wanted:X} ({order})")
         for name, record in declarations.records.items():
-            if name in names.structs or name == "work_ram":
-                if not record.packed:
+            if name in data_records.RECORDS or name in data_records.BYTES:
+                continue        # (the loader's: they have pointers, or are bytes in the assets' order)
+            if name in names.structs or name in ("work_ram", "game"):
+                if name in native:
+                    if record.packed:
+                        report("ram.h", f"struct {name}", name, "a record of the state's own under #pragma pack(1)")
+                elif not record.packed:
                     report("ram.h", f"struct {name}", name, "not under #pragma pack(1)")
                 members[big, name] = {leaf.path: leaf for leaf in layout.leaves(record)}
                 for name_, kind_ in ((leaf.path, leaf.kind) for leaf in members[big, name].values()):
@@ -1240,7 +1304,7 @@ def check_layout(orders, folder, report):
     # the work RAM's variables (but the ones only the functions of board/ read: the profile's BOARD_CALLS)
     # (the variables only the functions apart have: board/board.h names them)
     board = Path(folder) / "board" / "board.h"
-    gone = set(re.findall(r"^#define (\w+) \(.*\bmemory_(?:byte|at)\(", board.read_text(encoding="ascii"), re.M)
+    gone = set(re.findall(r"^#define (\w+) \(.*\b(?:memory_(?:byte|at)|board_memory)\(", board.read_text(encoding="ascii"), re.M)
                if board.exists() else ())
     wanted = {}    # name -> (address, kind, count)
     def variable(name, address, kind, count=None):
@@ -1262,16 +1326,19 @@ def check_layout(orders, folder, report):
                 variable(name, address, kind, names.scoped_arrays.get((struct, family, address)))
     if (1, "work_ram") in members or (0, "work_ram") in members:
         for struct, (first, count) in arrays.items():
-            wanted[f"{struct}s"] = (first, ("struct", struct), count)
+            wanted[f"{struct}s_place" if struct in native else f"{struct}s"] = (first, ("struct", struct), count)
         # (the stretches of variables the game clears together: tools/plain_rules/board.py names them, not symbols.txt)
         wanted.update(named_stretches())
+        own, owned = each_ones("\n".join(path.read_text(encoding="ascii") for path in Path(folder).rglob("*.c"))), set()
         for big in orders:
             fields = members.get((big, "work_ram"), {})
             order = "big endian" if big else "little endian"
             for name, (address, kind, count) in sorted(wanted.items()):
                 leaf = fields.get(name)
                 if leaf is None:
-                    if not name.startswith("unk_") and name not in gone:
+                    if own(name, address):
+                        owned.add(name)
+                    elif not name.startswith("unk_") and name not in gone:
                         report("ram.h", "struct work_ram", name, f"symbols.txt's variable is no field ({order})")
                     continue
                 if isinstance(kind, tuple):
@@ -1305,12 +1372,23 @@ def check_layout(orders, folder, report):
                         report("ram.h", "struct work_ram", f"{one.path} / {other.path}", f"overlap ({order})")
         ram_names = set(members.get((1, "work_ram"), {})) | set(members.get((0, "work_ram"), {}))
         check_places(folder, ram_names, wanted, report)
+    else:
+        owned = set()
+
+    owned, variables = set() if "game" in native else owned, None
+    if "game" in native:
+        variables = check_state(folder, names, arrays, members[0, "game"], native["game"], wanted, gone, report)
+        many = check_data_links(None, members[0, "game"], report) + sum(
+            check_data_links(struct, members[0, struct], report) for struct in sorted(native) if struct != "game")
+        variables += f", {many} links to the program's data"
 
     # the records' fields
     checked = set()
     for struct, size in sorted(names.structs.items()):
         if (0, struct) not in members and (1, struct) not in members:
             continue
+        if struct in data_records.RECORDS or struct in data_records.BYTES:
+            continue            # (the loader makes them of the assets', by the parts table.c gives: game/program_data.h)
         lines = {}    # path -> [(offset, kind, count)]
         for (owner, offset), (name, kind) in names.fields.items():
             if owner == struct:
@@ -1329,6 +1407,9 @@ def check_layout(orders, folder, report):
                     offset = key[0] if isinstance(key, tuple) else key
                     families.setdefault(family, {})[name] = (offset, kind, names.scoped_arrays.get((owner, family,
                                                                                                   offset)))
+        if struct in native:
+            checked |= check_native(struct, size, members[0, struct], native[struct], lines, families, added.get(struct, {}), report)
+            continue
         rom, said_lines = struct in names.rom_structs, lines
         for big, declarations in orders.items():
             fields = members.get((big, struct))
@@ -1376,8 +1457,197 @@ def check_layout(orders, folder, report):
                     if f"{view}.{name}" not in fields:
                         report("ram.h", f"struct {struct}", f"{family}.{name}",
                                f"symbols.txt's scoped field is no member ({order})")
-    variables = len(wanted)
-    return variables, len(checked)
+    return variables or f"{len(wanted) - len(owned)} work RAM variables ({len(owned)} more are of each function that uses them)", len(checked)
+
+
+def width_of(kind):
+    """What state_places.c says a storage of a type is"""
+    if kind.kind == "ptr":
+        return "DATA_LINK" if kind.base.const else "LINK"
+    return {8: "BYTE", 16: "WORD"}.get(kind.bits)
+
+
+def check_data_links(struct, fields, report):
+    """The links to the program's data of a record, or of the variables (None): a pointer to what by_name.py's rules say each leads to"""
+    from plain_rules import by_name, native
+    kinds = {"u8": "uint8_t", "u16": "uint16_t"}
+    said = {path: kind for of, path, kind, *_ in by_name.LINKS if of == struct}
+    said.update({path: link.rpartition(" ")[2] for path, (link, _) in native.LOW_BYTES.get(struct, {}).items()})
+    for path, leaf in fields.items():
+        kind = leaf.kind.base if leaf.kind.kind == "array" else leaf.kind
+        to = f"const {kinds.get(said[path], 'struct ' + said[path])}" if path in said else None
+        if to != (str(kind.base) if width_of(kind) == "DATA_LINK" else None):
+            report("ram.h", f"struct {struct or 'game'}", path, f"is {leaf.kind}, and by the rules " + (f"leads to {to}" if to else "no link to the data"))
+    return len(said.keys() & fields.keys())
+
+
+def check_state(folder, names, arrays, fields, places, wanted, gone, report):
+    """The state (struct game): each variable of it is one of symbols.txt, or of the rules, of its width, sign and count; each
+    storage has one line of state_places.c, at the place symbols.txt has it; the storages go in the order of their places; and the
+    arrays of records are where the profile or symbols.txt has the first. What it looked at, in words"""
+    from plain_rules import native
+    where = ("state_places.c", "struct game")
+    first, last = native.SCRATCH
+    of_rules = {name: (place, int(re.search(r"\d+", kind)[0]), many) for name, (kind, place, many, _) in native.ROWS.items()}
+    more = {**native.MORE, **cell_rules(native_places(folder))[1]}
+    of_rules.update({name: (place, int(re.search(r"\d+", kind)[0]), None) for name, (kind, place) in more.items()})
+    of_rules.update({array: (rule[2], 8, many) for struct, (array, many) in native.NUMBERED.items()
+                     for rule in [(None, None, wanted[array][0])] if array in wanted})
+    rows = {name: (struct, int(many), int(place, 16), int(size, 16)) for name, struct, many, place, size in re.findall(
+        r"^\t\{ offsetof\(struct game, (\w+)\), sizeof\(struct (\w+)\), (\d+), 0x([0-9A-F]+), 0x([0-9A-F]+), k_",
+        (Path(folder) / "state_places.c").read_text(encoding="ascii"), re.M)}
+    storage, seen, scratch, found, of_records = {}, {}, set(), set(), set()
+    for name, (*said, row) in places.items():
+        leaf, said = fields.get(name), tuple(said)
+        if row or said[1].endswith(CELL_KINDS):
+            report(*where, name, "a variable said as a cell, and there is none")
+        if leaf is None:
+            report(*where, name, "no field of it")
+            continue
+        if leaf.offset in storage:
+            report(*where, name, "a storage with two lines")
+        if said in seen:
+            report(*where, f"{name} / {seen[said]}", "two storages of one place, width and count")
+        storage[leaf.offset], seen[said] = said, name
+    for name, leaf in fields.items():
+        kind = leaf.kind.base if leaf.kind.kind == "array" else leaf.kind
+        count = leaf.kind.count if leaf.kind.kind == "array" else None
+        if kind.kind == "struct":
+            row = rows.get(name)
+            rule = native.RECORDS.get(kind.name)
+            at = arrays.get(kind.name) or next(((address, count) for address, (one, _) in names.variables.items() if one == name), None)
+            if row is None or rule is None or row != (kind.name, count, rule[2], names.structs[kind.name]) or rule[:2] != (name, count):
+                report(*where, name, f"an array of {count} struct {kind.name}, said {row}, and by the rules {rule}")
+            elif at is not None and at[0] != row[2]:
+                report(*where, name, f"at 0x{row[2]:X}, and in the profile or symbols.txt at 0x{at[0]:X}")
+            of_records.add(name)
+            storage[leaf.offset] = (rule[2] if rule else 0,)
+            continue
+        if name in of_rules:
+            place, width, many = of_rules[name]
+            signed = False
+        elif name in wanted:
+            place, said, many = wanted[name]
+            width, signed = int(said[1:]), said[0] == "s"
+            many = native.COUNTS.get(name, many)
+        else:
+            report("ram.h", "struct game", name, "a variable neither symbols.txt nor the rules have")
+            continue
+        what = width_of(kind)
+        if kind.kind == "ptr" and width != 16 or kind.kind != "ptr" and (kind.bits != width or signed and not kind.signed) or count != many:
+            report("ram.h", "struct game", name, f"is {leaf.kind}, and in the original {width} bits, {many or 1} of them")
+        found.add(name)
+        if first <= place <= last:
+            scratch.add(name)
+            if leaf.offset in storage:
+                report(*where, name, "a place for one of the bytes any routine takes")
+        elif storage.get(leaf.offset) != (place, what, count or 1):
+            report(*where, name, f"its storage is said {storage.get(leaf.offset)}, and symbols.txt or the rules have it at 0x{place:X}")
+    order = [storage[offset][0] for offset in sorted(storage)]
+    if order != sorted(order):
+        at = next(index for index in range(1, len(order)) if order[index] < order[index - 1])
+        report("ram.h", "struct game", f"0x{order[at]:X} after 0x{order[at - 1]:X}", "not in the order of the places: a stretch is cleared by it")
+    for name in sorted(set(rows) - of_records):
+        report(*where, name, "an array of records that is no field")
+    inside = [range(place, place + many * size) for _, many, place, size in rows.values()]
+    inside += [range(place, place + many * width // 8) for place, width, many in of_rules.values() if many]
+    text = "\n".join(path.read_text(encoding="ascii") for path in Path(folder).rglob("*.c") if "board" not in path.parts)
+    unsaid = 0
+    for name, (place, *_) in sorted(wanted.items()):
+        if name in found or name in gone or name in native.READS or first <= place <= last or name.startswith("unk_") \
+                or any(place in one for one in inside):
+            continue
+        unsaid += 1
+        if re.search(rf"\b{name}\b", strip_comments(text)):
+            report("ram.h", "struct game", name, "symbols.txt's variable is no field, and the C has the name")
+    bytes_ = {place + at for place, what, count in seen if what == "BYTE" for at in range(count)}
+    apart = sum(1 for place, what, _ in seen if what != "BYTE" and bytes_ & {place, place + 1})
+    return (f"{len(found)} variables of struct game ({len(scratch)} that pass from a routine to another; {unsaid} of symbols.txt that "
+            f"nothing uses; {apart} words over bytes of another's), {len(of_records)} arrays of records")
+
+
+def check_native(struct, size, fields, places, lines, families, added, report):
+    """A record the state has as C does: what state_places.c says the original's place of each storage is, against
+    symbols.txt. Each name's storage has a line there, of the place, the width and the count symbols.txt has for the name,
+    and no two storages have the same place and width"""
+    from plain_rules import native
+    storage, seen, checked, plain = {}, {}, set(), set(getattr(native, "PLAIN", {}).get(struct, ()))
+    # (the cells: a column and a row for each number symbols.txt has there)
+    cells = cell_rules({struct: places})[0].get(struct, {})
+    number = {"TEXT_CELL": "u16", "FLOOR_CELL": "u16", "FLOOR_ROW": "u16", "FLOOR_BYTE": "u8"}
+    of_cells, at_cell, apart = {}, {}, native.AFTER_CELLS["APART"].get(struct, ())
+    for path, (place, what, count, row) in places.items():
+        if not what.endswith(CELL_KINDS):
+            if row:
+                report("state_places.c", f"struct {struct}", path, "the row of what is no cell")
+            continue
+        rule, leaf, of_row = cells.get(path), fields.get(path), fields.get(row) if row else None
+        if rule is None or (place, f"STATE_{what}", row) != (rule[0], rule[1], rule[2] or "") or count != 1:
+            report("state_places.c", f"struct {struct}", path, f"a cell said {(place, what, count, row)}, and by the rules {rule}")
+        # (two storages for one number are two kinds' that the rules say apart: else one says it where the other is what was set)
+        other = at_cell.setdefault((place, what), path)
+        if other != path and not {path, other} & set(apart):
+            report("state_places.c", f"struct {struct}", f"{path} / {other}", "two storages of one cell")
+        if leaf is None or leaf.kind.kind != "int" or leaf.kind.bits != 8 or row and (of_row is None or of_row.kind.bits != 8):
+            report("ram.h", f"struct {struct}", path, "a cell's column or row is no byte")
+            continue
+        view, _, name = path.rpartition(".")
+        said = next((families[one][name] for one in sorted(families, key=len, reverse=True)
+                     if (view == one or view.startswith(one + "_")) and name in families[one]), None)
+        if said is not None and (said[0], said[1]) != (place, number[what]) or said is None and what != "TEXT_CELL":
+            report("state_places.c", f"struct {struct}", path, f"a cell at 0x{place:X}, and symbols.txt has {said}")
+        if of_cells.setdefault(leaf.offset, (place, what)) != (place, what):
+            report("state_places.c", f"struct {struct}", path, "a storage of two cells")
+    checked |= {(struct, path) for path in fields if path in cells}
+    storage = dict(of_cells)
+    for path in sorted(cells.keys() & fields.keys()):       # (every kind's: its storage is the one that has the line)
+        place, what, row = cells[path]
+        if what is not None and of_cells.get(fields[path].offset) != (place, what.removeprefix("STATE_")):
+            report("state_places.c", f"struct {struct}", path, "a cell with no line")
+    places = {path: said[:3] for path, said in places.items() if path not in cells}
+    for path, said in places.items():
+        leaf = fields.get(path)
+        if leaf is None:
+            report("state_places.c", f"struct {struct}", path, "no field of it")
+            continue
+        if leaf.offset in storage:
+            report("state_places.c", f"struct {struct}", path, "a storage with two lines")
+        storage[leaf.offset] = said
+        if said in seen and not {path, seen[said]} & plain:
+            report("state_places.c", f"struct {struct}", f"{path} / {seen[said]}", "two storages of one place and width")
+        seen[said] = path
+    for path, leaf in fields.items():
+        if path in cells:
+            continue
+        view, _, name = path.rpartition(".")
+        kind = leaf.kind.base if leaf.kind.kind == "array" else leaf.kind
+        count = leaf.kind.count if leaf.kind.kind == "array" else 1
+        what = width_of(kind)
+        if path in added and added[path][0] is not None:       # (without a place: symbols.txt's own, another type)
+            place, width, wanted, link = added[path]
+            signed = kind.kind == "int" and kind.signed
+        else:
+            if view:
+                above = [parent for parent in sorted(families, key=len, reverse=True) if view == parent or view.startswith(parent + "_")]
+                found = next((families[parent][name] for parent in above if name in families[parent]), None)
+            else:
+                found = lines.get(name, [None])[0]
+            if found is None:
+                report("ram.h", f"struct {struct}", path, "a field symbols.txt has no line for")
+                continue
+            place, said, wanted = found
+            width, wanted, link, signed = int(said[1:]) // 8, wanted or 1, kind.kind == "ptr" and said == "u16", said[0] == "s"
+        if (kind.kind == "ptr") != bool(link) or not link and what != {1: "BYTE", 2: "WORD"}[width] or count != wanted or not link and signed and not kind.signed:
+            report("ram.h", f"struct {struct}", path, f"is {leaf.kind}, and in the original {width} bytes, {wanted} of them")
+        got = storage.get(leaf.offset)
+        if link and width == 1:
+            what = "DATA_LINK_LOW"
+        if got != (place, what, count):
+            report("state_places.c", f"struct {struct}", path, f"its storage is said {got}, and symbols.txt has it at 0x{place:X}")
+        if place + width * wanted > size:
+            report("ram.h", f"struct {struct}", path, "past the original's record")
+        checked.add((struct, path))
+    return checked
 
 
 def check_places(folder, fields, wanted, report):
@@ -1416,7 +1686,10 @@ def main():
         unit = Preprocessor(folder, big, report)
         unit.include("game.h")
         orders[big] = Declarations(unit, report)
+        orders[big].kinds = set(re.findall(r'^\t\{ "(\w+)", \d+, ', (Path(folder) / "table.c").read_text(encoding="ascii"), re.M))
     declarations = orders[0]
+    for unit in orders.values():
+        unit.native = native_places(folder)
     checker = Checker(declarations, report)
 
     # game.h's prototypes, by c_text too: the names it declares must all be defined
@@ -1435,7 +1708,7 @@ def main():
 
     # (board/: the functions only the arcade's board needs, for reading, no part of what is built)
     files = sorted(path for path in folder.rglob("*.c")
-                   if path.relative_to(folder).parts[0] not in ("sound", "board") and path.name != "ram_places.c")
+                   if path.relative_to(folder).parts[0] not in ("sound", "board") and path.name not in ("ram_places.c", "state_places.c"))
     defined, functions = {}, 0
     for path in files:
         file = path.relative_to(folder).as_posix()
@@ -1479,20 +1752,37 @@ def main():
             declarations.functions.setdefault(name, kind)
             functions += 1
             checker.function(function, kind)
+    # (what ram.h's own functions call and read, when it is not there, is only found where they are compiled)
+    of_header = 0
+    if native_places(folder):
+        header = (folder / "ram.h").read_text(encoding="utf-8")
+        for found in re.finditer(r"^static inline ([a-z][^;\n]*\([^;{}]*\)\n\{\n.*?^\}\n)", header, re.M | re.S):
+            checker.text = found[1]
+            try:
+                (function,) = parse_functions(found[1])
+            except (c_text.CTextError, IndexError, ValueError) as error:
+                report("ram.h", "", str(error)[:160], "not parsed")
+                continue
+            checker.where = ("ram.h", function.name)
+            checker.node_text = found[1].split("\n")[0]
+            params = [checker.type_from_words(words, stars) for words, stars, *_ in function.params]
+            checker.function(function, Type("func", checker.type_from_words(function.type, function.stars), params=params))
+            of_header += 1
     for name in sorted(prototypes - set(defined)):
         if f"original_{name}" not in defined:
             report("game.h", name, name, "a prototype with no definition")
 
-    variables = records = 0
-    if "work_ram" in declarations.records:
+    variables, records = "0 work RAM variables", 0
+    if "work_ram" in declarations.records or "game" in native_places(folder):
         variables, records = check_layout(orders, folder, report)
-        layout = f"{variables} work RAM variables and {records} record fields placed in both byte orders"
+        layout = f"{variables} and {records} record fields placed in both byte orders"
     else:
         layout = "no struct work_ram: layout not checked"
 
     for file, function, text, reason in problems:
         print(f"{file}: {function or '-'}: {reason}\n    {text}")
     elapsed = time.time() - started
+    layout += f"; {of_header} functions of ram.h's own" if of_header else ""
     if problems:
         print(f"{folder}: {len(problems)} problems ({functions} functions in {len(files)} files; {layout}; "
               f"{elapsed:.0f} s)")

@@ -1,9 +1,9 @@
 /**
  *    Name:        enemies/robot.c
- *    Description: stage 7's robot (type 30), its actions, its pieces, sparks and launched part
+ *    Description: stage 7's robot, its actions, its pieces, sparks and launched part
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,7 @@
    checks its hits, removes it off screen and plays its footsteps while it walks. */
 void robot_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case ROBOT_SETUP:
 		robot_setup(object);
@@ -47,7 +47,7 @@ void robot_update(struct object *object, uint8_t state)
    robot_near_shock_sparks_by_frame. */
 void robot_near_shock_action(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ROBOT_NEAR_SHOCK_START:
 		robot_near_shock_start(object);
@@ -66,7 +66,7 @@ void robot_near_shock_action(struct object *object, uint8_t step)
    robot_far_shock_sparks_by_frame. */
 void robot_far_shock_action(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ROBOT_FAR_SHOCK_START:
 		robot_far_shock_start(object);
@@ -81,11 +81,11 @@ void robot_far_shock_action(struct object *object, uint8_t step)
 	unreachable();
 }
 
-/* The robot's action 25 by its step: two blows on the animation's marked frames, flashing while it
-   cannot be hurt. */
+/* The robot's punches, by its step: two blows on the animation's marked frames, flashing while it cannot
+   be hurt. */
 void robot_punch_action(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ROBOT_PUNCH_START:
 		robot_punch_start(object);
@@ -110,10 +110,10 @@ void robot_punch_action(struct object *object, uint8_t step)
 		robot_flash(object);
 }
 
-/* The robot's action 28 by its step: a pause, two shocks, another pause, a turn and two more shocks. */
+/* The robot's combo, by its step: a pause, two shocks, another pause, a turn and two more shocks. */
 void robot_combo_action(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ROBOT_COMBO_WIND_UP:
 		robot_combo_wind_up(object);
@@ -151,10 +151,11 @@ void robot_combo_action(struct object *object, uint8_t step)
 	unreachable();
 }
 
-/* The robot sends off one of its parts into the back of the screen, by the step of this action. */
+/* The robot sends off one of its parts, which comes out toward the front of the screen, by the step of
+   this action. */
 void robot_launch_part_action(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ROBOT_LAUNCH_PART_START:
 		robot_launch_part_start(object);
@@ -172,11 +173,11 @@ void robot_launch_part_action(struct object *object, uint8_t step)
 	unreachable();
 }
 
-/* Runs the part the robot sends off by its step: it flies into the back of the screen, shrinking, and
-   goes. */
+/* Runs the part the robot sends off by its step: it comes out toward the front of the screen, growing,
+   and goes. */
 void robot_part_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case ROBOT_PART_SETUP:
 		robot_part_setup(object);
@@ -194,7 +195,7 @@ void robot_part_update(struct object *object, uint8_t state)
 /* Runs a piece of the beaten robot by its step: it flies up, falls, bounces once and bursts into sparks. */
 void robot_piece_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case ROBOT_PIECE_SETUP:
 		robot_piece_setup(object);
@@ -215,10 +216,11 @@ void robot_piece_update(struct object *object, uint8_t state)
 	unreachable();
 }
 
-/* Runs a spark of the robot's shock by its step: it lasts the frames hit_spark_times gives by its state. */
+/* Runs a spark of the robot's shock by its step: it lasts the frames hit_spark_times gives by its
+   parameter. */
 void robot_spark_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case ROBOT_SPARK_SETUP:
 		robot_spark_setup(object);
@@ -233,7 +235,7 @@ void robot_spark_update(struct object *object, uint8_t state)
 /* The robot steps forward with a shock that puts in sparks by robot_advance_shock_sparks_by_frame. */
 void robot_advance_shock_action(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ROBOT_ADVANCE_SHOCK_START:
 		robot_advance_shock_start(object);
@@ -255,10 +257,10 @@ void robot_piece_setup(struct object *object)
 	object->flags = OBJECT_HIDDEN;
 	object->kind = KIND_ROBOT;
 	const struct robot_piece *piece = &robot_pieces[object->parameter];
-	HIGH_BYTE(object->z_speed) = piece->rise;
+	object->z_speed = PIXELS(piece->rise);
 	object->timer = piece->wait;
 	object->animation = piece->animation | ANIMATION_RESTART;
-	set_speeds_from_direction(object, piece->direction, WALK_PIXELS(2));
+	set_speeds_from_direction(object, piece->direction, WALK_HALF_PIXELS(2));
 	object->state++;
 }
 
@@ -347,17 +349,17 @@ void robot_spark_fade(struct object *object)
 void robot_setup(struct object *object)
 {
 	start_object_from_setup(object, robot_object_setup);
-	if (ram.player_count & 1)
+	if (game.player_count & 1)
 		object->vitality = 48;
 	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	object->robot.spare_count = 4;
 	object->robot.flashing = 1;
-	object->behaviour = data_place(robot_behaviour);
+	object->behaviour = robot_behaviour;
 	object->retarget_time = 16;
 	object->attributes = (object->attributes & ~OBJECT_COLOUR) | 7;
 	object->parameter = 0;
 	object->state = ENEMY_THINK;
-	ram.stage_part = 1;
+	game.stage_part = 1;
 	queue_sound_unless_attract(SONG_STAGE_7_ALIENS);
 }
 
@@ -397,7 +399,7 @@ void robot_combo_turn(struct object *object)
 	object->action_step++;
 }
 
-/* Unused: when its animation ends the robot shows again and starts thinking (state 2). */
+/* Unused: when its animation ends the robot goes back to its usual colour and starts thinking. */
 void unused_robot_fight_at_animation_end(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_ENDED))
@@ -422,13 +424,13 @@ void robot_punch_first_hit(struct object *object)
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
 	object->action_step++;
-	set_hit_box(object, robot_punch_first_hit_box);
+	take_hit_box(object, robot_punch_first_hit_box);
 }
 
 /* Gives the robot back its plain hit box. */
 void robot_punch_recover(struct object *object)
 {
-	set_hit_box(object, robot_body_box);
+	take_hit_box(object, robot_body_box);
 	object->action_step++;
 	robot_punch_second_hit(object);
 }
@@ -439,13 +441,13 @@ void robot_punch_second_hit(struct object *object)
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
 	object->action_step++;
-	set_hit_box(object, robot_punch_second_hit_box);
+	take_hit_box(object, robot_punch_second_hit_box);
 }
 
 /* Gives the robot back its plain hit box again. */
 void robot_punch_recover_again(struct object *object)
 {
-	set_hit_box(object, robot_body_box);
+	take_hit_box(object, robot_body_box);
 	object->action_step++;
 	robot_attack_end_with_animation(object);
 }
@@ -498,9 +500,9 @@ void robot_advance_shock_sparks(struct object *object)
 
 		if (animation_frame == 6 || animation_frame == 14)
 			queue_sound(SOUND_ROBOT_SPARKS);
-		uint16_t spark_record = robot_advance_shock_sparks_by_frame[object->frame];
-		if (!(spark_record & 0x8000))
-			spawn_child_object(object, LIST_OF(ROBOTS_DATA, struct child_object, spark_record));
+		const struct child_object *sparks = robot_advance_shock_sparks_by_frame[object->frame];
+		if (sparks != NULL)
+			spawn_child_object(object, sparks);
 	}
 	if (object->animation_flags & ANIMATION_ENDED)
 		object->action_step++;
@@ -527,9 +529,9 @@ void robot_near_shock_sparks(struct object *object)
 	{
 		if (object->frame == 6)
 			queue_sound(SOUND_ROBOT_SPARKS);
-		uint16_t spark_record = robot_near_shock_sparks_by_frame[object->frame];
-		if (!(spark_record & 0x8000))
-			spawn_child_object(object, LIST_OF(ROBOTS_DATA, struct child_object, spark_record));
+		const struct child_object *sparks = robot_near_shock_sparks_by_frame[object->frame];
+		if (sparks != NULL)
+			spawn_child_object(object, sparks);
 	}
 	if (object->animation_flags & ANIMATION_ENDED)
 		object->action_step++;
@@ -556,18 +558,18 @@ void robot_far_shock_sparks(struct object *object)
 	{
 		if (object->frame == 6)
 			queue_sound(SOUND_ROBOT_SPARKS);
-		uint16_t spark_record = robot_far_shock_sparks_by_frame[object->frame];
-		if (!(spark_record & 0x8000))
-			spawn_child_object(object, LIST_OF(ROBOTS_DATA, struct child_object, spark_record));
+		const struct child_object *sparks = robot_far_shock_sparks_by_frame[object->frame];
+		if (sparks != NULL)
+			spawn_child_object(object, sparks);
 	}
 	if (object->animation_flags & ANIMATION_ENDED)
 		object->action_step++;
 }
 
-/* The robot's own hit reaction (step 4), by its action_step. */
+/* The robot's own hit reaction, by its action_step. */
 void robot_hit_reaction(struct object *object)
 {
-	switch (object->action_step & 0x7F)
+	switch (object->action_step)
 	{
 	case ROBOT_HIT_LAND:
 		robot_hit_land(object);
@@ -576,10 +578,10 @@ void robot_hit_reaction(struct object *object)
 		robot_hit_strike_back(object);
 		break;
 	case ROBOT_HIT_STRIKE_BACK_RECOVER:
-		robot_hit_strike_back_recover(object);
+		robot_punch_recover(object);
 		break;
 	case ROBOT_HIT_STRIKE_BACK_SECOND:
-		robot_hit_strike_back_second(object);
+		robot_punch_second_hit(object);
 		break;
 	case ROBOT_HIT_CHOOSE_ACTION:
 		robot_hit_choose_action(object);
@@ -600,7 +602,7 @@ void robot_hit_reaction(struct object *object)
 void robot_hit_land(struct object *object)
 {
 	robot_flash(object);
-	set_hit_box(object, DATA_OF(ROBOTS_DATA, struct hit_box, object->hit_box));
+	take_hit_box(object, object->hit_box);
 	queue_sound(SOUND_HIT);
 	if (!apply_gravity(object))
 		return;
@@ -623,23 +625,11 @@ void robot_hit_strike_back(struct object *object)
 	robot_punch_first_hit(object);
 }
 
-/* The robot's strike back: back to its plain hit box. */
-void robot_hit_strike_back_recover(struct object *object)
-{
-	robot_punch_recover(object);
-}
-
-/* The robot's strike back: the second blow. */
-void robot_hit_strike_back_second(struct object *object)
-{
-	robot_punch_second_hit(object);
-}
-
-/* When the strike back ends, takes the robot's next action and status from robot_actions_after_hit and
-   robot_status_after_hit, flashing until it acts. */
+/* When the strike back ends, takes the robot's next action and flags from robot_actions_after_hit and
+   robot_status_after_hit and acts, marked to flash while it punches. */
 void robot_hit_choose_action(struct object *object)
 {
-	set_hit_box(object, DATA_OF(ROBOTS_DATA, struct hit_box, object->hit_box));
+	take_hit_box(object, object->hit_box);
 	if (object->animation_flags & ANIMATION_ENDED)
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_INVULNERABLE;
@@ -679,13 +669,12 @@ void robot_explode(struct object *object)
 	enemy_mark_defeated(object);
 }
 
-/* Puts in the 8 pieces of the robot with the explosion's sound and keeps count of them in
-   robot_pieces_left. */
+/* Puts in the robot's 8 pieces, as many as there is room for, with the explosion's sound. */
 void robot_put_in_pieces(struct object *object)
 {
 	queue_sound(SOUND_BREAKS_IN_PIECES);
 	const struct child_object *child_record = robot_piece_children;
-	for (ram.robot_pieces_left = 8; ram.robot_pieces_left != 0; ram.robot_pieces_left--)
+	for (uint8_t robot_pieces_left = 8; robot_pieces_left != 0; robot_pieces_left--)
 	{
 		if (spawn_child_object(object, child_record) == NULL)
 			break;
@@ -721,7 +710,7 @@ void robot_launch_part_wait(struct object *object)
 	queue_sound(SOUND_ROBOT_MOVES);
 }
 
-/* Sets the launched part up, big, for 32 frames. */
+/* Sets the launched part up, small, at a third of its size, for 32 frames. */
 void robot_part_setup(struct object *object)
 {
 	start_object_from_setup(object, robot_part_object_setup);
@@ -732,7 +721,7 @@ void robot_part_setup(struct object *object)
 	object->state++;
 }
 
-/* Counts down, then sends the part off into the back with a sound. */
+/* Counts down, then sends the part off toward the front with a sound. */
 void robot_part_launch(struct object *object)
 {
 	if (--object->timer != 0)
@@ -745,7 +734,7 @@ void robot_part_launch(struct object *object)
 	queue_sound(SOUND_ROBOT_SPARKS);
 }
 
-/* Shrinks the part by robot_part_zooms as it goes, stops it, and frees its slot at the end. */
+/* Grows the part by robot_part_zooms as it comes, stops it, and frees its slot at the end. */
 void robot_part_fly_away(struct object *object)
 {
 	if (--object->timer == 0)

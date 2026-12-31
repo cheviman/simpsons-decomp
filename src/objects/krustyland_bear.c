@@ -1,9 +1,9 @@
 /**
  *    Name:        objects/krustyland_bear.c
- *    Description: Krustyland's bear and its kind B2 companions
+ *    Description: Krustyland's caged gorilla and the bear that rides across the stage
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -11,11 +11,11 @@
  */
 #include "game.h"
 
-/* Runs the caged gorilla of Krustyland, which idles, makes a sound when someone is near and reacts to
+/* Runs the caged gorilla of Krustyland, which idles, makes a sound once it is on screen and reacts to
    hits. */
 void caged_gorilla_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case CAGED_GORILLA_START:
 		caged_gorilla_start(object);
@@ -42,7 +42,7 @@ void caged_gorilla_update(struct object *object, uint8_t state)
 /* Runs the bear that wakes when the camera comes and rides across the stage. */
 void krustyland_bear_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7F)
+	switch (state)
 	{
 	case KRUSTYLAND_BEAR_START:
 		krustyland_bear_start(object);
@@ -77,7 +77,7 @@ void krustyland_bear_start(struct object *object)
 /* Waits for the camera to reach 1,056. */
 void krustyland_bear_wait_camera(struct object *object)
 {
-	if (ram.camera_x >= 1056)
+	if (game.camera_x >= 1056)
 	{
 		object->timer = 32;
 		object->state++;
@@ -95,7 +95,7 @@ void krustyland_bear_wake(struct object *object)
 	object->state++;
 }
 
-/* After 64 frames starts off up the screen with its sound (its companion leaps off now). */
+/* After 64 frames starts off toward the front with its sound (its companion leaps off now). */
 void krustyland_bear_start_off(struct object *object)
 {
 	if (--object->timer != 0)
@@ -133,20 +133,20 @@ void caged_gorilla_start(struct object *object)
 {
 	start_object_from_setup(object, caged_gorilla_setup);
 	object->attributes = OBJECT_PRIORITY_1;
-	object->caged_gorilla.idle_frames = 16;
+	object->caged_gorilla.not_called_yet = 0x10;
 	object->state++;
 }
 
 /* Calls out once on screen and switches between its two idle animations, until hit. */
 void caged_gorilla_idle(struct object *object)
 {
-	if (object->caged_gorilla.idle_frames != 0)
+	if (object->caged_gorilla.not_called_yet != 0)
 	{
 		if (object->x < 304)
 		{
-			if (object->y < 288u)
+			if (object->y >= 0 && object->y < 288)
 			{
-				object->caged_gorilla.idle_frames = 0;
+				object->caged_gorilla.not_called_yet = 0;
 				queue_sound(SOUND_BOSS_IDLE);
 			}
 		}
@@ -154,11 +154,11 @@ void caged_gorilla_idle(struct object *object)
 	if (object->flags & OBJECT_WAS_HIT)
 	{
 		object->animation = ANIMATION_RESTART | 5;
-		object->caged_gorilla.idle_frames = 0;
+		object->caged_gorilla.not_called_yet = 0;
 		object->state++;
 		return;
 	}
-	if (object->caged_gorilla.idle_frames == 0)
+	if (object->caged_gorilla.not_called_yet == 0)
 	{
 		if (!(--object->timer & 0x7F))
 		{
@@ -171,14 +171,14 @@ void caged_gorilla_idle(struct object *object)
 /* Hit: takes its hit hit box. */
 void caged_gorilla_hit(struct object *object)
 {
-	set_hit_box(object, caged_gorilla_hit_box);
+	take_hit_box(object, caged_gorilla_hit_box);
 	object->state++;
 }
 
 /* Takes its standing hit box back and waits 128 frames. */
 void caged_gorilla_hit_wait(struct object *object)
 {
-	set_hit_box(object, caged_gorilla_body_box);
+	take_hit_box(object, caged_gorilla_body_box);
 	object->timer = 128;
 	object->state++;
 }

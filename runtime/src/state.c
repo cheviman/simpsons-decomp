@@ -29,17 +29,55 @@ static uint64_t with_bytes(uint64_t hash, const uint8_t *bytes, size_t count)
 	return hash;
 }
 
+struct stretch
+{
+	uint16_t first, end;
+};
+
+static int among(const struct stretch *stretches, size_t count, unsigned place)
+{
+	for (size_t index = 0; index < count; index++)
+		if (place >= stretches[index].first && place < stretches[index].end)
+			return 1;
+	return 0;
+}
+
+/* Whether the comparison leaves a place out (STATE_LEFT_OUT, STATE_UNREAD, and STATE_UNREAD_OF and STATE_UNREAD_OFF by the object it
+   is of) */
+static int left_out(const uint8_t *memory, unsigned place)
+{
+	static const struct stretch k_left_out[] = STATE_LEFT_OUT, k_unread[] = STATE_UNREAD;
+	static const struct { uint8_t type, first, end; } k_unread_of[] = STATE_UNREAD_OF;
+	static const struct { uint16_t object; uint8_t first, end; } k_unread_off[] = STATE_UNREAD_OFF;
+
+	if (among(k_left_out, sizeof(k_left_out) / sizeof(k_left_out[0]), place) ||
+	    among(k_unread, sizeof(k_unread) / sizeof(k_unread[0]), place))
+		return 1;
+	if (place >= STATE_UNREAD_LIST && place < STATE_UNREAD_LIST + 10u * 0x60u)
+	{
+		const unsigned at = (place - STATE_UNREAD_LIST) % 0x60u, type = memory[place - at + 1u] & 0x7Fu;
+
+		for (size_t index = 0; index < sizeof(k_unread_of) / sizeof(k_unread_of[0]); index++)
+			if (type == k_unread_of[index].type && at >= k_unread_of[index].first && at < k_unread_of[index].end)
+				return 1;
+	}
+	for (size_t index = 0; index < sizeof(k_unread_off) / sizeof(k_unread_off[0]); index++)
+		if (place >= (unsigned)k_unread_off[index].object + k_unread_off[index].first &&
+		    place < (unsigned)k_unread_off[index].object + k_unread_off[index].end)
+			return memory[k_unread_off[index].object] == 0;
+	return 0;
+}
+
 static uint64_t with_memory(uint64_t hash, const uint8_t *memory)
 {
 	static const struct { uint16_t first, end; } k_used[] = {
 		{ 0x0000, 0x1800 }, { 0x1840, 0x1900 }, { 0x2000, 0x3180 }, { 0x3840, 0x3870 }, { 0x3C00, 0x3E00 },
 		{ 0x4000, STATE_STACK }, { STATE_STACK_END, STATE_MEMORY_SIZE }
 	};
-	static const uint16_t k_left_out[] = STATE_LEFT_OUT;
 
 	for (size_t index = 0; index < sizeof(k_used) / sizeof(k_used[0]); index++)
 		for (unsigned place = k_used[index].first; place < k_used[index].end; place++)
-			hash = with_byte(hash, place == k_left_out[0] || place == k_left_out[1] ? 0u : memory[place]);
+			hash = with_byte(hash, left_out(memory, place) ? 0u : memory[place]);
 	return hash;
 }
 

@@ -3,7 +3,7 @@
  *    Description: flinching, knocked down, getting up, dying
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -20,7 +20,7 @@ void unused_enemy_hit_sound(void)
 /* Reaction 0, a hit from behind: a hit sound and its flinch, then back to thinking. */
 void enemy_flinch_from_behind(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_FLINCH_FROM_BEHIND_START:
 		enemy_flinch_from_behind_start(object);
@@ -54,7 +54,7 @@ void enemy_back_to_thinking_after_animation(struct object *object)
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	set_hit_box(object, DATA_OF(ENEMY_DATA(object), struct hit_box, object->hit_box));
+	take_hit_box(object, object->hit_box);
 	object->state = ENEMY_THINK;
 	object->timer = 0;
 }
@@ -63,7 +63,7 @@ void enemy_back_to_thinking_after_animation(struct object *object)
    thinking. */
 void enemy_flinch_from_third_move(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_FLINCH_HARD_START:
 		enemy_flinch_from_third_move_start(object);
@@ -85,7 +85,7 @@ void enemy_flinch_from_third_move_start(struct object *object)
    thinking. */
 void enemy_flinch_from_first_move(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_FLINCH_START:
 		enemy_flinch_from_first_move_start(object);
@@ -106,7 +106,7 @@ void enemy_flinch_from_first_move_start(struct object *object)
 /* Reaction 2: knocked down forward, flying the way it faces; on landing it dies or lies to get up. */
 void enemy_knocked_forward(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_KNOCKED_FORWARD_START:
 		enemy_knocked_forward_start(object);
@@ -118,7 +118,8 @@ void enemy_knocked_forward(struct object *object, uint8_t step)
 	stop_beyond_screen_edge(object);
 }
 
-/* The hit throws the enemy along the way it faces, and up when it is near its floor. */
+/* The hit throws the enemy by its x speed taken along the way it faces (backward for a negative one), and
+   up when it is under 32 pixels above its floor. */
 static void enemy_thrown_by_hit(struct object *object)
 {
 	object->y_speed = 0;
@@ -185,7 +186,7 @@ void enemy_die_or_get_up(struct object *object)
 /* Reaction 3: knocked down backward; on landing it lies on its back, then dies or gets up. */
 void enemy_knocked_back(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_KNOCKED_BACK_START:
 		enemy_knocked_back_start(object);
@@ -246,7 +247,7 @@ void enemy_lie_then_get_up(struct object *object)
 /* Reaction 4: lies until its timer runs out, gets up, and thinks again. */
 void enemy_get_up(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_GET_UP_START:
 		enemy_get_up_start(object);
@@ -271,7 +272,7 @@ void enemy_get_up_start(struct object *object)
 /* Reaction 5: lies blinking, then is gone, defeated. */
 bool enemy_die(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case 0:
 		enemy_die_start(object);
@@ -308,7 +309,7 @@ bool enemy_die_blink(struct object *object)
 /* Reaction 6: drops to its floor, then dies or lies to get up. */
 void enemy_drop(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case 0:
 		break;
@@ -328,7 +329,7 @@ void enemy_drop_fall(struct object *object)
 /* Reaction 7: sent flying the way it faces, nudged up when it hits a wall, then dies or lies to get up. */
 void enemy_sent_flying(struct object *object, uint8_t step)
 {
-	switch (step & 0x7F)
+	switch (step)
 	{
 	case ENEMY_SENT_FLYING_START:
 		enemy_sent_flying_start(object);
@@ -366,7 +367,7 @@ void enemy_sent_flying_step(struct object *object)
 	land_if_falling(object);
 	if ((object->blocked & BLOCKED_BY_WALL) && !(object->blocked & BLOCKED_EVERYWHERE))
 	{
-		LOW_BYTE(object->z)++;
+		object->z++;
 		object->x_speed = object->enemy_sent_flying.flight_x_speed;
 	}
 }

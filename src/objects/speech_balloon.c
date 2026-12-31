@@ -3,7 +3,7 @@
  *    Description: a speech balloon that follows its speaker
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,7 @@
 void speech_balloon_start(struct object *object)
 {
 	object->flags = OBJECT_SHOWN;
-	struct object *speaker = speaker_of(object);
+	struct object *speaker = object->speech_balloon.speaker;
 	object->x = speaker->x - 32;
 	object->y = speaker->y - 2;
 	object->z = speaker->z + 108;
@@ -27,7 +27,7 @@ void speech_balloon_start(struct object *object)
 /* A speech balloon: moves with its speaker until its time runs out, then disappears. */
 void speech_balloon_follow(struct object *object)
 {
-	struct object *speaker = speaker_of(object);
+	struct object *speaker = object->speech_balloon.speaker;
 
 	if (--object->speech_balloon.time != 0)
 	{

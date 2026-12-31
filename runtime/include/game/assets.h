@@ -2,25 +2,27 @@
  *    Name:        assets.h
  *    Description: the game's assets (tools/extract_assets.py writes them from the player's ROM set) loaded back
  *                 into the board's memories
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     06-11-2026
- *    Modified:    06-11-2026
+ *    Modified:    31-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
  *    What the game reads at start instead of the ROM set (runtime/src/assets.c): the tiles and the sprites (PNG
  *    sheets) into the video chips' memories, as the chips read them; the samples (WAV), kept as they are for the
  *    game and into the K053260's memory for the tools; and
- *    the data of both programs (text pieces by name, the sound program's music from the songs' MIDI files), kept
- *    as its pieces by the places the programs know them by; and the factory EEPROM (eeprom.txt). The programs'
- *    code is not in the assets (it is C): no piece is there (but the code the 053248's map engines read as tiles,
- *    which the data gives too).
+ *    the game's data (text pieces by name, with the name of what each address of the original leads to), kept as
+ *    stretches of pieces that follow one another; the sound program's (its music from the songs' MIDI files), kept
+ *    as its pieces by the places that program knows them by; and the factory EEPROM (eeprom.txt). The programs'
+ *    code is not in the assets (it is C), but the little of it the original's map engines read as tiles, which the
+ *    data gives too.
  *    The data's 'record' lines are by the structures data/structures.txt gives (their values' types): the
  *    assets read back on their own.
  */
 #ifndef GAME_ASSETS_H
 #define GAME_ASSETS_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -28,10 +30,10 @@
 extern "C" {
 #endif
 
-/* The board's memories the assets fill (game/data.h's regions) */
+/* The board's memories the assets fill (game/data.h's regions). The 053248 program's data is not one: the assets do not say
+   where it was (runtime/src/data_places.c does, for the tools) */
 typedef enum
 {
-	GAME_ASSETS_PROGRAM,        /* game_program: the 053248 program's data */
 	GAME_ASSETS_SOUND,          /* game_sound: the Z80 program's data and music */
 	GAME_ASSETS_TILES,          /* game_tiles: the K052109's tiles */
 	GAME_ASSETS_SPRITES,        /* game_sprites: the K053246's sprite cells */
@@ -61,22 +63,67 @@ const char *game_assets_load_into(const char *folder, const game_assets_memory i
 /* The same with no region: what the game does */
 const char *game_assets_load(const char *folder);
 
-/* The programs' data the last load gave, by the place a program knows it by (its region's offset: the 053248's
-   000000-07FFFF, a bank's window resolved; the Z80's 00000-27FFF): the byte's piece from there on, or NULL where the
-   assets give nothing (the program's code) */
-const uint8_t *game_assets_program_at(uint32_t place);
-const uint8_t *game_assets_sound_at(uint32_t place);
+/* The game's data the last load gave (runtime/src/program_data.c makes the game's tables of it). A stretch: the bytes of
+   pieces that follow one another, in the original's order (a word's high byte first), the links in them, in their
+   order: where each is, two bytes, and the stretch and the byte it leads to; and where each piece ends. Before it and after it
+   there are GAME_DATA_SLACK bytes more. A map's column goes on past the end of the map, and of its set of data, and the original
+   draws what it finds there. So after a whole set of data (GAME_DATA_SET bytes) the slack has the first bytes of the last set, and
+   a link's two bytes in one of them, or in the last, are its place as the original sees it: each set starts at the same one, and
+   the last at another. Everywhere else both are 0: nothing follows a link by them */
+#define GAME_DATA_SLACK 256u
+#define GAME_DATA_SET   0x2000u
+#define GAME_DATA_SET_SEEN      0x6000u
+#define GAME_DATA_LAST_SET_SEEN 0x8000u
+#define GAME_DATA_LAST_SET "fixed_program_start"     /* the piece the last set starts with */
 
-/* The sample whose WAV begins at a place of the samples' region (samples.txt's): its levels, signed, and how many;
-   NULL: none begins there */
-const int8_t *game_assets_sample_at(uint32_t place, uint32_t *count);
+typedef struct
+{
+	uint32_t at, stretch, to;
+} game_data_link;
+
+typedef struct
+{
+	const uint8_t *bytes;
+	uint32_t size;
+	const game_data_link *links;
+	uint32_t link_count;
+	const uint32_t *ends;
+	uint32_t piece_count;
+} game_data_stretch;
+
+const game_data_stretch *game_assets_data(size_t *count);
+
+/* Where the piece of a name is: false, there is none */
+bool game_assets_piece(const char *name, uint32_t *stretch, uint32_t *at);
+
+/* The sound program's data the last load gave, by its name in sound_data/layout.txt: its bytes and how many, or NULL */
+const uint8_t *game_assets_sound_piece(const char *name, uint32_t *size);
+
+/* A song by its number, 0 the first: its data, and where in it each of its channels' tracks starts (what a track has of its
+   own places, a jump's, is a position in that data too); NULL: the assets have none by that number */
+typedef struct
+{
+	const uint8_t *data;
+	uint32_t size;
+	uint16_t tracks[12];
+} game_song;
+
+const game_song *game_assets_song(uint32_t number);
+
+/* The samples, in the order the sound program numbers them: the sampler's pitch of each, whether the original had it packed,
+   and its levels, signed, and how many */
+typedef struct
+{
+	uint16_t pitch;
+	bool packed;
+	const int8_t *levels;
+	uint32_t count;
+} game_sample;
+
+const game_sample *game_assets_samples(uint32_t *count);
 
 /* The settings as the game leaves the factory (eeprom.txt), 80 bytes */
 const uint8_t *game_assets_factory_settings(void);
-
-/* How long a pass of the sound program lasts, in ns, while the song with its header at a place plays (the tempo events
-   of its MIDI file, averaged over the song); 0: the file has none, or there is no such song */
-uint32_t game_assets_song_tick(uint32_t header);
 
 #ifdef __cplusplus
 }

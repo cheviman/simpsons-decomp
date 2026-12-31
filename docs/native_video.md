@@ -5,8 +5,8 @@ arcade's board, no video chip, no register, no port, no interrupt and no bank of
 is the arcade's program on its board; the board's model is still here, for the tools that run that program ("What stays of
 the board", below). The sound had already gone the same way: [native_sound.md](native_sound.md).
 
-**State (30-12-2026): written, not compiled, not compared.** Nobody has built it or seen a picture of it yet. What was
-checked without a compiler, and what is left to check, is in the last two sections.
+**State (31-12-2026): written, not compiled, nor compared with the reference.** Nobody has built it or seen a picture of it
+yet. What was compared by running the C in Python, and what is left to check, is in the last two sections.
 
 ## What the game sees
 
@@ -14,11 +14,12 @@ The generated C (`src/`) calls functions by what they do (`runtime/include/game/
 
 | Calls | |
 |---|---|
-| `put_tile`, `fill_tiles`, `put_tile_colour`... | a tile at a cell of a layer, and its colour |
+| `draw_cell`, `draw_cells`, `erase_cells`, `set_cell_colours`... | the cells of a layer, by their column and their row ("The game's calls to the screen", below) |
+| `set_sprite_picture`, `place_sprite`, `take_sprite_off`... | a sprite: what it shows, where, its size, its order |
 | `scroll_layer_a`, `scroll_layer_b`, `set_line_scroll` | where a layer is; layer A, line by line too |
-| `set_palette_colour`, `copy_palette`, `set_screen_colours` | the 2048 colours, and which of them each part of the screen takes |
+| `set_colour`, `colour_of`, `fill_palettes`, `set_screen_colours` | the 2048 colours, by their palette, and which of them each part of the screen takes |
 | `set_layer_depths`, `place_sprites_x`, `flip_layers`... | what goes over what, where the sprites start, the screen turned round |
-| `ram.x`, `ram_at`, `byte_at`, `fill_bytes`... | its memory |
+| `game.x`, `object->x`... | its state, `struct game` |
 | `coin_switches`, `player_switches`, `test_switch_held` | the controls |
 | `eeprom_read`, `eeprom_write` | the 128 bytes of settings |
 | `next_frame`, `start_frames`, `stop_frames` | the end of what there was to do in a frame |
@@ -57,36 +58,120 @@ and an empty one is passed at once, for the slow computers.
 What the arcade's chips can do and the game never asks for is not there: a scroll by columns or by rows of tiles, layer B's
 by lines, a tile turned upside down by its colour, sprites at half their width.
 
-## The memory and its places
+## The game's calls to the screen
 
-A *place* is the 16-bit number the game's own links hold: an object's sprites, the object after it in its row. Those
-numbers are part of the game's state, so they stay what they were, and `runtime/include/game/memory.h` turns one into a
-pointer, or back, with arithmetic only: no table, no copy.
+They are in `runtime/include/game/screen.h`, and are all the C knows of the screen: no address, no order of the board's
+memories, no pointer into a map. A layer is `LAYER_TEXT`, `LAYER_A` or `LAYER_B`; a cell, its column (0 to 63) and its row (0
+to 31). **Going past an edge is the layer's business**: column 64 is column 0 of the same row, and row 32 is row 0, so that
+who draws a map as it scrolls only counts on.
 
-| Places | |
+| | |
 |---|---|
-| `0000`-`17FF` | the colours of the tiles, a byte each: the screen draws with them |
-| `1840`-`18FF`, `3840`-`386F`, `4000`-`5FFF` | variables, the objects among them |
-| `2000`-`2FFF` | the 256 sprites as the game writes them; the screen takes them at each frame |
-| `3000`-`317F` | the objects ordered by depth |
-| `3C00`-`3DFF` | the 64 palette jobs |
-| `6000` on | the program's data, from the assets |
+| `draw_cell(layer, column, row, tile, colours)` | a cell: its tile and its colours |
+| `set_cell_tile`, `set_cell_colours`, `cell_colours` | half of one |
+| `erase_cell`, `erase_cells`, `erase_layer` | nothing there |
+| `draw_cells(layer, column, row, columns, rows, tiles, colours)` | a picture, its tiles row by row |
+| `fill_cells`, `colour_cells`, `tile_cells` | the same tile and colours, the same colours, or the same tile, in so many columns and rows |
+| `set_colour(palette, number, colour)`, `colour_of`, `fill_palettes` | the colours, 16 a palette |
+| `set_sprite_picture`, `set_sprite_colours`, `set_sprite_order`, `place_sprite`, `move_sprite`, `set_sprite_size`... | a sprite, that its object holds by a pointer nothing looks into |
+| `sprite_is_on`, `sprite_is_shadow`, `take_sprite_off`, `clear_sprite`; `sprite_number` (`src/ram.h`) | |
+| `FLOOR_CELL_AT(column, row)` (`src/ram.h`) | not of the screen: a cell of the floor's map ("The floor's map", below) |
 
-On the board several memories took turns at some of these places, as a register said: the sprites and the tiles at
-`2000`, the colours of the tiles and the palette at `0000`. The game has one memory: the tiles (`2000`-`37FF` in a tile's
-own calls) and the palette (`0000`-`0FFF` in the colours' calls) are the screen's, reached by their own functions, so nothing
-takes turns.
+The program's data says a cell as one number (`2000` + 0x800 a layer + 64 a row + the column) and a colour as another (32 a
+palette, two a colour). Whoever reads one takes it apart there and then, with `cell_column`, `cell_row`, `colour_palette`
+and `colour_in_palette`: 24 functions. The game's variables and its objects keep a cell as its column and its row, a byte each.
+One function still says a cell by its number, `stage_8_boss_reel`, which takes for one two bytes of a table of others, as the original
+does. It is named with its why in `KEPT`, in `tools/plain_rules/cells.py` and `native_after_cells.py`, and `tools/check_screen.py` counts
+it: any other function that says the screen by its places makes it fail.
 
-A little-endian computer keeps the memory the other way round, so that a value of any width at any place is a plain value
-there; a big-endian one keeps it as the places go. The structures declare their fields in both orders
-([ram_design.md](ram_design.md)).
+A layer's maps, its scroll and what is added to it are reached by which layer it is, 0 for A and 1 for B (`layer_maps[layer]`,
+`layer_scroll_x(layer)`, `layer_offset_x(layer)`...). Everyone who draws a map has that number already. The data have a record a layer that
+says the same by the number of its first cell and by where the original has its variables, and the loader reads only its maps.
+
+Two passes of the generator turn the C to these calls: `cells` (`tools/core/decompiler/cells.py`), and `native`, which makes a column
+and a row of what kept a number.
+
+## The floor's map
+
+What an object stands on is a map of its own, `game.floor_map`: 64 x 32 cells of 8 pixels, a byte each (the floor's height, what goes
+over the sprites there, and whether there is floor at all). It is filled from the same maps as the layer the camera goes by, a column at a
+time as the layer moves across. `FLOOR_CELL_AT` goes round at every edge, which is what its columns need. Its rows do not: the objects take
+theirs out of a `y` of 8 bits (`floor_cell_at`), which is 0 to 31, and what the scenery writes about its own stays inside.
+
+**A column always starts at row 0, whatever the layer's scroll down is.** So when that scroll is past 31, the last of its eight blocks,
+one for each 32 pixels, would come after row 31. The original takes a whole map off their place there and writes them above the map, at
+`4000` less `100` a block; the C writes nothing (`copy_block_floor_column`), because nothing reads there and to go round would put them
+over rows that are right. What the original has above the map:
+
+| Blocks above | Layer's scroll down (its low byte) | Where they go | What is there |
+|---|---|---|---|
+| 1 or 2 | 32 to 95 | `3E00`-`3FFF` | nothing the game uses, and out of the hash |
+| 3 or more | 96 to 255 | below `3E00` | the palette's jobs, `3C00`-`3DFF` |
+
+The second row never comes. The camera's records of the ten stages keep the scroll down between 0 and 31 wherever they draw columns. Only
+the lift at the end of stage 7 goes past it with columns still to draw: 9 of them, one block above each, in frames 29,498 to 29,530 of the
+script `stage7`. By the time the layer is 96 pixels down, the camera has been still for some 80 frames. It is what 294,700 frames of
+16 scripts have, their state kept frame by frame by the C run in Python; no other script puts a block above.
+
+**An obstacle may give back a floor it never took.** It keeps the row and the column of the cells it stands on, and gives them their old
+value when it goes (`obstacle_restore_floor`), also when it never got to take them: one of the cemetery broken before it does, one that
+comes in carried (it settles with no floor of its own), one hit after its first step, which already counts a floor as raised. The original's
+place is 0 then, and at 0 are the colours of the text layer: it writes three of them, columns 63, 0 and 1 of row 0, out of sight. The C does
+the same, by a field that says whether a floor was taken (`obstacle.floor_taken`): the row can not say it, because row 0 is one like the
+others. No other object needs it:
+
+| What keeps a place of the floor's map | Can it write with none taken | Rows it is at (the stages' lists) |
+|---|---|---|
+| obstacles (`obstacle_restore_floor`) | yes | 16 to 30 |
+| `floor_blocker` | no: its first step takes it, and the parts are written from the second on | in no list |
+| `platform_scenery` | no: its first step takes it and only then sets the part that is written | 27 |
+| `charging_scenery` | no: the same | 17 |
+| `moes_street_scenery_dropper` | no: only the one of parameter 0 writes, and it is the one that takes it | 16 |
+| `scenery` (`scenery_block_floor`) | no: it takes it and writes in the same call, and nothing gives it back | 15 to 29 |
+| the bear (`bear_break_out`) | it keeps none: it looks for its cell when it writes | |
+| the maps' patterns (`floor_map_column`, `floor_map_row`) | no: what looks for the map's cell sets them just before, in the same call | 0 on |
+
+## What a map reads past its end
+
+A map is a list of strips (256 pixels across, 8 blocks a row), a strip's cells are numbers of blocks, and a block has 4 x 4 tiles and the number
+of the pattern it puts in the floor's map. None of the three lists says how many it has, and the original asks none. After the last strip of
+every one of the 71 maps there is no strip but a number, and the screen's right edge goes there when the camera gets to the end. It takes
+the strip from that far in its memory, whatever is there at that moment; its cells are then any number, so are the blocks, and so are the
+patterns of the floor. What comes out decides where one can stand (stage 6, from frame 15,441 of its play), so the C has to find the same.
+
+`runtime/src/past_data.c` does it, and five calls of `src/video/background_maps.c` go to it. They are the five that `tools/noise_report.py` counts as
+`table_addresses` and as `rom_functions`. No address is left in them: each gives a list and a number in it. None can be a plain element of the
+list, and the loader can not give them beforehand, because what they find is not in the data:
+
+| Call | What it asks for | Why it stays |
+|---|---|---|
+| `find_layer_column`: `map_strip` | the strip at the column's x | of the 8,767 places a map's strip number can lead to that have no strip, 7,872 have a number of the memory, which changes as the game goes |
+| `find_layer_row`: `find_map_row` | the strips a row goes over: that one, the next, and a third as far from the second as the second from the first | the same, and the third is no strip of the list at all |
+| `find_area_block`: `data_past` | a block by its number | a strip that is none of the map's has any number up to 65,535; and 1,256 of the maps' own 20,544 cells ask for one past their area's |
+| `copy_block_floor_column`: `data_past` | the pattern of the floor of a block | there are 152 and a block that is none has any number up to 255: the data end there, and the memory comes after |
+| `copy_block_floor_row`: `data_past` | the same, for a row | the same |
+
+It is no rarity: each of the seven scripts looked at (`stage1`, `stage4`, `stage6`, `stage7`, `stage8`, `bonus2`, `buy_in`) took a strip that is none of its map's.
+To have none of the five, the C would have to stop at the map's end, and then its floor would not be the original's.
+
+## The colours of the tiles, by their places
+
+The game's state is a structure of its own, `struct game`, with C pointers ([ram_design.md](ram_design.md)): its sprites, its objects by
+depth and its palette jobs are arrays of it, and nothing of it is known by a place of the board's memory. One thing still is: the colours
+of the tiles, a byte a tile, `0000`-`17FF` (`game/memory.h`). `set_cell_colours` and `cell_colours` reach them by a layer, a column and a
+row; they stay in the original's order because it follows, now and then, a link that is nothing, and nothing is place 0: what it finds
+and leaves there are these colours.
+
+On the board several memories took turns at some places, as a register said: the sprites and the tiles at
+`2000`, the colours of the tiles and the palette at `0000`. Here the tiles and the palette are the
+screen's, reached by their own functions, so nothing takes turns.
 
 ## The frame
 
 The program takes no time. When it has nothing left to do it calls `next_frame`, which, in this order:
 
 1. draws the screen, with the sprites taken at the last frame;
-2. takes the sprites the memory has now, for the next one;
+2. takes the sprites the game's state has now (`game.sprites`), for the next one;
 3. counts the frame and hands it to the port: the sound of the frame is closed, the controls change, the hashes are taken;
 4. runs what the sprites' interrupt left to do (`game_sprites_taken`: the game may write sprites again);
 5. once `start_frames` has been called, runs the game's own frame (`game_frame_routine`).
@@ -115,17 +200,25 @@ They are the CMake target `simpsons_board_model` and what links it. The game lin
 `simpsons_native_sound` and `simpsons_assets`; its ports also `simpsons_script`, the controls' scripts
 (`simpsons/script.h`), which work on the controls and the memory of whoever runs one.
 
-The model lost what only the decompiled game used: the copies of the board's bytes that pointers led to, and the work RAM
-kept the other way round on a little-endian computer.
-
 ## How it is checked
 
 The game and the reference each fill a `struct game_state` (`game/state.h`), and one function, `game_state_hash`, makes the
-hash of either. The game's is its own memory, settings and screen. The reference's is `simpsons_state` (`machine.c`): the
+hash of either. The game's is its state put at the original's places (`runtime/src/projection.c`), its settings and its screen. The reference's is `simpsons_state` (`machine.c`): the
 board's memories put at the places the game knows them by, and its registers said in the screen's terms.
 
-Out of the hash are what only the original has: its stack (`5D80`-`5DFF`), its copies of two registers (`480F`, `4855`), the
-stretches of memory the game does not use, the bank, the ports and the sound.
+Out of the hash are what only the original has:
+
+| | |
+|---|---|
+| `480E`, `480F` | the bank of the ROM it has chosen, and its copy of the board's control port |
+| `4855` | its copy of the sprite chip's control register |
+| `489E` | the bank the scene's map is in |
+| `48E8`-`48FF` | the 24 bytes any routine takes for what it is doing: variables of each function in the C |
+| `5D80`-`5DFF` | its stack |
+| `1800`-`183F`, `1900`-`1FFF`, `3180`-`383F`, `3870`-`3BFF`, `3E00`-`3FFF` | the stretches of memory the game does not use |
+
+and the board's bank, its ports and its sound. The first four rows are `STATE_LEFT_OUT` (`game/state.h`), the stretches are `k_used` in
+`runtime/src/state.c`. What the original writes and nobody reads is out too (`STATE_UNREAD`; [ram_design.md](ram_design.md)).
 
 | | |
 |---|---|
@@ -134,14 +227,13 @@ stretches of memory the game does not use, the bank, the ports and the sound.
 | `kref --video-check FILE` | the drawer alone: the original's frames, drawn by `screen.c` and by MAME |
 | `--dump FRAME ... --dump-dir DIR` | of `kref` and of the headless game: the state of a frame in the same files (`FRAME_memory.bin`, `_settings.bin`, `_tiles.bin`, `_colours.bin`), to find what differs |
 
-**The state hashes are new.** Those saved before 30-12-2026 (`build/scenarios/*/hashes.txt`) were of the board's memories and
-registers and compare with nothing: run `check_scenarios.py` once without `--native-only`. The hashes of the pictures are
-what they were.
-
 ## What was compared
 
 With no compiler: `tools/c_model.py` reads the C and runs it in Python, as a little-endian and as a big-endian computer.
-The original's program ran in none of this.
+The original's program ran in none of this. Each comparison is of the C of its day, against the C before the change it looks at: the
+passes have written it again since, and what was run over today's is in the [README](../README.md), under "Status".
+
+**The game's own screen, memory and cabinet** (30-12-2026):
 
 | | |
 |---|---|
@@ -154,17 +246,46 @@ The original's program ran in none of this.
 | the whole game as a big-endian computer, against itself | 2,700 frames of two scripts: the same |
 | the 274 functions the change wrote in another way, against what they were | from states of those frames with bytes changed at random, 8 runs each: 258 the same; the other 16 differ only with arguments the game does not give, or run out of what their callers prepare, or take other parameters now |
 
-The program of the row of five frames is made up, and the sound engine was a stand-in in all of them. The game they are
-compared with is the decompiled one, as it was in commit 6947924 (the ones after it stopped in scenes with no map, which
-this change puts right), not the original on its board: that is what the scripts below are for.
+**The calls by column and row** (31-12-2026), the C of the pass `cells` against the C before it:
 
-One thing changes: at the start the game's first sound command comes some frames later (it was at frame 44), as the time the
-original spent on its settings' chip is not counted any more.
+| | |
+|---|---|
+| the layer's calls, against the same thing by places | every cell of the three layers and the ones past their edges, every colour: 14,495 answers, 0 differ, in both byte orders (`tools/check_cells.py`) |
+| the 124 functions it wrote in another way and the ones they stand on, against what they were | from random memory, 60 runs each, in both byte orders: 0 differ; `number_sprites_by_depth` and, as a little-endian computer, `draw_object` never came to their end there, and are the plays' to say |
+| the same check with one fault put in each function | 116 faults, 114 seen (two of them only with 800 runs); the other two change nothing |
+| the whole game | 18 scripts, 3,660 to 7,200 frames of the long ones, 15,500 of stage 6 and the whole of the test mode's start button, screen and colour pages: the same tiles, colours, scrolls, sprites, palettes and memory in every frame. Six of them against the C just before it, with no difference at all; the other 12 against an earlier C, that the one just before it also differs from in the memory of frames 2 to 4 and a sound of frame 2 (seen in `attract`), and in nothing else. 97 of the 124 functions run in them, the other 27 only in the check from random memory |
+| the same plays with a fault put in (a sprite turned the wrong way, a map a row off, a sprite's order one more) | seen, the three |
+| the program's data | no text goes past a layer's edge, every page of the test mode starts with a cell to go to, the palettes are loaded and cleared whole, and what the scenery writes in the floor's map stays in its 32 rows |
+
+**The floor an obstacle gives back** (31-12-2026), the C against the verified version (main's 9053c56c, on the board's model), each from the
+variables of frame 15,740 of `stage3` with the floor's map, the colours and ten obstacles made up: `obstacle_restore_floor` and the five that
+call it, with a floor never taken, taken, taken in row 0, raised, and taken without raising. 1,800 obstacles as a little-endian computer
+and 1,080 as a big-endian one: the same memory, but for an obstacle raised at row 31. There the original compares the row after the map too,
+which are its variables, and gives up; the C goes round to row 0. No obstacle of the stages' lists is at it. The C before this change, in the
+same check: the three cells of the floor's row 0 and the three colours, in every case with none taken.
+The play `stage3` from its start to frame 16,150, where one of the cemetery breaks with none taken: main's variables, picture, colours and
+sprites in all of them, but for the column a `scenery` keeps (34), which only the call that writes it reads and the C has as a variable of its own.
+
+Three things the original does and the C does not, none of them to be seen in those plays: `test_premium_start_page`
+blanks 204 cells of layer A past the text's last one (they are blank there), what writes the floor's map past its last row
+writes in the variables after it (no scenery of the 12 lists is there), and a column of the floor's map drawn with the layer more than
+31 pixels down writes above it ("The floor's map").
+
+In the first table the program of the row of five frames is made up, the sound engine is a stand-in, and the game compared with is the
+decompiled one of commit `6947924`, not the original on its board: that is what the scripts below are for.
+
+One thing is another: at the start the game's first sound command comes some frames later (it was at frame 44), as the time the
+original spends on its settings' chip is not counted.
 
 ## What only compiling can tell
 
-- That it builds: `CMakeLists.txt` was never run, and `ports/sdl2/main.c` and `kref_053248.cpp` were only read.
-- That the game's frames are the original's: `check_scenarios.py --video` over every script, its reference hashes made again.
+- That it builds. `CMakeLists.txt` was never run. `tools/check_build.py` reads its targets and every C file in them as a compiler would,
+  for five computers (GCC on Linux, MSVC and MinGW on Windows, one that keeps its numbers the other way round, one of 32 bits), and says
+  what stops a build or gets a warning; it does not see what only the optimizer finds, nor the system's own headers and SDL's, of which
+  it has stand-ins. `kref_053248.cpp` is C++: of it, only its calls to the runtime and the fields it asks for were compared.
+  The scaffold needs the original translated: `python tools/recompile.py ROM_SET` writes it in `build/generated`, with no compiler, in some ten
+  seconds. Read with it (31-12-2026; 3,662 functions), no name is missing and nothing stops a build; what gets a warning is 9,743 variables of it that nobody uses.
+- That the game's frames are the original's: `check_scenarios.py --video` over every script.
 - The first frames, before the original turns its sprites' copy on: the board has no sprites yet, and the game always takes
   those of its memory. If the hashes differ there, look at this first.
 - How it looks and answers in a window.
