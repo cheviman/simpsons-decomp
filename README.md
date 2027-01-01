@@ -31,14 +31,15 @@ The game is whole: from the attract mode to the ending, for one to four players,
 | The versions | the one for four players, and the two for two (the world's and Japan's) as 17 rules of the same C |
 | The plays | 109 of 109 the same as their recordings in picture, in how the game stands and in sound: the 61 scripts, and 48 with the controls at random; 1,635,180 frames, 7 and a half hours of game |
 | The same plays in a strict build | none follows a `NULL`, reads past a table, reads a number at an odd address nor overflows one |
+| The same plays with the numbers of the game's structures kept big-endian | 109 of 109 the same: nothing goes by which byte of a number comes first |
 | The ROM in the executables | none of it: no 32 bytes in a row of the set's (`tools/rom_in_executables.py`) |
 | The sound, call by call | 512 of 512 songs and effects as recorded |
 | The last comparison with the arcade's programs | 121 of 121 plays the same in state and picture, before what made it possible was taken out ("Testing") |
 
 What is not done, or not known:
 
-- **Other compilers and systems.** It was built with GCC on Windows only. Nothing in it goes by the order of the computer's bytes, but no
-  big-endian computer has run it.
+- **Other compilers and systems.** It was built with GCC on Windows only. No big-endian computer has run it: what was tried is the next best, its
+  structures kept in that order on this one ("Testing").
 - **The sound's time** is the game's own since 01-01-2027: each song lasts what it lasted within 0.05%, and a note in the middle of one may come up
   to 0.42 seconds before or after the arcade's.
 - **The window** (`ports/sdl2/`) builds, starts and runs the plays' scripts; its last changes (the options' file, the sound's time) have not
@@ -209,6 +210,13 @@ cmake --build build/strict --config Release --parallel 4 --target simpsons_game_
 python tools/check_plays.py --jobs 4 --game build/bin_strict/simpsons_game_headless
 ```
 
+That nothing goes by the order of a number's bytes is tried with a copy of the C whose structures keep them in the other one (GCC, on a little-endian
+computer; what it does not reach is at the top of the file):
+
+```bash
+python tools/check_byte_order.py --jobs 4 --random 1-2
+```
+
 A play by hand, without a window: `simpsons_game_headless --script tests/controls/stage1.txt --record build/stage1.txt` (and
 `--sound-wav FILE` for its sound). Both executables take `--script` and `--record`, and `simpsons --fast` does not wait for the frames'
 time. A script is a line an event: `FRAME press INPUT [FRAMES]`, `hold INPUT`, `release INPUT`, `step NUMBER` (the game goes on at that
@@ -239,7 +247,7 @@ docs/               screen.md, native_sound.md, and left_out.md: what the arcade
 assets/, rom/, build/   on your machine only
 
 tools/extract_assets.py     the assets from the ROM set, with what it goes by (data_*.py, sound_*.py, simpsons_*.py)
-tools/check_plays.py, check_sounds.py, sound_calls.c   the tests
+tools/check_plays.py, check_sounds.py, check_byte_order.py, sound_calls.c   the tests
 tools/decompile.py, decompile_sound.py   write src/ from the ROM set ("Changing the C")
 symbols.txt, sound_symbols.txt   the names, types and comments of all there is in the C, with the evidence for each
 tools/game_profile.py, plain_rules/, record_rules/, placed/   what the decompiler has to know of this game
