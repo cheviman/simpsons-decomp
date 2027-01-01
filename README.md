@@ -337,8 +337,8 @@ sound/       main.c (the sounds the game asks for, the passes), music.c, voices.
 - **Every function has a comment** in the game's terms. "Unused:" begins the ones nothing calls.
 
 What `tools/noise_report.py` still counts is what C has of its own, and none of it is the machine's: 11 results given by a pointer before an early return
-(`*p_bit = bit; return ...;`), 6 variables set to another (`line_row = row;`), 3 casts that keep a product in 32 bits or a sign, and one function
-that only calls another (`test_exit`, the options' way out, which starts the game again).
+(`*p_bit = bit; return ...;`), 6 variables set to another (`line_row = row;`), 3 casts that keep a product in 32 bits or a sign, and ten
+functions of the sound's that only call another: six drums and effects that do nothing but end, and four of the voices'.
 
 ## Changing the C
 
