@@ -3,11 +3,11 @@
  *    Description: the palette requests and the palette jobs that run them a frame at a time
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -131,7 +131,6 @@ void request_white_flash(uint8_t flash_layers, uint8_t frames)
 	if (flash_layers & 2)
 		priority = 6;
 	palette_job->flash.layers_a_b |= priority;
-	palette_job->flash.flash_layers = flash_layers;
 	palette_job->flash.frames_left = frames;
 	palette_job->flash.background_sprites_text = white_flash_priorities_high;
 }
@@ -205,7 +204,7 @@ void palette_job_load_sets(struct palette_job *palette_job)
 	for (uint8_t palette_loads_left = 4; palette_loads_left != 0; palette_loads_left--)
 	{
 		if (palette_loads_wanted & 1)
-			load_palettes(colour_palette(palette_load->destination), palette_load->colours, palette_load->palettes);
+			load_palettes(palette_load->palette, palette_load->colours, palette_load->palettes);
 		palette_load++;
 		palette_loads_wanted >>= 1;
 	}
@@ -236,10 +235,9 @@ void palette_job_effect(struct palette_job *palette_job)
 	}
 	palette_job->effect.frames_waited = 0;
 	const struct palette_effect_step *step = palette_job->effect.step;
-	int8_t step_mark = step->address >> 8;
-	if (step_mark >= 0)
+	if (step->does == PALETTE_EFFECT_SET)
 		palette_effect_step(palette_job, step);
-	else if (!palette_effect_command(palette_job, step_mark, step))
+	else if (!palette_effect_command(palette_job, step))
 		palette_effect_step(palette_job, palette_job->effect.step);
 }
 
@@ -251,11 +249,10 @@ void palette_effect_forward(const struct palette_effect_step *step, struct palet
 	palette_job->effect.step = step;
 	for (;;)
 	{
-		uint16_t colour_number = palette_job->effect.step->address;
-		uint16_t colour = palette_job->effect.step->colour;
+		const struct palette_effect_step *set = palette_job->effect.step;
 
 		palette_job->effect.step = palette_job->effect.step + 1;
-		set_colour(colour_palette(colour_number), colour_in_palette(colour_number), colour);
+		set_colour(set->palette, set->number, set->colour);
 		if (palette_effect_colours_left == 0)
 			break;
 		palette_effect_colours_left--;
@@ -271,19 +268,17 @@ void palette_effect_backward(const struct palette_effect_step *step, struct pale
 	palette_job->effect.step = step;
 	for (;;)
 	{
-		uint16_t colour_number = palette_job->effect.step->address;
-		uint16_t colour = palette_job->effect.step->colour;
+		const struct palette_effect_step *set = palette_job->effect.step;
 
 		palette_job->effect.step = palette_job->effect.step + 1;
-		set_colour(colour_palette(colour_number), colour_in_palette(colour_number), colour);
+		set_colour(set->palette, set->number, set->colour);
 		if (palette_effect_colours_left == 0)
 			break;
 		palette_job->effect.step = palette_job->effect.step - 2;
 		palette_effect_colours_left--;
 	}
 	palette_job->effect.step = palette_job->effect.step - 2;
-	int16_t address = palette_job->effect.step->address;
-	if (address < 0)
+	if (palette_job->effect.step->does != PALETTE_EFFECT_SET)
 	{
 		palette_job->effect.direction = PALETTE_EFFECT_FORWARD;
 		palette_job->effect.step = palette_job->effect.step + 1;
@@ -291,11 +286,11 @@ void palette_effect_backward(const struct palette_effect_step *step, struct pale
 }
 
 /* Runs the command of an effect's step: stop, reverse or repeat */
-bool palette_effect_command(struct palette_job *palette_job, uint8_t step_mark, const struct palette_effect_step *step)
+bool palette_effect_command(struct palette_job *palette_job, const struct palette_effect_step *step)
 {
 	bool effect_ended = false;
 
-	switch (step_mark & 0x7F)
+	switch (step->does)
 	{
 	case PALETTE_EFFECT_STOP:
 		effect_ended = palette_effect_stop(palette_job);
@@ -387,8 +382,8 @@ void palette_job_fade(struct palette_job *palette_job)
 	{
 		const struct fade_range *range_record = &fade_ranges[palette_job->fade.range];
 		uint8_t palette_fade_colours_left = range_record->colours;
-		uint8_t palette = colour_palette(range_record->address);
-		uint8_t number = colour_in_palette(range_record->address);
+		uint8_t palette = range_record->palette;
+		uint8_t number = range_record->number;
 
 		do
 		{
@@ -437,7 +432,7 @@ void palette_job_clear(struct palette_job *palette_job)
 		{
 			const struct palette_clear *clear_record = &palette_clears[palette_clear_range];
 
-			fill_palettes(colour_palette(clear_record->address), (clear_record->extra_bytes + 1) / (2 * PALETTE_COLOURS), 0);
+			fill_palettes(clear_record->palette, clear_record->palettes, 0);
 		}
 		palette_clear_bits >>= 1;
 	}

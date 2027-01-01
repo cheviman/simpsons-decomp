@@ -3,11 +3,11 @@
  *    Description: stage 5's boss, the bear, and its cage's parts
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -256,9 +256,7 @@ void bear_put_parts(struct object *object, const struct child_object *child_reco
 			const struct cage_part_offset *offset = game.cage_part_offsets;
 
 			part->x += offset->dx;
-			part->bear_part.rest_x = part->x;
 			part->y += offset->dy;
-			part->bear_part.rest_y = part->y;
 			part->z += offset->dz;
 			part->bear_part.rest_height = part->z;
 			game.cage_part_offsets = offset + 1;
@@ -314,12 +312,11 @@ void bear_break_out(struct object *object)
 	if (wait_left != 75)
 		return;
 	uint8_t row = floor_cell_under(object);
-	/* four rows of cells. (The original takes what it keeps of the column, and of the row in its four, from a tile's colour) */
-	uint8_t kept_bits = cell_colours(LAYER_TEXT, 0, 3);
-	uint8_t first_column = game.floor_cell_column & kept_bits;
-	uint8_t first_row = row & (0x1C | kept_bits >> 6);
-	for (uint16_t column = first_column; column < first_column + 256; column++)
-		FLOOR_CELL_AT(column, first_row + column / LAYER_COLUMNS) = 0;
+	/* (the whole rows of four, all along the map) */
+	uint8_t first_row = row & 0x1C;
+	for (uint8_t floor_row = first_row; floor_row < first_row + 4; floor_row++)
+		for (uint8_t column = 0; column < LAYER_COLUMNS; column++)
+			FLOOR_CELL_AT(column, floor_row) = 0;
 	object->flags = OBJECT_SHOWN;
 	object->y += 16;
 	queue_sound(SOUND_BEAR_BREAKS_OUT);
@@ -412,7 +409,7 @@ static void bear_stomp(struct object *object)
 	game.screen_shake_kind = 2;
 	queue_sound(SOUND_BEAR_WALKS);
 	uint16_t boulder_roll = game.rank * 8 * random_byte();
-	if (boulder_roll >= 0x3000)
+	if (boulder_roll >= (game_rules.boss_balance ? 0x8000 : 0x3000))
 	{
 		const struct child_object *boulder_record = bear_boulder_child_1;
 
@@ -477,7 +474,8 @@ void bear_walk(struct object *object)
 		if (stage_boss_any_player_off_floor())
 		{
 			stage_boss_set_state(object, BEAR_SWIPE, 0, ANIMATION_RESTART | 1);
-			stage_boss_shield(object);
+			if (!game_rules.open_bosses)
+				stage_boss_shield(object);
 			bear_swipe(object);
 			return;
 		}
@@ -566,7 +564,8 @@ void bear_attack_wait(struct object *object)
 		return;
 	}
 	stage_boss_set_state(object, BEAR_SWIPE, 0, ANIMATION_RESTART | 1);
-	stage_boss_shield(object);
+	if (!game_rules.open_bosses)
+		stage_boss_shield(object);
 	bear_swipe(object);
 }
 
@@ -603,10 +602,10 @@ void bear_knocked_down(struct object *object)
 	{
 		game.screen_shake_on = 1;
 		game.screen_shake_kind = 1;
-		if (game.rank > 12)
+		if (game.rank > (game_rules.boss_balance ? 13 : 12))
 		{
 			spawn_child_object(object, bear_boulder_child_1);
-			if (game.rank > 20)
+			if (game.rank > (game_rules.boss_balance ? 21 : 20))
 				spawn_child_object(object, bear_boulder_child_1);
 		}
 		if (!(random_byte() & 0x80))
@@ -622,7 +621,7 @@ void bear_knocked_down(struct object *object)
 	if (game.rank <= 8)
 		return;
 	spawn_child_object(object, bear_boulder_child_1);
-	if (game.rank > 15)
+	if (game.rank > (game_rules.boss_balance ? 17 : 15))
 		spawn_child_object(object, bear_boulder_child_1);
 }
 
@@ -643,7 +642,7 @@ void bear_land(struct object *object)
 {
 	if (object->vitality == 0)
 	{
-		stage_boss_set_state(object, BEAR_CHANGE, 200, ANIMATION_RESTART | 6);
+		stage_boss_set_state(object, BEAR_CHANGE, 0, ANIMATION_RESTART | 6);
 		object->flags = OBJECT_SHOWN;
 		object->zoom_x = NORMAL_SIZE;
 		object->zoom_y = NORMAL_SIZE;
@@ -672,14 +671,11 @@ void bear_long_get_up(struct object *object)
 	}
 }
 
-/* The beaten bear shrinks as its count runs out, with an effect over it, and then changes into a fat
+/* The beaten bear shrinks at the end of its 256 frames, with an effect over it, and then changes into a fat
    goon. */
 void bear_change(struct object *object)
 {
-	uint8_t wait_before = cell_colours(LAYER_TEXT, 47, 0);
-
-	set_cell_colours(LAYER_TEXT, 47, 0, wait_before - 1);
-	if (wait_before == 1)
+	if (--object->bear.wait == 0)
 	{
 		object->bear.phase = BEAR_CHANGED;
 		object->bear.wait = 120;
@@ -688,14 +684,10 @@ void bear_change(struct object *object)
 		bear_changed(object);
 		return;
 	}
-	uint8_t wait = cell_colours(LAYER_TEXT, 47, 0);
-	if (wait == 17)
-	{
-		struct object *new_child = spawn_child_object(object, bear_change_child);
-
-		wait = new_child != NULL ? ~(new_child->z >> 8) : 0;
-	}
-	if (wait <= 40)
+	/* (it does not shrink in the frame that the effect comes in) */
+	if (object->bear.wait == 17 && spawn_child_object(object, bear_change_child) != NULL)
+		return;
+	if (object->bear.wait <= 40)
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_ZOOMED;
 		object->zoom_x++;
@@ -716,7 +708,7 @@ void bear_changed(struct object *object)
 /* Blinks out; then plays area_clear, marks the boss beaten and moves the stage on */
 void bear_defeated(struct object *object)
 {
-	if (!stage_boss_blink_out(object))
+	if (!stage_boss_blink_out(object, POINTS_30))
 		return;
 	queue_sound_unless_attract(SONG_AREA_CLEAR);
 	stage_boss_is_beaten();

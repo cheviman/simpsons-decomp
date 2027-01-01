@@ -3,11 +3,11 @@
  *    Description: Krustyland's doors and booths, props, the cemetery's pieces
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -371,7 +371,6 @@ void krustyland_door_start(struct object *object)
 	object->attributes = OBJECT_PRIORITY_2;
 	const struct krustyland_door *krustyland_door = &krustyland_doors[object->parameter];
 	object->timer = krustyland_door->wait;
-	object->krustyland_door.unused_x = krustyland_door->unused_x * 16;
 	object->krustyland_door.release = krustyland_door->releases;
 	object->krustyland_door.released_object = *krustyland_door->released_object;
 	object->krustyland_door.list_ended = 0;

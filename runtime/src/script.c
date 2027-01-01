@@ -23,8 +23,19 @@ enum
 	ACTION_PRESS,
 	ACTION_HOLD,
 	ACTION_RELEASE,
-	ACTION_POKE,
+	ACTION_SET,
 	ACTION_END
+};
+
+/* What a script can put in the game */
+static const struct
+{
+	const char *name;
+	enum simpsons_script_what what;
+	bool of_player;
+} SETTINGS[] =
+{
+	{ "step", SCRIPT_STEP, false }, { "lives", SCRIPT_LIVES, true }, { "attackers", SCRIPT_ATTACKERS, true },
 };
 
 /* The controls: their port (0 the coins, 1-4 the players, 5 the test port) and bit, active low */
@@ -56,8 +67,7 @@ typedef struct script_event
 	int action;
 	int target;            /* control index */
 	uint32_t frames;       /* press: frames held */
-	uint32_t address;      /* poke */
-	uint8_t value;         /* poke: byte */
+	uint8_t player, value;  /* set */
 } script_event;
 
 struct simpsons_script
@@ -150,21 +160,24 @@ static bool parse_event(const char *line, uint64_t previous, script_event *event
 		}
 		return true;
 	}
-	if (strcmp(words[1], "poke") == 0)
-	{
-		uint64_t value;
-
-		event->action = ACTION_POKE;
-		if (fields != 4 || !parse_unsigned(words[2], 16, &number) || number > 0xffff
-			|| !parse_unsigned(words[3], 16, &value) || value > 0xff)
+	for (size_t what = 0; what < sizeof(SETTINGS) / sizeof(SETTINGS[0]); what++)
+		if (strcmp(words[1], SETTINGS[what].name) == 0)
 		{
-			snprintf(error, error_size, "expected 'poke ADDRESS VALUE' in hexadecimal, a 16-bit address and a byte");
-			return false;
+			const int numbers = SETTINGS[what].of_player ? 2 : 1;
+			uint64_t player = 1;
+
+			event->action = ACTION_SET;
+			if (fields != 2 + numbers || (numbers == 2 && (!parse_unsigned(words[2], 10, &player) || player < 1 || player > 4))
+				|| !parse_unsigned(words[1 + numbers], 10, &number) || number > 0xff)
+			{
+				snprintf(error, error_size, "expected '%s%s NUMBER'", words[1], numbers == 2 ? " PLAYER" : "");
+				return false;
+			}
+			event->target = (int)what;
+			event->player = (uint8_t)(player - 1);
+			event->value = (uint8_t)number;
+			return true;
 		}
-		event->address = (uint32_t)number;
-		event->value = (uint8_t)value;
-		return true;
-	}
 	if (strcmp(words[1], "end") == 0)
 	{
 		event->action = ACTION_END;
@@ -274,7 +287,7 @@ void simpsons_script_free(simpsons_script *script)
 }
 
 static void run_event(simpsons_script *script, const script_event *event, uint64_t frame, struct controls *controls,
-	simpsons_script_poke poke)
+	simpsons_script_set set)
 {
 	switch (event->action)
 	{
@@ -290,8 +303,8 @@ static void run_event(simpsons_script *script, const script_event *event, uint64
 		set_control(controls, event->target, false);
 		script->release_at[event->target] = 0;
 		break;
-	case ACTION_POKE:
-		poke((uint16_t)event->address, event->value);
+	case ACTION_SET:
+		set(SETTINGS[event->target].what, event->player, event->value);
 		break;
 	default:
 		break;
@@ -299,7 +312,7 @@ static void run_event(simpsons_script *script, const script_event *event, uint64
 }
 
 void simpsons_script_apply(simpsons_script *script, uint64_t frame, struct controls *controls,
-	simpsons_script_poke poke)
+	simpsons_script_set set)
 {
 	if (!script)
 		return;
@@ -310,5 +323,5 @@ void simpsons_script_apply(simpsons_script *script, uint64_t frame, struct contr
 			script->release_at[index] = 0;
 		}
 	while (script->next < script->count && script->events[script->next].frame <= frame)
-		run_event(script, &script->events[script->next++], frame, controls, poke);
+		run_event(script, &script->events[script->next++], frame, controls, set);
 }

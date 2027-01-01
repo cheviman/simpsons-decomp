@@ -3,11 +3,11 @@
  *    Description: the obstacles: raising the floor, picked up, thrown and broken
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -38,6 +38,11 @@ void carried_obstacle_update(struct object *object, uint8_t state)
 		carried_obstacle_slide(object);
 		break;
 	case CARRIED_OBSTACLE_BREAK_STEPS:
+		if (game_rules.hidden_items)
+			tossed_obstacle_drop_and_open(object);
+		else
+			carried_obstacle_break_steps(object);
+		break;
 	case OBJECT_BEATEN:
 		carried_obstacle_break_steps(object);
 		break;
@@ -190,6 +195,11 @@ void heavy_obstacle_update(struct object *object, bool on_screen)
 /* Runs a throwable that smashes when it lands. */
 void timed_throwable_update(struct object *object, uint8_t state)
 {
+	if (game_rules.hidden_items && object->x >= PAST_RIGHT(128))
+	{
+		object->flags = OBJECT_FREE;
+		return;
+	}
 	switch (state)
 	{
 	case THROWABLE_START:
@@ -290,6 +300,9 @@ void tossed_obstacle_update(struct object *object, uint8_t state)
 		break;
 	case OBJECT_HURT:
 		carried_obstacle_drop_steps(object);
+		break;
+	case 0xFD:
+		tossed_obstacle_drop_and_open(object);
 		break;
 	}
 	object_take_flinching_hit(object);
@@ -412,6 +425,15 @@ void cemetery_obstacle_break(struct object *object)
 		object->action_step++;
 		return;
 	}
+	if (game_rules.hidden_items && !(object->cemetery_obstacle.holds_food & 1))
+	{
+		object->parameter = ANIMATION_RESTART | 38;
+		object->type = OBJECT_TYPE_TIMED_THROWABLE;
+		object->state = 0;
+		object->action = 0;
+		object->action_step = 0;
+		return;
+	}
 	object->z_speed = PIXELS(8);
 	object->kind = KIND_FOOD;
 	object->parameter = (object->parameter & 1) * 2;
@@ -433,6 +455,11 @@ void cemetery_obstacle_food_fall(struct object *object)
 	{
 		object->type = OBJECT_TYPE_FOOD;
 		object->state = 0;
+		if (game_rules.hidden_items)
+		{
+			object->action = 0;
+			object->action_step = 0;
+		}
 	}
 }
 
@@ -443,6 +470,12 @@ void cemetery_obstacle_start(struct object *object)
 	start_object_from_setup(object, cemetery_obstacle_setup);
 	object->y -= 2;
 	object->attributes = OBJECT_PRIORITY_1;
+	if (game_rules.hidden_items && object->parameter & 0x80)
+	{
+		object->cemetery_obstacle.holds_food = 1;
+		object->state++;
+		return;
+	}
 	object->cemetery_obstacle.holds_food = cemetery_obstacle_food[((game.player_variables[0].score % 10 + game.player_variables[1].score % 10 + game.player_variables[2].score % 10 + game.player_variables[3].score % 10) & 7) * 8 + object->parameter];
 	object->x = cemetery_obstacle_xs[object->parameter];
 	object->state++;
@@ -461,6 +494,12 @@ void cemetery_obstacle_raise_floor(struct object *object)
 /* Gives the floor back once the stage's boss is beaten. */
 void cemetery_obstacle_wait_boss(struct object *object)
 {
+	if (game_rules.hidden_items && game.scene != 4)
+	{
+		if (object->x < PAST_LEFT(0))
+			object->flags = OBJECT_FREE;
+		return;
+	}
 	if (game.boss_beaten)
 	{
 		obstacle_restore_floor(object);
@@ -504,6 +543,12 @@ void heavy_obstacle_hit_steps(struct object *object)
 		obstacle_smash(object);
 		return;
 	case OBSTACLE_SMASH_END:
+		if (game_rules.knock_far)
+			obstacle_smash_hit(object);
+		else
+			obstacle_smash_end(object);
+		return;
+	case OBSTACLE_SMASH_END + 1:
 		obstacle_smash_end(object);
 		return;
 	}
@@ -516,10 +561,16 @@ void obstacle_smash(struct object *object)
 	queue_sound(SOUND_BURST);
 	object->flags = OBJECT_SHOWN;
 	object->x_speed = 0;
+	object->action++;
+	if (game_rules.knock_far)
+	{
+		object->kind = KIND_MOE;
+		object->animation = ANIMATION_RESTART | 7;
+		return;
+	}
 	take_hit_box(object, obstacle_smash_box);
 	object->kind = KIND_SMITHERS;
 	object->animation = ANIMATION_RESTART | 34;
-	object->action++;
 	check_hits_with_enemies(object);
 }
 
@@ -533,7 +584,7 @@ void obstacle_smash_end(struct object *object)
 /* Counts its timer down, then starts falling. */
 void timed_throwable_wait(struct object *object)
 {
-	if (--object->timer == 0)
+	if (!(game_rules.hidden_items && object->parameter & 0x80) && --object->timer == 0)
 		object->state = TIMED_THROWABLE_FALL;
 	timed_throwable_idle();
 }
@@ -562,7 +613,7 @@ void timed_throwable_fall(struct object *object)
 	queue_sound(SOUND_BURST);
 	object->x_speed = 0;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	take_hit_box(object, obstacle_smash_box);
+	take_hit_box(object, game_rules.knock_far ? timed_throwable_fall_box : obstacle_smash_box);
 	object->kind = KIND_SMITHERS;
 	object->animation = ANIMATION_RESTART | 10;
 	object->state++;
@@ -705,7 +756,7 @@ void tossed_obstacle_held(struct object *object)
 {
 	if (object->parent->state & 0x80)
 	{
-		object->state = OBJECT_HURT;
+		object->state = game_rules.hidden_items ? 0xFD : OBJECT_HURT;
 		object->action = 0;
 	}
 }
@@ -886,8 +937,8 @@ bool thrown_object_carried(struct object *object)
 {
 	if (object->carried)
 	{
-		/* (while the player bends down for it, it is nobody's yet) */
-		game.thrown_cell_here = object_or_nobody(object->parent)->attributes & OBJECT_PRIORITY;
+		/* (while the player bends down for it, it is no one's yet) */
+		game.thrown_cell_here = object->parent != NULL ? object->parent->attributes & OBJECT_PRIORITY : 0;
 		object->attributes = (object->attributes & ~OBJECT_PRIORITY) | game.thrown_cell_here;
 		return true;
 	}
@@ -1098,22 +1149,19 @@ bool obstacle_raise_floor(struct object *object, uint8_t raise_steps)
 	}
 }
 
-/* Gives the 3 floor cells under the object their old value back. One that never took them has no
-   place for it: the original's is 0 then, where the colours of the text layer's first row are, out of sight. */
+/* Gives the 3 floor cells under the object their old value back, if it took them. */
 void obstacle_restore_floor(struct object *object)
 {
 	uint8_t column = object->obstacle.floor_column - 1;
 	uint8_t row = object->obstacle.floor_row;
 	uint8_t old_cell = object->obstacle.floor_cell;
 
-	for (uint8_t floor_columns_left = 3; floor_columns_left != 0; floor_columns_left--)
-	{
-		if (object->obstacle.floor_taken)
+	if (object->obstacle.floor_taken)
+		for (uint8_t floor_columns_left = 3; floor_columns_left != 0; floor_columns_left--)
+		{
 			FLOOR_CELL_AT(column, row) = old_cell;
-		else
-			set_cell_colours(LAYER_TEXT, column, 0, old_cell);
-		column++;
-	}
+			column++;
+		}
 	object->obstacle.floor_raised = 0;
 }
 
@@ -1379,4 +1427,37 @@ void dreamland_obstacle_pick_up(struct object *object)
 	object->flags = OBJECT_SHOWN;
 	object->animation = object->dreamland_obstacle.drop_animation;
 	object->state--;
+}
+
+/* An obstacle that was dropped: it falls, breaks open and lets a food out. */
+void tossed_obstacle_drop_and_open(struct object *object)
+{
+	switch (object->action)
+	{
+	case 0:
+		obstacle_fall_and_break(object);
+		return;
+	case 1:
+		object->x_speed = 0;
+		object->z_speed = 0;
+		object->animation = ANIMATION_RESTART;
+		spawn_child_object(object, tossed_obstacle_food_child_object);
+		object->action++;
+		return;
+	case 2:
+		obstacle_break_end(object);
+		return;
+	}
+}
+
+/* As the burst is at its widest it hits all the enemies around. */
+void obstacle_smash_hit(struct object *object)
+{
+	if (object->animation_flags & ANIMATION_MARK)
+	{
+		take_hit_box(object, obstacle_smash_box);
+		object->action++;
+		check_hits_with_enemies(object);
+	}
+	obstacle_smash_end(object);
 }

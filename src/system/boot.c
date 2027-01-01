@@ -3,11 +3,11 @@
  *    Description: the start: the screen set up, the memory cleared, the main loop that runs the jobs
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -28,7 +28,7 @@ static void empty_queues(void)
 }
 
 /* The main loop: draws the gauges and runs the jobs the queue holds, one at a time; with none left it waits
-   for the next frame. */
+   for the next frame. It ends when the game is to start again. */
 static void run_jobs(void)
 {
 	for (;;)
@@ -40,6 +40,8 @@ static void run_jobs(void)
 		if (job_place->kind < 0)
 		{
 			next_frame();
+			if (game.start_again)
+				return;
 			continue;
 		}
 		job_place->kind = -1;
@@ -86,16 +88,16 @@ static void run_jobs(void)
 	}
 }
 
-/* The start: sets up the screen, clears memory, loads palettes, resets the queues and high scores, loads
+/* The start: sets up the screen, clears memory, loads palettes, resets the queues, applies
    the settings, starts the frames and runs the main loop: the gauges' drawing and the queued jobs, one
-   at a time. */
+   at a time. It comes back when the game is to start again. */
 void boot(void)
 {
 	stop_frames();
 	set_cabinet_outputs(0x30);
 	set_tile_pages(0x10, 0x32);
 	scroll_layer_a_by_lines(false);
-	send_sound_command(0);
+	play_sound(SOUND_STOP);
 	flip_layers(false);
 	place_sprites_x(0);
 	place_sprites_y(0);
@@ -107,10 +109,7 @@ void boot(void)
 	game.sprites_pending = true;
 	while (game.sprites_pending)
 		next_frame();
-	if (eeprom_read_byte(0x6F) != 0)
-		flip_layers(true);
-	else
-		flip_layers(false);
+	flip_layers(game_settings.flip_screen);
 	scroll_layer_a(0, 0);
 	scroll_layer_b(0, 0);
 	load_palettes(0, palette_sets_0_3, 15);
@@ -123,58 +122,31 @@ void boot(void)
 	game.sprites_pending = true;
 	draw_boot_pattern();
 	empty_queues();
-	for (uint8_t entry = 0; entry < 10; entry++)
-	{
-		const uint8_t *record = &default_high_scores[8 * entry];
-
-		memcpy(game.high_scores[entry].initials, record, 3);
-		game.high_scores[entry].score = 100 * two_digits(record[3]) + two_digits(record[4]);
-		game.high_scores[entry].icon = record[5];
-	}
 	clear_objects();
-	eeprom_load_settings();
 	apply_settings();
 	game.game_mode = MODE_ATTRACT;
 	set_cabinet_outputs(game.cabinet_outputs);
-	game.frame_busy = false;
 	game.sprites_pending = true;
 	start_frames();
 	run_jobs();
 }
 
-/* Unused: the SWI and NMI vectors' routine; it returns at once and nothing raises them. */
-void ignore_interrupt(void)
-{
-}
-
-/* Applies the test mode's saved settings: coinage, coin slots, lives, difficulty, attract sound, screen
-   flip (layers and sprites), the sound output bit and the first credit's extra coins. */
+/* Applies the settings that are not looked at where they count: what the coins of each slot give, the screen
+   flip (layers and sprites) and the sound output bit. */
 void apply_settings(void)
 {
-	game.coin_slots[0].credits_per_coins = coinages[game.settings[SETTING_COINAGE]];
-	uint8_t coinage_byte = game.coin_slots[0].credits_per_coins;
-	game.coin_slots[0].credits_per_coins &= 0xF;
-	game.coin_slots[1].credits_per_coins = game.coin_slots[0].credits_per_coins;
-	game.coin_slots[0].coins_per_credit = coinage_byte >> 4;
-	game.coin_slots[1].coins_per_credit = game.coin_slots[0].coins_per_credit;
-	if (game.settings[SETTING_COIN_SLOTS] == 0)
+	for (uint8_t slot = 0; slot < 2; slot++)
 	{
-		game.separate_coin_slots = true;
-		game.four_coin_slots = true;
+		/* (in the game of two seats each slot has its own) */
+		const struct coinage *coinage = &game_settings.coinage[game_rules.choose_character ? slot : 0];
+
+		game.coin_slots[slot].coins_per_credit = coinage->coins;
+		game.coin_slots[slot].credits_per_coins = coinage->credits;
 	}
-	else
-	{
-		game.separate_coin_slots = false;
-		game.four_coin_slots = false;
-	}
-	game.lives_per_credit = game.settings[SETTING_LIVES] + 1;
-	game.difficulty_setting = game.settings[SETTING_DIFFICULTY];
-	game.attract_sound = game.settings[SETTING_ATTRACT_SOUND];
-	if (game.settings[SETTING_SCREEN_FLIP])
+	if (game_settings.flip_screen)
 	{
 		flip_layers(true);
 		flip_sprites(true);
-		game.flip_screen = true;
 		place_sprites_x(0x255);
 		game.sprite_scroll_x = 0x255;
 		place_sprites_y(0x71);
@@ -184,18 +156,14 @@ void apply_settings(void)
 	{
 		flip_layers(false);
 		flip_sprites(false);
-		game.flip_screen = false;
 		place_sprites_x(0x15);
 		game.sprite_scroll_x = 0x15;
 		place_sprites_y(0x261);
 		game.sprite_scroll_y = 0x261;
 	}
-	game.sprite_scroll_x_pad = 0;
-	game.sprite_scroll_y_pad = 0;
 	game.cabinet_outputs = 0x30;
-	if (game.settings[SETTING_SOUND_OUTPUT] != 0)
+	if (game_settings.stereo)
 		game.cabinet_outputs |= 4;
-	game.first_credit_extra_coins = game.settings[SETTING_FIRST_CREDIT_COINS];
 }
 
 /* Fills the middle of the text layer, 36 tiles by 32 rows, with a repeating pattern of four tiles. */
@@ -209,10 +177,4 @@ void draw_boot_pattern(void)
 			set_cell_tile(LAYER_TEXT, column, row + 1, 0x2D);
 			set_cell_tile(LAYER_TEXT, column + 1, row + 1, 0x2C);
 		}
-}
-
-/* Sends the sound program its reset command, without waiting. */
-void reset_sound(void)
-{
-	send_sound_command(0xFF00);
 }

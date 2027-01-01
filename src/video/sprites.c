@@ -3,11 +3,11 @@
  *    Description: the sprite engine: the objects' animations, their moves, the depth sort and their sprites
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -339,10 +339,9 @@ struct object *draw_object(struct object *object, struct sprite_entry *sprites)
 		game.draw_shadow_sprite++;
 	object->animation_flags = 0;
 	uint8_t kind = object->kind;
-	const struct animation_set *set = kind & 0x80 ? &animation_sets_high[kind & 0x7F] : &animation_sets[kind];
+	const struct animation_frame **animations = kind & 0x80 ? animation_sets_high[kind & 0x7F] : animation_sets[kind];
 	if (object->frame_time == 0)
 		object->frame++;
-	const struct animation_frame **animations = *set->animations;
 	game.frame_attributes = SPRITE_SHOWN | SPRITE_ONE_SIZE;
 	if (object->attributes & OBJECT_FACES_LEFT)
 		game.frame_attributes |= SPRITE_TURNED;
@@ -467,30 +466,6 @@ static struct object *write_zoomed_sprite(struct object *object, struct sprite_e
 	return object;
 }
 
-/* The end of a frame that has filled the slots of the last who lends any: there is none for the shadow, and it is not drawn.
-   (The original has it over the object that is none, and takes it off there in the next frame of these with no shadow.) */
-static void end_sprites_with_no_slot(struct object *object)
-{
-	if (game.draw_shadow_sprite != 0)
-	{
-		struct sprite_entry *shadow = &game.nobodys_shadow;
-
-		write_shadow_sprite(object, shadow);
-		game.nobody.flags = sprite_form_of(shadow);
-		game.nobody.state = sprite_picture_of(shadow) >> 8;
-		game.nobody.animation_flags = sprite_x_of(shadow) >> 8;
-		game.nobody.attributes = sprite_height_of(shadow);
-		game.nobody.x = sprite_colours_of(shadow);
-		game.sprite_slot++;
-	}
-	else if (game.sprite_slot < 8 && game.nobody.flags != 0)
-	{
-		take_sprite_off(&game.nobodys_shadow);
-		game.nobody.flags = 0;
-		game.sprite_slot++;
-	}
-}
-
 /* Writes the frame's listed sprites into the object's slots (code, colour, attributes and place, zoomed
    if flagged), then its shadow, and clears the slots left over. */
 struct object *write_object_sprites(struct object *object, struct sprite_entry *sprite, const struct listed_sprite *list)
@@ -532,11 +507,9 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 		list++;
 	} while (--game.frame_sprites_left >= 0);
 	object->flags &= ~OBJECT_ZOOMED;
+	/* (a frame that has filled the slots of the last who lends any has none left for its shadow) */
 	if (sprite == NULL)
-	{
-		end_sprites_with_no_slot(object);
 		return object;
-	}
 	if (game.draw_shadow_sprite != 0)
 	{
 		sprite = write_shadow_sprite(object, sprite);

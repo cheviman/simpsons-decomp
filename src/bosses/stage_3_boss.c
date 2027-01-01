@@ -3,11 +3,11 @@
  *    Description: stage 3's two bosses
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -92,14 +92,11 @@ void stage_3_boss_start(struct object *object)
 	{
 		struct object *partner = spawn_child_object(object, stage_3_boss_child);
 
-		if (partner != NULL)
-		{
-			/* (its count goes where a child has its parent: the first is 79 to 82 frames, by which object the boss is) */
-			partner->parent = NULL;
-			partner->stage_3_boss.join_wait = 74 + (3 * object_number(object) + 2) / 8;
-		}
-		else
-			partner = object_list_end(stage_3_boss_child->list);
+		/* (it waits for there to be room for both) */
+		if (partner == NULL)
+			return;
+		/* (79 to 82 frames, by which object the first is) */
+		partner->stage_3_boss.join_wait = 74 + (3 * object_number(object) + 2) / 8;
 		object->stage_3_boss.partner = partner;
 		partner->stage_3_boss.partner = object;
 	}
@@ -325,6 +322,8 @@ void stage_3_boss_attack(struct object *object)
 	if (object->stage_3_boss.second != 1)
 	{
 		stage_boss_set_hit_box(object, stage_3_boss_strike_box);
+		if (game_rules.open_bosses)
+			stage_boss_unshield(object);
 		stage_boss_set_state(object, STAGE_3_BOSS_FOLLOW_UP, 0, ANIMATION_RESTART | 4);
 		return;
 	}
@@ -375,6 +374,8 @@ void stage_3_boss_strike_frames(struct object *object, uint8_t damage, uint8_t a
 		return;
 	}
 	stage_boss_set_hit_box(object, stage_3_boss_strike_box);
+	if (game_rules.open_bosses)
+		stage_boss_unshield(object);
 	stage_boss_set_state(object, STAGE_3_BOSS_FOLLOW_UP, 0, ANIMATION_RESTART | 4);
 }
 
@@ -419,7 +420,7 @@ void stage_3_boss_knocked(struct object *object)
 		return;
 	}
 	int8_t partner_phase = object->stage_3_boss.partner->stage_3_boss.phase;
-	if (partner_phase >= STAGE_3_BOSS_DOWN)
+	if (partner_phase >= STAGE_3_BOSS_DOWN && !(game_rules.boss_balance && partner_phase > STAGE_3_BOSS_DOWN + 1))
 	{
 		queue_sound(SOUND_STOP);
 		queue_sound_unless_attract(SONG_BOSS_DEFEATED);
@@ -452,7 +453,7 @@ void stage_boss_is_beaten(void)
 /* Blinks out; the last of the two marks the bosses beaten and moves the stage on */
 void stage_3_boss_defeated(struct object *object)
 {
-	if (!stage_boss_blink_out(object))
+	if (!stage_boss_blink_out(object, POINTS_10))
 		return;
 	object->flags = OBJECT_FREE;
 	if (object->stage_3_boss.partner->flags != OBJECT_FREE)

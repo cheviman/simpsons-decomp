@@ -91,6 +91,17 @@ MORE = {
     "layer_b_offset_y2": ("uint16_t", 0x48DC),
 }
 READS = {"random_number": "random_byte()"}
+# (what only the versions of two seats have: tools/plain_rules/variants.py)
+ADDED = {"seats": ("game_seats", "the two seats, where the players choose their characters (game_rules.choose_character)", [
+    ("bonus_places[0]", 0x1847, 4), ("bonus_characters[0]", 0x184B, 4), ("characters_taken", 0x4852, 1), ("playing", 0x4853, 1),
+    ("chosen_characters[0]", 0x49F4, 2), ("inputs[0].now", 0x4A30, 6), ("characters[0]", 0x4A38, 2), ("of_characters[0]", 0x4A3A, 4),
+    # (the place of page_wait, which is 0 while they choose)
+    ("seconds_to_choose", 0x480A, 1, "STATE_DIGITS")]),
+    "title_card": ("title_card_counts", "where the later program counts a stage's title card (game_rules.later_fixes)", [
+        ("frames", 0x480C, 1), ("picture_wait", 0x480D, 1)]),
+    "name_entry_maggies": ("maggie_jumps", "what the Maggies of the name entry jump by (game_rules.longer_ending)", [
+        ("letter_chosen", 0x386C, 1), ("heard", 0x386D, 1)])}
+PROJECTED = {"player_values.state": "STATE_PLAYER_STATE"}
 NUMBERS_GONE = ("FLOOR_AT", "OBJECT_SPRITES")
 NUMBERED = {"floor_map_cell": ("floor_map", 2048)}
 
@@ -127,6 +138,14 @@ FIELDS = {
         ("moes_street_scenery_dropper", "floor_row", "floor_start")) for name in names},
 
     "player.held": ("struct object", 0x3F),
+    # (of the objects that only another version has: what a released item turns into, whether a hidden one is not seen, and whether
+    # a food of stage 8's boss has not come to the floor's end)
+    "released_item.landed_type": ("uint8_t", 0x3E), "hidden_item.out_of_sight": ("uint8_t", 0x3D),
+    "food_jump_out.over_floor": ("uint8_t", 0x44),
+    # (... and, as a stage ends, what each player's health has given, in two digits, and how far the count is)
+    "vital_bonus.counted": ("uint8_t", 0x2C), "stage_7_boss.ninjas_let_in": ("uint8_t", 0x41),
+    "reunion_crowd.wait": ("uint8_t", 0x2A), "reunion_crowd.walk_frames": ("uint8_t", 0x2B), "reunion_crowd.resting_animation": ("uint8_t", 0x2C),
+    "story_actor.vital_step": ("uint8_t", 0x2C),
     "player.weapon": ("uint8_t", 0x40),
     "second_sprite.weapon_uses": ("uint8_t", 0x3F),
     "second_sprite.balloon": ("uint8_t", 0x40),
@@ -953,6 +972,114 @@ enum setting
 	SETTING_FIRST_CREDIT_COINS = 10,
 };
 
+/* The two seats of the game where each player chooses a character. What a player has of its own is then by its seat (its state,
+   its score, its play status, its counters, its coin slot, its initials) or by its character (its lives, its life, its object,
+   its controls, its bit in players_playing): of the four there are of each, the first two are the seats' */
+#define SEATS 2
+#define NO_CHARACTER 0xFF
+#define NO_SEAT 0xFF
+
+#define BUTTON_START 0x80
+#define FOOD_JUMP_OUT_VANISHING 7    /* ... and the puff that the later program makes then */
+#define GAME_START_SHOW_CHOICES 2    /* a step of the game's start, after the others */
+
+/* A blow after the others of an enemy, and what it does to it (game_rules.knock_far) */
+#define HIT_KNOCK_FAR 0x15
+#define ENEMY_KNOCKED_FORWARD_FAR 13
+#define ENEMY_KNOCKED_BACK_FAR 14
+
+/* What is given for an enemy, by its entry of score_additions, where each gives its own (game_rules.score_by_enemy) */
+#define POINTS_3 3
+#define POINTS_5 4
+#define POINTS_10 5
+#define POINTS_20 6
+#define POINTS_30 7
+#define POINTS_50 8
+#define POINTS_100 9
+#define POINTS_200 10
+
+/* The objects that only game_rules.hidden_items puts in, by their type */
+#define OBJECT_TYPE_SCENERY_DROPPER 85
+#define OBJECT_TYPE_POPPED_FOOD 86
+#define OBJECT_TYPE_FOOD_ROCK 87
+#define OBJECT_TYPE_RELEASED_ITEM 88
+#define OBJECT_TYPE_HIDDEN_ITEM 89
+#define OBJECT_TYPE_BOMB 90
+#define OBJECT_TYPE_STAGE_8_BOSS_FOOD 92
+#define RELEASED_ITEM_FROM_SIDE 14  /* of released_item_records, the one that is thrown in from the left */
+#define HIT_BIG_FOOD 0xF9
+/* ... the states of a bomb: 1 and 2 lie */
+#define BOMB_START 0
+#define BOMB_PICK_UP 3
+#define BOMB_THROW 4
+#define BOMB_FLY 5
+#define BOMB_REBOUND 6
+/* ... and of a rock with food: 1 stands */
+#define FOOD_ROCK_START 0
+#define FOOD_ROCK_CARRIED 2
+#define FOOD_ROCK_PICK_UP 3
+#define FOOD_ROCK_THROWN 4
+#define FOOD_ROCK_FLY 5
+#define FOOD_ROCK_BREAK 6
+/* The health counted at a stage's end (game_rules.vital_bonus): a story's operation, and the steps of it, in frames */
+#define STORY_ACTOR_COUNT_VITALITY 38
+#define STAGE_8_END_CROWD 5
+/* The steps of a Maggie of the name entry (game_rules.longer_ending) */
+#define MAGGIE_WALKS 0
+#define MAGGIE_STOPS 1
+#define MAGGIE_JUMPS 2
+#define MAGGIE_STANDS 3
+#define SOUND_MAGGIE_JUMPS 0x4800
+#define VITAL_BONUS_START 1
+#define VITAL_BONUS_COUNT 32
+#define VITAL_BONUS_END 128
+#define SOUND_VITAL_BONUS 0x3B01
+#define RUNNING_ANIMAL_FALLING 0xFD  /* a thrown animal that falls into a pit (game_rules.object_details) */
+#define PLAYER_CHOOSING 6         /* a seat's state, after the players' ones */
+#define GAME_CHOOSING_PHASE 5     /* a phase of the game, after the others: a player who came back chooses a character */
+#define SOUND_CURSOR 0x3901
+#define SOUND_CHARACTER_CHOSEN 0x3F18    /* Marge's, and the others' after it */
+
+/* A portrait of the screen where the seats choose: who has it, and what it does once it is under a hand */
+#define PORTRAIT_FREE 0
+#define PORTRAIT_UNDER_CURSOR 1
+#define PORTRAIT_TAKEN 2
+#define PORTRAIT_TURNS 0
+#define PORTRAIT_BLINKS 1
+#define PORTRAIT_BLINKING 2
+
+struct seat_input
+{
+	uint8_t now;      /* the buttons and the joystick held this frame */
+	uint8_t last;     /* ... and the frame before */
+	uint8_t pressed;  /* those pressed now */
+};
+
+struct game_seats
+{
+	struct seat_input inputs[SEATS];
+	uint8_t characters[SEATS];         /* the character of each: NO_CHARACTER, or a player's number */
+	uint8_t chosen_characters[SEATS];  /* the one it had last, which its next choice starts from */
+	uint8_t of_characters[4];          /* the seat that has each character: NO_SEAT, or 0 or 1 */
+	uint8_t characters_taken;          /* the characters that a seat plays or has its cursor on, a bit each */
+	uint8_t playing;                   /* the seats that play, a bit each */
+	uint8_t bonus_places[4];           /* in the bonuses, the place from the left of each character: the seats' are the first ones */
+	uint8_t bonus_characters[4];       /* ... and the character of each place */
+	uint8_t seconds_to_choose;         /* what is left of the seconds to choose at the game's start */
+};
+
+struct title_card_counts
+{
+	uint8_t frames;                    /* how many it has been up */
+	uint8_t picture_wait;              /* what is left until stage 7's second picture */
+};
+
+struct maggie_jumps
+{
+	uint8_t letter_chosen;             /* not 0 in the frame that a player has chosen a letter in */
+	uint8_t heard;                     /* not 0 once one of them has jumped with its sound */
+};
+
 """
 
 # (what is taken for an object where a link leads to none: one for all, so that who is given it can be told from it)
@@ -1023,8 +1150,8 @@ ACCESS = {
         for part, kind in (("", "uint16_t *"), ("_fraction", "uint8_t *"))) for axis in "xy"},
     # (its colour is its number)
     **{f"name_entry_player_{name}_of": access(f"name_entry_player_{name}_of", kind, "name_entry_player", what) for name, kind, what in (
-        ("controls_held", "uint8_t *", "&game.player_controls[name_entry_player->colour].held"),
-        ("controls_pressed", "uint8_t *", "&game.player_controls[name_entry_player->colour].pressed"),
+        ("controls_held", "uint8_t *", "game_rules.choose_character ? &game.seats.inputs[name_entry_player->colour].now\n\t\t: &game.player_controls[name_entry_player->colour].held"),
+        ("controls_pressed", "uint8_t *", "game_rules.choose_character ? &game.seats.inputs[name_entry_player->colour].pressed\n\t\t: &game.player_controls[name_entry_player->colour].pressed"),
         ("initials", "struct name_initials *", "&game.name_entry_initials[name_entry_player->colour]"),
         ("repeat_wait", "uint8_t *", "&game.name_entry_repeat_waits[name_entry_player->colour]"),
         ("score", "uint16_t *", "&game.player_variables[name_entry_player->colour].score"),

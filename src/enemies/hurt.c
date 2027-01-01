@@ -3,11 +3,11 @@
  *    Description: the hit reaction of the enemies with their own hit animations, and the plain goon they turn into
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -49,7 +49,6 @@ void enemy_hurt(struct object *object)
 /* Turns the knocked enemy into a plain goon lying on the ground, which then gets up and fights on. */
 void enemy_hurt_become_goon(struct object *object)
 {
-	object->enemy_hurt.kept_attributes = object->attributes;
 	enemy_become_goon(object);
 	object->animation = ANIMATION_RESTART | 13;
 	object->timer = 24;
@@ -81,16 +80,25 @@ void enemy_hurt_start(struct object *object)
 		return;
 	}
 	object->animation = animations[reaction] | ANIMATION_RESTART;
-	object->y_speed = 0;
-	object->z_speed = PIXELS(4);
-	object->x_speed = -PIXELS(2);
-	/* (one that a player broke free of is hurt with nobody that hit it) */
-	struct object *hitter = object_or_nobody(object->hit_by);
-	if (hitter->x_speed >= 0)
+	if (reaction >= ENEMY_KNOCKED_FORWARD_FAR)
 	{
-		if (hitter->x_speed == 0)
+		object->z_speed = PIXELS(8);
+		object->x_speed = -PIXELS(6);
+	}
+	else
+	{
+		object->y_speed = 0;
+		object->z_speed = PIXELS(4);
+		object->x_speed = -PIXELS(2);
+	}
+	/* (no one hit the one that a player broke free of: it flies away from where something was last thrown from) */
+	struct object *hitter = object->hit_by;
+	int16_t hitter_speed = hitter != NULL ? hitter->x_speed : 0;
+	if (hitter_speed >= 0)
+	{
+		if (hitter_speed == 0)
 		{
-			if (hitter->x < object->x)
+			if (x_of_target(hitter) < object->x)
 				object->x_speed = -object->x_speed;
 		}
 		else

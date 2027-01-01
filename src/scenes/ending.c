@@ -3,11 +3,11 @@
  *    Description: the ending
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -301,6 +301,8 @@ void ending_setup(void)
 	clear_sprites();
 	clear_tile_layers();
 	reset_for_stage();
+	if (game_rules.longer_ending)
+		ending_forget_players();
 	game.step_phase++;
 }
 
@@ -312,6 +314,14 @@ void ending_run(void)
 	ending();
 	if (game.scene_running)
 		return;
+	if (game_rules.longer_ending)
+	{
+		clear_tile_layers();
+		queue_sound_always(SONG_GAME_OVER);
+		game.mode_phase = GAME_OVER_PHASE;
+		game.game_step = 0;
+		return;
+	}
 	game.gauges_shown = false;
 	queue_job(0, 0);
 	game.step_phase++;

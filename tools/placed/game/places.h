@@ -139,4 +139,12 @@ static inline void put_bytes(uint32_t place, const uint8_t *bytes, uint32_t coun
 		put_byte(place++, *bytes++);
 }
 
+/* ---- what the game does no more ---- */
+
+/* The arcade's program's own functions for the sound board's latch and for its settings' chip (runtime/replaced.txt): the C has calls
+   of them until its last step (tools/plain_rules/complete), and these say the types of what they are called with */
+void send_sound_command(uint32_t command);
+void eeprom_write(uint16_t cell);
+uint16_t eeprom_read(uint8_t cell);
+
 #endif

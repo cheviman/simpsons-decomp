@@ -3,11 +3,11 @@
  *    Description: stage 8's opening and the scene after its last boss
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -412,7 +412,7 @@ static struct object *reunion_place_players(void)
 			object->animation = ANIMATION_RESTART | 30;
 			object->x = game.reunion_spot_x + reunion_standing_x;
 			object->y = game.reunion_spot_y + 16;
-			reunion_standing_x -= 32;
+			reunion_standing_x -= game_rules.longer_ending ? 24 : 32;
 			object->attributes = OBJECT_FACES_LEFT;
 			object->type = -12;
 			object->state = 0;
@@ -440,7 +440,7 @@ static void reunion_place_relatives(struct object *object)
 		reunion_player++;
 		reunion_player++;
 		object->x = game.reunion_spot_x + reunion_walker_x;
-		object->y = game.reunion_spot_y + 16;
+		object->y = game.reunion_spot_y + (game_rules.longer_ending ? 8 : 16);
 		reunion_walker_x -= 32;
 		reunion_walker_stop_offset += 32;
 		object->stage_8_end.stop_offset = reunion_walker_stop_offset;
@@ -452,7 +452,7 @@ static void reunion_place_relatives(struct object *object)
 	object->kind = KIND_GRANDPA;
 	object->animation = ANIMATION_RESTART | 1;
 	object->x = game.reunion_spot_x - 384;
-	object->y = game.reunion_spot_y + 16;
+	object->y = game.reunion_spot_y + (game_rules.longer_ending ? 8 : 16);
 	object->stage_8_end.stop_offset = reunion_walker_stop_offset + 32;
 	object->type = -12;
 	object->state = 4;
@@ -512,6 +512,8 @@ void stage_8_end_reunion(void)
 	if ((game.players_present & 0xF) == 0xF)
 		reunion_place_relatives(object);
 	reunion_place_maggie_and_mr_burns();
+	if (game_rules.longer_ending)
+		reunion_place_crowd();
 	game.scene_wait = 448;
 	game.scene_state++;
 }
@@ -522,6 +524,8 @@ void stage_8_end_run_family(void)
 {
 	if (--game.scene_wait != 0)
 	{
+		if (game_rules.longer_ending)
+			reunion_run_crowd();
 		struct object *object = &game.objects[22];
 
 		for (uint8_t actors_to_run = 0; actors_to_run < 7; actors_to_run++)

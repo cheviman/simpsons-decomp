@@ -3,11 +3,11 @@
  *    Description: an enemy taking a hit, the reaction it starts, letting go of its target
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -26,6 +26,9 @@ static bool enemy_react_to_heavy_hit(struct object *object)
 		return true;
 	case HIT_KNOCK_BACK:
 		enemy_react_knocked_down(object);
+		return true;
+	case HIT_KNOCK_FAR:
+		enemy_react_knocked_far(object);
 		return true;
 	}
 	return false;
@@ -56,7 +59,7 @@ void enemy_take_special_hit_or_fall(struct object *object)
    returns at once. */
 bool enemy_take_hit(struct object *object)
 {
-	if (!(object->flags & OBJECT_WAS_HIT) || object->hit < HIT_FLINCH || object->hit > HIT_KNOCK_BACK || (object->state & 0x80))
+	if (!(object->flags & OBJECT_WAS_HIT) || object->hit < HIT_FLINCH || object->hit > (game_rules.knock_far ? HIT_KNOCK_FAR : HIT_KNOCK_BACK) || (object->state & 0x80))
 		return true;
 	struct object *hitter_player = object->hit_by;
 	if ((object->kind & 0x80) && hitter_player->kind <= KIND_LISA)
@@ -66,6 +69,8 @@ bool enemy_take_hit(struct object *object)
 	}
 	object->flags = OBJECT_SHOWN;
 	object->state = 4;
+	if (game_rules.knock_far)
+		object->z_speed = 0;
 	object->hit_from_behind = object->attributes & OBJECT_FACES_LEFT;
 	struct object *hitter = object->hit_by;
 	enemy_set_knock_direction(object, hitter, hitter->x_speed == 0, hitter->x_speed < 0);
@@ -101,7 +106,7 @@ void enemy_check_hit(struct object *object)
    from behind, the flinch for that; else the flinch for the kind of hit. */
 void enemy_react_to_hit(struct object *object)
 {
-	if (object->vitality == 0 || object->z_speed != 0)
+	if (object->vitality == 0 || (game_rules.knock_far ? (object->blocked & BLOCKED_IN_AIR) != 0 : object->z_speed != 0))
 	{
 		if (!(--game.knockdown_turn & 1))
 		{
@@ -156,9 +161,9 @@ void enemy_release_target(struct object *object)
 {
 	if (object->enemy_class < 0)
 		return;
-	/* (the goons' bomb has no target, and gives one back when it goes off the screen) */
-	struct object *target = object_or_nobody(object->target);
-	if (--target->player.attackers < 0)
+	/* (the goons' bomb has none) */
+	struct object *target = object->target;
+	if (target != NULL && --target->player.attackers < 0)
 		target->player.attackers = 0;
 	enemy_leave_side(object, target);
 }
@@ -178,12 +183,19 @@ void enemy_leave_side(struct object *object, struct object *target)
 	uint8_t side = object->enemy.side;
 
 	if (!(side & 0x80))
-		target->player.sides_taken &= 0x7F;
+		*sides_of_target(target) &= 0x7F;
 	else
 	{
 		object->enemy.side = side & 0x7F;
-		target->player.sides_taken &= 0xBF;
+		*sides_of_target(target) &= 0xBF;
 	}
 	object->parameter = 0;
 	object->timer = 0;
+}
+
+/* Starts the reaction to a blow that knocks it far: backward, or forward if it came from behind. */
+void enemy_react_knocked_far(struct object *object)
+{
+	object->action = object->hit_from_behind ? ENEMY_KNOCKED_FORWARD_FAR : ENEMY_KNOCKED_BACK_FAR;
+	object->action_step = 0;
 }

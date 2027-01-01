@@ -3,7 +3,7 @@
  *    Description: the sound layer's sampler: four voices that play the assets' samples
  *    Version:     0.3.0
  *    Created:     29-12-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -20,6 +20,7 @@
 
 #define LEVELS_CLOCK        3579545u    /* the levels a second of a divisor of 1 */
 #define PITCH_RANGE         0x1000u
+#define APART               345u        /* microseconds between two samples started together */
 
 /* A pan's part of the left and of the right, in 65536ths: 0 none, 1 the left to 7 the right */
 static const int32_t PANS[8][2] =
@@ -31,16 +32,17 @@ static const int32_t PANS[8][2] =
 sample_voice sample_voices[SAMPLE_VOICES];
 
 static uint32_t g_rate;
+static uint32_t g_together;             /* the samples started since the last block */
 
 void sampler_open(uint32_t rate)
 {
 	g_rate = rate;
+	g_together = 0;
 	memset(sample_voices, 0, sizeof(sample_voices));
 }
 
 void sampler_reset(void)
 {
-	sound_takes(SOUND_COST_WRITE);
 	for (int index = 0; index < SAMPLE_VOICES; index++)
 	{
 		/* (where it plays is not one of the things the program clears) */
@@ -66,7 +68,6 @@ void sample_volume(uint8_t number, uint8_t volume)
 {
 	sample_voice *voice = voice_of(number);
 
-	sound_takes(SOUND_COST_VOLUME);
 	voice->volume = volume & 0x7Fu;
 	set_gains(voice);
 }
@@ -75,7 +76,6 @@ void sample_pan(uint8_t number, uint8_t pan)
 {
 	sample_voice *voice = voice_of(number);
 
-	sound_takes(SOUND_COST_WRITE);
 	voice->pan = pan & 7u;
 	set_gains(voice);
 }
@@ -84,7 +84,6 @@ void sample_pitch(uint8_t number, uint16_t pitch)
 {
 	const uint32_t divisor = PITCH_RANGE - (pitch & (PITCH_RANGE - 1u));
 
-	sound_takes(SOUND_COST_WRITE);
 	voice_of(number)->now.step = (uint32_t)(((uint64_t)LEVELS_CLOCK << 16) / ((uint64_t)divisor * g_rate));
 }
 
@@ -103,10 +102,9 @@ void sample_start(uint8_t number)
 {
 	sample_voice *voice = voice_of(number);
 
-	sound_takes(SOUND_COST_SAMPLE_START);
-	sound_takes_besides(SOUND_COST_SAMPLE_REST);
-	/* (two that a pass starts one after the other are heard so: together they would be another sound) */
-	voice->wait = (uint32_t)(sound_ahead() * g_rate / SOUND_CLOCK);
+	/* (two that start together are heard one after the other, as the coin's three: at the very same time they would be another
+	   sound, louder) */
+	voice->wait = g_together++ * (APART * g_rate / 1000000u);
 	voice->now.position = 0;
 	voice->now.fraction = 0;
 	voice->now.playing = voice->now.levels != NULL && voice->now.count != 0;
@@ -114,18 +112,12 @@ void sample_start(uint8_t number)
 
 void sample_stop(uint8_t number)
 {
-	sound_takes(SOUND_COST_WRITE);
 	voice_of(number)->now.playing = false;
 }
 
-uint8_t samples_playing(void)
+bool sample_playing(uint8_t number)
 {
-	uint8_t playing = 0;
-
-	for (int index = 0; index < SAMPLE_VOICES; index++)
-		if (sample_voices[index].now.playing)
-			playing |= (uint8_t)(1u << index);
-	return playing;
+	return voice_of(number)->now.playing;
 }
 
 /* A sound's part of a block, from its sample 'from' to the one before 'to' */
@@ -145,13 +137,18 @@ static void play(sample_sound *sound, int from, int to, int32_t left[SOUND_BLOCK
 	}
 }
 
-void sample_block(sample_voice *voice, int32_t left[SOUND_BLOCK], int32_t right[SOUND_BLOCK])
+void sampler_block(int32_t left[SOUND_BLOCK], int32_t right[SOUND_BLOCK])
 {
-	const int start = voice->wait < SOUND_BLOCK ? (int)voice->wait : SOUND_BLOCK;
+	g_together = 0;
+	for (int index = 0; index < SAMPLE_VOICES; index++)
+	{
+		sample_voice *voice = &sample_voices[index];
+		const int start = voice->wait < SOUND_BLOCK ? (int)voice->wait : SOUND_BLOCK;
 
-	play(&voice->before, 0, start, left, right);
-	play(&voice->now, start, SOUND_BLOCK, left, right);
-	voice->wait -= (uint32_t)start;
-	if (voice->wait == 0)
-		voice->before = voice->now;
+		play(&voice->before, 0, start, left, right);
+		play(&voice->now, start, SOUND_BLOCK, left, right);
+		voice->wait -= (uint32_t)start;
+		if (voice->wait == 0)
+			voice->before = voice->now;
+	}
 }

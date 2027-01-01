@@ -3,11 +3,11 @@
  *    Description: the items and the food lying in the stages, and who brings them
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -59,6 +59,16 @@ void food_jump_out_update(struct object *object, uint8_t state)
 		food_jump_out_expire(object);
 		break;
 	case FOOD_JUMP_OUT_VANISH:
+		if (game_rules.later_fixes)
+		{
+			object->kind = KIND_HIT_SPARKS;
+			if (game_rules.object_details)
+				object->animation = ANIMATION_RESTART;
+			object->state++;
+		}
+		food_jump_out_vanish(object);
+		break;
+	case FOOD_JUMP_OUT_VANISHING:
 		food_jump_out_vanish(object);
 		break;
 	}
@@ -256,13 +266,15 @@ void food_jump_out_start(struct object *object)
 	uint8_t roll = random_byte();
 	uint8_t half_roll = roll / 2;
 	if (!(roll & 1))
-		LOW_BYTE(object->x_speed) = half_roll;
+		object->x_speed += half_roll - PART_OF_PIXEL(object->x_speed);
 	object->z_speed = chosen_move->z_speed;
 	object->zoom_x = NORMAL_SIZE;
 	object->zoom_y = NORMAL_SIZE;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	if (object->food_jump_out.source->x < object->x)
 		object->x_speed = -object->x_speed;
+	if (game_rules.object_details)
+		object->y_speed = food_jump_out_start_table[object->parent->shaking_scenery.food_left & 7];
 	object->food_jump_out.bounces_left = 3;
 	object->state++;
 }
@@ -283,7 +295,9 @@ void food_jump_out_bounce(struct object *object)
 	if (--object->food_jump_out.bounces_left == 0)
 	{
 		object->x_speed = 0;
-		object->timer = 64;
+		if (game_rules.object_details)
+			object->y_speed = 0;
+		object->timer = game_rules.object_details ? 128 : 64;
 		object->state = FOOD_JUMP_OUT_EXPIRE;
 		return;
 	}
@@ -295,8 +309,11 @@ void food_jump_out_expire(struct object *object)
 {
 	if (--object->timer == 0)
 	{
-		object->kind = KIND_HIT_SPARKS;
-		object->animation = ANIMATION_RESTART;
+		if (!game_rules.later_fixes)
+		{
+			object->kind = KIND_HIT_SPARKS;
+			object->animation = ANIMATION_RESTART;
+		}
 		object->flags = OBJECT_SHOWN;
 		object->state++;
 	}
@@ -329,7 +346,13 @@ void food_lie(void)
 /* Gives the food the hit kind of its animation (what touching it does). */
 void food_set_hit_kind(struct object *object)
 {
-	object->attack = food_hit_kinds[(object->parameter & 0x7F) / 2];
+	uint8_t food = (object->parameter & 0x7F) / 2;
+	object->attack = food_hit_kinds[food];
+	if (game_rules.hidden_items && (food == 10 || food == 11))
+	{
+		object->attack = HIT_BIG_FOOD;
+		take_hit_box(object, food_set_hit_kind_box);
+	}
 }
 
 /* Pops an item up with its sound. */
@@ -563,7 +586,6 @@ void sideshow_bob_pause_end(struct object *object)
 void item_carrier_start(struct object *object)
 {
 	start_object_from_setup(object, item_carrier_setups[object->parameter]);
-	object->item_carrier.drop_asked = 0;
 	object->timer = 64;
 	object->x_speed = -PIXELS(1);
 	object->state++;
@@ -653,4 +675,93 @@ void carried_item_pop(struct object *object)
 	object->z_speed = PIXELS(1);
 	object->timer = 32;
 	object->state++;
+}
+
+/* Runs a food that the beaten boss of stage 8 lets out. It is not taken away as it leaves the screen. */
+void stage_8_boss_food_update(struct object *object)
+{
+	switch (object->state)
+	{
+	case FOOD_JUMP_OUT_START:
+		stage_8_boss_food_start(object);
+		return;
+	case FOOD_JUMP_OUT_BOUNCE:
+		stage_8_boss_food_bounce(object);
+		return;
+	case FOOD_EATEN:
+		food_eaten(object);
+		return;
+	case FOOD_JUMP_OUT_EATEN_GROW:
+		food_eaten_grow(object);
+		return;
+	case FOOD_JUMP_OUT_EATEN_VANISH:
+		food_eaten_vanish(object);
+		return;
+	case FOOD_JUMP_OUT_EXPIRE:
+		if (--object->timer == 0)
+		{
+			object->flags = OBJECT_SHOWN;
+			object->state++;
+		}
+		return;
+	case FOOD_JUMP_OUT_VANISH:
+		object->kind = KIND_HIT_SPARKS;
+		object->animation = ANIMATION_RESTART;
+		object->state++;
+		/* fall through */
+	case FOOD_JUMP_OUT_VANISHING:
+		food_jump_out_vanish(object);
+		return;
+	}
+}
+
+/* Sets the food up with one of two ways to jump out, to any side. */
+void stage_8_boss_food_start(struct object *object)
+{
+	const struct food_move *move = food_move_choices[(object->parameter & 1) + 2];
+	uint8_t roll = random_byte();
+
+	start_object_from_setup(object, food_jump_out_setup);
+	object->flags = OBJECT_SHOWN;
+	object->food_jump_out.over_floor = 0x80;
+	object->animation = move->animation | ANIMATION_RESTART;
+	object->attack = move->hit_kind;
+	object->food_jump_out.gravity = move->gravity;
+	object->x_speed = move->x_speed;
+	if (!(roll & 1))
+		object->x_speed += roll / 2 - PART_OF_PIXEL(object->x_speed);
+	object->z_speed = move->z_speed;
+	object->zoom_x = NORMAL_SIZE;
+	object->zoom_y = NORMAL_SIZE;
+	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
+	if (roll & 2)
+		object->x_speed = -object->x_speed;
+	object->y_speed = food_jump_out_start_table[roll & 7];
+	object->food_jump_out.bounces_left = 3;
+	object->state++;
+}
+
+/* Falls and bounces three times, lower each time, then lies for 128 frames. At the floor's end it goes no farther. */
+void stage_8_boss_food_bounce(struct object *object)
+{
+	object->z_speed -= object->food_jump_out.gravity;
+	if (land_if_falling(object))
+	{
+		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
+		if (--object->food_jump_out.bounces_left == 0)
+		{
+			object->x_speed = 0;
+			object->y_speed = 0;
+			object->timer = 128;
+			object->state = FOOD_JUMP_OUT_EXPIRE;
+			return;
+		}
+		object->z_speed = PIXELS(object->food_jump_out.bounces_left * 2);
+	}
+	if (object->food_jump_out.over_floor && (floor_ahead(object) & 0x80))
+	{
+		object->x_speed = 0;
+		object->y_speed = 0;
+		object->food_jump_out.over_floor = 0;
+	}
 }

@@ -3,11 +3,11 @@
  *    Description: the bonuses' READY and GO signs, the ranking of the results and the portraits row
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -21,7 +21,9 @@ void bonus_show_ready(void)
 	{
 		object->flags = OBJECT_SHOWN;
 		object->x = 232;
-		object->y = 284;
+		object->y = game_rules.later_fixes ? 156 : 284;
+		if (game_rules.later_fixes)
+			object->z = 128;
 		object->type = 0;
 		object->state = 0xA0;
 		object->kind = KIND_SCREEN_PIECES;
@@ -44,7 +46,9 @@ void bonus_show_go(void)
 	if (object->state != 0)
 	{
 		object->x = 232;
-		object->y = 284;
+		object->y = game_rules.later_fixes ? 156 : 284;
+		if (game_rules.later_fixes)
+			object->z = 128;
 		object->kind = KIND_SCREEN_PIECES;
 		object->animation = ANIMATION_RESTART | 7;
 		return;
@@ -86,16 +90,14 @@ bool bonus_results_start(void)
 	game.bonus_results_state = BONUS_RESULTS_FIRST;
 	game.results_last_result = 0xFF;
 	struct object *object = &game.objects[14];
-	uint8_t column = 16;
 	game.results_print_column = 16;
 	game.results_print_row = 12;
 	for (uint8_t results_boxes_left = 4; results_boxes_left != 0; results_boxes_left--)
 	{
 		object->parameter = 0;
 		object->blocked = 0;
-		object->bonus_results.text_column = column;
+		object->bonus_results.text_column = 16 + 9 * bonus_place_of(4 - results_boxes_left);
 		object->bonus_results.text_row = 12;
-		column += 9;
 		object->enemy_class = -1;
 		object = object + 2;
 	}
@@ -178,8 +180,8 @@ bool bonus_results_animate(void)
 		{
 			box->bonus_results.hop--;
 			uint8_t z_speed = bonus_results_hop_speeds[hop];
-			HIGH_BYTE(box->z_speed) = z_speed;
-			HIGH_BYTE(box[1].z_speed) = z_speed;
+			box->z_speed = PIXELS(z_speed) + PART_OF_PIXEL(box->z_speed);
+			box[1].z_speed = PIXELS(z_speed) + PART_OF_PIXEL(box[1].z_speed);
 		}
 		box = box + 2;
 	}
@@ -195,7 +197,7 @@ bool bonus_results_count_points(void)
 		return false;
 	game.bonus_results_timer = 4;
 	struct object *box = &game.objects[14];
-	uint8_t column = 17;
+	uint8_t column = game_rules.bonus_details ? 16 : 17;
 	game.results_print_column = column;
 	game.results_print_row = 16;
 	uint8_t results_counts_done = 0;
@@ -216,7 +218,17 @@ bool bonus_results_count_points(void)
 		else
 		{
 			box->bonus_results.points_shown = points;
-			bonus_results_print_number(points);
+			if (game_rules.choose_character)
+				game.results_print_column = (game_rules.bonus_details ? 16 : 17) + 9 * game.seats.bonus_places[4 - results_boxes_left];
+			if (game_rules.bonus_details)
+			{
+				bonus_results_print_hundreds(points);
+				set_cell_tile(LAYER_TEXT, game.results_print_column + 3, game.results_print_row, 0);
+				if (box->bonus_results.look == 3)
+					bonus_results_add_to_score(4 - results_boxes_left, 1);
+			}
+			else
+				bonus_results_print_number(points);
 		}
 		column += 9;
 		game.results_print_column = column;
@@ -227,6 +239,8 @@ bool bonus_results_count_points(void)
 	bonus_results_read_places();
 	if (results_counts_done == 4)
 	{
+		if (game_rules.bonus_details)
+			bonus_results_give_time();
 		game.bonus_results_state = BONUS_RESULTS_START;
 		game.bonus_results_timer = 0;
 		return true;
@@ -306,15 +320,13 @@ void bonus_results_place_next(uint8_t sign_kind, uint8_t sign_animation)
 	game.results_last_result = placed_result;
 	placed_count = 0;
 	struct object *box = &game.objects[14];
-	uint16_t box_x = 120;
 	for (placed_result = 4; placed_result != 0; placed_result--)
 	{
 		placed_count++;
 		uint8_t player_result = box[-14].bonus_player.result >> 8;
 		if (player_result == game.results_last_result)
-			bonus_results_show_place(box, box_x, box->bonus_results.look);
+			bonus_results_show_place(box, 120 + 72 * bonus_place_of(4 - placed_result), box->bonus_results.look);
 		box = box + 2;
-		box_x += 72;
 	}
 	game.bonus_results_state = game.results_boxes_placed;
 	if (game.bonus_results_state == placed_count)
@@ -351,6 +363,8 @@ void bonus_show_player_portraits(void)
 							portrait->flags = OBJECT_FREE;
 					}
 				}
+				else if (game.bonus_results_state == 0 && game_rules.choose_character)
+					bonus_show_joined_seat(game.bonus_portrait_player);
 				else if (game.bonus_results_state == 0 && (player_bits & 1))
 				{
 					portrait->bonus_results.look = 1;
@@ -368,7 +382,8 @@ void bonus_show_player_portraits(void)
 			if (player_bits & 1)
 			{
 				portrait->state = 0xFF;
-				portrait->kind = game.bonus_portrait_player + 0xA;
+				/* (the portraits of a player's number: a seat's is its own) */
+				portrait->kind = bonus_place_of(game.bonus_portrait_player) + (game_rules.choose_character ? 9 : 0xA);
 				portrait->animation = game.portrait_animation;
 				portrait->bonus_results.look = 3;
 			}
@@ -379,7 +394,7 @@ void bonus_show_player_portraits(void)
 				portrait->animation = ANIMATION_RESTART | 46;
 			}
 			portrait->flags = OBJECT_SHOWN;
-			portrait->x = game.bonus_portrait_player * 72 + game.bonus_draw_x;
+			portrait->x = bonus_place_of(game.bonus_portrait_player) * 72 + game.bonus_draw_x;
 			portrait->y = game.bonus_draw_y;
 			portrait->z = 0;
 		}
@@ -419,7 +434,8 @@ void bonus_results_type_text(struct object *box)
 		{
 			game.results_print_column = box->bonus_results.text_column;
 			game.results_print_row = box->bonus_results.text_row;
-			bonus_results_print_number(game.results_number);
+			if (!game_rules.bonus_details)
+				bonus_results_print_number(game.results_number);
 		}
 		else
 		{
@@ -492,10 +508,25 @@ void bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look)
 
 	if (look != 3)
 		colour = 0xF2;
-	/* the original takes the colours of two of the gauges' cells from its x */
-	uint16_t screen_x = box_x - (cell_colours(LAYER_TEXT, 32, 2) << 8 | cell_colours(LAYER_TEXT, 33, 2));
 	uint8_t rows = 7;
 	if (box[-14].bonus_player.result >> 8 == 0)
 		rows = 4;
-	draw_cells(LAYER_TEXT, screen_x / 8, 11, 8, rows, bonus_result_box_tiles, colour);
+	draw_cells(LAYER_TEXT, box_x / 8, 11, 8, rows, bonus_result_box_tiles, colour);
+}
+
+/* The bonuses: shows that the seat which now has a character that was out has joined, in the seat's place. */
+void bonus_show_joined_seat(uint8_t character)
+{
+	uint8_t seat = game.seats.of_characters[character];
+
+	if (seat == NO_SEAT)
+		return;
+	struct object *portrait = &game.objects[14 + 2 * game.seats.bonus_characters[seat + 1]];
+	portrait->bonus_results.look = 1;
+	portrait->kind = KIND_SCREEN_PIECES;
+	portrait->animation = ANIMATION_RESTART | 66;
+	portrait->flags = OBJECT_SHOWN;
+	portrait->x = (seat + 1) * 72 + game.bonus_draw_x;
+	portrait->y = game.bonus_draw_y;
+	portrait->z = 0;
 }

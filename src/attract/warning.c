@@ -3,11 +3,11 @@
  *    Description: the attract's export warning (skipped in this set)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -17,7 +17,10 @@ void attract_warning(void)
 	switch (game.mode_phase)
 	{
 	case WARNING_SKIP:
-		attract_restart();
+		if (game_rules.four_demos)
+			warning_start();
+		else
+			attract_restart();
 		return;
 	case WARNING_FIRST_PAGE:
 		warning_first_page();

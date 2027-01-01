@@ -3,11 +3,11 @@
  *    Description: the continue
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -36,6 +36,9 @@ void game_phase_check(void)
 	case GAME_CONTINUE_PHASE:
 		continue_screen();
 		return;
+	case GAME_CHOOSING_PHASE:
+		check_seat_choosing();
+		return;
 	}
 	unreachable();
 }
@@ -51,7 +54,8 @@ void check_players_out(void)
 {
 	if (game.play_statuses[0] == PLAY_STATUS_PLAYING || game.play_statuses[1] == PLAY_STATUS_PLAYING || game.play_statuses[2] == PLAY_STATUS_PLAYING || game.play_statuses[3] == PLAY_STATUS_PLAYING)
 		return;
-	queue_sound_always(SOUND_STOP);
+	if (!game_rules.later_fixes)
+		queue_sound_always(SOUND_STOP);
 	queue_sound_always(SONG_CONTINUE);
 	if (game.hurry_up_out)
 	{
@@ -119,6 +123,14 @@ static void continue_shorten_countdowns(void)
    players are out and the game over phase starts */
 void continue_screen(void)
 {
+	if (game_rules.choose_character && (game.play_statuses[0] != PLAY_STATUS_OUT || game.play_statuses[1] != PLAY_STATUS_OUT))
+	{
+		continue_end();
+		resume_stage_music();
+		game.mode_phase = GAME_CHOOSING_PHASE;
+		clear_text_layer();
+		return;
+	}
 	if (game.play_statuses[0] == PLAY_STATUS_PLAYING || game.play_statuses[1] == PLAY_STATUS_PLAYING || game.play_statuses[2] == PLAY_STATUS_PLAYING || game.play_statuses[3] == PLAY_STATUS_PLAYING)
 	{
 		continue_end();
@@ -139,7 +151,10 @@ void continue_screen(void)
 		game.continue_seconds--;
 		game.continue_frames = 0;
 	}
-	if ((game.player_controls[0].pressed | game.player_controls[1].pressed | game.player_controls[2].pressed | game.player_controls[3].pressed) & BUTTON_ATTACK)
+	uint8_t pressed = game.player_controls[0].pressed | game.player_controls[1].pressed | game.player_controls[2].pressed | game.player_controls[3].pressed;
+	if (game_rules.choose_character)
+		pressed = game.seats.inputs[0].pressed | game.seats.inputs[1].pressed;
+	if (pressed & BUTTON_ATTACK)
 	{
 		struct player_counters *countdown = player_countdown_of(player_records[game.continue_player]);
 
@@ -156,4 +171,13 @@ void continue_screen(void)
 	if (game.continue_seconds != game.continue_seconds_heard)
 		queue_sound_always(SOUND_CONTINUE_COUNT);
 	game.continue_seconds_heard = game.continue_seconds;
+}
+
+/* Once one of the seats plays again the objects move and the stage goes on. */
+void check_seat_choosing(void)
+{
+	if (game.play_statuses[0] != PLAY_STATUS_PLAYING && game.play_statuses[1] != PLAY_STATUS_PLAYING)
+		return;
+	game.objects_frozen = false;
+	game.mode_phase = GAME_RUN_STEP;
 }

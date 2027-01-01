@@ -3,11 +3,11 @@
  *    Description: the moves an enemy's behaviour picks while it thinks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -168,7 +168,7 @@ void enemy_walk_to_target_side_step(struct object *object)
 {
 	enemy_face_with_animation(object);
 	struct object *target = object->target;
-	if (object->floor_z == target->floor_z)
+	if (object->floor_z == floor_of_target(target))
 	{
 		if (object->target_dy >= 8)
 		{
@@ -286,7 +286,7 @@ void enemy_line_up_near_in_x(struct object *object)
 	}
 	if (object->target_dx < 32)
 	{
-		if (object->floor_z != object->target->floor_z)
+		if (object->floor_z != floor_of_target(object->target))
 		{
 			object->action = ENEMY_WALK_TO_TARGET;
 			object->action_step = 0;
@@ -372,7 +372,7 @@ void enemy_walk_to_target_step(struct object *object)
 	enemy_face_with_animation(object);
 	struct object *target_player = object->target;
 	uint8_t angle;
-	if (object->floor_z == target_player->floor_z)
+	if (object->floor_z == floor_of_target(target_player))
 	{
 		if (object->target_dx < 32)
 		{
@@ -473,7 +473,7 @@ void enemy_line_up_in_x(struct object *object)
 	}
 	if (object->target_dx < 16)
 	{
-		if (object->floor_z != object->target->floor_z)
+		if (object->floor_z != floor_of_target(object->target))
 		{
 			object->action = ENEMY_WALK_TO_TARGET;
 			object->action_step = 0;
@@ -624,7 +624,7 @@ void enemy_back_off_step(struct object *object)
 {
 	if (--object->timer != 0)
 		return;
-	if (object->target->vitality != 0)
+	if (object->target != NULL && object->target->vitality != 0)
 		object->animation = ANIMATION_RESTART;
 	else if (object->enemy_class == ENEMY_CLASS_NONE)
 		object->animation = ANIMATION_RESTART | 7;
@@ -657,7 +657,7 @@ void enemy_wait_start(struct object *object)
 /* Once its target is no longer down, comes at it again and ends the move. */
 void enemy_wait_for_target_to_stand(struct object *object)
 {
-	if (!(object->target->state & 0x80))
+	if (!target_is_down(object->target))
 	{
 		object->parameter = 0;
 		object->timer = 0;

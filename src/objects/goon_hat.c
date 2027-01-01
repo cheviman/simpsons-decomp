@@ -3,11 +3,11 @@
  *    Description: the hat a goon with a hat throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -20,7 +20,10 @@ void goon_hat_update(struct object *object, uint8_t state)
 		goon_hat_throw_start(object);
 		break;
 	case GOON_HAT_TURN_BACK:
-		goon_hat_turn_back(object);
+		if (game_rules.straight_hats)
+			goon_hat_done();
+		else
+			goon_hat_turn_back(object);
 		break;
 	case GOON_HAT_RETURN:
 		goon_hat_return(object);
@@ -46,7 +49,7 @@ void goon_hat_update(struct object *object, uint8_t state)
 		object->attack = HIT_NONE;
 		return;
 	}
-	object->damage = 2;
+	object->damage = game_rules.enemy_balance ? 4 : 2;
 	object->attack = HIT_BLOW;
 }
 
@@ -90,7 +93,7 @@ void goon_hat_floor_priority(struct object *object)
 	{
 		uint8_t priority_bits = cell;
 
-		HIGH_BYTE(object->floor_z) = FLOOR_HEIGHT(cell);
+		object->floor_z = FLOOR_HEIGHT(cell) * 256 + (object->floor_z & 0xFF);
 		priority_bits &= OBJECT_PRIORITY;
 		object->attributes = (object->attributes & ~OBJECT_PRIORITY) | priority_bits;
 	}

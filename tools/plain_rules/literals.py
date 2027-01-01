@@ -14,4 +14,4 @@ from pathlib import Path
 # (the ranges of the game's numbers, and what the C uses besides its own: casts.py's, whose types these are)
 _casts = runpy.run_path(str(Path(__file__).with_name("casts.py")))
 RANGES = _casts["RANGES"]
-HEADERS = [*_casts["HEADERS"], _casts["INCLUDE"].parent / "konami" / "ops.h"]
+HEADERS = [*_casts["HEADERS"], _casts["PLACED"].parent / "konami" / "ops.h"]

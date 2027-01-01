@@ -15,6 +15,7 @@ programs; a setting this module does not give keeps the core's neutral default. 
 and the decompiler); the Z80's settings are the SOUND_ ones. The reference, kref, runs the original programs on
 MAME's cores against the board model (runtime/).
 """
+import importlib.util
 import runpy
 import sys
 from pathlib import Path
@@ -24,27 +25,75 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "core"))
 import simpsons_rom as rom  # noqa: E402,F401
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _set_from_command_line():
+    """The set a tool's command line names with --set SET (taken out of it before the tool reads its own arguments),
+    or the base"""
+    if "--set" not in sys.argv:
+        return rom.SET_NAME
+    position = sys.argv.index("--set")
+    if position + 1 >= len(sys.argv) or sys.argv[position + 1] not in rom.SETS:
+        raise SystemExit(f"--set takes one of: {', '.join(rom.SETS)}")
+    name = sys.argv[position + 1]
+    del sys.argv[position:position + 2]
+    return name
+
+
+# The version the tools work on: the base (simpsons, the set the repository is made from) unless the command line says
+# --set SET, another of simpsons_rom.SETS. A version's tools read its ROM (rom/SET.zip) and its symbols
+# (build/versions/SET/symbols.txt and sound_symbols.txt, which tools/match_version.py writes from the base's and
+# versions/SET/'s), write what they make in build/versions/SET, and take its own places (versions/SET/profile.py) in
+# place of the base's below
+SET = _set_from_command_line()
+VERSION = SET != rom.SET_NAME
+BUILD = ROOT / "build" / "versions" / SET if VERSION else ROOT / "build"
+ROM = ROOT / "rom" / f"{SET}.zip" if VERSION else ROOT / "rom"
+SYMBOLS = BUILD / "symbols.txt" if VERSION else ROOT / "symbols.txt"
+SOUND_SYMBOLS = BUILD / "sound_symbols.txt" if VERSION else ROOT / "sound_symbols.txt"
+# the C of the version (tools/decompile.py, decompile_sound.py), checked against its own scenarios; src/ is the C of
+# every version in one (tools/merge_versions.py)
+SOURCE = BUILD / "src" if VERSION else ROOT / "src"
+MERGED = ROOT / "src"
+ASSETS = BUILD / "assets" if VERSION else ROOT / "assets"                # tools/extract_assets.py's
+CONTROLS = ROOT / "tests" / "controls" / SET if VERSION else ROOT / "tests" / "controls"
+SCENARIOS = ROOT / "build" / (f"scenarios_{SET}" if VERSION else "scenarios_game_state")
+# the runs by frames (the decompiled game's pace: the index says how much of each function they ran)
+FRAME_SCENARIOS = SCENARIOS if VERSION else ROOT / "build" / "scenarios_frames"
+READS = BUILD / "reads"                         # kref --rom-reads of the scenarios, a folder each
+LISTING = BUILD / "listing"                     # the analyses' listings and reports
+DECOMPILE_REPORTS = BUILD / "decompile"         # the decompiler's index.txt and unnamed_addresses.txt
+SOUND_REPORTS = BUILD / "sound"                 # the sound decompiler's listing, index and timing.txt
+SOUND_TIMING = SOUND_REPORTS / "timing.txt"
 GAME = "The Simpsons (arcade, Konami 1991)"     # in the generated files' headers
 ROM_SET_TITLE = "The Simpsons (simpsons, 4 Players World, set 1)"
 CPU = "053248"                                  # Konami's 6809-derived CPU (MAME's konami_cpu_device)
 BINARY = "simpsons"                             # its executables: simpsons_game_headless, simpsons_headless
 GUARD = "SIMPSONS"                              # the generated headers' include guards: SIMPSONS_GAME_H...
-REFERENCE = "kref"                              # the reference (tools/core/konami/reference, kref_053248.cpp)
 DISASSEMBLER = "konami_cpu.disassembler"        # the 053248's decoder (checked against MAME's at every offset)
 ANALYSIS = "konami_cpu.analysis"                # its static analysis, the banks followed
-STATIC_ANALYSIS = True
 DATA_WALK = "data_walk"                         # the data the engines read, walked (tools/data_walk.py)
+# ... and the places of the program it starts from: the engines whose reads in the scenarios it is checked against
+# ([first, stop) each: the sprite engine in draw_object, the map engine, the palette effects' requests, the palettes'
+# loads, the spawns); the fixed program's text printer (print_text, erase_text, and the one by a colour); the stories'
+# operations (story_actor_operations, bank 1F) and where their handlers go back to the loop (story_actor_continue,
+# story_actor_finish_frame: the next frame); the routines that take a record in a register (an object's setup,
+# set_hit_box, story_put_object, spawn_child_object, and the child object of 6 bytes)
+DATA_ENGINES = ((0x079B02, 0x079E39), (0x07C5A2, 0x07C931), (0x07BB12, 0x07BDE6), (0x07BF51, 0x07BF94),
+                (0x07C954, 0x07CA50))
+FIXED_PRINTER = (0x07936D, 0x079384, 0x07939B)
+STORY_OPERATIONS = 0x03F000
+STORY_LOOP = (0x03E67C, 0x03E67F)
+RECORD_ROUTINES = (0x07D132, 0x07D1B7, 0x0277D6, 0x07CA8A, 0x07CA9E)
 RESET_BANK = 0                                  # the bank the board's reset selects (MAME's machine_reset)
 # the direct page byte the program keeps the bank it chooses in (LDB #n; STB <$0E; SETLN <$0E: the CPU cannot read
 # its own lines back)
 BANK_SHADOW = 0x0E
-# The translation scaffold (tools/recompile.py: konami_cpu/translate.py), with frame timing
-# (runtime/include/simpsons/frame.h): where the program waits for its next frame (the main loop with no job, the boot
+# Where the program waits for its next frame (the main loop with no job, the boot
 # waiting for the FIRQ, then for the test switch to be let go), and where the IRQ handler takes the DMA's FIRQ
-TRANSLATOR = "konami_cpu.translate"
 FRAME_WAITS = (0x0789D1, 0x078817, 0x078882)
 FIRQ_POINT = 0x078F7A
-# The game's code the board puts its own in place of (runtime/src/board_code.c): where it starts, the board's function,
+# The program's code that the C has something else in place of: where it starts, the function,
 # and where the game's code goes on after it. The boot's ROM test adds up the program's chips, which the game does not
 # have: the board gives the sums the program keeps for good chips.
 REPLACED_CODE = {0x078E68: ("sum_rom_bytes", 0x078E7A)}
@@ -54,9 +103,10 @@ DIRECT_PAGE = 0x48
 DIRECT_PAGE_SET = 0x07871B
 
 # The decompiled program (tools/decompile.py: konami_cpu/decompile.py; it runs on runtime/src/game_program.c): the
-# frame waits by name (simpsons/frame.h), and when src/ was first written
+# frame waits by name, and when src/ was first written
 DECOMPILER = "konami_cpu.decompile"
-FRAME_WAIT_NAMES = {0x89D1: "SIMPSONS_FRAME_WAIT", 0x8817: "SIMPSONS_BOOT_WAIT", 0x8882: "SIMPSONS_SWITCH_WAIT"}
+# (FRAME_WAITS' places in the fixed program, in order: FRAME_WAIT_NAMES, at the end, keys them by their CPU address)
+FRAME_WAIT_MACROS = ("SIMPSONS_FRAME_WAIT", "SIMPSONS_BOOT_WAIT", "SIMPSONS_SWITCH_WAIT")
 DECOMPILED = "06-11-2026"
 # The noise meter (tools/noise_report.py): the 053248's registers, which the C names its values after until a line
 # names them (a, b, d, x, y, u), and the names made of an address (sub_078E68, unused_020686) counted as such
@@ -171,9 +221,9 @@ JOINED_SHIFTS = True
 # read where the copy of it was, a value handed back or tested where it comes. The two programs', this one's and the
 # sound's
 NO_COPIES = True
-# The last step over the C (decompiler/open_ram.py, docs/ram_design.md): "variables", the work RAM as one structure whose
+# The last step over the C (decompiler/open_ram.py): "variables", the work RAM as one structure whose
 # fields the C reaches by name; "pointers", the records' addresses as C pointers too. None leaves the C as it was, macros
-# over addresses, which decompile.py --closed DIR also writes, for tools/check_open_ram.py to compare
+# over addresses, which decompile.py --closed DIR also writes
 OPEN_RAM = "pointers"
 OBJECT_REGISTER = "x"
 # an object at a fixed address that is of one family in some functions only: the list at 5640 (one object, the
@@ -232,6 +282,11 @@ SOUND_ENTRIES = {0x0000: "func", 0x0038: "func", 0x0066: "func"}
 SOUND_CODE_END = 0x8000
 SOUND_FOLLOW_VALUES = True
 SOUND_DATA_WALK = "sound_data_walk"             # the music the driver reads, walked (tools/sound_data_walk.py)
+# ... and the driver's instructions that read the tracks, the songs' tables and the patches, which --reads checks
+# the walk against
+SOUND_DATA_READERS = (0x0359, 0x0366, 0x0368, 0x03D0, 0x03D2, 0x495D, 0x0C76, 0x0C80, 0x0C87, 0x0C8C, 0x0C93, 0x0C9A,
+                      0x0CA1, 0x0CAB, 0x0CB2, 0x0CB7, 0x0CBE, 0x0CC5, 0x0CCC, 0x0CD6, 0x0CDD, 0x0CE2, 0x0CE9, 0x0CF0,
+                      0x0CF7, 0x0D01, 0x0D08, 0x0D0D, 0x0D14, 0x0D1B, 0x0D22)
 # The decompiled sound program (tools/decompile_sound.py; the game's runs on runtime/src/sound_program.c, the
 # reference tools' on sound_cpu.c and sound_board.c): the Z80's own RAM (F000-F7FF) holds its variables and its 12
 # channel records, the program ROM (0000-7FFF) its tables, which the game loads by name from its assets; the board's
@@ -302,6 +357,60 @@ SOUND_JOIN_CONSTANT_STORES = True
 # ... and a word of a record moved in HL ("ld l,(ix+$02); ld h,(ix+$03); add hl,de; ld (ix+$02),l; ld (ix+$03),h") is
 # the word, not its two bytes (z80/pairs.py: the pair is not split into its bytes for that)
 SOUND_WORDS_IN_MEMORY = True
+
+
+def own_values(name):
+    """A version's own values for the tools ({setting: value}, versions/NAME/profile.py's upper-case names), {} for
+    the base"""
+    path = ROOT / "versions" / name / "profile.py"
+    if name == rom.SET_NAME or not path.exists():
+        return {}
+    spec = importlib.util.spec_from_file_location(f"profile_{name}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return {key: value for key, value in vars(module).items() if key.isupper()}
+
+
+def earlier_program():
+    """The program a version's chips were written over (coverage.py's residue: where the version's code got shorter,
+    the earlier build's bytes are left after it): the set its profile names (EARLIER_SET), the base's by default; None
+    for the base"""
+    if not VERSION:
+        return None
+    return rom.build_program(rom.load_set(ROOT / "rom" / f"{globals().get('EARLIER_SET', rom.SET_NAME)}.zip"))
+
+
+def version_places(values):
+    """The places of the 053248 program a set's settings name, in one order ([(setting, place)]): tools/match_version.py
+    checks that a version's are where the base's went. The frame waits, the FIRQ's point, the direct page's setting,
+    the code the board replaces and where the game goes on after it, the routines that read a bank's window, and the
+    data walk's"""
+    return ([("FRAME_WAITS", place) for place in values["FRAME_WAITS"]]
+            + [("FIRQ_POINT", values["FIRQ_POINT"]), ("DIRECT_PAGE_SET", values["DIRECT_PAGE_SET"])]
+            + [("REPLACED_CODE", place) for start, (_, after) in sorted(values["REPLACED_CODE"].items())
+               for place in (start, after)]
+            + [("WINDOW_ELEMENTS", place) for place in sorted(values["WINDOW_ELEMENTS"])]
+            + [("DATA_ENGINES", place) for engine in values["DATA_ENGINES"] for place in engine]
+            + [("FIXED_PRINTER", place) for place in values["FIXED_PRINTER"]]
+            + [("STORY_OPERATIONS", values["STORY_OPERATIONS"])]
+            + [("STORY_LOOP", place) for place in values["STORY_LOOP"]]
+            + [("RECORD_ROUTINES", place) for place in values["RECORD_ROUTINES"]])
+
+
+def sound_version_places(values):
+    """The places of the sound program a set's settings name, as version_places does for the 053248's: the
+    routines that set a channel's handler, the instructions that read the music"""
+    return ([("SOUND_HANDLER_SETTERS", place) for place in values["SOUND_HANDLER_SETTERS"]]
+            + [("SOUND_DATA_READERS", place) for place in values["SOUND_DATA_READERS"]])
+
+
+# the programs tools/match_version.py carries to a version: the CPU's versions module, its symbols, the ROM builder
+VERSION_PROGRAMS = (("konami_cpu.versions", "symbols.txt", "build_program"),
+                    ("z80.versions", "sound_symbols.txt", "build_sound"))
+
+# (the version's own places in place of the base's; the frame waits' names by the CPU address of each)
+globals().update(own_values(SET))
+FRAME_WAIT_NAMES = {place & 0xFFFF: name for place, name in zip(FRAME_WAITS, FRAME_WAIT_MACROS)}
 # The 12 channel records (sound_symbols.txt's array line) are structures at a fixed address too: an access by the
 # address of a field of one reads that field, by the name of its chip's channel (sound_main 0A4D-0AF4 gives each its
 # own: "ld ix,$F003; ld (ix+$40),$00" up to "ld ix,$F373; ld (ix+$40),$0B"; F003-F233 the YM2151's 0-7, F283-F373 the
@@ -335,6 +444,8 @@ SOUND_NAMES_PAST_STORES = True
 # the state is a structure of the computer's and no place of the Z80's RAM (z80/native.py), by the rules of
 # tools/plain_rules/sound_native.py; the C with the time stays over the Z80's memory
 SOUND_NATIVE = "sound_native.py"
+# ... and what the 2 players versions' sound program has more (z80/variants.py)
+SOUND_VARIANTS = "variants_sound.py"
 
 # ---- the last step over the 053248's C (decompiler/board_calls.py): the game calls no board ----
 #
@@ -386,16 +497,6 @@ _LAYER = ("$x = $layer_x; $chip_x = $x - 0x5Au; $swapped = (($chip_x >> 8) & 1u)
 _TEST_SWITCH = "$t = io_read8(test_eeprom_port); if (($t & 1u) == 0u) $S_held;"
 # a line's scroll as the chip has it: the low 8 bits first, then the ninth
 _WAVE = "set_line_scroll($at, ((uint8_t)($wave + 0x196u) << 8) | (((uint16_t)($wave + 0x196u) >> 8) & 1u)); $at += 2u;"
-# The control scripts (tests/controls) of what the game does not have, the test mode's menu and its pages: they are the
-# reference's and the translation scaffold's (tools/check_scenarios.py). And the frames of the others whose memory is not
-# compared: up to the fifth, the scratch of the power-on test is still there in the original (48F1, 48FA-48FB)
-SCENARIOS_WITHOUT = ("eeprom_reset", "test_color", "test_io", "test_music", "test_options", "test_rom", "test_screen",
-                     "test_sound", "test_start")
-SCENARIOS_FROM = 5
-# Where tools/check_scenarios.py writes its runs. The state's hash is game/state.h's since 30-12-2026: a folder of its
-# own, so that the runs kept in build/scenarios/, which compare with nothing now, stay as they are
-SCENARIOS_RESULTS = "build/scenarios_game_state"
-
 BOARD_CALLS = {
     "files": {"boot": "the start-up RAM ROM CHECK: the memory tests, the program ROMs' sums and the sound program's checks"},
     "apart": BOARD_FUNCTIONS,
@@ -671,7 +772,7 @@ LEFTOVERS = {
         # which only boss_shade_by_vitality asks for, is given a job: the C asks for it by name
         "palette_request": [
             ("switch (palette_request_handlers[(int8_t)(ram.palette_request_kind << 1) / 2]) { "
-             "case request_palette_sets_as_code_read_as_tiles_ADDRESS: palette_job = request_palette_sets(request); break; "
+             "case 0xBAECu: palette_job = request_palette_sets(request); break; "
              "case 0xBB12u: palette_job = request_palette_effect_in_slot(PALETTE_JOB(palette_job), request); break; "
              "case 0xBB1Fu: palette_job = request_palette_effect(request); break; "
              "case 0xBB71u: palette_job = request_background_colour(request); break; "
@@ -806,4 +907,4 @@ HANDED = {
 PLAINER = ("places", "fields", "halves", "indexes", "loops", "banks", "numbers",
            "casts", "bytes", "results", "flags", "links", "board", "units", "direct", "repeated",
            "requests", "pairs", "masks", "carry_bits", "heads", "wholes", "second_names", "literals", "declared", "cells",
-           "by_name", "second_names", "scratch", "native")
+           "by_name", "second_names", "scratch", "native", "variants")

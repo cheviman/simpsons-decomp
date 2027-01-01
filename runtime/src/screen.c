@@ -14,11 +14,8 @@
  *    its colours darkens what is under it when it casts a shadow. At the end the 2048 colours, and the darkened ones,
  *    become the picture's.
  *
- *    The picture is the one the arcade shows, pixel for pixel: the rounding of a sprite's zoom, the order of the sprites
- *    that share one and what goes over what are those of its chips as MAME 0.289 has them (konami/simpsons.cpp,
- *    k052109.cpp, k053246_k053247_k055673.cpp and k053251.cpp; MAME's terms are in
- *    tools/core/konami/reference/mame/LICENSE). runtime/src/board_video.c draws the reference board's state with this
- *    file, for kref --video-check to compare with MAME's frames.
+ *    What is particular to this game's picture, and its drawings are made for: how a sprite's size is rounded, and which goes over
+ *    which of those that share an order (docs/screen.md).
  *
  *    A row of a tile or of a cell is taken whole, its colours a nibble each (game/pictures.h), and an empty one is
  *    passed at once: the slow computers draw this too.
@@ -221,7 +218,13 @@ static int scaled(int zoom, int cells)
 	return (zoom * cells + (1 << 11)) >> 12;
 }
 
-static void draw_sprite(const struct screen *screen, const struct screen_sprite *sprite, uint32_t behind)
+/* How much a cell of a size takes, 0x40 its own */
+static int zoom_of(int size)
+{
+	return size ? (0x400000 + (size >> 1)) / size : 0x800000;
+}
+
+static void draw_sprite(const struct screen *screen, const struct sprite_entry *sprite, uint32_t behind)
 {
 	/* (the cells of a picture are numbered by halving: the bits of the column in 0, 2 and 4, the row's in 1, 3 and 5) */
 	static const uint8_t k_column[8] = { 0, 1, 4, 5, 16, 17, 20, 21 };
@@ -229,12 +232,12 @@ static void draw_sprite(const struct screen *screen, const struct screen_sprite 
 	const int picture = sprite->picture;
 	const int first_column = (picture & 1) | (picture >> 1 & 2) | (picture >> 2 & 4);
 	const int first_row = (picture >> 1 & 1) | (picture >> 2 & 2) | (picture >> 3 & 4);
-	const int zoom_x = sprite->zoom_x ? (0x400000 + (sprite->zoom_x >> 1)) / sprite->zoom_x : 0x800000;
-	const int zoom_y = sprite->zoom_y ? (0x400000 + (sprite->zoom_y >> 1)) / sprite->zoom_y : 0x800000;
+	const int columns = 1 << (sprite->form & 3), rows = 1 << (sprite->form >> 2 & 3);
+	const int zoom_y = zoom_of(sprite->height), zoom_x = sprite->form & SPRITE_ONE_SIZE ? zoom_y : zoom_of(sprite->width);
 	const struct sprite_look look = { 16 * ((screen->sprite_colours + sprite->colours) % PALETTES),
 		behind | 1u << SPRITE_THERE, sprite->shadow };
-	const bool flip_x = sprite->flip_x != screen->sprites_flipped, flip_y = sprite->flip_y !=
-		(screen->sprites_flipped && !sprite->mirror_y);
+	const bool flip_x = ((sprite->form & SPRITE_TURNED) != 0) != screen->sprites_flipped;
+	const bool flip_y = ((sprite->form & SPRITE_UPSIDE_DOWN) != 0) != (screen->sprites_flipped && !sprite->mirror_y);
 	int x = screen->sprites_flipped ? -sprite->x : sprite->x, y = screen->sprites_flipped ? sprite->y : -sprite->y;
 
 	/* the places go round every 1024 */
@@ -244,34 +247,34 @@ static void draw_sprite(const struct screen *screen, const struct screen_sprite 
 		x -= 1024;
 	if (y >= 512)
 		y -= 1024;
-	x -= 43 + ((zoom_x * sprite->columns) >> 13);
-	y -= 23 + ((zoom_y * sprite->rows) >> 13);
+	x -= 43 + ((zoom_x * columns) >> 13);
+	y -= 23 + ((zoom_y * rows) >> 13);
 
-	for (int row = 0; row < sprite->rows; row++)
+	for (int row = 0; row < rows; row++)
 	{
 		const int top = y + scaled(zoom_y, row), height = y + scaled(zoom_y, row + 1) - top;
 		bool turned_y;
-		const int row_there = cell_at(row, sprite->rows, flip_y, !flip_y != (2 * row >= sprite->rows), sprite->mirror_y,
+		const int row_there = cell_at(row, rows, flip_y, !flip_y != (2 * row >= rows), sprite->mirror_y,
 			&turned_y);
 
-		for (int column = 0; column < sprite->columns; column++)
+		for (int column = 0; column < columns; column++)
 		{
 			const int left = x + scaled(zoom_x, column), width = x + scaled(zoom_x, column + 1) - left;
 			bool turned_x;
-			const int column_there = cell_at(column, sprite->columns, flip_x, 2 * column >= sprite->columns,
+			const int column_there = cell_at(column, columns, flip_x, 2 * column >= columns,
 				sprite->mirror_x, &turned_x);
 			const int cell = (picture & ~0x3F) + k_column[(column_there + first_column) & 7]
 				+ k_row[(row_there + first_row) & 7];
 
 			draw_sprite_cell(cell, turned_x, turned_y, left, top, width, height, &look);
 			/* (the shadows: a mirrored sprite one cell high is drawn again upside down) */
-			if (sprite->mirror_y && sprite->rows == 1)
+			if (sprite->mirror_y && rows == 1)
 				draw_sprite_cell(cell, turned_x, !turned_y, left, top, width, height, &look);
 		}
 	}
 }
 
-/* The sprites, by their order, the nearest first. Those that share an order go as the arcade puts them */
+/* The sprites, by their order, the nearest first. Those that share an order are in the order this way of sorting leaves them in */
 static void draw_sprites(const struct screen *screen, const int depth[LAYERS])
 {
 	int sorted[SCREEN_SPRITES];
@@ -290,7 +293,7 @@ static void draw_sprites(const struct screen *screen, const int depth[LAYERS])
 			}
 	for (int index = count - 1; index >= 0; index--)
 	{
-		const struct screen_sprite *sprite = &screen->sprite[sorted[index]];
+		const struct sprite_entry *sprite = &screen->sprite[sorted[index]];
 		uint32_t behind = 0;
 
 		if (sprite->depth > depth[2])
@@ -303,29 +306,10 @@ static void draw_sprites(const struct screen *screen, const int depth[LAYERS])
 	}
 }
 
-void screen_take_sprite(struct screen *screen, const uint16_t words[8])
+void screen_take_sprite(struct screen *screen, const struct sprite_entry *sprite)
 {
-	struct screen_sprite *sprite = &screen->sprite[screen->sprites];
-	const unsigned form = words[0], look = words[6];
-
-	if (!(form & 0x8000u) || !(form & 0xFFu) || screen->sprites == SCREEN_SPRITES)
-		return;
-	screen->sprites++;
-	sprite->order = (uint8_t)form;
-	sprite->columns = (uint8_t)(1u << (form >> 8 & 3u));
-	sprite->rows = (uint8_t)(1u << (form >> 10 & 3u));
-	sprite->mirror_x = (look & 0x4000u) != 0;
-	sprite->mirror_y = (look & 0x8000u) != 0;
-	sprite->flip_x = (form & 0x1000u) != 0;
-	sprite->flip_y = (form & 0x2000u) != 0;
-	sprite->picture = words[1];
-	sprite->y = words[2] & 0x3FF;
-	sprite->x = words[3] & 0x3FF;
-	sprite->zoom_y = words[4] & 0x3FF;
-	sprite->zoom_x = form & 0x4000u ? sprite->zoom_y : words[5] & 0x3FF;
-	sprite->colours = look & 0x1F;
-	sprite->depth = (uint8_t)((look & 0x0F80u) >> 6);
-	sprite->shadow = (look & 0x0C00u) != 0;
+	if ((sprite->form & SPRITE_SHOWN) && sprite->order && screen->sprites < SCREEN_SPRITES)
+		screen->sprite[screen->sprites++] = *sprite;
 }
 
 /* ---- the colours ---- */

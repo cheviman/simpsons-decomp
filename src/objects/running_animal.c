@@ -3,11 +3,11 @@
  *    Description: the dogs and squirrels running across the stages
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -36,6 +36,10 @@ void running_animal_update(struct object *object, uint8_t state)
 		break;
 	case RUNNING_ANIMAL_LAND:
 		running_animal_land(object);
+		break;
+	case RUNNING_ANIMAL_FALLING:
+		if (object->animation_flags & ANIMATION_ENDED)
+			object->flags = OBJECT_FREE;
 		break;
 	case RUNNING_ANIMAL_IDLE:
 		running_animal_idle();
@@ -216,6 +220,11 @@ void running_animal_picked_up(struct object *object)
 /* Thrown: yelps unless quiet, at half speed unless fast, with its hit box, hurting enemies. */
 void running_animal_thrown(struct object *object)
 {
+	if (game_rules.object_details && floor_at_offset(object, 0) & 0x80)
+	{
+		running_animal_fall(object);
+		return;
+	}
 	if (!object->running_animal.quiet)
 		queue_sound(SOUND_ANIMAL_THROWN);
 	if (!object->running_animal.fast)
@@ -236,4 +245,16 @@ void running_animal_land(struct object *object)
 	object->state = RUNNING_ANIMAL_HIT_STEPS;
 	object->y += 2;
 	object->animation_flags = ANIMATION_DRAW_NOW;
+}
+
+/* Thrown where there is no floor, the animal falls out of sight. */
+void running_animal_fall(struct object *object)
+{
+	object->state = RUNNING_ANIMAL_FALLING;
+	object->action = 0;
+	object->action_step = 0;
+	object->attributes &= ~OBJECT_OWN_COLOUR;
+	object->x_speed = 0;
+	object->kind = KIND_HIT_SPARKS;
+	object->animation = ANIMATION_RESTART;
 }

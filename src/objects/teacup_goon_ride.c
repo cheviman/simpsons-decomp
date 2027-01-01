@@ -3,11 +3,11 @@
  *    Description: Krustyland's ride: its hub, its arms and the fat goons in teacups riding it
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -231,7 +231,6 @@ void teacup_goon_ride_arm_start(struct object *object)
 void teacup_goon_ride_arm_put_in_riders(struct object *object)
 {
 	object->teacup_goon_ride_arm.riders = 0;
-	object->teacup_goon_ride_arm.riders_on = 0;
 	uint8_t ride_part_angle = TURN / 4;
 	for (uint8_t ride_parts_left = 2; ride_parts_left != 0; ride_parts_left--)
 	{
@@ -240,7 +239,6 @@ void teacup_goon_ride_arm_put_in_riders(struct object *object)
 		if (rider == NULL)
 			break;
 		object->teacup_goon_ride_arm.riders++;
-		object->teacup_goon_ride_arm.riders_on++;
 		rider->teacup_goon.radius = 64;
 		rider->teacup_goon.angle = ride_part_angle;
 		ride_part_angle -= TURN / 2;
@@ -536,7 +534,6 @@ void teacup_goon_leap_off(struct object *object)
 
 		if (hub->teacup_goon_ride.too_many_out || arm->teacup_goon_ride_arm.angle < (TURN * 5) / 8 || arm->teacup_goon_ride_arm.angle >= (TURN * 7) / 8 || (object->teacup_goon.angle & 0x7F) < TURN / 32)
 			return;
-		arm->teacup_goon_ride_arm.riders_on--;
 		hub->teacup_goon_ride.riders_out++;
 		object->x_speed = random_byte() * 2;
 		if (random_byte() & 1)

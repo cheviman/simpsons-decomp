@@ -3,11 +3,11 @@
  *    Description: speeds from a direction, the sine tables, the direction from one object to another
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -136,11 +136,10 @@ void set_walk_speeds_from_direction(struct object *object, uint8_t heading)
 
 /* The direction from the object to a point as deep as the other one and so many pixels away in x, in 256ths
    of a turn (0 is +x, 64 +y), from the arctangent of the shorter distance over the longer. */
-static uint8_t direction_by_x_distance(struct object *object, struct object *other, int16_t x_distance)
+static uint8_t direction_by_distances(int16_t x_distance, int16_t y_distance)
 {
 	int8_t direction_dx_sign = x_distance >> 8;
 	uint16_t direction_dx = x_distance < 0 ? -x_distance : x_distance;
-	int16_t y_distance = other->y - object->y;
 	int8_t direction_dy_sign = y_distance >> 8;
 	uint16_t direction_dy = y_distance < 0 ? -y_distance : y_distance;
 	int8_t shifts = 6;
@@ -218,12 +217,18 @@ static uint8_t direction_by_x_distance(struct object *object, struct object *oth
    in x. */
 uint8_t direction_to_beside(struct object *object, struct object *other, int8_t x_offset)
 {
-	return direction_by_x_distance(object, other, x_offset + other->x - object->x);
+	return direction_by_distances(x_offset + x_of_target(other) - object->x, y_of_target(other) - object->y);
 }
 
 /* The direction from the object to the other one, in 256ths of a turn (0 is +x, 64 +y), from the
    arctangent of the shorter distance over the longer. */
 uint8_t direction_to(struct object *object, struct object *other)
 {
-	return direction_by_x_distance(object, other, other->x - object->x);
+	return direction_by_distances(x_of_target(other) - object->x, y_of_target(other) - object->y);
+}
+
+/* The direction from the object to a place. */
+uint8_t direction_to_place(const struct object *object, const struct place *place)
+{
+	return direction_by_distances(place->x - object->x, place->y - object->y);
 }

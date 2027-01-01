@@ -1,6 +1,5 @@
-# The sound program's functions the game has its own of (runtime/src/sound_program.c): all three are its self test, which adds
-# up ROMs and writes every byte of the Z80's RAM, and the game has neither. tools/decompile_sound.py writes what they were in
-# src/sound/self_test.c, which the game does not build, their definitions as BOARD_ORIGINAL(name), which is original_name.
-sound_reset     # the reset's RAM test: the game's memory needs none; it takes the time it took on the board
-check_rom       # the reset's ROM test: there is no program ROM to add up; the time good chips took, and their sum
-check_samples   # command FE, the sample ROMs' test: the samples are sound files; the time it took, and good chips' sums
+# The arcade's sound program's functions that tried its board out. tools/decompile_sound.py keeps them apart, and the last step
+# of the sound's C (tools/plain_rules/complete/sound.py) takes them out: the game has nothing of the kind.
+sound_reset     # the reset's test of the memory
+check_rom       # the reset's test of the program's ROM
+check_samples   # the test of the samples' ROMs

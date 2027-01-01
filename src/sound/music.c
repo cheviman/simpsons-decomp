@@ -3,15 +3,15 @@
  *    Description: the music: a song's tracks, their notes and commands, the pitch envelope, the gate, the fade's volume
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the sound program decompiled into C by
- *    tools/decompile_sound.py, with the names of sound_symbols.txt.
+ *    The Simpsons (Konami, 1991): its sound, decompiled into C by
+ *    tools/decompile_sound.py with the names of sound_symbols.txt.
  */
 #include "sound.h"
 
-/* Starts the channel's track: the song's command in song, the music's state cleared (tempo 1, time FFFF
+/* Starts the channel's track: the song's number in song, the music's state cleared (tempo 1, time FFFF
    so that the first pass reads, gate_time 1), where the track is; a music sound playing on the channel
    is stopped. */
 void start_music_track(const uint8_t *track, struct channel *channel, uint8_t song)
@@ -68,13 +68,7 @@ void stop_music_channel(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Whether the channel plays a track: its song. */
-bool music_channel_song(struct channel *channel)
-{
-	return channel->song != 0;
-}
-
-/* The channel's instrument, to its chip: none before its track sets one */
+/* The channel's instrument, to its voice: none before its track sets one */
 static void load_instrument(struct channel *channel)
 {
 	if (channel->pcm_patch != NULL)
@@ -101,12 +95,12 @@ static const uint8_t *next_track_place(struct channel *channel)
 
 /* The channel's music, on one pass in 8 (by its number): the tempo added to time, and at its carry the
    track's next steps up to one that takes time: a note (its length, then music_play_note), a rest, an
-   octave, or a command E0-FF. */
+   octave, or a sound E0-FF. */
 void music_tick(struct channel *channel)
 {
 	if (channel->song == 0)
 		return;
-	if ((channel->chip_channel & 7) != (driver.pass_count & 7))
+	if ((channel->voice & 7) != (driver.pass_count & 7))
 		return;
 	if (!add_time(channel, channel->tempo))
 		return;
@@ -141,7 +135,7 @@ void music_tick(struct channel *channel)
 			channel->drum_kit = next_track_byte(channel);
 			if (channel->drum_kit == 0)
 				break;
-			if (channel->chip_channel >= PCM_0)
+			if (channel->voice >= PCM_0)
 				channel->drum_routines = pcm_drum_kits[channel->drum_kit - 1];
 			else
 				channel->drum_routines = fm_drum_kits[channel->drum_kit - 1];
@@ -151,7 +145,7 @@ void music_tick(struct channel *channel)
 			break;
 		case TRACK_SET_INSTRUMENT:
 			byte = next_track_byte(channel);
-			if (channel->chip_channel >= PCM_0)
+			if (channel->voice >= PCM_0)
 			{
 				channel->transposition = music_pcm_transpositions[byte] / 2;
 				channel->pcm_patch = &music_pcm_instruments[byte];
@@ -162,7 +156,6 @@ void music_tick(struct channel *channel)
 				break;
 			load_instrument(channel);
 			set_pan(channel, channel->music_pan);
-			noise_off(channel);
 			break;
 		case TRACK_SET_ATTENUATION:
 			channel->music_attenuation = next_track_byte(channel);
@@ -204,19 +197,6 @@ void music_tick(struct channel *channel)
 			channel->envelope_count_4 = next_track_byte(channel);
 			channel->envelope_step_4 = next_track_byte(channel);
 			break;
-		case TRACK_RESET_E8:
-		case TRACK_RESET_E9:
-		case TRACK_RESET_EA:
-		case TRACK_RESET_EB:
-		case TRACK_RESET_EC:
-		case TRACK_RESET_F8:
-		case 0xF9:
-		case 0xFA:
-		case 0xFB:
-		case 0xFC:
-		case TRACK_RESET_FD:
-			sound_reset();
-			return;
 		case TRACK_SET_LFO:
 			set_lfo_frequency(next_track_byte(channel));
 			set_lfo_pm_depth(next_track_byte(channel));
@@ -295,17 +275,17 @@ void music_tick(struct channel *channel)
 }
 
 /* The pitch of a note of the octave the channel is in. The synthesizer's notes past the last of fm_pitches have those of
-   pcm_pitches, which follow them in the original: half of the songs play some.
+   pcm_pitches: half of the songs play some.
    None has a note out of the two tables, whose pitch would be 0 */
 static uint16_t pitch_of(uint8_t note, const struct channel *channel)
 {
 	int number = ((note + channel->octave) & 0x7F) + channel->transposition;
 
-	if (channel->chip_channel < PCM_0)
+	if (channel->voice < PCM_0)
 		number -= FM_LOWEST_NOTE;
 	if (number < 0 || number > 0xFF)
 		return 0;
-	if (channel->chip_channel >= PCM_0)
+	if (channel->voice >= PCM_0)
 		return pcm_pitches[number];
 	return number < FM_PITCHES ? fm_pitches[number] : pcm_pitches[number - FM_PITCHES];
 }
@@ -325,7 +305,6 @@ void music_play_note(uint8_t note, struct channel *channel)
 		set_channel_handler(channel->drum_routines[note & 0xF], channel);
 		key_off(channel);
 		set_music_attenuation(channel, channel->music_attenuation);
-		noise_off(channel);
 		set_channel_pm_sensitivity(channel, 0);
 		set_channel_am_sensitivity(channel, 0);
 		channel->sound = channel->song;
@@ -337,7 +316,6 @@ void music_play_note(uint8_t note, struct channel *channel)
 		load_instrument(channel);
 		set_music_attenuation(channel, channel->music_attenuation);
 		set_pan(channel, channel->music_pan);
-		noise_off(channel);
 	}
 	bool tied = channel->gate_time == 0;
 	set_note_gate(channel);
@@ -432,9 +410,9 @@ void music_note_tick(struct channel *channel)
 				channel->lfo_ramp_timer = channel->lfo_ramp;
 		}
 	}
-	if ((driver.pass_count & 0xF) != channel->chip_channel)
+	if ((driver.pass_count & 0xF) != channel->voice)
 		return;
-	if (driver.fade != 0)
+	if (driver.fade)
 		update_music_attenuation(channel);
 	if (channel->time + channel->gate_time > 0xFFFF)
 		key_off(channel);
@@ -484,10 +462,7 @@ void set_music_attenuation(struct channel *channel, uint8_t music_attenuation)
 /* The track's next byte; track moves on. */
 uint8_t next_track_byte(struct channel *channel)
 {
-	uint8_t byte = track_byte(channel->track);
-
-	channel->track++;
-	return byte;
+	return *channel->track++;
 }
 
 /* A drum routine's end: channel_idle the channel's handler, the note left to ring. */

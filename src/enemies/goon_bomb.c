@@ -3,11 +3,11 @@
  *    Description: the bomb the goons throw
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -74,7 +74,7 @@ void goon_bomb_set_up(struct object *object)
 {
 	start_object_from_setup(object, goon_bomb_setup);
 	object->z_speed = PIXELS(2);
-	object->x_speed = PIXELS(2);
+	object->x_speed = PIXELS(game_rules.enemy_balance && (game.frame_count & 1) ? 4 : 2);
 	if (object->parent->attributes & OBJECT_FACES_LEFT)
 		object->x_speed = -object->x_speed;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;

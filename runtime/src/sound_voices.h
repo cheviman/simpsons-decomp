@@ -3,7 +3,7 @@
  *    Description: the sound layer's voices: a synthesizer's and a sampler's, as they are between two blocks of samples
  *    Version:     0.1.0
  *    Created:     30-12-2026
- *    Modified:    30-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -12,8 +12,6 @@
  */
 #ifndef SOUND_VOICES_H
 #define SOUND_VOICES_H
-
-#include "sound_schedule.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -96,7 +94,7 @@ extern sample_voice sample_voices[SAMPLE_VOICES];
 
 /* The voices from their start, for an output of 'rate' samples a second */
 void sampler_open(uint32_t rate);
-/* A block of a voice added to the two sides */
-void sample_block(sample_voice *voice, int32_t left[SOUND_BLOCK], int32_t right[SOUND_BLOCK]);
+/* A block of the voices added to the two sides */
+void sampler_block(int32_t left[SOUND_BLOCK], int32_t right[SOUND_BLOCK]);
 
 #endif

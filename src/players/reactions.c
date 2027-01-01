@@ -3,11 +3,11 @@
  *    Description: what touches a player each frame: pickups, weapons, blows by their strength, another player's team-up
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -58,12 +58,12 @@ static void player_take_team_offer(struct object *player, int8_t hit)
 	player->player.hold_presses = 255;
 	other->player.hold_presses = 255;
 	queue_sound(move_record->sound);
-	team_member = &game.objects[move_record->first_object / 24];
+	team_member = &game.objects[move_record->first_object];
 	team_member->player.team_lead = move_record->lead;
 	team_member->animation = player->player.team_move_number - 0x20;
 	team_member->player.player_state = PLAYER_TEAM_READY;
 	saved_team_member = team_member;
-	team_member = &game.objects[move_record->second_object / 24];
+	team_member = &game.objects[move_record->second_object];
 	team_member->player.team_lead = move_record->lead - 1;
 	team_member->flags = OBJECT_HIDDEN;
 	team_member->player.player_state = PLAYER_KEEP_LIFE_2;
@@ -180,7 +180,10 @@ void player_take_touches(struct object *player)
 	case TOUCH_FOOD_2:
 	case TOUCH_FOOD_3:
 	case TOUCH_FOOD_4:
-		player_eat_food(player);
+		if (game_rules.vital_bonus && !player_presses_attack(player))
+			player_check_motion(player);
+		else
+			player_eat_food(player);
 		return;
 	}
 }
@@ -300,8 +303,9 @@ void player_eat_food(struct object *player)
 	player_play_voice(player, VOICE_EATS);
 	player_show_balloon(player, 1);
 	player->vitality += pickup_vitality[food_kind - 249];
-	if (player->vitality > 40)
-		player->vitality = 40;
+	uint8_t most = game_rules.vital_bonus ? 120 : 40;
+	if (player->vitality > most)
+		player->vitality = most;
 	player_bend_to_pick_up(player, picked_up);
 	player_stop_held(saved_player);
 	player_check_motion(saved_player);
@@ -465,7 +469,7 @@ void player_bounce_away(struct object *player)
 	if (player->hit_by->attributes & OBJECT_FACES_LEFT)
 	{
 		player->attributes = OBJECT_FACES_LEFT;
-		HIGH_BYTE(player->x_speed) = 0xFC;
+		player->x_speed = -PIXELS(4) + PART_OF_PIXEL(player->x_speed);
 		speed = PIXELS(4);
 	}
 	else
@@ -650,4 +654,14 @@ void player_break_team(struct object *player)
 			partner->vitality = 0;
 	}
 	player_check_motion(player);
+}
+
+/* Whether the player, or the one it is teamed with, has just pressed attack. */
+bool player_presses_attack(const struct object *player)
+{
+	uint8_t pressed = player->player.controls_pressed;
+
+	if (player->player.teamed < 0)
+		pressed |= player->player.partner->player.controls_pressed;
+	return (pressed & BUTTON_ATTACK) != 0;
 }

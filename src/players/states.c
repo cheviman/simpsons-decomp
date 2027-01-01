@@ -3,11 +3,11 @@
  *    Description: the players' states: standing, walking, jumping, attacks, weapons, carrying, team moves, hit reactions, losing a life
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -89,7 +89,8 @@ void player_team_run(struct object *teammate, struct object *player)
    light hit every 16 frames. */
 void player_team_walk(struct object *teammate, const struct velocity *walk_velocities, struct object *player)
 {
-	if (!(game.frame_count & 0xF))
+	bool moves = player->x_speed != 0 || player->y_speed != 0 || player->z_speed != 0;
+	if (!(game.frame_count & 0xF) && (moves || !game_rules.player_balance))
 	{
 		player->damage = 4;
 		player->attack = HIT_FLINCH;
@@ -249,7 +250,7 @@ static void player_stand_idle(struct object *player)
 			player_take_touches(player);
 			return;
 		}
-		if (player->player.teamed != 0x20)
+		if (player->player.teamed != (game_rules.player_balance ? 0x18 : 0x20))
 			player->player.teamed++;
 		else
 		{
@@ -423,6 +424,8 @@ void player_team_jump(struct object *player)
 		player_team_start_attack(player);
 		return;
 	}
+	if (game_rules.later_fixes)
+		player_team_hit_in_air(player);
 	player->player.state_timer++;
 	player->z_speed -= PIXELS(1) / 4;
 	if (player->z_speed < 0 || (!((player->player.controls | teammate->player.controls) & BUTTON_JUMP) && player->player.state_timer > 3))
@@ -451,6 +454,8 @@ void player_team_fall(struct object *player)
 		player_team_start_attack(player);
 		return;
 	}
+	if (game_rules.later_fixes)
+		player_team_hit_in_air(player);
 	if (player_next_height_against_floor(player) > 0)
 	{
 		int16_t z_speed = player->z_speed - PIXELS(1) / 4;
@@ -472,8 +477,13 @@ void player_team_fall(struct object *player)
 	{
 		int16_t z_speed = player->z_speed >> 1;
 
-		if (z_speed >= -PIXELS(4))
+		if (z_speed >= (game_rules.later_fixes ? -PIXELS(3) : -PIXELS(4)))
 		{
+			if (game_rules.later_fixes)
+			{
+				player->animation = ANIMATION_RESTART | 100;
+				player_set_on_floor(player);
+			}
 			player->z_speed = 0;
 			player_team_together(player);
 			return;
@@ -649,6 +659,12 @@ void player_use_held(struct object *held, struct object *player)
 		player_start_broom_swing(player, held_kind);
 		return;
 	case PLAYER_START_SWING:
+		if (game_rules.player_balance)
+		{
+			queue_sound(SOUND_PLAYER_SWINGS);
+			player->player.jump_attack = 1;
+			player->player.attack_started = 1;
+		}
 		player_start_swing(player, held_kind);
 		return;
 	case PLAYER_START_SLINGSHOT_SHOT:
@@ -667,7 +683,7 @@ void player_start_throw_throwable(struct object *held, struct object *player, ui
 		if (held->kind == KIND_HIT_SPARKS && plain_animation == 26)
 		{
 			player->player.state_timer = 0;
-			player_set_move_on_floor(THROW_HIT_IN_AIR, player, PLAYER_THROW_THROWABLE, ANIMATION_RESTART | 96);
+			player_set_move_on_floor(HIT_NONE, player, PLAYER_THROW_THROWABLE, ANIMATION_RESTART | 96);
 			return;
 		}
 	}
@@ -678,13 +694,18 @@ void player_start_throw_throwable(struct object *held, struct object *player, ui
 void player_start_throw(struct object *player, uint8_t use_index)
 {
 	player->player.state_timer = 0;
-	player_set_move_on_floor(THROW_HIT_IN_AIR, player, use_index + 4, ANIMATION_RESTART + 0x30 + use_index);
+	player_set_move_on_floor(HIT_NONE, player, use_index + 4, ANIMATION_RESTART + 0x30 + use_index);
 }
 
 /* Starts swinging the broom, with its sound. */
 void player_start_broom_swing(struct object *player, uint8_t use_index)
 {
 	queue_sound(SOUND_SWING);
+	if (game_rules.player_balance)
+	{
+		player->player.jump_attack = 1;
+		player->player.attack_started = 1;
+	}
 	player_start_swing(player, use_index);
 }
 
@@ -692,7 +713,16 @@ void player_start_broom_swing(struct object *player, uint8_t use_index)
 void player_start_swing(struct object *player, uint8_t use_index)
 {
 	player->player.state_timer = 60;
-	player_set_move_with_hit(8, HIT_SEND_FLYING, player, use_index + 4, ANIMATION_RESTART + 0x30 + use_index);
+	uint8_t hit = game_rules.knock_far ? HIT_KNOCK_FAR : HIT_SEND_FLYING;
+	if (game_rules.player_balance)
+	{
+		/* (it can swing in the air too) */
+		player->player.move_damage = 12;
+		player->player.move_attack = hit;
+		player_start_move(12, hit, player, use_index + 4, ANIMATION_RESTART + 0x30 + use_index);
+	}
+	else
+		player_set_move_with_hit(8, hit, player, use_index + 4, ANIMATION_RESTART + 0x30 + use_index);
 }
 
 /* Starts a slingshot shot, when the player's second sprite is free. */
@@ -704,7 +734,7 @@ void player_start_slingshot_shot(struct object *player)
 		return;
 	}
 	player->player.state_timer = 60;
-	player_set_move_on_floor(THROW_HIT_IN_AIR, player, PLAYER_SLINGSHOT_SHOT, ANIMATION_RESTART | 52);
+	player_set_move_on_floor(HIT_NONE, player, PLAYER_SLINGSHOT_SHOT, ANIMATION_RESTART | 52);
 }
 
 /* Starts an attack: a jump attack in the air, a dash attack after 4 quick joystick presses (every eighth
@@ -800,12 +830,15 @@ void player_start_move(uint8_t damage, uint8_t hit, struct object *player, uint8
    the player's shout. */
 uint16_t player_start_jump_attack(int16_t z, struct object *player)
 {
-	player_play_voice(player, VOICE_ATTACK);
+	/* (with a weapon it is the weapon's blow, without the shout) */
+	bool with_weapon = game_rules.player_balance && !holds_nothing(player);
+	if (!with_weapon)
+		player_play_voice(player, VOICE_ATTACK);
 	const uint16_t *cursor = player_jump_attack_settings;
 	int16_t height = z - player->floor_z;
 	if (height < 64)
 		cursor += 5;
-	uint16_t move_hit = *cursor;
+	uint16_t move_hit = with_weapon ? (player->player.move_damage << 8) | player->player.move_attack : *cursor;
 	player->player.attack_gravity = cursor[1];
 	player->flags |= OBJECT_ATTACKING;
 	uint16_t rise_speed = cursor[2];
@@ -884,6 +917,8 @@ void player_team_thrown(struct object *player)
 	{
 		player->player.player_state = PLAYER_STAND;
 		player->animation = ANIMATION_RESTART;
+		if (game_rules.later_fixes)
+			player->flags &= ~(OBJECT_ATTACKING | OBJECT_INVULNERABLE);
 		player->damage = 0;
 		player->attack = HIT_NONE;
 		player_take_touches(player);
@@ -966,17 +1001,14 @@ void player_throw_throwable(struct object *player)
 {
 	struct object *held_object = player->player.held;
 
-	if (cell_colours(LAYER_TEXT, 49, 0) != 0)
-	{
-		player_attack_fall(player);
-		return;
-	}
 	if (player->animation_flags & ANIMATION_MARK)
 	{
 		player->player.state_timer++;
 		player_release_throw(held_object, player);
 		return;
 	}
+	if (game_rules.player_balance)
+		player_face_joystick(player);
 	player_place_carried(held_object, carry_offsets_throwing, player);
 	player_attack_fall(player);
 }
@@ -1073,7 +1105,7 @@ void player_attack_move(struct object *player)
    lands. */
 void player_jump_attack(struct object *player)
 {
-	if (player->player.jump_attack)
+	if (player->player.jump_attack || (game_rules.later_fixes && player->player.blow_landed))
 	{
 		if (!player->player.blow_landed)
 		{
@@ -1658,6 +1690,8 @@ void player_die(struct object *player)
 		player_let_go(player->player.held, player);
 	player_stop(player);
 	queue_sound(SOUND_PLAYER_DIES);
+	if (game_rules.later_fixes)
+		player->flags = OBJECT_SHOWN;
 	game.rank_time_step = 0;
 	if (game.running_player_values->lives != 1)
 	{
@@ -1683,7 +1717,6 @@ void player_die(struct object *player)
 /* Takes a life off the player's record and has it join again, the rank's counts cleared. */
 static void player_take_life_off(struct object *player)
 {
-	game.camera_wait_frames = 0;
 	game.rank_frames = 0;
 	game.running_player_values->entry_status = 0;
 	player->player.status = 0;
@@ -1843,7 +1876,10 @@ void player_work_heavy_object(struct object *player)
 	}
 	if (player->player.heavy_object_presses >= 3)
 	{
-		game.heavy_object_workers++;
+		if (game_rules.player_balance)
+			player_work_on(player);
+		else
+			game.heavy_object_workers++;
 		player_take_touches(player);
 		return;
 	}
@@ -1965,6 +2001,11 @@ void player_team_go_on(struct object *player)
 	teammate->x_speed = 0;
 	player->y_speed = 0;
 	teammate->y_speed = 0;
+	if (game_rules.later_fixes)
+	{
+		player->damage = 0;
+		player->attack = HIT_NONE;
+	}
 	player_take_touches(player);
 }
 
@@ -2034,4 +2075,39 @@ void player_set_animation(const struct xz_offset *carry_offsets, struct object *
 		player->player.held = NULL;
 	}
 	player_break_team(player);
+}
+
+/* A team in the air without an attack of its own hits what it touches: a hit spark when it does. */
+void player_team_hit_in_air(struct object *player)
+{
+	if (player->player.attack_started || player->player.team_move_number >= 2)
+		return;
+	if (player->player.blow_landed)
+		player_show_hit_spark(hit_spark_height, player);
+	player->damage = 4;
+	player->attack = HIT_FLINCH;
+}
+
+/* While it throws, the joystick turns it. */
+void player_face_joystick(struct object *player)
+{
+	if (player->player.controls & JOYSTICK_LEFT)
+		player->attributes |= OBJECT_FACES_LEFT;
+	if (player->player.controls & JOYSTICK_RIGHT)
+		player->attributes &= ~OBJECT_FACES_LEFT;
+}
+
+/* A player who works at a heavy object with its blows done: after many more it lifts it alone, as with a kind of them. */
+void player_work_on(struct object *player)
+{
+	if (player->player.heavy_object_presses == 192)
+	{
+		game.heavy_object_workers = 2;
+		return;
+	}
+	if (player->player.controls_pressed & BUTTON_ATTACK)
+		player->player.heavy_object_presses++;
+	game.heavy_object_workers++;
+	if (player->player.held->kind == 5)
+		game.heavy_object_workers++;
 }

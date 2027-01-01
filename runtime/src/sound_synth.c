@@ -3,7 +3,7 @@
  *    Description: the sound layer's synthesizer: eight voices of four operators that bend each other's phase
  *    Version:     0.2.0
  *    Created:     29-12-2026
- *    Modified:    30-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -16,7 +16,7 @@
  *    how it is made is this file's own: it runs at the output's rate, its phases have 32 bits, and its envelopes and
  *    vibrato move once a block (SOUND_BLOCK samples) with the gain in a straight line in between.
  *    What the program never uses is not made: the noise, a tremolo (the shared wave on the level) and a wave of noise.
- *    tools/check_native_sound.py looks at every value each song and effect gives these functions.
+ *    tools/check_sounds.py looks at every value each song and effect gives these functions.
  */
 #include "sound_voices.h"
 
@@ -259,32 +259,27 @@ void synth_reset(uint32_t rate)
 
 void synth_lfo_frequency(uint8_t frequency)
 {
-	sound_takes(SOUND_COST_WRITE);
 	/* (the low half is 16 to 31 units, doubled by the high half) */
 	g_lfo_step = (uint32_t)((((uint64_t)(0x10u | (frequency & 0x0Fu)) << (frequency >> 4)) * LFO_CLOCK) / g_rate);
 }
 
 void synth_lfo_waveform(uint8_t waveform)
 {
-	sound_takes(SOUND_COST_WRITE);
 	g_lfo_shape = waveform & 3u;
 }
 
 void synth_vibrato_depth(uint8_t depth)
 {
-	sound_takes(SOUND_COST_WRITE);
 	g_vibrato_depth = depth & 0x7Fu;
 }
 
 void synth_tremolo_depth(uint8_t depth)
 {
-	sound_takes(SOUND_COST_WRITE);
 	(void)depth;
 }
 
 void synth_lfo_sensitivity(uint8_t voice, uint8_t sensitivity)
 {
-	sound_takes(SOUND_COST_WRITE);
 	synth_voices[voice].vibrato = sensitivity >> 4 & 7u;
 }
 
@@ -343,7 +338,6 @@ void synth_instrument(uint8_t number, const struct fm_patch *patch)
 	synth_voice *voice = &synth_voices[number];
 	synth_operator *operators = voice->operators;
 
-	sound_takes(SOUND_COST_INSTRUMENT);
 	connect(voice, patch->connection);
 	set_operator(&operators[M1], patch->m1_detune_multiple, patch->m1_attack, patch->m1_decay_1, patch->m1_decay_2,
 		patch->m1_release);
@@ -361,7 +355,6 @@ void synth_level(uint8_t voice, uint8_t operator_number, uint8_t attenuation)
 	/* (the layer's numbers go M1, M2, C1, C2) */
 	static const uint8_t OPERATORS[4] = { M1, M2, C1, C2 };
 
-	sound_takes(SOUND_COST_LEVEL);
 	synth_voices[voice].operators[OPERATORS[operator_number & 3u]].level = (uint16_t)((attenuation & 0x7Fu) * LEVEL_UNITS);
 }
 
@@ -369,7 +362,6 @@ void synth_pitch(uint8_t voice, uint8_t key_code, uint8_t fraction)
 {
 	const uint32_t note = key_code & 0x0Fu;
 
-	sound_takes(SOUND_COST_PITCH);
 	/* (a note's number skips one in four) */
 	synth_voices[voice].pitch = (uint16_t)((key_code >> 4 & 7u) * OCTAVE + (note - (note >> 2)) * 64u + (fraction >> 2));
 	synth_voices[voice].retune = true;
@@ -379,7 +371,6 @@ void synth_key_on(uint8_t number)
 {
 	synth_voice *voice = &synth_voices[number];
 
-	sound_takes(SOUND_COST_WRITE);
 	if (voice->on)
 		return;
 	voice->on = true;
@@ -395,44 +386,24 @@ void synth_key_off(uint8_t number)
 {
 	synth_voice *voice = &synth_voices[number];
 
-	sound_takes(SOUND_COST_WRITE);
 	voice->on = false;
 	voice->struck = false;
 	for (int index = 0; index < 4; index++)
 		voice->waves[index].stage = RELEASE;
 }
 
-void synth_release_rates(uint8_t number, uint8_t m1, uint8_t c1, uint8_t m2, uint8_t c2)
+void synth_fast_release(uint8_t number)
 {
 	synth_voice *voice = &synth_voices[number];
 
-	sound_takes(SOUND_COST_RELEASES);
-	set_release(&voice->operators[M1], m1);
-	set_release(&voice->operators[C1], c1);
-	set_release(&voice->operators[M2], m2);
-	set_release(&voice->operators[C2], c2);
+	for (int index = 0; index < 4; index++)
+		set_release(&voice->operators[index], 0xFFu);
 	voice->retune = true;
-}
-
-void synth_fast_release(uint8_t number)
-{
-	synth_release_rates(number, 0xFFu, 0xFFu, 0xFFu, 0xFFu);
 }
 
 void synth_connection(uint8_t voice, uint8_t connection)
 {
-	sound_takes(SOUND_COST_WRITE);
 	connect(&synth_voices[voice], connection);
-}
-
-void synth_noise_on(uint8_t frequency)
-{
-	(void)frequency;
-}
-
-void synth_noise_off(void)
-{
-	sound_takes(SOUND_COST_WRITE);
 }
 
 /* A pitch's phase step a sample */

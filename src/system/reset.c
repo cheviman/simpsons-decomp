@@ -3,11 +3,11 @@
  *    Description: clearing the variables of a stage, of a game, and the scores
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -42,7 +42,6 @@ void clear_scene_variables(void)
 	game.bonus_title_frames = 0;
 	game.chain_lead_link = NULL;
 	game.bonus_title_step = 0;
-	game.dream_wave_unread_word = 0;
 	game.chain_end_link = NULL;
 	game.dream_wave_hold_frames = 0;
 	game.reunion_spot_x = 0;
@@ -61,8 +60,6 @@ void clear_object_run_variables(void)
 	game.enemies_present = 0;
 	game.attackers_per_player_limit = 0;
 	game.walk_delay_turn = 0;
-	game.list_1_objects_in_play = 0;
-	game.child_objects_in_play = 0;
 	game.knockdown_turn = 0;
 	game.girl_with_food_drop_count = 0;
 	game.girl_with_food_leave_count = 0;
@@ -94,13 +91,14 @@ void clear_stage_run_variables(void)
 	game.results_boxes_placed = 0;
 	game.back_others_line_y = 0;
 	game.results_place = 0;
+	memset(game.seats.bonus_places, 0, sizeof(game.seats.bonus_places));
+	memset(game.seats.bonus_characters, 0, sizeof(game.seats.bonus_characters));
 	game.running_player_values = NULL;
 	game.object_group_count = 0;
 	game.players_stop_request = 0;
 	game.players_idle_count = 0;
 	game.heavy_object_workers = 0;
 	game.players_all_idle = 0;
-	game.unused_stage_flag = 0;
 	game.stage_8_boss_bomb_random = 0;
 	game.stage_kept_object = NULL;
 	game.stage_8_door_order = 0;
@@ -133,9 +131,7 @@ void clear_stage_variables(void)
 	game.profile_alias_typed = 0;
 	game.players_present = 0;
 	game.sprite_scroll_x = 0;
-	game.sprite_scroll_x_pad = 0;
 	game.sprite_scroll_y = 0;
-	game.sprite_scroll_y_pad = 0;
 	game.in_cemetery = 0;
 	game.cemetery_layer_offset_step = 0;
 	game.hurry_up_out = 0;
@@ -151,7 +147,6 @@ void clear_stage_variables(void)
 	game.layer_rows_to_draw = 0;
 	game.layer_columns_on = 0;
 	game.layer_rows_on = 0;
-	game.entry_start_camera_y = 0;
 	game.floor_pattern_offset = 0;
 	game.floor_pattern = 0;
 	game.block_cells_left = 0;
@@ -165,15 +160,11 @@ void clear_stage_variables(void)
 	game.camera_x = 0;
 	game.camera_x_fraction = 0;
 	game.last_stage_scroll_x = 0;
-	game.last_stage_scroll_x_fraction = 0;
 	game.camera_y = 0;
 	game.camera_y_fraction = 0;
 	game.last_stage_scroll_y = 0;
-	game.last_stage_scroll_y_fraction = 0;
 	game.cemetery_scroll = 0;
 	game.cemetery_scroll_fraction = 0;
-	game.last_cemetery_scroll = 0;
-	game.last_cemetery_scroll_fraction = 0;
 	game.layer_a_scroll_x = 0;
 	game.layer_a_scroll_x_fraction = 0;
 	game.layer_a_last_scroll_x = 0;
@@ -205,7 +196,6 @@ void clear_play_variables(void)
 	game.rank = 0;
 	game.rank_time_step = 0;
 	game.rank_frames = 0;
-	game.camera_wait_frames = 0;
 	game.scene = 0;
 	game.gauges_shown = 0;
 	game.difficulty = 0;
@@ -237,8 +227,6 @@ void clear_test_mode_variables(void)
 	game.test_cursor = 0;
 	game.test_cursor_repeat = 0;
 	game.test_print_down = 0;
-	game.test_premium_start = 0;
-	game.test_premium_coins = 0;
 }
 
 /* Clears the stage's variables, then places the sprites and clears the objects and their variables. */
@@ -252,7 +240,7 @@ void reset_for_stage(void)
    palette jobs and each player's entry status. */
 void reset_sprites_and_objects(void)
 {
-	if (game.flip_screen)
+	if (game_settings.flip_screen)
 	{
 		place_sprites_x(0x255);
 		game.sprite_scroll_x = 0x255;
@@ -266,8 +254,6 @@ void reset_sprites_and_objects(void)
 		place_sprites_y(0x261);
 		game.sprite_scroll_y = 0x261;
 	}
-	game.sprite_scroll_x_pad = 0;
-	game.sprite_scroll_y_pad = 0;
 	clear_objects();
 	clear_scene_variables();
 	clear_object_run_variables();
@@ -283,6 +269,11 @@ void reset_sprites_and_objects(void)
 /* Clears the four players' scores, then the game's variables. */
 void reset_for_game(void)
 {
+	if (game_rules.later_fixes)
+	{
+		fill_palettes(96, 16, 0);
+		show_screen();
+	}
 	game.player_variables[0].score = 0;
 	game.player_variables[1].score = 0;
 	game.player_variables[2].score = 0;
@@ -302,19 +293,11 @@ void reset_for_play(void)
 	game.player_variables[3].grab_hints = 0;
 	game.player_gauges[0].gauge_step = 0;
 	game.player_gauges[0].gauge_delay = 0;
-	game.player_gauges[0].unused_04 = 0;
-	game.player_gauges[0].unused_06 = 0;
 	game.player_gauges[1].gauge_step = 0;
 	game.player_gauges[1].gauge_delay = 0;
-	game.player_gauges[1].unused_04 = 0;
-	game.player_gauges[1].unused_06 = 0;
 	game.player_gauges[2].gauge_step = 0;
 	game.player_gauges[2].gauge_delay = 0;
-	game.player_gauges[2].unused_04 = 0;
-	game.player_gauges[2].unused_06 = 0;
 	game.player_gauges[3].gauge_step = 0;
 	game.player_gauges[3].gauge_delay = 0;
-	game.player_gauges[3].unused_04 = 0;
-	game.player_gauges[3].unused_06 = 0;
 	reset_sprites_and_objects();
 }

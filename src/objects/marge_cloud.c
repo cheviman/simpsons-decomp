@@ -3,11 +3,11 @@
  *    Description: stage 6's clouds with Marge's face
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -278,7 +278,7 @@ void marge_cloud_vanish(struct object *object)
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
 	object->flags = OBJECT_FREE;
-	stage_boss_award_score(object);
+	stage_boss_award_score(object, POINTS_3);
 }
 
 /* Leaves toward a random player, unhurtable */

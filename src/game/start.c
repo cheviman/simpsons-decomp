@@ -3,11 +3,11 @@
  *    Description: the game's start: the four portraits the players join on
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -38,7 +38,8 @@ void portraits_start(void)
 	start_player_colour_cycles();
 	set_scroll_x(-16);
 	set_scroll_y(0);
-	game.step_timer = 1920;
+	if (!game_rules.choose_character)
+		game.step_timer = 1920;
 	game.step_phase++;
 }
 
@@ -48,6 +49,11 @@ void portraits_run(void)
 {
 	if (game.layer_clear_pending)
 		return;
+	if (game_rules.choose_character)
+	{
+		portraits_run_choice();
+		return;
+	}
 	if (--game.step_timer == 0)
 	{
 		game.player_controls[0].pressed = BUTTONS_START_JUMP;
@@ -62,23 +68,27 @@ void portraits_run(void)
 	game_start_portraits();
 	if (game.scene_running)
 	{
-		if (game.separate_coin_slots)
+		if (game_settings.separate_coin_slots)
 		{
 			portraits_end();
 			return;
 		}
-		HIGH_BYTE(game.step_timer) = 64;
+		game.step_timer = 64;
 		game.step_phase++;
 	}
 	update_players();
 }
 
-/* The portraits' last 64 frames after a player has pressed, counted in the high byte of step_timer */
+/* The portraits' last 64 frames after a player has pressed */
 void portraits_wait(void)
 {
+	if (game_rules.choose_character)
+	{
+		portraits_wait_choice();
+		return;
+	}
 	game_start_portraits();
-	game.step_timer -= 0x100;
-	if (game.step_timer >> 8 != 0)
+	if (--game.step_timer != 0)
 	{
 		update_players();
 		return;
@@ -95,4 +105,28 @@ void portraits_end(void)
 	game.step_subphase = 0;
 	game.step_countdown = 0;
 	update_players();
+}
+
+/* A frame of the choice of the characters; once both seats have theirs 64 frames more follow. */
+void portraits_run_choice(void)
+{
+	game_start_choose_characters();
+	if (game.scene_running)
+	{
+		game.step_wait = 64;
+		game.step_phase++;
+	}
+	update_players();
+}
+
+/* The last 64 frames, after the characters are chosen. */
+void portraits_wait_choice(void)
+{
+	game_start_choose_characters();
+	if (--game.step_wait != 0)
+	{
+		update_players();
+		return;
+	}
+	portraits_end();
 }

@@ -3,11 +3,11 @@
  *    Description: the dream's wave over layer A's line scroll (stage 5's end, stage 6's start and end)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -15,14 +15,13 @@
 void dream_wave_straighten(void)
 {
 	for (uint16_t line = 0; line < 256; line++)
-		set_line_scroll(line, 0x196);
+		set_line_scroll(line, game_rules.later_fixes ? 0x1A6 : 0x196);
 }
 
 /* The dream's wave: straight lines, line scroll on, the wave's size 0. */
 void dream_wave_start(void)
 {
 	dream_wave_straighten();
-	game.dream_wave_unread_word = 0;
 	game.bonus_title_frames = 0;
 	game.dream_wave_size = 0;
 	game.dream_wave_phase = 0;
@@ -112,7 +111,7 @@ void dream_wave_draw_lines(uint8_t size)
 	{
 		uint16_t line_wave_offset = wave_sine((game.dream_wave_line + game.dream_wave_phase) * 2, game.dream_wave_line_size);
 
-		set_line_scroll(line, line_wave_offset + 0x196);
+		set_line_scroll(line, line_wave_offset + (game_rules.later_fixes ? 0x1A6 : 0x196));
 		line++;
 	} while (--game.dream_wave_line != 0);
 	game.dream_wave_phase -= 2;

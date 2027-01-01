@@ -3,11 +3,11 @@
  *    Description: the krusty balloon (stage 2's boss) and what it throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -148,7 +148,7 @@ void krusty_balloon_fall_and_land(struct object *object)
 {
 	if (!apply_gravity(object))
 		return;
-	object->points |= POINTS_DUE | 1;
+	object->points |= POINTS_DUE | points_of_its_own(POINTS_20);
 	queue_sound(SOUND_STOP);
 	queue_sound(SOUND_BURST);
 	game.screen_shake_on = 1;
@@ -206,11 +206,10 @@ void krusty_balloon_fly_up(struct object *object)
 /* Knocked up, second step: drops onto its target (krusty_balloon_stomp). */
 void krusty_balloon_knocked_up_stomp(struct object *object)
 {
-	struct object nobody;    /* where it goes with no player standing */
+	/* where it goes with no player standing: far off, to the right and to the back */
+	static const struct place far_off = { 26370, 23143, 0 };
 
-	nobody.x = 0x6702;
-	nobody.y = 0x5A67;
-	krusty_balloon_stomp(object, &nobody);
+	krusty_balloon_stomp(object, &far_off);
 }
 
 /* Flinching (state -1): wobbles through its four squash steps, then goes back to chasing. */
@@ -267,7 +266,8 @@ void krusty_balloon_appear(struct object *object)
 	object->krusty_balloon.balloon_timer = 128;
 	object->shadow_player = 1;
 	object->vitality = 160;
-	object->krusty_balloon.last_attack_health = 160;
+	if (!game_rules.open_bosses)
+		object->krusty_balloon.last_attack_health = 160;
 	object->entrance_pending = 0;
 	request_palette_effect(24);
 	request_palette_effect(25);
@@ -399,7 +399,8 @@ void krusty_balloon_attack_start(struct object *object)
 		return;
 	}
 	krusty_balloon_set_animation(object, 2);
-	object->flags |= OBJECT_INVULNERABLE;
+	if (!game_rules.open_bosses)
+		object->flags |= OBJECT_INVULNERABLE;
 	object->krusty_balloon.step++;
 }
 
@@ -464,7 +465,6 @@ void krusty_balloon_volley(struct object *object)
    its throws. */
 void krusty_balloon_volley_take_position(struct object *object)
 {
-	object->krusty_balloon.volleys = 0;
 	int16_t x_difference = object->x - 224;
 	int16_t x_distance = x_difference < 0 ? -x_difference : x_difference;
 	if (x_distance > 16)
@@ -510,13 +510,12 @@ void krusty_balloon_volley_throw(struct object *object)
 	object->krusty_balloon.balloon_timer = (random_byte() & 7) + 4;
 }
 
-/* Throwing, third step: after a frame waits 64 more and counts the volley. */
+/* Throwing, third step: after a frame waits 64 more. */
 void krusty_balloon_volley_pause(struct object *object)
 {
 	if (--object->krusty_balloon.balloon_timer == 0)
 	{
 		object->krusty_balloon.balloon_timer = 64;
-		object->krusty_balloon.volleys++;
 		object->krusty_balloon.step++;
 	}
 }
@@ -531,7 +530,8 @@ void krusty_balloon_volley_wait(struct object *object)
 /* Throwing, fifth step: grows a step a frame back to its normal size, then drops onto its target. */
 void krusty_balloon_volley_shrink(struct object *object)
 {
-	struct object nobody;    /* where it goes with no player standing */
+	/* where it goes with no player standing: far off, to the right and to the back */
+	static const struct place far_off = { 26869, 21866, 0 };
 	uint8_t zoom = object->zoom_x - 1;
 
 	if (zoom > NORMAL_SIZE)
@@ -543,9 +543,7 @@ void krusty_balloon_volley_shrink(struct object *object)
 	object->y = 255 - game.camera_y;
 	object->zoom_x = NORMAL_SIZE;
 	object->zoom_y = NORMAL_SIZE;
-	nobody.x = 0x68F5;
-	nobody.y = 0x556A;
-	krusty_balloon_stomp(object, &nobody);
+	krusty_balloon_stomp(object, &far_off);
 }
 
 /* Stomping: runs its step. */
@@ -586,7 +584,7 @@ void krusty_balloon_wait_for_target(struct object *object)
 {
 	struct object *target_player = object->krusty_balloon.target;
 
-	if (target_player->flags != OBJECT_FREE && (target_player->state & 0x80))
+	if (target_player != NULL && target_player->flags != OBJECT_FREE && (target_player->state & 0x80))
 		return;
 	uint8_t saved_state = object->krusty_balloon.saved_state;
 	if (saved_state != 4)
@@ -618,14 +616,14 @@ bool krusty_balloon_check_attack_reach(struct object *object)
 {
 	struct object *other_object = object->krusty_balloon.target;
 
-	if (other_object->flags == OBJECT_FREE || (other_object->state & 0x80))
+	if (other_object == NULL || other_object->flags == OBJECT_FREE || (other_object->state & 0x80))
 		return krusty_balloon_lose_target(object);
 	int16_t y_difference = object->y - other_object->y;
 	if (y_difference < 0 || y_difference > 16)
 		return false;
 	int16_t x_difference = object->x - other_object->x;
 	int16_t distance = x_difference < 0 ? -x_difference : x_difference;
-	if (distance > 64 || distance < 16)
+	if (distance > (game_rules.boss_balance ? 80 : 64) || distance < 16)
 		return false;
 	object->x_speed = 0;
 	object->y_speed = 0;
@@ -641,9 +639,12 @@ bool krusty_balloon_check_attack_reach(struct object *object)
 	object->krusty_balloon.step = 0;
 	object->krusty_balloon.squash_step = 0;
 	krusty_balloon_set_animation(object, 0);
-	uint8_t health_lost = object->krusty_balloon.last_attack_health - object->vitality;
+	uint8_t health_lost = game_rules.open_bosses ? 0 : object->krusty_balloon.last_attack_health - object->vitality;
 	if (random_byte() < krusty_balloon_quick_attack_chances_by_players[game.player_count - 1] || health_lost >= 12)
-		object->krusty_balloon.last_attack_health = object->vitality;
+	{
+		if (!game_rules.open_bosses)
+			object->krusty_balloon.last_attack_health = object->vitality;
+	}
 	else
 		object->krusty_balloon.balloon_timer = 32;
 	return true;
@@ -664,18 +665,17 @@ void krusty_balloon_set_hit_box(struct object *object, uint8_t box_number)
 	take_hit_box(object, box_record);
 }
 
-/* Takes the direction toward the side of its target and the direction to the target itself. */
+/* Takes the direction toward the side of its target. */
 void krusty_balloon_aim(struct object *object)
 {
 	struct object *target_player = object->krusty_balloon.target;
 	uint8_t side_offset;
 
 	if (is_left_of(target_player, object))
-		side_offset = 64;
+		side_offset = game_rules.boss_balance ? 80 : 64;
 	else
-		side_offset = -64;
+		side_offset = game_rules.boss_balance ? -80 : -64;
 	object->krusty_balloon.direction = direction_to_beside(object, target_player, side_offset);
-	object->krusty_balloon.target_heading = direction_to(object, target_player);
 }
 
 /* Keeps its target for 64 frames, or until it is gone or down, then takes the nearest player; with no
@@ -689,7 +689,7 @@ void krusty_balloon_keep_target(struct object *object)
 	}
 	struct object *target = game.nearest_player_found;
 	struct object *target_player = object->krusty_balloon.target;
-	if (target_player->flags == OBJECT_FREE || (target_player->state & 0x80) || object->krusty_balloon.target_time == 0)
+	if (target_player == NULL || target_player->flags == OBJECT_FREE || (target_player->state & 0x80) || object->krusty_balloon.target_time == 0)
 	{
 		object->krusty_balloon.target_time = 64;
 		object->krusty_balloon.target = target;
@@ -718,7 +718,6 @@ bool krusty_balloon_throw(struct object *object, uint8_t side)
 	shot->x = object->x;
 	shot->y = object->y;
 	shot->z = object->z;
-	shot->krusty_balloon_shot.thrower = object;
 	shot->shadow_player = 2;
 	krusty_balloon_set_animation(shot, 8);
 	krusty_balloon_set_hit_box(shot, 2);
@@ -938,15 +937,14 @@ void krusty_balloon_hit(struct object *object)
 }
 
 /* Drops onto its target: can not be hurt, takes its stomping hit box and flies toward the nearest
-   player, falling fast. */
-void krusty_balloon_stomp(struct object *object, struct object *target)
+   player or, with none standing, far off, falling fast. */
+void krusty_balloon_stomp(struct object *object, const struct place *far_off)
 {
 	object->flags |= OBJECT_HITTABLE | OBJECT_IN_AIR | OBJECT_INVULNERABLE;
 	krusty_balloon_set_hit_box(object, 5);
 	find_nearest_player(object, NULL);
-	if (game.stage_player_count != 0)
-		target = game.nearest_player_found;
-	set_speeds_from_direction(object, direction_to(object, target), WALK_HALF_PIXELS(12));
+	uint8_t direction = game.stage_player_count != 0 ? direction_to(object, game.nearest_player_found) : direction_to_place(object, far_off);
+	set_speeds_from_direction(object, direction, WALK_HALF_PIXELS(12));
 	object->z_speed = -PIXELS(4);
 	object->state = KRUSTY_BALLOON_STOMPING;
 	object->krusty_balloon.step = 0;

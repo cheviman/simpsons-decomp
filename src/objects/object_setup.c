@@ -3,11 +3,11 @@
  *    Description: an object's setup and hit box, gravity and landing, the screen's edges
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -65,7 +65,7 @@ bool apply_gravity(struct object *object)
 bool cap_fall_and_land(struct object *object, uint8_t z_speed)
 {
 	if (z_speed < 248)
-		HIGH_BYTE(object->z_speed) = 0xF8;
+		object->z_speed = -PIXELS(8) + PART_OF_PIXEL(object->z_speed);
 	uint16_t land_at_height = object->floor_z + 7;
 	uint16_t height = object->z;
 	if (land_at_height < height)
@@ -112,13 +112,17 @@ void stop_beyond_screen_edge(struct object *object)
    of its target, and one with no life left is marked defeated. */
 void enemy_remove_off_screen(struct object *object)
 {
-	if (object->flags == OBJECT_FREE)
+	if (object->flags == OBJECT_FREE || X_BETWEEN(object->x, PAST_LEFT(64), PAST_RIGHT(64)))
+	{
+		enemy_stop_deep_fall(object);
 		return;
-	if (X_BETWEEN(object->x, PAST_LEFT(64), PAST_RIGHT(64)))
-		return;
+	}
 	object->flags = OBJECT_FREE;
 	if (object_number(object) >= 22)
+	{
+		enemy_stop_deep_fall(object);
 		return;
+	}
 	if (object->vitality == 0)
 	{
 		enemy_mark_defeated(object);
@@ -131,4 +135,11 @@ void enemy_remove_off_screen(struct object *object)
 bool enemy_on_screen(struct object *object)
 {
 	return X_BETWEEN(object->x, PAST_LEFT(-16), PAST_RIGHT(-16));
+}
+
+/* An enemy that is far down a pit falls no more. */
+void enemy_stop_deep_fall(struct object *object)
+{
+	if (game_rules.enemy_balance && object->z >= -512 && object->z < -384)
+		object->z_speed = 0;
 }

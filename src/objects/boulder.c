@@ -3,11 +3,11 @@
  *    Description: stage 5's gorge: the falling boulders and the rocks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -168,7 +168,7 @@ void boulder_bounce(struct object *object)
 			object->z_speed = dropping_z_speed;
 			if (dropping_z_speed >= -PIXELS(4))
 				return;
-			HIGH_BYTE(object->z_speed) = 0xFC;
+			object->z_speed = -PIXELS(4) + PART_OF_PIXEL(object->z_speed);
 			return;
 		}
 		queue_sound(SOUND_CRASH);
@@ -211,7 +211,7 @@ void boulder_fall_away(struct object *object)
 	object->z_speed = z_speed;
 	if (z_speed >= -PIXELS(4))
 		return;
-	HIGH_BYTE(object->z_speed) = 0xFC;
+	object->z_speed = -PIXELS(4) + PART_OF_PIXEL(object->z_speed);
 }
 
 /* Sets a rock up; the first rock also gives each of the four players a new pose animation. */

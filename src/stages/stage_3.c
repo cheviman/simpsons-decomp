@@ -3,11 +3,11 @@
  *    Description: stage 3: the forest, then the Springfield Discount Cemetery
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -191,10 +191,15 @@ void step_stage_3_cemetery(void)
    and the step's scene (no title card) */
 void stage_3_cemetery_setup(void)
 {
+	if (game_rules.later_fixes)
+		game.gauges_shown = false;
 	clear_sprites();
 	clear_tile_layers();
 	reset_for_stage();
-	queue_sound_always(SOUND_STOP);
+	if (game_rules.later_fixes)
+		queue_sound(SOUND_STOP);
+	else
+		queue_sound_always(SOUND_STOP);
 	game.stage_record_entry = stage_slots[4].entries;
 	set_step_scene();
 	game.step_phase++;

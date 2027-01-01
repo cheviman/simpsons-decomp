@@ -3,11 +3,11 @@
  *    Description: stage 6's flying saxophone, which throws things, and its shots
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -78,9 +78,7 @@ void flying_saxophone_face_player(struct object *object)
 void flying_saxophone_setup(struct object *object)
 {
 	start_object_from_setup(object, flying_saxophone_object_setup);
-	/* the original counts its throws in the high byte of its hit box's place, which nothing goes by after this */
-	object->hit_box = NULL;
-	object->flying_saxophone.throw_count = 0x7E68;
+	object->flying_saxophone.throw_count = game_rules.enemy_balance ? 1 : 2;
 	object->zoom_x = NORMAL_SIZE * 2;
 	object->zoom_y = NORMAL_SIZE * 2;
 	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
@@ -217,8 +215,7 @@ void flying_saxophone_fly(struct object *object)
 		return;
 	object->flying_saxophone.shots_left = 4;
 	object->timer = 1;
-	object->flying_saxophone.throw_count -= 0x100;
-	if ((object->flying_saxophone.throw_count >> 8) & 3)
+	if (--object->flying_saxophone.throw_count & 3)
 		object->state = FLYING_SAXOPHONE_VOLLEY;
 	else
 		object->state = FLYING_SAXOPHONE_SINGLE_THROW;

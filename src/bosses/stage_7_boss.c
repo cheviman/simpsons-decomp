@@ -3,11 +3,11 @@
  *    Description: stage 7's boss (Channel 6)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -87,7 +87,7 @@ void stage_7_boss_blink_out(struct object *object)
 	if (++object->action_step != 192)
 		return;
 	queue_sound(SONG_AREA_CLEAR);
-	object->points |= POINTS_DUE | 1;
+	object->points |= POINTS_DUE | points_of_its_own(POINTS_50);
 	object->flags = OBJECT_FREE;
 	stage_boss_is_beaten();
 }
@@ -237,6 +237,8 @@ void stage_7_boss_put_in(struct object *object)
 	stage_7_boss_set_animation(object, 1);
 	object->x = 2415 - game.camera_x;
 	object->vitality = 224;
+	if (game_rules.boss_balance)
+		object->stage_7_boss.ninjas_let_in = 0;
 	object->stage_7_boss.last_health = 224;
 	object->floor_z = 32;
 	object->action++;
@@ -322,7 +324,12 @@ void stage_7_boss_entrance_end(struct object *object)
 /* Stage 7's boss walks toward its target at its speed by rank. */
 void stage_7_boss_walk(struct object *object)
 {
-	if (stage_7_boss_approach(object))
+	/* (the time of its walk is counted in any case, and not when it does not reach its target) */
+	int16_t walk_time = object->stage_7_boss.walk_time;
+	bool starts = stage_7_boss_approach(object);
+	if (game_rules.boss_balance && object->state != STAGE_7_BOSS_CHARGE)
+		object->stage_7_boss.walk_time = walk_time + 1;
+	if (starts)
 		return;
 	stage_7_boss_pick_target(object);
 	if (object->animation != 0)
@@ -359,7 +366,8 @@ void stage_7_boss_wind_up(struct object *object)
 	}
 	queue_sound(SOUND_SWING);
 	stage_7_boss_set_animation(object, 2);
-	object->flags |= OBJECT_INVULNERABLE;
+	if (!game_rules.open_bosses)
+		object->flags |= OBJECT_INVULNERABLE;
 	object->action++;
 }
 
@@ -391,6 +399,11 @@ void stage_7_boss_recover(struct object *object)
 /* Stage 7's boss charges, by its step. */
 void stage_7_boss_charge(struct object *object)
 {
+	if (game_rules.boss_balance)
+	{
+		stage_7_boss_charge_warned(object);
+		return;
+	}
 	switch (object->action)
 	{
 	case STAGE_7_BOSS_CHARGING:
@@ -403,12 +416,11 @@ void stage_7_boss_charge(struct object *object)
 }
 
 /* Stage 7's boss charges at the nearest player, turning toward it a little each frame (on its marked
-   frames toward a far point instead), with a sound every 64 frames, until its time runs out or no player
+   frames to the side that it is nearer instead), with a sound every 64 frames, until its time runs out or no player
    is left. */
 void stage_7_boss_charging(struct object *object)
 {
 	uint8_t box_number = 0;
-	struct object nobody;    /* where it goes while its frame is marked */
 	stage_7_boss_set_hit_box(object, box_number);
 	if (!(game.frame_count & 0x3F))
 		queue_sound(SOUND_CHARGE);
@@ -421,15 +433,15 @@ void stage_7_boss_charging(struct object *object)
 		object->action++;
 		return;
 	}
-	struct object *aimed_at = game.nearest_player_found;
+	uint8_t direction = direction_to(object, game.nearest_player_found);
 	if (object->animation_flags & ANIMATION_MARK)
 	{
 		stage_7_boss_set_hit_box(object, 2);
-		nobody.x = 0x8080;
-		nobody.y = 0;
-		aimed_at = &nobody;
+		if (game_rules.boss_balance)
+			direction = object->y > 192 ? TURN / 4 : (TURN * 3) / 4;
+		else
+			direction = object->x > 128 ? 0 : TURN / 2;
 	}
-	uint8_t direction = direction_to(object, aimed_at);
 	uint8_t charge_direction = object->stage_7_boss.charge_direction;
 	bool target_below = ((direction - charge_direction) & 0x80) != 0;
 	if (direction != charge_direction)
@@ -518,10 +530,9 @@ void stage_7_boss_check_hit(struct object *object)
 		stage_7_boss_take_hit(object);
 }
 
-/* Starts a charge at the nearest player. Gives 1: it walks no more. */
+/* Starts a charge at the nearest player or, with none standing, to the side that it is nearer. Gives 1: it walks no more. */
 static bool stage_7_boss_start_charge(struct object *object)
 {
-	struct object nobody;    /* where it goes with no player standing */
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->stage_7_boss.walk_time = 0;
@@ -530,14 +541,17 @@ static bool stage_7_boss_start_charge(struct object *object)
 	stage_7_boss_set_animation(object, 3);
 	stage_7_boss_set_hit_box(object, 2);
 	uint8_t x_offset = stage_7_boss_hit_boxes[2].box_dz;
-	nobody.x = 0x8080;
-	nobody.y = 0;
-	struct object *other = &nobody;
 	find_nearest_player(object, &x_offset);
 	if (game.stage_player_count != 0)
-		other = game.nearest_player_found;
-	object->stage_7_boss.charge_direction = direction_to_beside(object, other, x_offset);
-	set_speeds_from_direction(object, object->stage_7_boss.charge_direction, WALK_HALF_PIXELS(4));
+		object->stage_7_boss.charge_direction = direction_to_beside(object, game.nearest_player_found, x_offset);
+	else if (game_rules.boss_balance)
+		object->stage_7_boss.charge_direction = object->y > 192 ? TURN / 4 : (TURN * 3) / 4;
+	else
+		object->stage_7_boss.charge_direction = object->x - (int8_t)x_offset > 128 ? 0 : TURN / 2;
+	if (game_rules.boss_balance)
+		object->action_step = 64;
+	else
+		set_speeds_from_direction(object, object->stage_7_boss.charge_direction, WALK_HALF_PIXELS(4));
 	object->stage_7_boss.charge_time = 160;
 	return true;
 }
@@ -561,25 +575,25 @@ bool stage_7_boss_approach(struct object *object)
 		object->stage_7_boss.walk_time++;
 		return false;
 	}
-	int16_t x_difference = object->x - target->x;
+	int16_t x_difference = object->x - x_of_target(target);
 	int16_t x_distance = x_difference < 0 ? -x_difference : x_difference;
 	if (x_distance > 64)
 	{
-		if (object->stage_7_boss.walk_time < stage_7_boss_charge_waits_by_players[game.player_count - 1])
+		if (object->stage_7_boss.walk_time + (game_rules.boss_balance ? 1 : 0) < stage_7_boss_charge_waits_by_players[game.player_count - 1])
 		{
 			object->stage_7_boss.walk_time++;
 			return false;
 		}
 		return stage_7_boss_start_charge(object);
 	}
-	int16_t y_difference = object->y - target->y;
+	int16_t y_difference = object->y - y_of_target(target);
 	int16_t y_distance = y_difference < 0 ? -y_difference : y_difference;
 	if (y_distance > 8)
 	{
 		object->stage_7_boss.walk_time++;
 		return false;
 	}
-	if (object->stage_7_boss.target->state & 0x80)
+	if (target_is_down(target))
 	{
 		stage_7_boss_go_idle(object);
 		return false;
@@ -591,10 +605,13 @@ bool stage_7_boss_approach(struct object *object)
 	object->action = 0;
 	stage_7_boss_set_animation(object, 1);
 	stage_7_boss_face_target(object);
-	uint8_t health_lost = object->stage_7_boss.last_health - object->vitality;
+	uint8_t health_lost = game_rules.open_bosses ? 0 : object->stage_7_boss.last_health - object->vitality;
 	if (random_byte() < stage_7_boss_quick_attack_chances_by_players[game.player_count - 1] || health_lost >= 20)
 	{
-		object->stage_7_boss.last_health = object->vitality;
+		if (game_rules.open_bosses)
+			stage_7_boss_guard(object);
+		else
+			object->stage_7_boss.last_health = object->vitality;
 		return true;
 	}
 	object->action_step = 32;
@@ -611,7 +628,7 @@ void stage_7_boss_pick_target(struct object *object)
 	}
 	struct object *nearest = game.nearest_player_found;
 	struct object *target_player = object->stage_7_boss.target;
-	if (target_player->flags == OBJECT_FREE || (target_player->state & 0x80) || object->stage_7_boss.target_wait == 0)
+	if (target_player == NULL || target_player->flags == OBJECT_FREE || (target_player->state & 0x80) || object->stage_7_boss.target_wait == 0)
 	{
 		object->stage_7_boss.target_wait = 64;
 		object->stage_7_boss.target = nearest;
@@ -687,7 +704,8 @@ void stage_7_boss_keep_in_y(struct object *object)
 /* Stage 7's boss: every so often by the rank, has some of its idle doors let a ninja in. */
 void stage_7_boss_order_ninjas(struct object *object)
 {
-	if (object->state != STAGE_7_BOSS_ENTRANCE && object->vitality != 0)
+	if (object->state != STAGE_7_BOSS_ENTRANCE && object->vitality != 0 &&
+		!(game_rules.boss_balance && object->stage_7_boss.ninjas_let_in > 10))
 	{
 		object->stage_7_boss.ninja_wait++;
 		if (stage_7_boss_door_open_times_by_rank[game.rank / 2] <= object->stage_7_boss.ninja_wait)
@@ -719,7 +737,11 @@ void stage_7_boss_order_ninja(struct object *object, uint8_t door_number)
 	if (door->state != STAGE_7_BOSS_DOOR_IDLE)
 		return;
 	if (spawn_child_object(door, stage_7_boss_door_ninja_child) != NULL)
+	{
 		door->state = STAGE_7_BOSS_DOOR_LET_IN;
+		if (game_rules.boss_balance)
+			object->stage_7_boss.ninjas_let_in++;
+	}
 }
 
 /* Stage 7's boss stands and goes back to walking. */
@@ -802,4 +824,42 @@ void stage_7_boss_take_hit(struct object *object)
 	stage_7_boss_set_animation(object, 9);
 	object->state = STAGE_7_BOSS_JUMP_AWAY;
 	object->action = 0;
+}
+
+/* As it attacks at once, it may be that it can not be hurt. */
+void stage_7_boss_guard(struct object *object)
+{
+	uint8_t guard_roll = random_byte() + game.frame_count;
+
+	if (guard_roll < stage_7_boss_guard_chances_by_players[game.player_count - 1])
+		object->flags |= OBJECT_INVULNERABLE;
+}
+
+/* Stage 7's boss, before it charges: it stands for 64 frames with the charge's sound. */
+void stage_7_boss_charge_warning(struct object *object)
+{
+	stage_7_boss_set_hit_box(object, 0);
+	if (!(game.frame_count & 0x3F))
+		queue_sound(SOUND_CHARGE);
+	if (object->animation_flags & ANIMATION_MARK)
+		stage_7_boss_set_hit_box(object, 2);
+	if (--object->action_step == 0)
+		object->action++;
+}
+
+/* Stage 7's boss charges, after a warning. */
+void stage_7_boss_charge_warned(struct object *object)
+{
+	switch (object->action)
+	{
+	case STAGE_7_BOSS_WIND_UP:
+		stage_7_boss_charge_warning(object);
+		return;
+	case STAGE_7_BOSS_CHARGING + 1:
+		stage_7_boss_charging(object);
+		return;
+	case STAGE_7_BOSS_CHARGE_END + 1:
+		stage_7_boss_recover(object);
+		return;
+	}
 }

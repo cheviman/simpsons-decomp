@@ -3,11 +3,11 @@
  *    Description: stage 1's goon dressed as a fireman, which throws, and what it throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -210,8 +210,10 @@ bool fireman_goon_put_in_missile(struct object *object)
 {
 	struct object *missile = spawn_list_2_child(object, fireman_goon_put_in_missile_child);
 
-	/* (no one put the goon in: it is of the stage's list) */
-	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | (object_or_nobody(object->parent)->attributes & OBJECT_PRIORITY);
+	/* (one of the stage's list was put in by no one) */
+	object->attributes &= ~OBJECT_PRIORITY;
+	if (object->parent != NULL)
+		object->attributes |= object->parent->attributes & OBJECT_PRIORITY;
 	return missile != NULL;
 }
 

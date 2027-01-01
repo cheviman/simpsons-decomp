@@ -11,11 +11,9 @@ Usage: python tools/rom_in_executables.py [EXECUTABLE ...]   (default: the game'
 Every 32-byte stretch of the ROM set (rom/), at every 32nd byte, is looked for in the executables, as the files
 have it (each chip) and as the board lays it out (the regions: the 053248's program, the Z80's, the tiles, the
 sprites, the samples, the EEPROM); a stretch any binary could hold (almost all one byte, up to three runs of two
-bytes, or bytes or 16-bit words in an arithmetic progression) is left out. Prints, for each executable, how many
+bytes, or bytes or words of 16 or 32 bits in an arithmetic progression) is left out. Prints, for each executable, how many
 stretches of each it holds; the game's must hold none. An executable that is not there is said so and left out
-(the game's window is built only with SDL2, the translation scaffold only after tools/recompile.py); when none of
-them is there, nothing is checked and the check fails. (The tools that run the original program, kref and its
-oracles, read the ROM set when they start: they are not the game's.)
+(the game's window is built only with SDL2); when none of them is there, nothing is checked and the check fails.
 """
 import struct
 import sys
@@ -29,12 +27,12 @@ ROOT = game_profile.ROOT
 rom = game_profile.rom
 SPAN = 32
 EXTENSION = ".exe" if sys.platform == "win32" else ""
-GAME = [name + EXTENSION for name in ("simpsons_game_headless", "simpsons_headless", "simpsons")]
+GAME = [name + EXTENSION for name in ("simpsons_game_headless", "simpsons")]
 
 
 def trivial(chunk):
     """Almost one byte over and over (all but 4 of them: a run of padding with a value at an edge), up to three
-    runs of two bytes (zeros, ones, zeros), or bytes or 16-bit words in an arithmetic progression."""
+    runs of two bytes (zeros, ones, zeros), or bytes or words of 16 or 32 bits in an arithmetic progression."""
     if max(chunk.count(value) for value in set(chunk)) >= len(chunk) - 4:
         return True
     if len(set(chunk)) == 2 and sum(1 for index in range(1, len(chunk)) if chunk[index] != chunk[index - 1]) <= 2:
@@ -42,9 +40,9 @@ def trivial(chunk):
     steps = {(chunk[index + 1] - chunk[index]) & 0xFF for index in range(len(chunk) - 1)}
     if len(steps) == 1:
         return True
-    for order in "<>":
-        words = struct.unpack(f"{order}{len(chunk) // 2}H", chunk)
-        if len({(words[index + 1] - words[index]) & 0xFFFF for index in range(len(words) - 1)}) == 1:
+    for order, size, letter in (("<", 2, "H"), (">", 2, "H"), ("<", 4, "I"), (">", 4, "I")):
+        words = struct.unpack(f"{order}{len(chunk) // size}{letter}", chunk)
+        if len({words[index + 1] - words[index] for index in range(len(words) - 1)}) == 1:
             return True
     return False
 
@@ -58,7 +56,7 @@ def main():
     if not paths:
         print("none of the executables is there: nothing checked")
         return 1
-    found_set = rom.load_set(ROOT / "rom")
+    found_set = rom.load_set(game_profile.ROM)
     regions = {"program": rom.build_program(found_set), "sound": rom.build_sound(found_set),
                "tiles": rom.build_tiles(found_set), "sprites": rom.build_sprites(found_set),
                "samples": rom.build_samples(found_set), "eeprom": rom.build_eeprom(found_set)}

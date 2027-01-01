@@ -3,11 +3,11 @@
  *    Description: the coin slots, the credits and the players' controls, read at each frame
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -27,7 +27,7 @@ bool coin_inserted(uint8_t coin_bit)
 void add_coin(struct coin_slot *slot)
 {
 	slot->coins++;
-	if (!game.separate_coin_slots)
+	if (!game_settings.separate_coin_slots)
 	{
 		slot->counter_pulses++;
 		uint8_t coins = slot->coins;
@@ -38,10 +38,13 @@ void add_coin(struct coin_slot *slot)
 		}
 		return;
 	}
-	game.coin_slots[0].counter_pulses++;
+	if (game_rules.choose_character)
+		slot->counter_pulses++;
+	else
+		game.coin_slots[0].counter_pulses++;
 	uint8_t coins_needed = game.coin_slots[0].coins_per_credit;
 	if (!slot->credit_given)
-		coins_needed += game.first_credit_extra_coins;
+		coins_needed += game_settings.first_credit_extra_coins;
 	if (coins_needed <= slot->coins)
 	{
 		slot->coins -= coins_needed;
@@ -66,4 +69,40 @@ void update_controls(struct player_input *controls, uint8_t switches)
 	controls->now = ~switches;
 	controls->held = controls->last & controls->now;
 	controls->pressed = ~controls->last & controls->now;
+}
+
+/* Updates a seat's controls from its switches, and those of the character it has. */
+void update_seat_controls(uint8_t seat, uint8_t switches)
+{
+	struct seat_input *controls = &game.seats.inputs[seat];
+
+	controls->last = controls->now;
+	controls->now = ~switches;
+	controls->pressed = ~controls->last & controls->now;
+	if (game.seats.characters[seat] != NO_CHARACTER)
+		update_controls(&game.player_controls[game.seats.characters[seat]], switches);
+}
+
+/* Reads a seat's controls, unless the attract runs. */
+void read_seat_controls(uint8_t seat)
+{
+	if (!game.in_attract)
+		update_seat_controls(seat, player_switches(seat));
+}
+
+/* A press of the service switch gives a credit, or one to each slot. */
+void take_service_credit(void)
+{
+	if (!coin_inserted(0x10))
+		return;
+	if (!game_settings.separate_coin_slots)
+	{
+		game.credits++;
+		return;
+	}
+	for (uint8_t slot = 0; slot < SEATS; slot++)
+	{
+		game.coin_slots[slot].credit_given = true;
+		game.coin_slots[slot].own_credits++;
+	}
 }

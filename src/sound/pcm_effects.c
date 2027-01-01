@@ -1,17 +1,17 @@
 /**
  *    Name:        pcm_effects.c
- *    Description: the sampler's effects (commands 40-7F, and 3F by its argument)
+ *    Description: the sampler's effects (sounds 40-7F, and 3F by its argument)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the sound program decompiled into C by
- *    tools/decompile_sound.py, with the names of sound_symbols.txt.
+ *    The Simpsons (Konami, 1991): its sound, decompiled into C by
+ *    tools/decompile_sound.py with the names of sound_symbols.txt.
  */
 #include "sound.h"
 
-/* Command 3F 00: sample 16 (pcm_effect_3f_00_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 00: sample 16 (pcm_effect_3f_00_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_00_wait_sample. */
 void pcm_effect_3f_00(struct channel *channel)
 {
@@ -29,7 +29,7 @@ void pcm_effect_3f_00_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 01: sample 17 (pcm_effect_3f_01_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 01: sample 17 (pcm_effect_3f_01_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_01_wait_sample. */
 void pcm_effect_3f_01(struct channel *channel)
 {
@@ -47,7 +47,7 @@ void pcm_effect_3f_01_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 02: sample 18 (pcm_effect_3f_02_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 02: sample 18 (pcm_effect_3f_02_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_02_wait_sample. */
 void pcm_effect_3f_02(struct channel *channel)
 {
@@ -65,7 +65,7 @@ void pcm_effect_3f_02_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 03: sample 19 (pcm_effect_3f_03_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 03: sample 19 (pcm_effect_3f_03_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_03_wait_sample. */
 void pcm_effect_3f_03(struct channel *channel)
 {
@@ -83,7 +83,7 @@ void pcm_effect_3f_03_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 04: sample 20 (pcm_effect_3f_04_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 04: sample 20 (pcm_effect_3f_04_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_04_wait_sample. */
 void pcm_effect_3f_04(struct channel *channel)
 {
@@ -101,7 +101,7 @@ void pcm_effect_3f_04_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 05: sample 21 (pcm_effect_3f_05_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 05: sample 21 (pcm_effect_3f_05_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_05_wait_sample. */
 void pcm_effect_3f_05(struct channel *channel)
 {
@@ -119,7 +119,7 @@ void pcm_effect_3f_05_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 06: sample 22 (pcm_effect_3f_06_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 06: sample 22 (pcm_effect_3f_06_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_06_wait_sample. */
 void pcm_effect_3f_06(struct channel *channel)
 {
@@ -137,7 +137,7 @@ void pcm_effect_3f_06_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 07: sample 23 (pcm_effect_3f_07_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 07: sample 23 (pcm_effect_3f_07_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_07_wait_sample. */
 void pcm_effect_3f_07(struct channel *channel)
 {
@@ -155,7 +155,7 @@ void pcm_effect_3f_07_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 08: sample 24 (pcm_effect_3f_08_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 08: sample 24 (pcm_effect_3f_08_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_08_wait_sample. */
 void pcm_effect_3f_08(struct channel *channel)
 {
@@ -173,7 +173,7 @@ void pcm_effect_3f_08_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 09: sample 25 (pcm_effect_3f_09_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 09: sample 25 (pcm_effect_3f_09_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_09_wait_sample. */
 void pcm_effect_3f_09(struct channel *channel)
 {
@@ -191,7 +191,7 @@ void pcm_effect_3f_09_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 0A: sample 26 (pcm_effect_3f_0a_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 0A: sample 26 (pcm_effect_3f_0a_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_0a_wait_sample. */
 void pcm_effect_3f_0a(struct channel *channel)
 {
@@ -209,7 +209,7 @@ void pcm_effect_3f_0a_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 0B: sample 27 (pcm_effect_3f_0b_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 0B: sample 27 (pcm_effect_3f_0b_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_0b_wait_sample. */
 void pcm_effect_3f_0b(struct channel *channel)
 {
@@ -227,7 +227,7 @@ void pcm_effect_3f_0b_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 0C: sample 28 (pcm_effect_3f_0c_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 0C: sample 28 (pcm_effect_3f_0c_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_0c_wait_sample. */
 void pcm_effect_3f_0c(struct channel *channel)
 {
@@ -245,7 +245,7 @@ void pcm_effect_3f_0c_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 0D: sample 29 (pcm_effect_3f_0d_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 0D: sample 29 (pcm_effect_3f_0d_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_0d_wait_sample. */
 void pcm_effect_3f_0d(struct channel *channel)
 {
@@ -263,7 +263,7 @@ void pcm_effect_3f_0d_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 0E: sample 30 (pcm_effect_3f_0e_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 0E: sample 30 (pcm_effect_3f_0e_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_0e_wait_sample. */
 void pcm_effect_3f_0e(struct channel *channel)
 {
@@ -281,7 +281,7 @@ void pcm_effect_3f_0e_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 0F: sample 31 (pcm_effect_3f_0f_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 0F: sample 31 (pcm_effect_3f_0f_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_0f_wait_sample. */
 void pcm_effect_3f_0f(struct channel *channel)
 {
@@ -299,7 +299,7 @@ void pcm_effect_3f_0f_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 10: sample 32 (pcm_effect_3f_10_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 10: sample 32 (pcm_effect_3f_10_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_10_wait_sample. */
 void pcm_effect_3f_10(struct channel *channel)
 {
@@ -317,7 +317,7 @@ void pcm_effect_3f_10_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 11: sample 33 (pcm_effect_3f_11_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 11: sample 33 (pcm_effect_3f_11_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_11_wait_sample. */
 void pcm_effect_3f_11(struct channel *channel)
 {
@@ -335,7 +335,7 @@ void pcm_effect_3f_11_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 12: sample 34 (pcm_effect_3f_12_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 12: sample 34 (pcm_effect_3f_12_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_12_wait_sample. */
 void pcm_effect_3f_12(struct channel *channel)
 {
@@ -353,7 +353,7 @@ void pcm_effect_3f_12_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 13: sample 35 (pcm_effect_3f_13_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 13: sample 35 (pcm_effect_3f_13_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_13_wait_sample. */
 void pcm_effect_3f_13(struct channel *channel)
 {
@@ -371,7 +371,7 @@ void pcm_effect_3f_13_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 14: sample 36 (pcm_effect_3f_14_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 14: sample 36 (pcm_effect_3f_14_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_14_wait_sample. */
 void pcm_effect_3f_14(struct channel *channel)
 {
@@ -389,7 +389,7 @@ void pcm_effect_3f_14_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 15: sample 37 (pcm_effect_3f_15_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 15: sample 37 (pcm_effect_3f_15_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_15_wait_sample. */
 void pcm_effect_3f_15(struct channel *channel)
 {
@@ -407,7 +407,7 @@ void pcm_effect_3f_15_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 16: sample 38 (pcm_effect_3f_16_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 16: sample 38 (pcm_effect_3f_16_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_16_wait_sample. */
 void pcm_effect_3f_16(struct channel *channel)
 {
@@ -425,7 +425,7 @@ void pcm_effect_3f_16_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 17: sample 39 (pcm_effect_3f_17_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 17: sample 39 (pcm_effect_3f_17_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_17_wait_sample. */
 void pcm_effect_3f_17(struct channel *channel)
 {
@@ -443,7 +443,7 @@ void pcm_effect_3f_17_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 18: sample 0 (pcm_effect_3f_18_patch, level 0) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 3F 18: sample 0 (pcm_effect_3f_18_patch, level 0) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_3f_18_wait_sample. */
 void pcm_effect_3f_18(struct channel *channel)
 {
@@ -461,7 +461,7 @@ void pcm_effect_3f_18_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 19: sample 1 (pcm_effect_3f_19_patch, level 0) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 3F 19: sample 1 (pcm_effect_3f_19_patch, level 0) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_3f_19_wait_sample. */
 void pcm_effect_3f_19(struct channel *channel)
 {
@@ -479,7 +479,7 @@ void pcm_effect_3f_19_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 1A: sample 2 (pcm_effect_3f_1a_patch, level 0) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 3F 1A: sample 2 (pcm_effect_3f_1a_patch, level 0) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_3f_1a_wait_sample. */
 void pcm_effect_3f_1a(struct channel *channel)
 {
@@ -497,7 +497,7 @@ void pcm_effect_3f_1a_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 1B: sample 3 (pcm_effect_3f_1b_patch, level 0) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 3F 1B: sample 3 (pcm_effect_3f_1b_patch, level 0) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_3f_1b_wait_sample. */
 void pcm_effect_3f_1b(struct channel *channel)
 {
@@ -515,7 +515,7 @@ void pcm_effect_3f_1b_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 1C: sample 40 (pcm_effect_3f_1c_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 1C: sample 40 (pcm_effect_3f_1c_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_1c_wait_sample. */
 void pcm_effect_3f_1c(struct channel *channel)
 {
@@ -533,7 +533,7 @@ void pcm_effect_3f_1c_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 1D: sample 41 (pcm_effect_3f_1d_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 1D: sample 41 (pcm_effect_3f_1d_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_1d_wait_sample. */
 void pcm_effect_3f_1d(struct channel *channel)
 {
@@ -551,7 +551,7 @@ void pcm_effect_3f_1d_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 1E: sample 42 (pcm_effect_3f_1e_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 1E: sample 42 (pcm_effect_3f_1e_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_1e_wait_sample. */
 void pcm_effect_3f_1e(struct channel *channel)
 {
@@ -569,7 +569,7 @@ void pcm_effect_3f_1e_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 1F: sample 43 (pcm_effect_3f_1f_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 1F: sample 43 (pcm_effect_3f_1f_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_1f_wait_sample. */
 void pcm_effect_3f_1f(struct channel *channel)
 {
@@ -587,7 +587,7 @@ void pcm_effect_3f_1f_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 20: sample 4 (pcm_effect_3f_20_patch, level 80) at its own pitch, pan 2 (to the left),
+/* Sound 3F 20: sample 4 (pcm_effect_3f_20_patch, level 80) at its own pitch, pan 2 (to the left),
    keyed on; then pcm_effect_3f_20_wait_sample. */
 void pcm_effect_3f_20(struct channel *channel)
 {
@@ -605,7 +605,7 @@ void pcm_effect_3f_20_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 21: sample 5 (pcm_effect_3f_21_patch, level 56) at its own pitch, pan 3 (a little to the
+/* Sound 3F 21: sample 5 (pcm_effect_3f_21_patch, level 56) at its own pitch, pan 3 (a little to the
    left), keyed on; then pcm_effect_3f_21_wait_sample. */
 void pcm_effect_3f_21(struct channel *channel)
 {
@@ -623,7 +623,7 @@ void pcm_effect_3f_21_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 22: sample 6 (pcm_effect_3f_22_patch, level 80) at its own pitch, pan 5 (a little to the
+/* Sound 3F 22: sample 6 (pcm_effect_3f_22_patch, level 80) at its own pitch, pan 5 (a little to the
    right), keyed on; then pcm_effect_3f_22_wait_sample. */
 void pcm_effect_3f_22(struct channel *channel)
 {
@@ -641,7 +641,7 @@ void pcm_effect_3f_22_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 23: sample 7 (pcm_effect_3f_23_patch, level 88) at its own pitch, pan 6 (to the right),
+/* Sound 3F 23: sample 7 (pcm_effect_3f_23_patch, level 88) at its own pitch, pan 6 (to the right),
    keyed on; then pcm_effect_3f_23_wait_sample. */
 void pcm_effect_3f_23(struct channel *channel)
 {
@@ -659,7 +659,7 @@ void pcm_effect_3f_23_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 24: sample 8 (pcm_effect_3f_24_patch, level 0) at its own pitch, pan 2 (to the left), keyed
+/* Sound 3F 24: sample 8 (pcm_effect_3f_24_patch, level 0) at its own pitch, pan 2 (to the left), keyed
    on; then pcm_effect_3f_24_wait_sample. */
 void pcm_effect_3f_24(struct channel *channel)
 {
@@ -677,7 +677,7 @@ void pcm_effect_3f_24_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 25: sample 9 (pcm_effect_3f_25_patch, level 48) at its own pitch, pan 3 (a little to the
+/* Sound 3F 25: sample 9 (pcm_effect_3f_25_patch, level 48) at its own pitch, pan 3 (a little to the
    left), keyed on; then pcm_effect_3f_25_wait_sample. */
 void pcm_effect_3f_25(struct channel *channel)
 {
@@ -695,7 +695,7 @@ void pcm_effect_3f_25_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 26: sample 10 (pcm_effect_3f_26_patch, level 16) at its own pitch, pan 5 (a little to the
+/* Sound 3F 26: sample 10 (pcm_effect_3f_26_patch, level 16) at its own pitch, pan 5 (a little to the
    right), keyed on; then pcm_effect_3f_26_wait_sample. */
 void pcm_effect_3f_26(struct channel *channel)
 {
@@ -713,7 +713,7 @@ void pcm_effect_3f_26_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 27: sample 11 (pcm_effect_3f_27_patch, level 16) at its own pitch, pan 6 (to the right),
+/* Sound 3F 27: sample 11 (pcm_effect_3f_27_patch, level 16) at its own pitch, pan 6 (to the right),
    keyed on; then pcm_effect_3f_27_wait_sample. */
 void pcm_effect_3f_27(struct channel *channel)
 {
@@ -731,7 +731,7 @@ void pcm_effect_3f_27_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 28: sample 12 (pcm_effect_3f_28_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 28: sample 12 (pcm_effect_3f_28_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_28_wait_sample. */
 void pcm_effect_3f_28(struct channel *channel)
 {
@@ -749,7 +749,7 @@ void pcm_effect_3f_28_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 29: sample 13 (pcm_effect_3f_29_patch, level 32) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 29: sample 13 (pcm_effect_3f_29_patch, level 32) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_29_wait_sample. */
 void pcm_effect_3f_29(struct channel *channel)
 {
@@ -767,7 +767,7 @@ void pcm_effect_3f_29_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 2A: sample 14 (pcm_effect_3f_2a_patch, level 32) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 2A: sample 14 (pcm_effect_3f_2a_patch, level 32) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_2a_wait_sample. */
 void pcm_effect_3f_2a(struct channel *channel)
 {
@@ -785,7 +785,7 @@ void pcm_effect_3f_2a_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 2B: sample 15 (pcm_effect_3f_2b_patch, level 32) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 2B: sample 15 (pcm_effect_3f_2b_patch, level 32) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_2b_wait_sample. */
 void pcm_effect_3f_2b(struct channel *channel)
 {
@@ -803,7 +803,7 @@ void pcm_effect_3f_2b_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 2C: sample 100 (pcm_effect_3f_2c_patch, level 0) at pitch EA0, pan 4 (centred), keyed on;
+/* Sound 3F 2C: sample 100 (pcm_effect_3f_2c_patch, level 0) at pitch EA0, pan 4 (centred), keyed on;
    then pcm_effect_3f_2c_wait_sample. */
 void pcm_effect_3f_2c(struct channel *channel)
 {
@@ -822,7 +822,7 @@ void pcm_effect_3f_2c_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 2D: sample 101 (pcm_effect_3f_2d_patch, level 0) at pitch E40, pan 4 (centred), keyed on;
+/* Sound 3F 2D: sample 101 (pcm_effect_3f_2d_patch, level 0) at pitch E40, pan 4 (centred), keyed on;
    then pcm_effect_3f_2d_wait_sample. */
 void pcm_effect_3f_2d(struct channel *channel)
 {
@@ -841,7 +841,7 @@ void pcm_effect_3f_2d_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 2E: sample 101 (pcm_effect_3f_2e_patch, level 0) at pitch EE0, pan 4 (centred), keyed on;
+/* Sound 3F 2E: sample 101 (pcm_effect_3f_2e_patch, level 0) at pitch EE0, pan 4 (centred), keyed on;
    then pcm_effect_3f_2e_wait_sample. */
 void pcm_effect_3f_2e(struct channel *channel)
 {
@@ -860,14 +860,14 @@ void pcm_effect_3f_2e_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 2F: stop_channel at once. Its priority is 0 (effect_priorities_2), so it only takes a free
-   channel: an empty slot, which the original's sound test leaves out. */
+/* Sound 3F 2F: stop_channel at once. Its priority is 0 (effect_priorities_2), so it only takes a free
+   channel: an empty slot. */
 void pcm_effect_3f_2f(struct channel *channel)
 {
 	stop_channel(channel);
 }
 
-/* Command 3F 30: sample 45 (pcm_effect_3f_30_patch, level 0) at pitch EE0, pan 4 (centred), keyed on;
+/* Sound 3F 30: sample 45 (pcm_effect_3f_30_patch, level 0) at pitch EE0, pan 4 (centred), keyed on;
    then pcm_effect_3f_30_wait_sample. */
 void pcm_effect_3f_30(struct channel *channel)
 {
@@ -886,7 +886,7 @@ void pcm_effect_3f_30_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 31: sample 46 (pcm_effect_3f_31_patch, level 0) at pitch EE0, pan 4 (centred), keyed on;
+/* Sound 3F 31: sample 46 (pcm_effect_3f_31_patch, level 0) at pitch EE0, pan 4 (centred), keyed on;
    then pcm_effect_3f_31_wait_sample. */
 void pcm_effect_3f_31(struct channel *channel)
 {
@@ -905,7 +905,7 @@ void pcm_effect_3f_31_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 32: sample 47 (pcm_effect_3f_32_patch, level 0) at pitch EE0, pan 4 (centred), keyed on;
+/* Sound 3F 32: sample 47 (pcm_effect_3f_32_patch, level 0) at pitch EE0, pan 4 (centred), keyed on;
    then pcm_effect_3f_32_wait_sample. */
 void pcm_effect_3f_32(struct channel *channel)
 {
@@ -924,7 +924,7 @@ void pcm_effect_3f_32_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 33: sample 48 (pcm_effect_3f_33_patch, level 0) at pitch EE0, pan 4 (centred), keyed on;
+/* Sound 3F 33: sample 48 (pcm_effect_3f_33_patch, level 0) at pitch EE0, pan 4 (centred), keyed on;
    then pcm_effect_3f_33_wait_sample. */
 void pcm_effect_3f_33(struct channel *channel)
 {
@@ -943,7 +943,7 @@ void pcm_effect_3f_33_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 34: sample 50 (pcm_effect_3f_34_patch, level 0) at pitch EF0, pan 4 (centred), keyed on;
+/* Sound 3F 34: sample 50 (pcm_effect_3f_34_patch, level 0) at pitch EF0, pan 4 (centred), keyed on;
    then pcm_effect_3f_34_wait_sample. */
 void pcm_effect_3f_34(struct channel *channel)
 {
@@ -962,7 +962,7 @@ void pcm_effect_3f_34_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 35: sample 51 (pcm_effect_3f_35_patch, level 0) at pitch EF0, pan 4 (centred), keyed on;
+/* Sound 3F 35: sample 51 (pcm_effect_3f_35_patch, level 0) at pitch EF0, pan 4 (centred), keyed on;
    then pcm_effect_3f_35_wait_sample. */
 void pcm_effect_3f_35(struct channel *channel)
 {
@@ -981,7 +981,7 @@ void pcm_effect_3f_35_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 36: sample 52 (pcm_effect_3f_36_patch, level 0) at pitch EF0, pan 4 (centred), keyed on;
+/* Sound 3F 36: sample 52 (pcm_effect_3f_36_patch, level 0) at pitch EF0, pan 4 (centred), keyed on;
    then pcm_effect_3f_36_wait_sample. */
 void pcm_effect_3f_36(struct channel *channel)
 {
@@ -1000,7 +1000,7 @@ void pcm_effect_3f_36_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 37: sample 49 (pcm_effect_3f_37_patch, level 64) at pitch 0xEF0, pan 4 (centred), keyed on;
+/* Sound 3F 37: sample 49 (pcm_effect_3f_37_patch, level 64) at pitch 0xEF0, pan 4 (centred), keyed on;
    then pcm_effect_3f_37_wait_sample. */
 void pcm_effect_3f_37(struct channel *channel)
 {
@@ -1019,7 +1019,7 @@ void pcm_effect_3f_37_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 38: sample 98 (pcm_effect_3f_38_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 38: sample 98 (pcm_effect_3f_38_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_38_wait_sample. */
 void pcm_effect_3f_38(struct channel *channel)
 {
@@ -1048,7 +1048,7 @@ void set_attenuation_stop_at_7f(struct channel *channel, uint8_t attenuation)
 	stop_channel(channel);
 }
 
-/* Command 3F 39: sample 97 (pcm_effect_3f_39_patch, level 0) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 39: sample 97 (pcm_effect_3f_39_patch, level 0) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_39_wait_sample. */
 void pcm_effect_3f_39(struct channel *channel)
 {
@@ -1066,7 +1066,7 @@ void pcm_effect_3f_39_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 3A: sample 78 (pcm_effect_3f_3a_patch, level 16) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 3A: sample 78 (pcm_effect_3f_3a_patch, level 16) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_3a_wait_sample. */
 void pcm_effect_3f_3a(struct channel *channel)
 {
@@ -1084,7 +1084,7 @@ void pcm_effect_3f_3a_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 3F 3B: sample 95 (pcm_effect_3f_3b_patch, level 16) at its own pitch, pan 4 (centred), keyed
+/* Sound 3F 3B: sample 95 (pcm_effect_3f_3b_patch, level 16) at its own pitch, pan 4 (centred), keyed
    on; then pcm_effect_3f_3b_wait_sample. */
 void pcm_effect_3f_3b(struct channel *channel)
 {
@@ -1102,7 +1102,7 @@ void pcm_effect_3f_3b_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 42: sample 114 (pcm_effect_42_patch, level 16, decay step 6), pan 4 (centred), then
+/* Sound 42: sample 114 (pcm_effect_42_patch, level 16, decay step 6), pan 4 (centred), then
    pcm_jingle_start with pcm_effect_42_notes: the third part of the jingle of effects 40, 41 and 42,
    whose notes fade in their rests. */
 void pcm_effect_42(struct channel *channel)
@@ -1112,7 +1112,7 @@ void pcm_effect_42(struct channel *channel)
 	pcm_jingle_start(pcm_effect_42_notes, channel);
 }
 
-/* Command 41: sample 105 (pcm_effect_41_patch, level 16), pan 4 (centred), then pcm_jingle_start with
+/* Sound 41: sample 105 (pcm_effect_41_patch, level 16), pan 4 (centred), then pcm_jingle_start with
    pcm_effect_41_notes: the second part of the jingle of effects 40, 41 and 42. */
 void pcm_effect_41(struct channel *channel)
 {
@@ -1121,9 +1121,9 @@ void pcm_effect_41(struct channel *channel)
 	pcm_jingle_start(pcm_effect_41_notes, channel);
 }
 
-/* Command 40: sample 115 (pcm_effect_40_patch, level 48), pan 4 (centred), then pcm_jingle_start with
+/* Sound 40: sample 115 (pcm_effect_40_patch, level 48), pan 4 (centred), then pcm_jingle_start with
    pcm_effect_40_notes: the first part of a jingle of five notes in the same rhythm on three voices
-   (command 40 with argument 2 starts 40, 41 and 42; their priority 0xC0 outlasts command 00). */
+   (sound 40 with argument 2 starts 40, 41 and 42; their priority 0xC0 outlasts sound 00). */
 void pcm_effect_40(struct channel *channel)
 {
 	pcm_load_patch(pcm_effect_40_patch, channel);
@@ -1177,7 +1177,7 @@ bool pcm_jingle_count(struct channel *channel)
 	return channel->passes == 0;
 }
 
-/* Command 43: sample 145 (pcm_effect_43_patch, level 64) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 43: sample 145 (pcm_effect_43_patch, level 64) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_43_wait_sample. */
 void pcm_effect_43(struct channel *channel)
 {
@@ -1195,7 +1195,7 @@ void pcm_effect_43_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 44: sample 53 (pcm_effect_44_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 44: sample 53 (pcm_effect_44_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_44_wait_sample. */
 void pcm_effect_44(struct channel *channel)
 {
@@ -1213,7 +1213,7 @@ void pcm_effect_44_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 45: sample 54 (pcm_effect_45_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 45: sample 54 (pcm_effect_45_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_45_wait_sample. */
 void pcm_effect_45(struct channel *channel)
 {
@@ -1231,7 +1231,7 @@ void pcm_effect_45_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 46: sample 59 (pcm_effect_46_patch, level 56) at its own pitch, pan 4 (centred), keyed on, to
+/* Sound 46: sample 59 (pcm_effect_46_patch, level 56) at its own pitch, pan 4 (centred), keyed on, to
    play 4 times (count); then pcm_effect_46_retrigger. */
 void pcm_effect_46(struct channel *channel)
 {
@@ -1258,7 +1258,7 @@ void pcm_effect_46_retrigger(struct channel *channel)
 	key_on(channel);
 }
 
-/* Command 47: sample 81 (pcm_effect_47_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 47: sample 81 (pcm_effect_47_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_47_wait_sample. */
 void pcm_effect_47(struct channel *channel)
 {
@@ -1276,7 +1276,7 @@ void pcm_effect_47_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 48: sample 70 (pcm_effect_48_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 48: sample 70 (pcm_effect_48_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_48_wait_sample. */
 void pcm_effect_48(struct channel *channel)
 {
@@ -1294,7 +1294,7 @@ void pcm_effect_48_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 49: sample 91 (pcm_effect_49_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 49: sample 91 (pcm_effect_49_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_49_wait_sample. */
 void pcm_effect_49(struct channel *channel)
 {
@@ -1312,7 +1312,7 @@ void pcm_effect_49_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 4A: sample 54 (pcm_effect_4a_patch, level 64) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 4A: sample 54 (pcm_effect_4a_patch, level 64) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_4a_wait_sample. */
 void pcm_effect_4a(struct channel *channel)
 {
@@ -1330,7 +1330,7 @@ void pcm_effect_4a_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 4B: sample 44 (pcm_effect_4b_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 4B: sample 44 (pcm_effect_4b_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_4b_wait_sample. */
 void pcm_effect_4b(struct channel *channel)
 {
@@ -1348,7 +1348,7 @@ void pcm_effect_4b_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 4C: sample 72 (pcm_effect_4c_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 4C: sample 72 (pcm_effect_4c_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_4c_wait_sample. */
 void pcm_effect_4c(struct channel *channel)
 {
@@ -1366,7 +1366,7 @@ void pcm_effect_4c_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 4D: sample 73 (pcm_effect_4d_patch, level 32) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 4D: sample 73 (pcm_effect_4d_patch, level 32) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_4d_wait_sample. */
 void pcm_effect_4d(struct channel *channel)
 {
@@ -1384,7 +1384,7 @@ void pcm_effect_4d_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 4E: sample 90 (pcm_effect_4e_patch, level 32) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 4E: sample 90 (pcm_effect_4e_patch, level 32) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_4e_wait_sample. */
 void pcm_effect_4e(struct channel *channel)
 {
@@ -1402,7 +1402,7 @@ void pcm_effect_4e_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 4F: sample 69 (pcm_effect_4f_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 4F: sample 69 (pcm_effect_4f_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_4f_wait_sample. */
 void pcm_effect_4f(struct channel *channel)
 {
@@ -1420,7 +1420,7 @@ void pcm_effect_4f_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 50: sample 147 (pcm_effect_50_patch, level 0) at pitch F00, pan 4 (centred), keyed on silent
+/* Sound 50: sample 147 (pcm_effect_50_patch, level 0) at pitch F00, pan 4 (centred), keyed on silent
    (attenuation 7F, set_attenuation), timer 1; then pcm_effect_50_fade. */
 void pcm_effect_50(struct channel *channel)
 {
@@ -1457,7 +1457,7 @@ void pcm_effect_50_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 51: sample 146 (pcm_effect_51_patch, level 0) at pitch F00, pan 4 (centred), keyed on; then
+/* Sound 51: sample 146 (pcm_effect_51_patch, level 0) at pitch F00, pan 4 (centred), keyed on; then
    pcm_effect_51_wait_sample. */
 void pcm_effect_51(struct channel *channel)
 {
@@ -1476,7 +1476,7 @@ void pcm_effect_51_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 52: sample 94 (pcm_effect_52_patch, level 32, decay step 8) at pitch 0xF00, pan 4 (centred),
+/* Sound 52: sample 94 (pcm_effect_52_patch, level 32, decay step 8) at pitch 0xF00, pan 4 (centred),
    keyed on for 112 passes (count); then pcm_effect_52_delay. */
 void pcm_effect_52(struct channel *channel)
 {
@@ -1509,7 +1509,7 @@ void pcm_effect_52_hold(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 53: sample 92 (pcm_effect_53_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 53: sample 92 (pcm_effect_53_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_53_wait_sample. */
 void pcm_effect_53(struct channel *channel)
 {
@@ -1527,7 +1527,7 @@ void pcm_effect_53_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 54: sample 55 (pcm_effect_54_patch, level 0) at its own pitch, pan 6 (to the right), keyed on,
+/* Sound 54: sample 55 (pcm_effect_54_patch, level 0) at its own pitch, pan 6 (to the right), keyed on,
    timer 144; then pcm_effect_54_move_pan. */
 void pcm_effect_54(struct channel *channel)
 {
@@ -1562,7 +1562,7 @@ void pcm_effect_54_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 55: sample 68 (pcm_effect_55_patch, level 0) at pitch E40, pan 4 (centred), keyed on; then
+/* Sound 55: sample 68 (pcm_effect_55_patch, level 0) at pitch E40, pan 4 (centred), keyed on; then
    pcm_effect_55_wait_sample. */
 void pcm_effect_55(struct channel *channel)
 {
@@ -1581,7 +1581,7 @@ void pcm_effect_55_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 56: sample 79 (pcm_effect_56_patch, level 0) at pitch E00, attenuation 0 (set_attenuation),
+/* Sound 56: sample 79 (pcm_effect_56_patch, level 0) at pitch E00, attenuation 0 (set_attenuation),
    pan 6 (to the right), keyed on; then pcm_effect_56_retrigger. */
 void pcm_effect_56(struct channel *channel)
 {
@@ -1626,7 +1626,7 @@ void pcm_effect_56_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 57: sample 74 (pcm_effect_57_patch, level 0, decay step 9) at pitch F00, pan 4 (centred),
+/* Sound 57: sample 74 (pcm_effect_57_patch, level 0, decay step 9) at pitch F00, pan 4 (centred),
    keyed on for 512 passes; then pcm_effect_57_retrigger. */
 void pcm_effect_57(struct channel *channel)
 {
@@ -1681,7 +1681,7 @@ bool pcm_effect_57_update(struct channel *channel)
 	return channel->passes == 0;
 }
 
-/* Command 58: sample 77 (pcm_effect_58_patch, level 0) at pitch FA0, pan 4 (centred), keyed on, to play
+/* Sound 58: sample 77 (pcm_effect_58_patch, level 0) at pitch FA0, pan 4 (centred), keyed on, to play
    5 times (count); then pcm_effect_58_retrigger. */
 void pcm_effect_58(struct channel *channel)
 {
@@ -1709,7 +1709,7 @@ void pcm_effect_58_retrigger(struct channel *channel)
 	key_on(channel);
 }
 
-/* Command 59: sample 144 (pcm_effect_59_patch, level 0) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 59: sample 144 (pcm_effect_59_patch, level 0) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_59_wait_sample. */
 void pcm_effect_59(struct channel *channel)
 {
@@ -1727,7 +1727,7 @@ void pcm_effect_59_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 5A: sample 74 (pcm_effect_5a_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 5A: sample 74 (pcm_effect_5a_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_5a_wait_sample. */
 void pcm_effect_5a(struct channel *channel)
 {
@@ -1745,7 +1745,7 @@ void pcm_effect_5a_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 5B: sample 74 (pcm_effect_5b_patch, level 0, decay step 8) at its own pitch, pan 4 (centred),
+/* Sound 5B: sample 74 (pcm_effect_5b_patch, level 0, decay step 8) at its own pitch, pan 4 (centred),
    keyed on and off at once, so that it fades from its start (8 more attenuation every 16 passes); then
    pcm_effect_5b_wait_sample. */
 void pcm_effect_5b(struct channel *channel)
@@ -1765,7 +1765,7 @@ void pcm_effect_5b_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 5C: sample 94 (pcm_effect_5c_patch, level 0, decay step 16) at pitch 0xF40, pan 4 (centred),
+/* Sound 5C: sample 94 (pcm_effect_5c_patch, level 0, decay step 16) at pitch 0xF40, pan 4 (centred),
    keyed on for 64 passes (count); then pcm_effect_5c_delay. */
 void pcm_effect_5c(struct channel *channel)
 {
@@ -1798,7 +1798,7 @@ void pcm_effect_5c_hold(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 5D: sample 94 (pcm_effect_5d_patch, level 0, decay step 8) at its own pitch, pan 4 (centred),
+/* Sound 5D: sample 94 (pcm_effect_5d_patch, level 0, decay step 8) at its own pitch, pan 4 (centred),
    keyed on for 128 passes (count); then pcm_effect_5d_delay. */
 void pcm_effect_5d(struct channel *channel)
 {
@@ -1830,7 +1830,7 @@ void pcm_effect_5d_hold(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 5E: sample 77 (pcm_effect_5e_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 5E: sample 77 (pcm_effect_5e_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_5e_wait_sample. */
 void pcm_effect_5e(struct channel *channel)
 {
@@ -1848,7 +1848,7 @@ void pcm_effect_5e_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 5F: sample 58 (pcm_effect_5f_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 5F: sample 58 (pcm_effect_5f_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_5f_wait_sample. */
 void pcm_effect_5f(struct channel *channel)
 {
@@ -1866,7 +1866,7 @@ void pcm_effect_5f_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 60: sample 57 (pcm_effect_60_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 60: sample 57 (pcm_effect_60_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_60_wait_sample. */
 void pcm_effect_60(struct channel *channel)
 {
@@ -1884,7 +1884,7 @@ void pcm_effect_60_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 61: sample 60 (pcm_effect_61_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 61: sample 60 (pcm_effect_61_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_61_wait_sample. */
 void pcm_effect_61(struct channel *channel)
 {
@@ -1902,7 +1902,7 @@ void pcm_effect_61_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 62: sample 76 (pcm_effect_62_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 62: sample 76 (pcm_effect_62_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_62_wait_sample. */
 void pcm_effect_62(struct channel *channel)
 {
@@ -1920,7 +1920,7 @@ void pcm_effect_62_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 63: sample 56 (pcm_effect_63_patch, level 48) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 63: sample 56 (pcm_effect_63_patch, level 48) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_63_wait_sample. */
 void pcm_effect_63(struct channel *channel)
 {
@@ -1938,7 +1938,7 @@ void pcm_effect_63_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 64: sample 64 (pcm_effect_64_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 64: sample 64 (pcm_effect_64_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_64_wait_sample. */
 void pcm_effect_64(struct channel *channel)
 {
@@ -1956,7 +1956,7 @@ void pcm_effect_64_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 65: sample 122 (pcm_effect_65_patch, level 48) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 65: sample 122 (pcm_effect_65_patch, level 48) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_65_wait_sample. */
 void pcm_effect_65(struct channel *channel)
 {
@@ -1974,7 +1974,7 @@ void pcm_effect_65_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 66: sample 102 (pcm_effect_66_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 66: sample 102 (pcm_effect_66_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_66_wait_sample. */
 void pcm_effect_66(struct channel *channel)
 {
@@ -1992,7 +1992,7 @@ void pcm_effect_66_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 67: sample 61 (pcm_effect_67_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 67: sample 61 (pcm_effect_67_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_67_wait_sample. */
 void pcm_effect_67(struct channel *channel)
 {
@@ -2010,7 +2010,7 @@ void pcm_effect_67_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 68: sample 62 (pcm_effect_68_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 68: sample 62 (pcm_effect_68_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_68_wait_sample. */
 void pcm_effect_68(struct channel *channel)
 {
@@ -2028,7 +2028,7 @@ void pcm_effect_68_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 69: sample 63 (pcm_effect_69_patch, level 32) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 69: sample 63 (pcm_effect_69_patch, level 32) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_69_wait_sample. */
 void pcm_effect_69(struct channel *channel)
 {
@@ -2046,7 +2046,7 @@ void pcm_effect_69_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 6A: sample 83 (pcm_effect_6a_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 6A: sample 83 (pcm_effect_6a_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_6a_wait_sample. */
 void pcm_effect_6a(struct channel *channel)
 {
@@ -2064,7 +2064,7 @@ void pcm_effect_6a_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 6B: sample 66 (pcm_effect_6b_patch, level 48) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 6B: sample 66 (pcm_effect_6b_patch, level 48) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_6b_wait_sample. */
 void pcm_effect_6b(struct channel *channel)
 {
@@ -2082,7 +2082,7 @@ void pcm_effect_6b_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 6C: sample 67 (pcm_effect_6c_patch, level 64) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 6C: sample 67 (pcm_effect_6c_patch, level 64) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_6c_wait_sample. */
 void pcm_effect_6c(struct channel *channel)
 {
@@ -2100,7 +2100,7 @@ void pcm_effect_6c_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 6D: sample 75 (pcm_effect_6d_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 6D: sample 75 (pcm_effect_6d_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_6d_wait_sample. */
 void pcm_effect_6d(struct channel *channel)
 {
@@ -2118,7 +2118,7 @@ void pcm_effect_6d_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 6E: sample 94 (pcm_effect_6e_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 6E: sample 94 (pcm_effect_6e_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_6e_wait_sample. */
 void pcm_effect_6e(struct channel *channel)
 {
@@ -2136,7 +2136,7 @@ void pcm_effect_6e_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 6F: sample 65 (pcm_effect_6f_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 6F: sample 65 (pcm_effect_6f_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_6f_wait_sample. */
 void pcm_effect_6f(struct channel *channel)
 {
@@ -2154,7 +2154,7 @@ void pcm_effect_6f_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 70: sample 84 (pcm_effect_70_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 70: sample 84 (pcm_effect_70_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_70_wait_sample. */
 void pcm_effect_70(struct channel *channel)
 {
@@ -2172,7 +2172,7 @@ void pcm_effect_70_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 71: sample 93 (pcm_effect_71_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 71: sample 93 (pcm_effect_71_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_71_wait_sample. */
 void pcm_effect_71(struct channel *channel)
 {
@@ -2190,7 +2190,7 @@ void pcm_effect_71_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 72: sample 80 (pcm_effect_72_patch, level 32) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 72: sample 80 (pcm_effect_72_patch, level 32) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_72_wait_sample. */
 void pcm_effect_72(struct channel *channel)
 {
@@ -2208,7 +2208,7 @@ void pcm_effect_72_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 73: sample 85 (pcm_effect_73_patch, level 48) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 73: sample 85 (pcm_effect_73_patch, level 48) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_73_wait_sample. */
 void pcm_effect_73(struct channel *channel)
 {
@@ -2226,7 +2226,7 @@ void pcm_effect_73_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 74: sample 86 (pcm_effect_74_patch, level 48) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 74: sample 86 (pcm_effect_74_patch, level 48) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_74_wait_sample. */
 void pcm_effect_74(struct channel *channel)
 {
@@ -2244,7 +2244,7 @@ void pcm_effect_74_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 75: sample 87 (pcm_effect_75_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 75: sample 87 (pcm_effect_75_patch, level 16) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_75_wait_sample. */
 void pcm_effect_75(struct channel *channel)
 {
@@ -2262,7 +2262,7 @@ void pcm_effect_75_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 76: sample 96 (pcm_effect_76_patch, level 32) at its own pitch, pan 4 (centred), keyed on;
+/* Sound 76: sample 96 (pcm_effect_76_patch, level 32) at its own pitch, pan 4 (centred), keyed on;
    then pcm_effect_76_wait_sample. */
 void pcm_effect_76(struct channel *channel)
 {
@@ -2280,7 +2280,7 @@ void pcm_effect_76_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 77: sample 94 (pcm_effect_77_patch, level 0, decay step 4) at its own pitch, pan 4 (centred),
+/* Sound 77: sample 94 (pcm_effect_77_patch, level 0, decay step 4) at its own pitch, pan 4 (centred),
    keyed on for 128 passes (count); then pcm_effect_77_delay. */
 void pcm_effect_77(struct channel *channel)
 {
@@ -2312,14 +2312,14 @@ void pcm_effect_77_hold(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 78: stop_channel at once. Its priority is 0 (effect_priorities_40), so it only takes a free
-   channel: an empty slot, which the original's sound test leaves out. */
+/* Sound 78: stop_channel at once. Its priority is 0 (effect_priorities_40), so it only takes a free
+   channel: an empty slot. */
 void pcm_effect_78(struct channel *channel)
 {
 	stop_channel(channel);
 }
 
-/* Command 79: sample 68 (pcm_effect_79_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 79: sample 68 (pcm_effect_79_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_79_wait_sample. */
 void pcm_effect_79(struct channel *channel)
 {
@@ -2337,7 +2337,7 @@ void pcm_effect_79_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 7A: sample 88 (pcm_effect_7a_patch, level 32) at its own pitch, pan 4 (centred), keyed on at
+/* Sound 7A: sample 88 (pcm_effect_7a_patch, level 32) at its own pitch, pan 4 (centred), keyed on at
    attenuation 96 (set_attenuation), timer 1; then pcm_effect_7a_fade_in. */
 void pcm_effect_7a(struct channel *channel)
 {
@@ -2405,7 +2405,7 @@ void pcm_effect_7a_replay(struct channel *channel)
 	key_on(channel);
 }
 
-/* Command 7B: sample 71 (pcm_effect_7b_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 7B: sample 71 (pcm_effect_7b_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_7b_wait_sample. */
 void pcm_effect_7b(struct channel *channel)
 {
@@ -2423,7 +2423,7 @@ void pcm_effect_7b_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 7C: sample 82 (pcm_effect_7c_patch, level 64) at its own pitch, pan 4 (centred), keyed on at
+/* Sound 7C: sample 82 (pcm_effect_7c_patch, level 64) at its own pitch, pan 4 (centred), keyed on at
    attenuation 64 (set_attenuation), timer 1; then pcm_effect_7c_fade_in. */
 void pcm_effect_7c(struct channel *channel)
 {
@@ -2491,7 +2491,7 @@ void pcm_effect_7c_replay(struct channel *channel)
 	key_on(channel);
 }
 
-/* Command 7D: sample 99 (pcm_effect_7d_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
+/* Sound 7D: sample 99 (pcm_effect_7d_patch, level 0) at its own pitch, pan 4 (centred), keyed on; then
    pcm_effect_7d_wait_sample. */
 void pcm_effect_7d(struct channel *channel)
 {
@@ -2509,7 +2509,7 @@ void pcm_effect_7d_wait_sample(struct channel *channel)
 	stop_channel(channel);
 }
 
-/* Command 7E: sample 89 (pcm_effect_7e_patch, level 80) at its own pitch, pan 4 (centred), keyed on, for
+/* Sound 7E: sample 89 (pcm_effect_7e_patch, level 80) at its own pitch, pan 4 (centred), keyed on, for
    1536 passes; then pcm_effect_7e_delay. */
 void pcm_effect_7e(struct channel *channel)
 {
@@ -2558,8 +2558,8 @@ void pcm_effect_7e_replay(struct channel *channel)
 	key_on(channel);
 }
 
-/* Command 7F: sample 89 (pcm_effect_7f_patch, level 48) at its own pitch, its pan and attenuation by the
-   position the command hands (pcm_effect_7f_set_attenuation), keyed on; then pcm_effect_7f_retrigger. */
+/* Sound 7F: sample 89 (pcm_effect_7f_patch, level 48) at its own pitch, its pan and attenuation by the
+   position it is given (pcm_effect_7f_set_attenuation), keyed on; then pcm_effect_7f_retrigger. */
 void pcm_effect_7f(struct channel *channel)
 {
 	pcm_load_patch(pcm_effect_7f_patch, channel);
@@ -2582,7 +2582,7 @@ void pcm_effect_7f_retrigger(struct channel *channel)
 	pcm_effect_7f_set_attenuation(channel);
 }
 
-/* Where the sound is (position's low 3 bits; a command 7F while the effect plays changes it): 0 stops
+/* Where the sound is (position's low 3 bits; a sound 7F while the effect plays changes it): 0 stops
    the channel, 1-7 set the pan and the attenuation of effect_levels (from the right, pan 7, to the left,
    pan 1, loudest at 4 in the centre). */
 void pcm_effect_7f_set_attenuation(struct channel *channel)

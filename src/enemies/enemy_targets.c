@@ -3,11 +3,11 @@
  *    Description: the nearest player, the direction and distance to it, the attack ranges, the random number
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -63,7 +63,7 @@ void enemy_look_at_target(struct object *object, struct object *target)
 	uint8_t target_left_bit = 0;
 
 	object->target_direction = 0;
-	int16_t dx = target->x - object->x;
+	int16_t dx = x_of_target(target) - object->x;
 	if (dx >= 0)
 		object->target_dx = dx;
 	else
@@ -72,7 +72,7 @@ void enemy_look_at_target(struct object *object, struct object *target)
 		object->target_direction = TURN / 4;
 		target_left_bit = 0x40;
 	}
-	int16_t dy = target->y - object->y;
+	int16_t dy = y_of_target(target) - object->y;
 	if (dy >= 0)
 		object->target_dy = dy;
 	else
@@ -87,7 +87,7 @@ void enemy_look_at_target(struct object *object, struct object *target)
 	}
 	else if (object->target_dx < object->target_dy)
 		object->target_direction |= 0x20;
-	if (!((target_left_bit ^ target->attributes) & OBJECT_FACES_LEFT))
+	if (!((target_left_bit ^ (target != NULL ? target->attributes : 0)) & OBJECT_FACES_LEFT))
 	{
 		if (object->target_dy < 8)
 		{

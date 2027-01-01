@@ -3,18 +3,24 @@
  *    Description: stage 6, Dreamland
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
 /* Step 11, stage 6 (Dreamland), by step_phase */
 void step_stage_6(void)
 {
-	switch (game.step_phase)
+	/* (the health is counted in a scene of its own, before the closing one) */
+	if (game_rules.vital_bonus && game.step_phase == STAGE_6_CLOSING_SCENE)
+	{
+		stage_6_vital_scene();
+		return;
+	}
+	switch (game.step_phase - (game_rules.vital_bonus && game.step_phase > STAGE_6_CLOSING_SCENE ? 1 : 0))
 	{
 	case STAGE_6_SETUP:
 		stage_6_setup();
@@ -130,4 +136,18 @@ void stage_6_end_phase(void)
 	game.step_phase = BONUS_2_SETUP;
 	game.step_subphase = 0;
 	game.step_countdown = 0;
+}
+
+/* Runs the story with the count until it ends, then moves to the next phase. */
+void stage_6_vital_scene(void)
+{
+	game.scene_running = 1;
+	unused_events_actor_80();
+	update_players();
+	if (!game.scene_running)
+	{
+		game.step_phase++;
+		return;
+	}
+	stage_scroll();
 }

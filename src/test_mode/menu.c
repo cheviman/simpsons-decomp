@@ -3,11 +3,11 @@
  *    Description: the test mode's page runner
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -68,7 +68,7 @@ void test_menu_open(void)
 {
 	for (uint8_t loaded = 0; loaded < 8; loaded++)
 	{
-		uint8_t palette = colour_palette(test_mode_palettes[loaded].destination);
+		uint8_t palette = test_mode_palettes[loaded].palette;
 
 		for (uint8_t colour = 0; colour < 16; colour++)
 			set_colour(palette, colour, test_mode_palettes[loaded].colours[colour]);
@@ -149,32 +149,6 @@ void test_colour_row(uint8_t row, uint8_t colour)
 	colour_cells(LAYER_TEXT, column, row, columns, 1, colour);
 }
 
-/* Writes a test mode setting: one kept in the EEPROM, with its sum, else one of the premium coins or
-   premium start variables. */
-void test_write_setting(uint16_t setting, uint8_t value)
-{
-	if (setting < FIRST_SETTING_CELL || setting > LAST_SETTING_CELL)
-	{
-		if (setting == PREMIUM_COINS_CHOICE)
-			game.test_premium_coins = value;
-		else
-			game.test_premium_start = value;
-		return;
-	}
-	uint8_t eeprom_cell = setting;
-	eeprom_write(value | (eeprom_cell << 8));
-	eeprom_write_sum();
-}
-
-/* Reads a test mode setting, from the EEPROM or else from the premium variables, and returns its value. */
-uint8_t test_read_setting(uint16_t setting)
-{
-	if (setting < FIRST_SETTING_CELL || setting > LAST_SETTING_CELL)
-		return setting == PREMIUM_COINS_CHOICE ? game.test_premium_coins : game.test_premium_start;
-	uint8_t eeprom_cell = setting;
-	return eeprom_read(eeprom_cell);
-}
-
 /* Prints the test mode's text of the number given and takes its menu: its length, cursor variable and
    lines */
 void test_open_page(uint8_t text_number)
@@ -252,31 +226,14 @@ const uint8_t *test_print(uint8_t colour, uint8_t *p_column, uint8_t *p_row, con
 		case 0:
 			break;
 		case 1:
-			line_row++;
-			column = line_column;
-			row = line_row;
-			game.test_print_down = 0;
-			continue;
 		case 2:
-			line_row += 2;
-			column = line_column;
-			row = line_row;
-			game.test_print_down = 0;
-			continue;
 		case 3:
-			if (game.test_print_down)
-				line_column += 3;
-			else
-				line_row += 3;
-			column = line_column;
-			row = line_row;
-			game.test_print_down = 0;
-			continue;
 		case 4:
-			if (game.test_print_down)
-				line_column += 4;
+			/* a new line, so many rows down; or, printing down, so many columns to the right */
+			if (command > 2 && game.test_print_down)
+				line_column += command;
 			else
-				line_row += 4;
+				line_row += command;
 			column = line_column;
 			row = line_row;
 			game.test_print_down = 0;

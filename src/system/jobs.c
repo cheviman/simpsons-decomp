@@ -3,11 +3,11 @@
  *    Description: the queues: the main loop's jobs and the sound commands, and the jobs themselves
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -29,7 +29,7 @@ void queue_job(uint8_t job, uint8_t argument)
 /* Queues the sound command given, unless it is SOUND_NONE or the attract runs with its sound off. */
 void queue_sound(uint16_t command)
 {
-	if (command == SOUND_NONE || (game.in_attract && !game.attract_sound))
+	if (command == SOUND_NONE || (game.in_attract && !game_settings.attract_sound))
 		return;
 	queue_sound_always(command);
 }

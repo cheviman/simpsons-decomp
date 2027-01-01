@@ -3,11 +3,11 @@
  *    Description: stage 2, Krustyland
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -52,7 +52,10 @@ void stage_clear_for_setup(void)
 	clear_sprites();
 	clear_tile_layers();
 	reset_for_stage();
-	queue_sound_always(SOUND_STOP);
+	if (game_rules.later_fixes)
+		queue_sound(SOUND_STOP);
+	else
+		queue_sound_always(SOUND_STOP);
 }
 
 /* Stage 2's setup: the gauges hidden, the screen and the scene's variables cleared, the sound stopped,

@@ -16,9 +16,11 @@ RECORDS: a record by its name, the bytes it takes in the program and its parts i
 (NAME[n]: so many, one after another), where what it is is u8, s8, u16, s16, a record of bytes and words by its name (a structure
 of symbols.txt), or a link:
 
-  Link(kind, of, past, when)   the address of data of that kind: 'of' says which bank an address of 6000-7FFF is of (OWN: the
+  Link(kind, of, past, when, many)   the address of data of that kind: 'of' says which bank an address of 6000-7FFF is of (OWN: the
                                record's; a number; Byte(n): the record's byte n says it), 'past' so many bytes on from there
-                               (or back), 'when' (byte, mask, value): only of the records whose byte says so
+                               (or back), 'when' (byte, mask, value): only of the records whose byte says so, 'many': how many of
+                               them the game takes, a number or Times(n, by), the record's byte n times 'by'; with none, as many as
+                               its piece of the program has
   Window(kind, bank, at)       the same for two bytes that are a bank and a place from the start of its window
   Self(kind, past)             no part of the program's: what follows the record, so many bytes on from its start
 
@@ -29,6 +31,8 @@ have any.
 import re
 from typing import NamedTuple
 
+import game_profile
+
 OWN = "own"
 BONUS, ENDING, SCENES, STAGES, FAT_GOONS, OBSTACLES, ITEMS, ROBOTS = 0x10, 0x11, 0x12, 0x13, 0x15, 0x16, 0x17, 0x19
 DREAMLAND_BOSS, SPAWNS, STAGE_8_BOSSES, STAGE_BOSSES, STORIES, GAUGES = 0x1A, 0x1B, 0x1D, 0x1E, 0x1F, 0x20
@@ -37,6 +41,11 @@ DEMOS, PALETTES, PALETTE_EFFECTS, TEST_MODE = 0x2C, 0x2D, 0x2E, 0x2F
 
 class Byte(NamedTuple):
     at: int
+
+
+class Times(NamedTuple):
+    at: int
+    by: int
 
 
 class Table(NamedTuple):
@@ -49,6 +58,7 @@ class Link(NamedTuple):
     of: object = OWN
     past: int = 0
     when: tuple = None
+    many: object = None
 
 
 class Window(NamedTuple):
@@ -72,19 +82,18 @@ RECORDS = {
     # the stages' camera
     "stage_slot": (3, [("const struct camera_entry *entries", 0, Link("camera_entry"))]),
     "camera_entry": (4, [("uint16_t x", 0, "u16"),
-                         ("const struct camera_check *checks", 2, Link("camera_check")),
-                         ("const struct camera_scroll *scroll", 2, Link("camera_scroll", past=12))]),
+                         ("const struct camera_check *checks", 2, Link("camera_check", many=4)),
+                         ("const struct camera_scroll *scroll", 2, Link("camera_scroll", past=12, many=1))]),
     # the layers' maps and blocks
     # (the rest of a layer's says which one it is, a cell of its tiles and where its scroll and its offsets are: the C has that from its number)
     "layer_map": (18, [("const struct map_area **maps", 6, Link(Table("map_area"))), ("const struct map_area **maps_high", 16, Link(Table("map_area")))]),
     "map_area": (4, [("const struct map_strip *strips", 0, Link("map_strip", Byte(2)))]),
-    # (past a map's ends the two bytes are no address, but a number: tools/data_assets.py's past_lines)
     "map_strip": (2, [("const uint16_t *cells", 0, Link("u16")), ("uint16_t text_cell", 0, "u16")]),
     "block_area": (4, [("const uint8_t *blocks", 0, Link("u8", Byte(2)))]),
     "tile_picture_place": (5, [("uint16_t tiles", 1, "u16"), ("const struct tile_picture *picture", 3, Link("tile_picture", Byte(0))),
                                ("const uint8_t *cells", 3, Link("u8", Byte(0), 3))]),
     # the palettes
-    "palette_load": (5, [("const uint16_t *colours", 0, Link("u16", PALETTES)), ("uint16_t destination", 2, "u16"),
+    "palette_load": (5, [("const uint16_t *colours", 0, Link("u16", PALETTES, many=Times(4, 16))), ("uint16_t destination", 2, "u16"),
                          ("uint8_t palettes", 4, "u8")]),
     "palette_effect": (4, [("uint8_t extra_colours", 2, "u8"), ("uint8_t delay", 3, "u8"),
                            ("const struct palette_effect_step *steps", 0, Self("palette_effect_step", 4))]),
@@ -125,6 +134,15 @@ BYTES = {
     "enemy_behaviour": ["uint8_t moves[5][8]", "struct attack_range ranges[4]"],
     "tile_picture": ["uint8_t width", "uint8_t height", "uint8_t colour"],
 }
+# (those that symbols.txt has by other parts than the C's: for the extractor)
+SHAPES = {
+    "hit_box": ["uint8_t damage", "uint8_t attack", "uint8_t box_width", "uint8_t box_depth", "uint8_t box_height", "int8_t box_dx",
+                "int8_t box_dy", "uint8_t box_dz"],
+    "placement": ["uint16_t object", "uint8_t kind", "uint8_t animation", "uint16_t x", "int16_t z"],
+    "portrait_record": ["uint16_t unused_number", "uint8_t kind", "uint8_t animation", "uint16_t x", "int16_t z", "uint8_t shadow_kind",
+                        "uint8_t shadow_animation", "uint16_t shadow_x", "uint8_t palette_set", "uint16_t palette_effect",
+                        "uint16_t sound", "uint8_t player_bit"],
+}
 
 # the enemies' (each kind's own, by the name of the function that gives it where it is of one)
 BEHAVIOURS = [*(f"{name}_behaviour" for name in (
@@ -133,6 +151,24 @@ BEHAVIOURS = [*(f"{name}_behaviour" for name in (
         "bomb_goon_set_up", "clown_on_ball_start", "fat_goon_grabber_setup", "fat_goon_jumper_setup", "fat_goon_puncher_setup",
         "fireman_goon_setup", "goon_close_grabber_set_up", "goon_keeps_away_set_up", "goon_striker_set_up",
         "hat_goon_brawler_set_up", "hat_goon_set_up", "mallet_goon_setup", "shovel_goon_set_up", "umbrella_goon_set_up"))]
+
+# The tables that the game reads further than symbols.txt says: how many entries it can ask each for. By the players in the game, whom it
+# counts from 1; by a player's state, its weapon or its move; by the scene; by the rank. What is past the table's own is what the original has there
+READ_TO = {
+    **dict.fromkeys(("stage_3_boss_follow_up_chances_by_players", "football_player_beaten_vitality", "bear_beaten_vitality",
+                     "stage_8_boss_beaten_healths_by_players", "stage_8_boss_bombs_by_players", "stage_8_boss_dash_speeds_by_players",
+                     "stage_8_boss_invulnerable_times_by_players", "stage_8_boss_jump_speeds_by_players",
+                     "stage_8_boss_retreat_speeds_by_players", "stage_8_boss_run_skip_attack_chances_by_players",
+                     "stage_8_boss_run_speeds_by_players", "stage_8_boss_stop_throwing_chances_by_players",
+                     "stage_8_boss_walk_speeds_by_players"), 5),
+    "stage_3_boss_slow_attack_chances_by_players": 4, "bear_attack_delays_by_players": 4, "stage_8_boss_jump_bomb_player_limits": 7,
+    "team_move_animation_offsets": 16, "carry_offsets_still": 16, "player_state_classes": 128, "player_walk_velocities": 16,
+    "bonus_2_level_object_offsets": 14, "bonus_2_level_object_x_moves": 32, "moes_street_scenery_floor_edge_flags": 33,
+    "block_tile_flags": 152 * 16 + 4, "rank_step_times": 12, "football_player_speed_ranges_by_rank": 16,
+}
+
+# ... and those that symbols.txt counts up to what follows, which is not theirs: how many they have
+COUNTS = {"dreamland_boss_sines": 64, "team_move_box_widths": 4, "flying_saxophone_shot_speeds": 4, "cemetery_umbrella_goon_xs": 5}
 
 TABLES = {
     **{name: "enemy_behaviour" for name in BEHAVIOURS},
@@ -210,3 +246,7 @@ TABLES = {
     "tile_pictures": Table("tile_picture_place"),
     "spawn_list_places": Table(Table("spawn"), SPAWNS),
 }
+
+# a version's own shapes of some records (versions/SET/profile.py), {record: (its bytes, {a part's declaration: the version's})}
+for record, (size, parts) in getattr(game_profile, "DATA_RECORDS", {}).items():
+    RECORDS[record] = size, [(parts.get(declaration, declaration), *rest) for declaration, *rest in RECORDS[record][1]]

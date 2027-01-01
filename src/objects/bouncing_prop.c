@@ -3,11 +3,11 @@
  *    Description: the prop a stage event drops in, which bounces
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -157,7 +157,7 @@ void bouncing_prop_bounce_start(struct object *object)
 		object->action_step = BOUNCING_PROP_BOUNCE_OFF_EDGE;
 		return;
 	}
-	object->flags = OBJECT_SHOWN;
+	object->flags = game_rules.object_details ? OBJECT_SHOWN | OBJECT_IN_AIR : OBJECT_SHOWN;
 	object->animation = ANIMATION_RESTART | 19;
 	take_hit_box(object, bouncing_prop_bounce_start_box);
 	face_movement(object);

@@ -3,11 +3,11 @@
  *    Description: a player's blinking, hit sparks, balloons and voices: its second sprite and the sounds by character
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -20,6 +20,12 @@ void player_start_blinking(struct object *player)
 	player[1].flags = OBJECT_SHOWN;
 	player[1].kind = player->kind;
 	player[1].animation = ANIMATION_RESTART | 7;
+	if (game_rules.choose_character)
+	{
+		/* (the mark says the seat, not the character) */
+		player[1].kind = game.seats.of_characters[player->kind];
+		player[1].animation = ANIMATION_RESTART | 79;
+	}
 	player[1].attributes = 0;
 	player->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_INVULNERABLE;
 }
@@ -94,6 +100,11 @@ void player_reset_box(struct object *player)
 	player->box_dx = 0;
 	player->box_width = 14;
 	player->box_depth = 6;
+	if (game_rules.player_balance)
+	{
+		player->box_height = 24;
+		player->box_dz = 24;
+	}
 }
 
 /* Shows a spark on the side of the player that faces its hitter. */

@@ -21,11 +21,10 @@ Author:      Sebastian Toyos
 """
 from pathlib import Path
 
-INCLUDE = Path(__file__).resolve().parents[2] / "runtime" / "include" / "game"
 # what the C uses besides its own: the runtime's functions and macros
 # (what this pass is given still has the memory by its places: the headers of then, tools/placed)
 PLACED = Path(__file__).resolve().parents[1] / "placed" / "game"
-HEADERS = [INCLUDE / "screen.h", PLACED / "memory.h", PLACED / "places.h", INCLUDE / "support.h"]
+HEADERS = [PLACED / "screen.h", PLACED / "memory.h", PLACED / "places.h", PLACED / "support.h"]
 
 # the wholes some numbers are parts of
 WHOLES = {

@@ -3,11 +3,11 @@
  *    Description: the hit checks: the players against the enemies, the child objects, list 1's objects and each other
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -18,7 +18,7 @@ void object_take_flinching_hit(struct object *object)
 {
 	if (!(object->flags & OBJECT_WAS_HIT))
 		return;
-	if (object->hit < HIT_FLINCH || object->hit > 0x15)
+	if (object->hit < HIT_FLINCH || object->hit > (game_rules.knock_far ? HIT_KNOCK_FAR + 1 : 0x15))
 		return;
 	if (object->state & 0x80)
 		return;

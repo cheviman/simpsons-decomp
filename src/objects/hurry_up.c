@@ -3,11 +3,11 @@
  *    Description: the HURRY UP that comes for idle players
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -24,10 +24,10 @@ void hurry_up(struct object *object)
 		object->x_speed = 0;
 		object->y_speed = 0;
 		object->z_speed = 0;
-		object->box_width = 36;
-		object->box_depth = 36;
-		object->box_height = 36;
-		object->box_dz = 36;
+		object->box_width = game_rules.later_fixes ? 48 : 36;
+		object->box_depth = game_rules.later_fixes ? 48 : 36;
+		object->box_height = game_rules.later_fixes ? 48 : 36;
+		object->box_dz = game_rules.later_fixes ? 48 : 36;
 		object->hurry_up.time = 512;
 		object->hurry_up.player = &game.objects[(random_byte() & 3) * 2];
 		object->hurry_up.tries = 0;
@@ -178,7 +178,7 @@ void hurry_up_check_scroll(struct object *object)
 {
 	uint16_t scroll_x = game.camera_x;
 
-	if (scroll_x == object->hurry_up.scroll_x)
+	if (scroll_x == object->hurry_up.scroll_x && !(game_rules.later_fixes && game.enemies_entered != 0))
 	{
 		object->hurry_up.scroll_x = scroll_x;
 		return;

@@ -3,11 +3,11 @@
  *    Description: the attract's high score table
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -128,7 +128,7 @@ void high_scores_end(void)
 void high_scores_print_entries(uint8_t first_place)
 {
 	struct sprite_entry *sprite = &game.sprites[0];
-	struct high_score_record *score_record = &game.high_scores[first_place - 1];
+	struct high_score_record *score_record = &game_high_scores[first_place - 1];
 	uint8_t table_place = first_place;
 
 	game.sprite_text_x = 136;
@@ -151,7 +151,7 @@ void high_scores_print_entries(uint8_t first_place)
 			sprite = print_sprite_letter(sprite, letter, 0);
 			game.sprite_text_x += 16;
 		}
-		game.sprite_text_x = 224;
+		game.sprite_text_x = game_rules.score_by_enemy ? 236 : 224;
 		uint16_t digit_value = 1000;
 		uint8_t table_digit_shown = 0;
 		for (uint8_t table_characters_left = 4; table_characters_left != 0; table_characters_left--)
@@ -166,7 +166,9 @@ void high_scores_print_entries(uint8_t first_place)
 			digit_value /= 10;
 			game.sprite_text_x += 16;
 		}
-		game.sprite_text_x = 296;
+		if (game_rules.score_by_enemy)
+			sprite = print_sprite_hundreds(sprite);
+		game.sprite_text_x = game_rules.score_by_enemy ? 168 : 296;
 		uint8_t icon_frame = (2 * sprite_number(sprite) + game.frame_count) >> 4;
 		if (!(icon_frame & 4))
 			icon_frame = 0;
@@ -197,7 +199,7 @@ void unused_print_sprite_code(const uint16_t *sprite_codes, struct sprite_entry 
 struct sprite_entry *put_sprite(struct sprite_entry *sprite, uint16_t colour)
 {
 	set_sprite_picture(sprite, game.sprite_text_code, (colour >> 8) | SPRITE_SHOWN);
-	set_sprite_colours(sprite, colour | 0x20, colour >> 8);
+	set_sprite_colours(sprite, colour | 0x20, game_rules.bonus_details ? (colour >> 8) | 2 : colour >> 8);
 	place_sprite(sprite, game.sprite_text_x, game.sprite_text_y);
 	set_sprite_width(sprite, NORMAL_SIZE);
 	set_sprite_height(sprite, NORMAL_SIZE);
@@ -294,4 +296,15 @@ void high_scores_close(void)
 	game.step_phase = 0;
 	game.step_subphase = 0;
 	game.step_countdown = 0;
+}
+
+/* The two zeros after a score's digits, where the scores are shown a hundred times what they are. */
+struct sprite_entry *print_sprite_hundreds(struct sprite_entry *sprite)
+{
+	for (uint8_t zero = 0; zero < 2; zero++)
+	{
+		sprite = print_sprite_letter(sprite, '0', 0);
+		game.sprite_text_x += 16;
+	}
+	return sprite;
 }

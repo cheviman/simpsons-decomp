@@ -3,11 +3,11 @@
  *    Description: the four object lists' dispatchers and the share of attackers per player
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -77,11 +77,6 @@ void run_enemies(void)
 		{
 			int8_t object_type = object->type;
 			uint8_t state = object->state;
-			struct object **target = enemy_target(object);
-
-			/* (one with no target yet goes for nobody) */
-			if (*target == NULL)
-				*target = &game.nobody;
 
 			switch (object_type & 0x7F)
 			{
@@ -290,7 +285,7 @@ void run_enemies(void)
 				break;
 			case ENEMY_TYPE_SCRIPTED_OBJECT:
 				scripted_object(object);
-				/* (it is counted as an enemy, below, by the sign of the x it waits for) */
+				/* (it is counted as an enemy, below, but while it waits for an x left of 0) */
 				object->enemy_class = object->scripted_object.wait_x >> 8;
 				break;
 			case ENEMY_TYPE_POLICE_CAR:
@@ -304,7 +299,7 @@ void run_enemies(void)
 				break;
 			case ENEMY_TYPE_BURNS_ROBOT:
 				burns_robot_run(object);
-				/* (it is counted as an enemy, below, by the low byte of a count of its frames) */
+				/* (it is counted as an enemy, below, 128 frames of every 256) */
 				object->enemy_class = object->burns_robot.part_frames;
 				break;
 			case ENEMY_TYPE_CEMETERY_UMBRELLA_GOON:
@@ -365,8 +360,6 @@ void run_enemies(void)
 				dreamland_boss_chain_update(object, state);
 				break;
 			}
-			if (*target == &game.nobody)
-				*target = NULL;
 			if (object->enemy_class >= 0)
 				game.enemies_present++;
 			if (!object->entrance_pending)
@@ -374,10 +367,9 @@ void run_enemies(void)
 		}
 }
 
-/* Runs list 1's objects by type through their handlers, counting them. */
+/* Runs list 1's objects by type through their handlers. */
 void run_list_1_objects(void)
 {
-	game.list_1_objects_in_play = 0;
 	for (struct object *object = &game.objects[22]; object != &game.objects[32]; object = object + 1)
 		if (object->flags > OBJECT_LENDS_SPRITES)
 		{
@@ -576,6 +568,15 @@ void run_list_1_objects(void)
 			case OBJECT_TYPE_KRUSTYLAND_BEAR:
 				krustyland_bear_update(object, state);
 				break;
+			case OBJECT_TYPE_SCENERY_DROPPER:
+			case OBJECT_TYPE_POPPED_FOOD:
+			case OBJECT_TYPE_FOOD_ROCK:
+			case OBJECT_TYPE_RELEASED_ITEM:
+			case OBJECT_TYPE_HIDDEN_ITEM:
+			case OBJECT_TYPE_BOMB:
+			case OBJECT_TYPE_STAGE_8_BOSS_FOOD:
+				run_hidden_object(object, object_type & 0x7F, on_screen);
+				break;
 			case OBJECT_TYPE_MOE_SPAWNER:
 				moe_spawner_update(object, state);
 				break;
@@ -682,14 +683,12 @@ void run_list_1_objects(void)
 				dreamland_boss_chain_update(object, state);
 				break;
 			}
-			game.list_1_objects_in_play++;
 		}
 }
 
-/* Runs the child objects' list by type through their handlers, counting them. */
+/* Runs the child objects' list by type through their handlers. */
 void run_child_objects(void)
 {
-	game.child_objects_in_play = 0;
 	for (struct object *object = &game.objects[8]; object != &game.objects[14]; object = object + 1)
 		if (object->flags > OBJECT_LENDS_SPRITES)
 		{
@@ -824,7 +823,6 @@ void run_child_objects(void)
 				dreamland_boss_chain_update(object, state);
 				break;
 			}
-			game.child_objects_in_play++;
 		}
 }
 

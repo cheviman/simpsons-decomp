@@ -1,4 +1,5 @@
-# The game's functions the runtime has its own for (runtime/src/native_calls.c; game/support.h declares them): what they
-# looked after is the arcade's. tools/decompile.py keeps the originals, for reading, in src/board/.
-eeprom_write            # a setting sent bit by bit to the part that keeps them: here, game_settings
-eeprom_read             # the same, asked for
+# The two functions of the arcade's program that wrote and read its settings' chip. The game has neither (its settings are
+# game/settings.h's): tools/decompile.py's first step takes from here which ones to write apart, and its last one,
+# tools/plain_rules/complete/settings.py, leaves out the C that called them.
+eeprom_write
+eeprom_read

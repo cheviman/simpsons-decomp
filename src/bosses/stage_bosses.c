@@ -3,11 +3,11 @@
  *    Description: what the bosses of stages 3, 4 and 5 share: states, hit checks, the floor, targets
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -87,8 +87,8 @@ void stage_boss_knock_away(struct object *object, int16_t z_speed, int16_t knock
 	}
 	if (x_place <= 312)
 	{
-		/* (stage 3's second boss goes with the first one, which was hit) */
-		if (!(object_or_nobody(object->hit_by)->attributes & OBJECT_FACES_LEFT))
+		/* (stage 3's second boss goes with the first one, which was hit: to the right) */
+		if (object->hit_by == NULL || !(object->hit_by->attributes & OBJECT_FACES_LEFT))
 			object->x_speed = knock_speed;
 		else
 			object->x_speed = -knock_speed;
@@ -254,9 +254,9 @@ void stage_boss_note_beater(struct object *object)
 }
 
 /* Asks the score routine to award the beater one score step */
-void stage_boss_award_score(struct object *object)
+void stage_boss_award_score(struct object *object, uint8_t points)
 {
-	object->points |= POINTS_DUE | 1;
+	object->points |= POINTS_DUE | points_of_its_own(points);
 }
 
 /* Looks for the first player in play within reach_x and reach_y of the boss; says whether there is one. */
@@ -372,13 +372,13 @@ bool stage_boss_check_hit(struct object *object, const uint8_t *health_limits)
 }
 
 /* Blinks the beaten boss for its wait, then removes it and awards its score (true when gone) */
-bool stage_boss_blink_out(struct object *object)
+bool stage_boss_blink_out(struct object *object, uint8_t points)
 {
 	object->flags = (object->flags ^ OBJECT_SHOWN) | OBJECT_INVULNERABLE;
 	if (--object->stage_boss.wait != 0)
 		return false;
 	object->flags = OBJECT_FREE;
-	stage_boss_award_score(object);
+	stage_boss_award_score(object, points);
 	return true;
 }
 

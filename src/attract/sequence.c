@@ -3,24 +3,26 @@
  *    Description: the attract mode: its scenes until a credit starts the game
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
 /* Runs the scene the attract is at; a coin put in skips to the title it has for coins. */
 static void attract_run_scene(void)
 {
-	if (game.coins_inserted != 0)
+	bool credit_waits = game_rules.choose_character && !game_settings.separate_coin_slots && game.credits != 0;
+
+	if (game.coins_inserted != 0 || credit_waits && attract_scene() != ATTRACT_COIN_TITLE)
 	{
 		game.mode_step++;
 		game_mode_start_over();
-		game.mode_step = ATTRACT_COIN_TITLE;
+		game.mode_step = attract_step_of(ATTRACT_COIN_TITLE);
 	}
-	switch (game.mode_step)
+	switch (attract_scene())
 	{
 	case ATTRACT_OPENING_SCENE:
 		attract_opening_scene();
@@ -60,13 +62,11 @@ static void attract_start_game(void)
 	game.mode_step = 0;
 	game_mode_start_over();
 	game.game_mode = MODE_GAME;
-	game.unused_mode_word = 0;
 	game.attract_timer = 0;
 	game.page_wait = 0;
 	game.step_wait = 0;
 	game.scene_timer = 0;
 	game.step_timer = 0;
-	game.unused_mode_byte = 0;
 }
 
 /* The attract, at each frame: with no credits runs its scene (a coin skips to the title it has for
@@ -75,8 +75,13 @@ void attract(void)
 {
 	game.in_attract = true;
 	game.gauges_shown = false;
+	if (game_rules.choose_character)
+	{
+		attract_seats();
+		return;
+	}
 	uint16_t credit_count;
-	if (game.separate_coin_slots)
+	if (game_settings.separate_coin_slots)
 	{
 		credit_count = game.coin_slots[0].own_credits;
 		if (credit_count == 0)
@@ -267,4 +272,68 @@ void attract_title_draw(void)
 	request_palette_fade(PALETTE_REQUEST_DARKEN, 0x16, 0x40);
 	game.attract_timer = 0;
 	game.mode_phase++;
+}
+
+/* Leaves the attract for the game, with one of the seats choosing its character and its cursor on one. */
+static void attract_start_seat(uint8_t seat, uint8_t character)
+{
+	game.seats.characters[0] = NO_CHARACTER;
+	game.seats.characters[1] = NO_CHARACTER;
+	game.seats.characters[seat] = character;
+	game.seats.characters_taken = 1 << character;
+	game.seats.of_characters[character] = seat;
+	game.seats.playing = 0;
+	attract_start_game();
+	game.player_variables[seat].state = PLAYER_CHOOSING;
+}
+
+/* The attract of the two seats' game: a start button takes a credit and starts the game, the first seat's from Marge and the
+   second's from Lisa (with separate coin slots, a slot's credit does); with a credit and no start, the title asks for it. */
+void attract_seats(void)
+{
+	if (game_settings.separate_coin_slots)
+	{
+		if (game.coin_slots[0].own_credits != 0)
+			attract_start_seat(0, 0);
+		else if (game.coin_slots[1].own_credits != 0)
+			attract_start_seat(1, 3);
+		else
+			attract_run_scene();
+		return;
+	}
+	if (game.credits != 0 && (game.players_joined & 0x40))
+	{
+		game.credits--;
+		attract_start_seat(0, 0);
+	}
+	else if (game.credits != 0 && (game.players_joined & 0x80))
+	{
+		game.credits--;
+		attract_start_seat(1, 3);
+	}
+	else
+		attract_run_scene();
+}
+
+/* The attract's scene by its step: with the demos one after the other (game_rules.four_demos), those after them are 3 steps
+   further. */
+uint8_t attract_scene(void)
+{
+	if (!game_rules.four_demos || game.mode_step <= ATTRACT_DEMO)
+		return game.mode_step;
+	return game.mode_step <= ATTRACT_DEMO + 3 ? ATTRACT_DEMO : game.mode_step - 3;
+}
+
+/* The attract's step that shows a scene: with four demos, the ones after the demo come three steps later. */
+uint8_t attract_step_of(uint8_t scene)
+{
+	return game_rules.four_demos && scene > ATTRACT_DEMO ? scene + 3 : scene;
+}
+
+/* The demo that plays: the next of the three each time round, or one by step (of the four there are for two seats). */
+uint8_t demo_to_play(void)
+{
+	if (!game_rules.four_demos)
+		return game.demo_number;
+	return (game.mode_step - ATTRACT_DEMO) % (game_rules.choose_character ? 4 : 3);
 }

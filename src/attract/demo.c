@@ -3,11 +3,11 @@
  *    Description: the attract's demo: the recorded inputs played through the game
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -37,14 +37,21 @@ void demo_start(void)
 	game.random_state = 0;
 	game.frame_count = 0;
 	game.demo_frames = 0;
-	memset(game.demo_playbacks, 0, sizeof(game.demo_playbacks));
-	const struct demo *demo = demos[game.demo_number];
+	if (!game_rules.choose_character)
+		memset(game.demo_playbacks, 0, sizeof(game.demo_playbacks));
+	const struct demo *demo = demos[demo_to_play()];
 	game.players_playing = demo->players;
 	game.demo_frames = demo->frames;
 	game.game_step = demo->step;
 	game.step_phase = 0;
 	game.step_subphase = 0;
 	game.step_countdown = 0;
+	if (game_rules.choose_character)
+	{
+		demo_start_seats(demo);
+		game.mode_phase++;
+		return;
+	}
 	struct demo_playback *playback = &game.demo_playbacks[0];
 	uint8_t demo_player_bits = game.players_playing;
 	for (uint8_t demo_player = 0; demo_player != 4; demo_player++)
@@ -80,7 +87,7 @@ void demo_play(void)
 	}
 	if (--game.demo_frames == 0)
 	{
-		if (++game.demo_number >= 3)
+		if (!game_rules.four_demos && ++game.demo_number >= 3)
 			game.demo_number = 0;
 		reset_for_play();
 		game.mode_step++;
@@ -95,15 +102,21 @@ void demo_play(void)
 	for (uint8_t demo_player = 0; demo_player != 4; demo_player++)
 	{
 		player_object_of(player_records[demo_player])->kind = demo_player;
+		if (game_rules.choose_character && demo_player >= SEATS)
+			continue;
 		playback->controls = playback->input->controls;
 		if (--playback->frames == 0)
 		{
 			playback->input = playback->input + 1;
 			playback->controls = playback->input->controls;
-			playback->controls_inverted = ~playback->controls;
 			playback->frames = playback->input->frames;
 		}
 		playback = playback + 1;
+	}
+	if (game_rules.choose_character)
+	{
+		demo_play_seats();
+		return;
 	}
 	game.demo_playbacks[0].controls = ~game.demo_playbacks[0].controls;
 	update_controls(&game.player_controls[0], game.demo_playbacks[0].controls);
@@ -113,6 +126,43 @@ void demo_play(void)
 	update_controls(&game.player_controls[2], game.demo_playbacks[2].controls);
 	game.demo_playbacks[3].controls = ~game.demo_playbacks[3].controls;
 	update_controls(&game.player_controls[3], game.demo_playbacks[3].controls);
+	game_mode_frame();
+	game.in_attract = true;
+}
+
+/* Gives the characters that play a demo to the seats, in their order, each with the inputs recorded for it. */
+void demo_start_seats(const struct demo *demo)
+{
+	uint8_t seat = 0;
+
+	memset(game.seats.characters, NO_CHARACTER, sizeof(game.seats.characters));
+	memset(game.seats.of_characters, NO_SEAT, sizeof(game.seats.of_characters));
+	for (uint8_t character = 0; character < 4; character++)
+	{
+		game.player_variables[character].state = PLAYER_OUT;
+		*player_lives_of(player_records[character]) = 0;
+		if (!(game.players_playing & 1 << character))
+			continue;
+		struct demo_playback *playback = &game.demo_playbacks[seat];
+		playback->input = demo->inputs[seat];
+		playback->frames = playback->input->frames;
+		playback->controls = playback->input->controls;
+		*player_lives_of(player_records[character]) = 2;
+		game.player_variables[seat].state = PLAYER_PLAYING;
+		game.seats.characters[seat] = character;
+		game.seats.of_characters[character] = seat;
+		seat++;
+	}
+}
+
+/* The recorded inputs of a demo become the seats' controls, and the game's frame runs. */
+void demo_play_seats(void)
+{
+	for (uint8_t seat = 0; seat < SEATS; seat++)
+	{
+		game.demo_playbacks[seat].controls = ~game.demo_playbacks[seat].controls;
+		update_seat_controls(seat, game.demo_playbacks[seat].controls);
+	}
 	game_mode_frame();
 	game.in_attract = true;
 }

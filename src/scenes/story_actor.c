@@ -3,11 +3,11 @@
  *    Description: the story actor and its script's operations
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -69,10 +69,10 @@ static bool story_actor_waits(struct object *object)
 		if (!game.players_all_idle)
 			return true;
 		object->action_step = 0;
-		story_clear_player(&game.objects[0]);
-		story_clear_player(&game.objects[2]);
-		story_clear_player(&game.objects[4]);
-		story_clear_player(&game.objects[6]);
+		clear_object_kind_fields(&game.objects[0]);
+		clear_object_kind_fields(&game.objects[2]);
+		clear_object_kind_fields(&game.objects[4]);
+		clear_object_kind_fields(&game.objects[6]);
 		return false;
 	}
 	int16_t awaited_camera_x = object->story_actor.camera_wait;
@@ -216,6 +216,8 @@ void story_actor_run(struct object *object)
 	}
 	if ((object->story_actor.script_flags & 2) && !(game.frame_count & 0xF))
 		queue_sound(SOUND_CAR);
+	if (game_rules.vital_bonus && object == &game.objects[32] && object->story_actor.vital_step != 0)
+		vital_bonus_run(object);
 	if (story_actor_waits(object))
 	{
 		story_actor_finish_frame(object);
@@ -223,12 +225,6 @@ void story_actor_run(struct object *object)
 	}
 	object->story_actor.script_target = NULL;
 	story_actor_next_operation(object->story_actor.script, object);
-}
-
-/* Clears a player's fields from hit_box on, once the players a story waits for stand still. */
-void story_clear_player(struct object *player)
-{
-	clear_object_kind_fields(player);
 }
 
 /* Runs its script's next operation; the mark after the last one ends it */
@@ -354,6 +350,9 @@ void story_actor_next_operation(const uint8_t *script, struct object *object)
 		return;
 	case STORY_ACTOR_WAIT_OR_PRESSES:
 		story_actor_wait_or_presses(object, script);
+		return;
+	case STORY_ACTOR_COUNT_VITALITY:
+		story_actor_count_vitality(script, object);
 		return;
 	case STORY_ACTOR_STOP:
 		story_actor_stop(script, object);
@@ -761,7 +760,7 @@ void story_actor_wait_for_camera(struct object *object, const uint8_t *script)
 	story_actor_finish_frame(object);
 }
 
-/* Writes a byte of what a script names: a variable, or a field of an object's (game/data_names.h) */
+/* Gives a number to what a script names: a variable, or a field of an object's (game/data_names.h) */
 static void set_named(uint16_t name, uint8_t value)
 {
 	if (name >> 8 != 0)
@@ -779,17 +778,14 @@ static void set_named(uint16_t name, uint8_t value)
 		case FIELD_ATTRIBUTES:
 			object->attributes = value;
 			break;
-		case FIELD_Y_LOW:
-			LOW_BYTE(object->y) = value;
+		case FIELD_Y:
+			object->y = value;
 			break;
-		case FIELD_Y_SPEED_LOW:
-			LOW_BYTE(object->y_speed) = value;
+		case FIELD_Y_SPEED:
+			object->y_speed = value;
 			break;
-		case FIELD_Z_HIGH:
-			HIGH_BYTE(object->z) = value;
-			break;
-		case FIELD_Z_LOW:
-			LOW_BYTE(object->z) = value;
+		case FIELD_Z:
+			object->z = value;
 			break;
 		}
 		return;
@@ -1023,11 +1019,12 @@ void story_actor_remove(struct object *object)
 		game.players_all_idle = 0;
 		game.stage_kept_object = NULL;
 		game.stage_kept_object_2 = NULL;
-		/* (the original has these two in the same bytes) */
 		game.stage_8_boss_bomb_random = 0;
 		game.stage_8_door_order = 0;
 		game.player_drop_x = 0;
 		object->flags = OBJECT_FREE;
+		if (game_rules.vital_bonus && object->story_actor.vital_step != 0)
+			vital_bonus_erase();
 		struct object *player = story_first_player();
 		do
 		{
@@ -1052,7 +1049,7 @@ void story_actor_remove(struct object *object)
 		return;
 	}
 	object->flags = OBJECT_FREE;
-	/* (one with no parent is in no list: the original looks for it among the first tiles' colours) */
+	/* (one with no parent is in no list) */
 	if (object->parent == NULL)
 	{
 		game.story_players_left = 0;

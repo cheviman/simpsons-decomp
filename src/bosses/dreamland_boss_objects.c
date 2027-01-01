@@ -3,11 +3,11 @@
  *    Description: the Dreamland boss's balls, their trail, its shadow, its chain and what holds the chain
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -219,7 +219,7 @@ void boss_ball_fly_out(struct object *object)
 	int16_t dx = object->target->x - object->x;
 	uint16_t distance = dx < 0 ? -dx : dx;
 	if (distance >= 32)
-		object->z_speed += PIXELS(1) / 4;
+		object->z_speed += game_rules.boss_balance ? random_byte() & 0x3F : PIXELS(1) / 4;
 }
 
 /* Turns the ball toward its player a little each frame and brings it down, leaving a trail, until its
@@ -433,7 +433,6 @@ static void dreamland_boss_chain_tie_link(struct object *base, struct object *li
 	link->dreamland_boss_chain.queued_direction = 0;
 	link->target_direction = 2;
 	link->dreamland_boss_chain.direction = 0;
-	link->dreamland_boss_chain.path_wait = 16;
 	link->target = base->target;
 	link->dreamland_boss_chain.chain_base = base;
 	link->dreamland_boss_chain.previous_link = previous;
@@ -461,7 +460,7 @@ static void dreamland_boss_chain_build(struct object *object)
 		}
 		else
 		{
-			struct object *piece = find_free_object_from_4d40();
+			struct object *piece = find_free_object_past_players();
 
 			if (piece != NULL)
 			{
@@ -507,7 +506,6 @@ void dreamland_boss_chain_setup(struct object *object)
 	object->target_direction = 2;
 	object->dreamland_boss_chain.lead_attributes = 2;
 	object->dreamland_boss_chain.direction = 2;
-	object->dreamland_boss_chain.path_wait = 16;
 	object->dreamland_boss_chain.previous_link = object->target;
 	object->dreamland_boss_chain.chain_base = object;
 	struct object *piece;
@@ -637,7 +635,6 @@ void dreamland_boss_chain_head_setup(struct object *object)
 	object->dreamland_boss_chain_head.path = dreamland_boss_first_swing_path;
 	object->box_dy = dreamland_boss_chain_links[object->parameter & 0x7F].box_y_offset;
 	object->dreamland_boss_chain_head.path_wait = 4;
-	object->dreamland_boss_chain_head.holder_attributes = object->target->attributes;
 	object->state++;
 }
 
@@ -729,6 +726,8 @@ void dreamland_boss_chain_head_withdraw(struct object *object)
 /* Puts the head on the path that pulls it back in (dreamland_boss_beaten_path). */
 void dreamland_boss_chain_head_retract(struct object *object)
 {
+	if (game_rules.boss_balance)
+		object->flags = OBJECT_SHOWN;
 	object->dreamland_boss_chain_head.path_loops = -1;
 	object->dreamland_boss_chain_head.path = dreamland_boss_beaten_path;
 	object->state = DREAMLAND_BOSS_CHAIN_HEAD_FOLLOW_PATH;
@@ -737,7 +736,7 @@ void dreamland_boss_chain_head_retract(struct object *object)
 
 /* Takes the first free object of 24 from the ninth on, cleared but for its sprites and hidden; NULL when
    there is none. */
-struct object *find_free_object_from_4d40(void)
+struct object *find_free_object_past_players(void)
 {
 	struct object *object = &game.objects[8];
 	uint8_t slots_left = 24;

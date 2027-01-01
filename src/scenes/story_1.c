@@ -3,11 +3,11 @@
  *    Description: story 1: the opening
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -107,7 +107,7 @@ void story_1_redraw(void)
 			return;
 	}
 	game.story_1_palette_effect->kind = 0;
-	game.layer_b_scroll_x = -16;
+	game.layer_b_scroll_x = game_rules.later_fixes ? 0 : -16;
 	game.layer_b_scroll_y = 0;
 	game.map_area = 0;
 	blank_screen();

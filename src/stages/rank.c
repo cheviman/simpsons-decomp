@@ -3,11 +3,11 @@
  *    Description: the game's rank (direct page 61) and the HURRY UP's timer
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -20,7 +20,6 @@ void rank_update(void)
 	rank_add_players();
 	rank_add_time_step();
 	rank_add_scene();
-	rank_check_frame_limit();
 	set_spawn_level();
 	hurry_up_timer();
 	if (game.rank > 31)
@@ -41,7 +40,7 @@ void rank_add_base(void)
 	if (game.in_attract)
 		setting = 1;
 	else
-		setting = game.difficulty_setting;
+		setting = game_settings.difficulty;
 	game.rank += rank_base[setting];
 }
 
@@ -67,11 +66,6 @@ void rank_add_time_step(void)
 void rank_add_scene(void)
 {
 	game.rank += rank_by_scene[game.scene];
-}
-
-/* Does nothing: the original's look at a count of frames against the scene's limit here is never used. */
-void rank_check_frame_limit(void)
-{
 }
 
 /* Counts idle frames; after 256 puts in the HURRY UP */
@@ -108,5 +102,5 @@ void set_spawn_level(void)
 	if (game.in_attract)
 		game.difficulty++;
 	else
-		game.difficulty += game.difficulty_setting;
+		game.difficulty += game_settings.difficulty;
 }

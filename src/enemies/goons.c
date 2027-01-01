@@ -3,11 +3,11 @@
  *    Description: the goons: their set-ups and their entrances by type
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -1067,7 +1067,7 @@ void goon_balloon_set_up(struct object *object)
 /* Carried: lets go when its goon is hurt; the goon also lets go of it on its own. */
 void goon_balloon_carried(struct object *object)
 {
-	if (object->parent->state == ENEMY_REACT)
+	if (object->parent->state == ENEMY_REACT || (game_rules.later_fixes && object->parent->flags == OBJECT_FREE))
 		object->state++;
 }
 
@@ -1506,7 +1506,7 @@ void goon_walk_in_set_up(struct object *object)
 	start_object_from_setup(object, goon_walk_in_setup);
 	object->flags = OBJECT_IN_AIR;
 	object->enemy_class = ENEMY_CLASS_GOON;
-	const struct goon_walk_in_start *goon_walk_in_start = &goon_walk_in_starts[(int8_t)(object->parameter * 4) / 4];
+	const struct goon_walk_in_start *goon_walk_in_start = &goon_walk_in_starts[object->parameter & 0x7F];
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | (goon_walk_in_start->flags & OBJECT_PRIORITY);
 	object->retarget_time = goon_walk_in_start->flags & 0x80;
 	object->goon.trigger_x = goon_walk_in_start->trigger_x * 16;
@@ -2115,7 +2115,7 @@ void goon_drop_set_up(struct object *object)
 	object->floor_z = FLOOR_HEIGHT(floor_at_offset(object, 0));
 	object->flags = OBJECT_SHOWN;
 	object->enemy_class++;
-	object->goon.trigger_x = goon_drop_xs[(int8_t)(object->parameter * 2) / 2];
+	object->goon.trigger_x = goon_drop_xs[object->parameter & 0x7F];
 	object->parameter = 0;
 	object->state++;
 }
@@ -2537,6 +2537,8 @@ void cemetery_umbrella_goon_set_up(struct object *object)
 	object->x = cemetery_umbrella_goon_xs[object->parameter & 0x7F];
 	umbrella_goon_set_up(object);
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
+	if (game_rules.enemy_balance)
+		object->flags |= OBJECT_HITTABLE;
 	object->floor_z = 0;
 	object->animation = ANIMATION_RESTART | 33;
 	object->timer = 1;
@@ -2552,7 +2554,9 @@ void cemetery_umbrella_goon_set_up(struct object *object)
    to choosing what to do. */
 void cemetery_umbrella_goon_float_down(struct object *object)
 {
-	object->z_speed -= PIXELS(1) / 16;
+	object->z_speed -= game_rules.enemy_balance ? PIXELS(3) / 8 : PIXELS(1) / 16;
+	if (game_rules.enemy_balance && object->z_speed < -PIXELS(4))
+		object->z_speed = -PIXELS(4) + PART_OF_PIXEL(object->z_speed);
 	if (land_if_falling(object))
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;

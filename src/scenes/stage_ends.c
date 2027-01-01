@@ -3,11 +3,11 @@
  *    Description: the scripted scenes at the ends of stages 1, 2, 5 and 6 and after bonus 2, and the runners of stage 7's scenes and stage 8's opening and end
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -680,6 +680,8 @@ void stage_end_show_players(void)
 	game.scene_second_palette_effect = request_palette_effect(19);
 	game.map_area = 3;
 	set_scroll_x(-16);
+	if (game_rules.later_fixes)
+		game.layer_a_scroll_x = 0;
 	set_scroll_y(0);
 	blank_screen();
 	draw_layer_columns(0, 64);
@@ -753,8 +755,9 @@ void stage_6_end_effect(void)
 	if (--game.scene_countdown != 0)
 		return;
 	game.scene_palette_effect = request_palette_fade(PALETTE_REQUEST_BRIGHTEN, 0xE, 255);
-	queue_sound(SONG_AFTER_STAGE_6);
-	game.scene_wait = 512;
+	if (!game_rules.vital_bonus)
+		queue_sound(SONG_AFTER_STAGE_6);
+	game.scene_wait = game_rules.vital_bonus ? 432 : 512;
 	game.scene_state++;
 }
 

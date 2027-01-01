@@ -4,12 +4,13 @@
 Name:        treemap.py
 Description: the map of the decompilation (docs/treemap.png, on top of the README): a cell for each function of the two programs, its
              area the function's bytes in the program ROM, by the folders and the files of the C, its colour how its C is
-Version:     1.0.0
+Version:     1.1.0
 Created:     31-12-2026
-Modified:    31-12-2026
+Modified:    01-01-2027
 Author:      Sebastian Toyos
 
-Usage: python tools/treemap.py [rom folder or .zip] [--out FILE] [--list] [--commit TEXT]
+Usage: python tools/treemap.py [rom folder or .zip] [--src DIR] [--out FILE] [--list] [--commit TEXT]
+  --src     the game's C (src/ by default); the sound's is always src/sound/
   --list    also prints every function that is not plain green, with why
   --commit  what the picture's corner says (the last commit and its date by default)
 
@@ -17,8 +18,8 @@ It needs Pillow (the other tools need nothing but Python), and the ROM set: the 
 (tools/disassemble.py's), each of the function whose start is the last one before it.
 
 What a colour says is asked of the tools, never written here: the C's functions are read from src/; what each still has of the
-machine is what tools/noise_report.py finds in it (LEFT); the board's own are those of src/board and src/sound/self_test.c. A function
-of symbols.txt that the C has not by its name has to be in docs/left_out.md, which says what does its work: otherwise this stops.
+machine is what tools/noise_report.py finds in it (LEFT). A function of symbols.txt that the C has not by its name has to be in
+docs/left_out.md, which says what does its work, or why nothing has to (the sections of OUT): otherwise this stops.
 """
 import re
 import subprocess
@@ -31,10 +32,12 @@ sys.path[:0] = [str(ROOT / "tools/core"), str(ROOT / "tools")]
 import game_profile  # noqa: E402
 
 SIZE, SCALE = (2400, 1350), 2
+# the sections of docs/left_out.md of what was decompiled and is no part of the game
+OUT = ("## With nothing left to do", "## Decompiled, and taken out", "## Of the sound program, out of the game")
 CLEAN, JOINED, LEFTOVER, BOARD = range(4)
 COLOURS = {CLEAN: "#3fb950", JOINED: "#2f8f41", LEFTOVER: "#d29922", BOARD: "#4c6a92"}
 SAID = {CLEAN: "Clean C", JOINED: "Clean C, in another function of it (jumps between banks, second copies)",
-        LEFTOVER: "C that still goes by something of the machine (README)", BOARD: "The arcade board's own tests: in C, not in the game"}
+        LEFTOVER: "C that still goes by something of the machine (README)", BOARD: "Decompiled, and out of the game: what only the arcade's board needed"}
 BACK, PANEL, EDGE, TITLE, TEXT = "#0d1117", "#161b22", "#30363d", "#f0f6fc", "#8b949e"
 # the kinds of the meter that are something of the machine in a function: how it reaches memory and data, and what the CPU did
 LEFT = ("goto", "control_variables", "sub_functions", "rom_functions", "rom_table_reads", "context_registers", "cpu_helpers", "invalid_jump",
@@ -93,19 +96,19 @@ def named(names, bytes_of, files):
     return found
 
 
-def in_c():
+def in_c(source):
     """({function: its file} of src/, {function: the kinds of LEFT it has}), a static function that the original has not, a part of
     another's, counted in who calls it"""
     import noise_report
-    source = ROOT / "src"
-    sources = sorted(source.rglob("*.c"))
+    sources = [path for path in sorted(source.rglob("*.c")) if source == ROOT / "src" or path.relative_to(source).parts[0] != "sound"]
+    sound = [] if source == ROOT / "src" else sorted((ROOT / "src/sound").glob("*.c"))
     hits = []
-    noise_report.count(sources, hits)
-    hits += noise_report.memory_model(source, sources, None) + (noise_report.sound_model(source) if noise_report.SOUND_MODEL else [])
+    noise_report.count(sources + sound, hits)
+    hits += noise_report.memory_model(source, sources, None) + (noise_report.sound_model(ROOT / "src") if noise_report.SOUND_MODEL else [])
     where, bodies, lines = {}, {}, {}
-    for path in sources:
+    for path in sources + sound:
         for name, _, first, body in noise_report.functions_of(noise_report.stripped(noise_report.read(path)).split("\n")):
-            relative = path.relative_to(source).with_suffix("").as_posix()
+            relative = path.relative_to(ROOT / "src" if path in sound else source).with_suffix("").as_posix()
             where[name], bodies[name] = relative, "\n".join(line for _, line in body)
             for at in range(first, (body[-1][0] if body else first) + 1):
                 lines[path, at] = name
@@ -135,13 +138,13 @@ def handed_up(where, bodies, left, known):
 def judged(functions, where, left, sound):
     """[(folder, file, function, bytes, colour, why)]"""
     told = (ROOT / "docs/left_out.md").read_text(encoding="utf-8")
-    tests = set(re.findall(r"^\w[^\n(]*\bBOARD_ORIGINAL\((\w+)\)", (ROOT / "src/sound/self_test.c").read_text(encoding="utf-8"), re.M))
+    out = {name for part in re.split(r"(?m)^(?=## )", told) if part.startswith(OUT) for name in re.findall(r"`(\w+)`", part)}
     found, missing = [], []
     for name, file, size in functions:
         path = where.get(name)
         folder, _, last = ("sound (Z80)/" + (path or file).removeprefix("sound/") if sound else path or file).rpartition("/")
-        if (path or "").startswith("board/") or sound and name in tests:
-            found.append(("the board's tests", "self_test (sound)" if sound else last, name, size, BOARD, "the board's"))
+        if path is None and name in out:
+            found.append(("the arcade board's", last, name, size, BOARD, "the board's"))
         elif path is None:
             if f"`{name}`" not in told:
                 missing.append(name)
@@ -190,7 +193,7 @@ def squares(sized, x, y, width, height):
     return placed
 
 
-def draw(cells, out, commit):
+def draw(cells, sound, out, commit):
     from PIL import Image, ImageDraw, ImageFont
     s = SCALE
     image = Image.new("RGB", (SIZE[0] * s, SIZE[1] * s), BACK)
@@ -218,7 +221,7 @@ def draw(cells, out, commit):
     def box(x, y, width, height, fill, edge):
         pen.rectangle([round(x * s), round(y * s), round((x + width) * s) - 1, round((y + height) * s) - 1], fill=fill, outline=edge, width=max(1, s // 2))
     text(24, 18, f"The Simpsons (Konami, 1991): {done_of(cells)} decompiled to C", 42, TITLE, bold=True)
-    text(24, 80, "Not byte matching (the C is not compiled for the 053248): the C runs identical to the arcade, frame by frame, in state and picture.",
+    text(24, 80, "A game of its own: its C reads no ROM and runs on no arcade board nor processor, real or emulated. Not byte matching.",
          22, TEXT)
     folders = defaultdict(lambda: defaultdict(list))
     for folder, file, name, size, colour, _ in cells:
@@ -247,7 +250,6 @@ def draw(cells, out, commit):
         x += 26
         x += text(x, 1282, said, 17, TITLE)
         x += text(x, 1282, f" · {len(mine)} functions, {100 * sum(mine) / total:.1f}%", 17, TEXT) + 34
-    sound = sum(cell[0] == "sound (Z80)" or cell[1] == "self_test (sound)" for cell in cells)
     text(24, 1316, f"One cell per function of the original, its area the function's bytes in the program ROM: {len(cells) - sound} functions of the game "
                    f"(053248) and {sound} of the sound program (Z80), grouped by the C's folders and files.", 15, "#6e7681")
     text(SIZE[0] - 24, 1316, commit, 15, "#6e7681", right=True)
@@ -262,7 +264,7 @@ def done_of(cells):
 
 def main():
     arguments = sys.argv[1:]
-    options = {"--out": str(ROOT / "docs/treemap.png"), "--commit": None}
+    options = {"--out": str(ROOT / "docs/treemap.png"), "--commit": None, "--src": str(ROOT / "src")}
     for option in options:
         if option in arguments:
             at = arguments.index(option)
@@ -271,7 +273,7 @@ def main():
     listed = "--list" in arguments
     arguments = [one for one in arguments if one != "--list"]
     source = Path(arguments[0]) if arguments else ROOT / "rom"
-    where, bodies, left = in_c()
+    where, bodies, left = in_c(Path(options["--src"]).resolve())
     of_game, of_sound = game_functions(source), sound_functions(source)
     handed_up(where, bodies, left, {name for name, _, _ in of_game + of_sound})
     cells = judged(of_game, where, left, False) + judged(of_sound, where, left, True)
@@ -284,7 +286,7 @@ def main():
                 print(f"        {cell[0]}/{cell[1]}.c: {cell[2]}: {cell[5]}")
     print(f"{done_of(cells)} of the bytes")
     commit = options["--commit"] or subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--format=commit %h, %ad", "--date=short"], capture_output=True, text=True).stdout.strip()
-    draw(cells, options["--out"], commit)
+    draw(cells, len(of_sound), options["--out"], commit)
     print(options["--out"])
 
 

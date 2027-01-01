@@ -1,13 +1,13 @@
 /**
  *    Name:        sound.h
- *    Description: the sound program's ports, variables, tables, structures and functions
+ *    Description: the sound's variables, tables, structures and functions
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the sound program decompiled into C by
- *    tools/decompile_sound.py, with the names of sound_symbols.txt.
+ *    The Simpsons (Konami, 1991): its sound, decompiled into C by
+ *    tools/decompile_sound.py with the names of sound_symbols.txt.
  */
 #ifndef SIMPSONS_SOUND_H
 #define SIMPSONS_SOUND_H
@@ -16,17 +16,6 @@
 #include "sound/layer.h"
 
 #include <string.h>
-
-/* registers the whole program keeps (sound_symbols.txt's register lines; defined in tables.c) */
-
-extern uint16_t program_rom_sum;    /* the bytes of the program's ROMs added up by the self test; commands 0xF2 and
-                                       0xF3 answer its low and high byte */
-extern uint16_t sample_rom_1_sum;   /* the bytes of the first sample ROM added up by the sample test; commands 0xF4
-                                       and 0xF5 answer its low and high byte; 37803 when good */
-extern uint16_t sample_rom_2_sum;   /* the bytes of the second sample ROM added up by the sample test; commands 0xF6
-                                       and 0xF7 answer its low and high byte; 42405 when good */
-extern uint8_t self_test_failures;  /* what the sound self test found wrong: bit 0 the work RAM (then only 0xF0 to
-                                       0xF7, 0xFE and 0xFF are answered), 1 the program, 2 and 3 the sample ROMs */
 
 /* the channels: the synthesizer's 8 and the sampler's 4 */
 enum
@@ -48,10 +37,11 @@ enum
 
 #define FIRST_SONG     0x80u /* the songs' numbers start here */
 #define SONGS          48u /* ... and are this many */
+#define PASS_TIME      2002489u /* from one pass to the next, in nanoseconds: 499.4 a second */
 #define FM_LOWEST_NOTE 13 /* the note fm_pitches begins at */
 #define FM_PITCHES     71 /* ... and how many it has */
 
-/* an instrument of the FM chip: how its four operators join, then six bytes for each of them; load_patch puts it on
+/* an instrument of the synthesizer: how its four operators join, then six bytes for each of them; load_patch puts it on
    a channel */
 struct fm_patch
 {
@@ -66,8 +56,7 @@ struct fm_patch
 	uint8_t m1_decay_1;          /* bits 0-4: how fast M1 falls from the top to its sustain level */
 	uint8_t m1_decay_2;          /* how fast M1 goes on falling from the sustain level (bits 0-4), and in bits 6-7 a
 	                                pitch shift of 0, 6, 7.8 or 9.5 semitones */
-	uint8_t m1_release;          /* M1's sustain level (bits 4-7) and how fast it dies on key off (bits 0-3);
-	                                load_patch keeps a copy in the channel */
+	uint8_t m1_release;          /* M1's sustain level (bits 4-7) and how fast it dies on key off (bits 0-3) */
 	uint8_t c1_detune_multiple;  /* C1's pitch: bits 0-3 the multiple of the note's frequency, bits 4-6 a small
 	                                detune up or down */
 	uint8_t c1_total_level;      /* how much is taken off C1, 0 to 127, 3/4 dB each; the channel keeps it and adds
@@ -77,8 +66,7 @@ struct fm_patch
 	uint8_t c1_decay_1;          /* bits 0-4: how fast C1 falls from the top to its sustain level */
 	uint8_t c1_decay_2;          /* how fast C1 goes on falling from the sustain level (bits 0-4), and in bits 6-7 a
 	                                pitch shift of 0, 6, 7.8 or 9.5 semitones */
-	uint8_t c1_release;          /* C1's sustain level (bits 4-7) and how fast it dies on key off (bits 0-3);
-	                                load_patch keeps a copy in the channel */
+	uint8_t c1_release;          /* C1's sustain level (bits 4-7) and how fast it dies on key off (bits 0-3) */
 	uint8_t m2_detune_multiple;  /* M2's pitch: bits 0-3 the multiple of the note's frequency, bits 4-6 a small
 	                                detune up or down */
 	uint8_t m2_total_level;      /* how much is taken off M2, 0 to 127, 3/4 dB each; the channel keeps it and adds
@@ -88,8 +76,7 @@ struct fm_patch
 	uint8_t m2_decay_1;          /* bits 0-4: how fast M2 falls from the top to its sustain level */
 	uint8_t m2_decay_2;          /* how fast M2 goes on falling from the sustain level (bits 0-4), and in bits 6-7 a
 	                                pitch shift of 0, 6, 7.8 or 9.5 semitones */
-	uint8_t m2_release;          /* M2's sustain level (bits 4-7) and how fast it dies on key off (bits 0-3);
-	                                load_patch keeps a copy in the channel */
+	uint8_t m2_release;          /* M2's sustain level (bits 4-7) and how fast it dies on key off (bits 0-3) */
 	uint8_t c2_detune_multiple;  /* C2's pitch: bits 0-3 the multiple of the note's frequency, bits 4-6 a small
 	                                detune up or down */
 	uint8_t c2_total_level;      /* how much is taken off C2, 0 to 127, 3/4 dB each; the channel keeps it and adds
@@ -99,8 +86,7 @@ struct fm_patch
 	uint8_t c2_decay_1;          /* bits 0-4: how fast C2 falls from the top to its sustain level */
 	uint8_t c2_decay_2;          /* how fast C2 goes on falling from the sustain level (bits 0-4), and in bits 6-7 a
 	                                pitch shift of 0, 6, 7.8 or 9.5 semitones */
-	uint8_t c2_release;          /* C2's sustain level (bits 4-7) and how fast it dies on key off (bits 0-3);
-	                                load_patch keeps a copy in the channel */
+	uint8_t c2_release;          /* C2's sustain level (bits 4-7) and how fast it dies on key off (bits 0-3) */
 };
 
 /* an instrument of the sampled channels: which sample, how much quieter, and how fast it dies once keyed off */
@@ -112,13 +98,11 @@ struct pcm_patch
 	                        127, silent; 0 lets the sample play out */
 };
 
-/* one of the 163 samples: how fast it plays, what is heard, and how the original packs it */
+/* one of the 163 samples: how fast it plays and what is heard */
 struct sample
 {
 	uint16_t pitch;        /* the pitch the voice starts at: 3579545 / (0x1000 - pitch) values a second; a note or an
 	                          effect may set another */
-	bool kadpcm;           /* whether the original has its data packed as KADPCM, two values a byte: the voice's bit
-	                          in pcm_modes */
 	const int8_t *levels;  /* its values one after another, signed; NULL where there is no sample of that number */
 	uint32_t count;        /* how many values it has */
 };
@@ -142,7 +126,7 @@ struct song
 struct channel;
 typedef void (*channel_handler)(struct channel *channel);
 
-/* one of the 12 channels, 8 on the FM chip and 4 sampled: its music's track, the sound it plays, the routine that
+/* one of the 12 channels, 8 of the synthesizer and 4 sampled: its music's track, the sound it plays, the routine that
    runs it and its counters */
 struct channel
 {
@@ -156,7 +140,7 @@ struct channel
 	uint8_t rounds;                        /* how many more times an effect plays its whole run of steps; some
 	                                          effects clear it and never read it */
 	uint16_t pitch;                        /* the pitch the running effect or drum moves: 64ths of a semitone on an
-	                                          FM channel, the chip's own pitch value on a sampled one */
+	                                          FM channel, the voice's own pitch value on a sampled one */
 	uint8_t pitch_fraction;                /* what the pitch has over its last unit, in 256ths, while FM effects 13
 	                                          and 14 rise */
 	int16_t pitch_step;                    /* added to the pitch of drum 4 of FM kit 2 each pass; a random size, its
@@ -165,18 +149,16 @@ struct channel
 	                                          time; 0 as it starts */
 	uint8_t effect_attenuation;            /* how much the running effect takes off by now: the FM ones more at each
 	                                          round, the sampled ones as they fade in or out */
-	uint8_t noise_frequency;               /* the frequency of the noise of the unused effects 0x3C, which raises it
-	                                          from 0 to 31, and 0x3D, which lowers it from 10 to 0 */
 	uint8_t pan;                           /* where sampled effect 54 sounds, from 6 down to 2, one step to the left
 	                                          each time */
-	uint8_t position;                      /* where command 0x7F puts its effect's sound, in the low 3 bits: 0 stops
+	uint8_t position;                      /* where the effect 0x7F is heard, in the low 3 bits: 0 stops
 	                                          it, 1 to 7 from the right to the left */
 	const uint16_t *next_pitch;            /* the next pitch of FM effect 08's list */
 	const uint16_t *notes;                 /* what comes next in the notes of sampled effects 40 to 42: a pitch, its
 	                                          passes or the rest's */
 
 	/* the music's: the track, and what its commands have set */
-	uint8_t song;                          /* the music the channel's track is of, its command 80 to AF; 0 no track */
+	uint8_t song;                          /* the music the channel's track is of, its number 80 to AF; 0 no track */
 	uint8_t music_priority;                /* the priority the track gives the music: its note takes the channel only
 	                                          when this is not below what plays there */
 	uint8_t drum_kit;                      /* 0 the track's notes are notes; else the drum kit it chose, and each
@@ -242,10 +224,10 @@ struct channel
 	const uint8_t *track;                  /* the next byte of the track to read */
 
 	/* what plays */
-	uint8_t chip_channel;                  /* which voice it drives: 0 to 7 of the FM chip, 8 to 11 the four sampled
-	                                          ones; set at the reset */
-	uint8_t sound;                         /* what it plays: an effect's number (for command 0x3F's effects, the
-	                                          command's argument) or the music's song, 0x80 to 0xAF; 0 none */
+	uint8_t voice;                         /* which voice it drives: 0 to 7 the synthesizer's, 8 to 11 the four sampled
+	                                          ones */
+	uint8_t sound;                         /* what it plays: an effect's number (for sound 0x3F's effects, the
+	                                          argument) or the music's song, 0x80 to 0xAF; 0 none */
 	uint8_t priority;                      /* the priority of what it plays, 0 when free; a new sound takes the
 	                                          channel only if its own is not below it */
 	channel_handler handler;               /* the routine that runs it at each pass, a step of an effect, drum or
@@ -263,63 +245,33 @@ struct channel
 	                                          adds the channel's attenuation when M2 is heard */
 	uint8_t c2_total_level;                /* C2's total level as the FM channel's instrument has it; update_volume
 	                                          adds the channel's attenuation to it */
-	uint8_t m1_release;                    /* M1's release byte of the instrument; only restore_release, which
-	                                          nothing calls, reads it */
-	uint8_t c1_release;                    /* C1's release byte of the instrument; only restore_release, which
-	                                          nothing calls, reads it */
-	uint8_t m2_release;                    /* M2's release byte of the instrument; only restore_release, which
-	                                          nothing calls, reads it */
-	uint8_t c2_release;                    /* C2's release byte of the instrument; only restore_release, which
-	                                          nothing calls, reads it */
 	uint8_t lfo_sensitivity;               /* how much an FM channel takes of the vibrato (bits 4-6) and of the
 	                                          tremolo (bits 0-1) */
 
 	/* the sampler's */
+	bool keyed;                            /* whether the sampled voice's note is held: once it is not, it fades by
+	                                          decay_step */
 	uint8_t level;                         /* how much a sampled voice's instrument takes off its volume, 0 to 127 */
 	uint8_t decay_step;                    /* what the instrument adds to decay at each of a sampled channel's turns,
 	                                          one pass in 16, once keyed off */
 	uint8_t decay;                         /* how much a sampled voice has faded since it was keyed off, up to 127,
 	                                          silent; 0 again at key on */
-	uint8_t key_mask;                      /* every bit but the sampled voice's, to take it out of pcm_keys and
-	                                          pcm_keyed */
-	uint8_t key_bit;                       /* the sampled voice's bit in pcm_keys, in pcm_keyed and in the voices
-	                                          still playing: 1, 2, 4 or 8 */
-	uint8_t kadpcm_mask;                   /* every bit but the sampled voice's, to clear it in pcm_modes before a
-	                                          new sample */
-	uint8_t kadpcm_bit;                    /* the sampled voice's bit in pcm_modes, set when its sample is packed as
-	                                          KADPCM: 16, 32, 64 or 128 */
 };
 
 /* what the sound program keeps between one pass and the next: the channels, the sampled voices' switches and the
    fade between songs */
 struct driver
 {
-	uint16_t held_command;              /* a command and its argument (the high byte) taken in the place of the
-	                                       game's; 0 none, and nothing sets it */
-	bool command_held;                  /* whether sound_main_loop has to take held_command, once; nothing sets it */
-	struct channel channels[CHANNELS];  /* the 12 channels, by FM_0 to PCM_3: the FM chip's 8 and the 4 sampled ones */
-	uint8_t pcm_keys;                   /* the sampled voices that are switched on, a bit each from bit 0; one goes
-	                                       off only for a new sample or a new key on */
-	uint8_t pcm_modes;                  /* the sampled voices whose sample is packed as KADPCM, a bit each from bit 4 */
-	uint8_t pcm_pans_1;                 /* the pans of the first two sampled voices, 3 bits each, the first's the low
-	                                       ones */
-	uint8_t pcm_pans_2;                 /* the pans of the last two sampled voices, 3 bits each, the third's the low
-	                                       ones */
-	uint8_t pcm_keyed;                  /* the sampled voices whose note is held, a bit each from bit 0: those left
-	                                       out fade by their instrument's decay_step */
-	uint8_t byte_pointer;               /* which of program_bytes next_pointer_byte gives next */
-	uint8_t fade;                       /* 1 the music fades out; any other but 0 counts fade_hold down and does
-	                                       nothing else; 0 none */
+	struct channel channels[CHANNELS];  /* the 12 channels, by FM_0 to PCM_3: the synthesizer's 8 and the 4 sampled ones */
+	bool fade;                          /* whether the music fades out */
 	uint8_t fade_attenuation;           /* how much the fade takes off the music by now: at 48 the next song starts,
 	                                       at 127 the music stops */
 	uint8_t fade_period;                /* passes between two steps of the fade: 8 before another song, 32 for
-	                                       command 0xFD */
+	                                       sound 0xFD */
 	uint8_t fade_timer;                 /* passes left before the fade's next step */
 	uint8_t fade_next_song;             /* the song that starts when the fade gets to 48, 0x80 to 0xAF; 0 none */
-	uint8_t fade_hold;                  /* passes left until a fade other than 1 ends; nothing starts one */
 	uint8_t pass_count;                 /* counts the passes, round and round: its low 3 or 4 bits say which channel
 	                                       has its turn */
-	uint8_t command_f8_count;           /* how many times command 0xF8 has come; nothing reads it */
 };
 
 extern struct driver driver;  /* what the sound program knows of itself, for all its functions */
@@ -330,7 +282,7 @@ extern struct driver driver;  /* what the sound program knows of itself, for all
 extern const void *effect_priorities_data;
 #define effect_priorities ((const uint8_t *)effect_priorities_data)
 
-/* the priority of each sampled effect of command 0x3F, by its argument; 0 takes only a channel that plays nothing */
+/* the priority of each sampled effect of sound 0x3F, by its argument; 0 takes only a channel that plays nothing */
 extern const void *effect_priorities_2_data;
 #define effect_priorities_2 ((const uint8_t *)effect_priorities_2_data)
 
@@ -338,11 +290,6 @@ extern const void *effect_priorities_2_data;
    nothing */
 extern const void *effect_priorities_40_data;
 #define effect_priorities_40 ((const uint8_t *)effect_priorities_40_data)
-
-/* half the priority of each FM effect 0x3C to 0x3F, by its number less 0x3C (it is doubled as it is read); nothing
-   sends them */
-extern const void *unused_effect_priorities_data;
-#define unused_effect_priorities ((const uint8_t *)unused_effect_priorities_data)
 
 /* the 7 places of effect 0x7F, by the number the game gives less 1: from the right to the left, the loudest in the
    middle */
@@ -366,21 +313,16 @@ extern const void *pcm_effect_41_notes_data;
 extern const void *pcm_effect_42_notes_data;
 #define pcm_effect_42_notes ((const uint16_t *)pcm_effect_42_notes_data)
 
-/* 256 bytes with no order to them, which drum 4 of FM kit 2 takes for random numbers, over and over (they are the
-   original program's code) */
+/* 256 bytes with no order to them, which drum 4 of FM kit 2 takes for random numbers, over and over */
 extern const void *random_numbers_data;
 #define random_numbers ((const uint8_t *)random_numbers_data)
-
-/* 256 bytes of the original program's code, which next_pointer_byte gives one after another; nothing calls it */
-extern const void *program_bytes_data;
-#define program_bytes ((const uint8_t *)program_bytes_data)
 
 /* by each of the 8 ways the FM operators join, which are heard and take the channel's attenuation: bit 7 M1, bit 6
    M2, bit 5 C1, bit 4 C2 */
 extern const void *carrier_masks_data;
 #define carrier_masks ((const uint8_t *)carrier_masks_data)
 
-/* the FM chip's note number for each semitone of its 8 octaves, 12 each; set_pitch reads it by the semitone of a
+/* the synthesizer's note number for each semitone of its 8 octaves, 12 each; set_pitch reads it by the semitone of a
    pitch, which counts in 64ths */
 extern const void *note_codes_data;
 #define note_codes ((const uint8_t *)note_codes_data)
@@ -513,14 +455,6 @@ extern const void *fm_effect_37_patch_data;
 #define fm_effect_37_patch ((const struct fm_patch *)fm_effect_37_patch_data)
 extern const void *fm_effect_38_patch_data;
 #define fm_effect_38_patch ((const struct fm_patch *)fm_effect_38_patch_data)
-extern const void *unused_effect_3c_patch_data;
-#define unused_effect_3c_patch ((const struct fm_patch *)unused_effect_3c_patch_data)
-extern const void *unused_effect_3d_patch_data;
-#define unused_effect_3d_patch ((const struct fm_patch *)unused_effect_3d_patch_data)
-extern const void *unused_effect_3e_patch_data;
-#define unused_effect_3e_patch ((const struct fm_patch *)unused_effect_3e_patch_data)
-extern const void *unused_effect_3f_patch_data;
-#define unused_effect_3f_patch ((const struct fm_patch *)unused_effect_3f_patch_data)
 extern const void *fm_drum_1_1_patch_data;
 #define fm_drum_1_1_patch ((const struct fm_patch *)fm_drum_1_1_patch_data)
 extern const void *fm_drum_1_2_patch_data;
@@ -1126,26 +1060,36 @@ extern const void *pcm_drum_b_e_patch_data;
 extern const void *pcm_drum_b_f_patch_data;
 #define pcm_drum_b_f_patch ((const struct pcm_patch *)pcm_drum_b_f_patch_data)
 
+/* the data that only the other revision of the program has: NULL where its assets are not loaded */
+extern const void *fm_effect_39_patch_data;
+#define fm_effect_39_patch ((const struct fm_patch *)fm_effect_39_patch_data)
+extern const void *fm_effect_3b_patch_data;
+#define fm_effect_3b_patch ((const struct fm_patch *)fm_effect_3b_patch_data)
+extern const void *fm_effect_3c_patch_data;
+#define fm_effect_3c_patch ((const struct fm_patch *)fm_effect_3c_patch_data)
+
 /* the functions a number stands for */
+
+extern const channel_handler later_effect_handlers[4];  /* the first step of the FM effects 0x39 to 0x3C, by the number less 0x39 */
 
 extern const channel_handler effect_handlers[56];  /* the first step of each FM effect, 01 to 38, by its number less
                                                       1: start_sound leaves it as the handler of the channel it takes */
 
-extern const channel_handler effect_handlers_2[60];  /* the first step of each sampled effect that command 0x3F
-                                                        starts, by the command's argument, 0 to 59 */
+extern const channel_handler effect_handlers_2[60];  /* the first step of each sampled effect that sound 0x3F
+                                                        starts, by the argument, 0 to 59 */
 
 extern const channel_handler effect_handlers_40[64];  /* the first step of each sampled effect 0x40 to 0x7F, by its
                                                          number less 0x40 */
-
-extern const channel_handler unused_effect_handlers[4];  /* the first step of the FM effects 0x3C to 0x3F, by the
-                                                            number less 0x3C, on the last FM channel; no command the
-                                                            game sends reaches them */
 
 extern const channel_handler fm_drum_kits[2][16];  /* the first step of each drum of the two FM kits, by the kit less
                                                       1 and the low 4 bits of the note; 0 is no drum */
 
 extern const channel_handler pcm_drum_kits[11][16];  /* the first step of each drum of the 11 sampled kits, by the
                                                         kit less 1 and the low 4 bits of the note; 0 is no drum */
+
+/* how much slower than the passes' own pace each song plays, in thousandths of a pass, by its number less FIRST_SONG */
+extern const uint8_t song_slowness[SONGS];
+#define STAGE_4_CARD_SLOWNESS 207u /* ... and the effects 2C, 2D and 2E, when the three play */
 
 /* what a byte of a track from E0 on asks for */
 #define TRACK_SET_DRUM_KIT 0xE0u
@@ -1156,11 +1100,6 @@ extern const channel_handler pcm_drum_kits[11][16];  /* the first step of each d
 #define TRACK_HELD_NOTE 0xE5u
 #define TRACK_SET_DETUNE 0xE6u
 #define TRACK_SET_PITCH_ENVELOPE 0xE7u
-#define TRACK_RESET_E8 0xE8u
-#define TRACK_RESET_E9 0xE9u
-#define TRACK_RESET_EA 0xEAu
-#define TRACK_RESET_EB 0xEBu
-#define TRACK_RESET_EC 0xECu
 #define TRACK_SET_LFO 0xEDu
 #define TRACK_SET_LFO_RAMP 0xEEu
 #define TRACK_SET_PAN 0xEFu
@@ -1172,41 +1111,8 @@ extern const channel_handler pcm_drum_kits[11][16];  /* the first step of each d
 #define TRACK_LOOP_2_END 0xF5u
 #define TRACK_CALL_PART 0xF6u
 #define TRACK_PART_RETURN 0xF7u
-#define TRACK_RESET_F8 0xF8u
-#define TRACK_RESET_FD 0xFDu
 #define TRACK_SET_PRIORITY 0xFEu
 #define TRACK_END 0xFFu
-
-/* chips.c: the channels' handlers and what is told to the synthesizer and the sampler: instruments, volumes, pitches, keys, the low frequency oscillator and the pan */
-void stop_channel(struct channel *channel);
-void set_channel_handler(channel_handler handler, struct channel *channel);
-void channel_idle(struct channel *channel);
-void load_patch(const struct fm_patch *patch, struct channel *channel);
-void pcm_load_patch(const struct pcm_patch *patch, struct channel *channel);
-void set_attenuation(struct channel *channel, uint8_t attenuation);
-void update_volume(struct channel *channel);
-uint8_t write_operator_level(uint8_t operator_number, uint8_t carriers, struct channel *channel, uint8_t level);
-void pcm_update_volume(struct channel *channel);
-void set_pitch(uint16_t pitch, struct channel *channel);
-void pcm_set_pitch(uint16_t pitch, struct channel *channel);
-void key_on(struct channel *channel);
-void pcm_key_on(struct channel *channel);
-void key_off(struct channel *channel);
-void pcm_key_off(struct channel *channel);
-void fast_release(struct channel *channel);
-void pcm_fast_release(struct channel *channel);
-void restore_release(struct channel *channel);
-void set_lfo_pm_depth(uint8_t depth);
-void set_lfo_am_depth(uint8_t depth);
-void set_channel_pm_sensitivity(struct channel *channel, uint8_t sensitivity);
-void set_channel_am_sensitivity(struct channel *channel, uint8_t sensitivity);
-void set_lfo_frequency(uint8_t frequency);
-void set_lfo_waveform(uint8_t waveform);
-void set_pan(struct channel *channel, uint8_t pan);
-void noise_off(struct channel *channel);
-void noise_on(struct channel *channel, uint8_t noise_frequency);
-bool pcm_voice_ended(struct channel *channel);
-uint8_t next_pointer_byte(void);
 
 /* drums.c: the drum routines: a music note's low nibble on a channel with a drum kit runs one */
 void fm_drum_1_1(struct channel *channel);
@@ -1418,7 +1324,7 @@ void pcm_drum_b_d(struct channel *channel);
 void pcm_drum_b_e(struct channel *channel);
 void pcm_drum_b_f(struct channel *channel);
 
-/* fm_effects.c: the synthesizer's effects (commands 01-38), each a chain of handlers its channel runs one pass at a time */
+/* fm_effects.c: the synthesizer's effects (sounds 01-38), each a chain of handlers its channel runs one pass at a time */
 void fm_effect_02(struct channel *channel);
 void fm_effect_02_delay(struct channel *channel);
 void fm_effect_01(struct channel *channel);
@@ -1604,23 +1510,9 @@ void fm_effect_38(struct channel *channel);
 void fm_effect_38_retrigger(struct channel *channel);
 void fm_effect_38_slide(struct channel *channel);
 
-/* main.c: what the game asks for, the start of a song and of an effect, and the passes */
-void sound_command(void);
-void start_sound(uint8_t sound);
-void stop_all_channels(void);
-void stop_music(void);
-void stop_channel_unless_kept(struct channel *channel);
-void start_song(uint8_t song);
-void sound_main(void);
-void self_test_failed(void);
-void sound_main_loop(void);
-void run_pcm_channel(struct channel *channel);
-void run_channel(struct channel *channel);
-
 /* music.c: the music: a song's tracks, their notes and commands, the pitch envelope, the gate, the fade's volume */
 void start_music_track(const uint8_t *track, struct channel *channel, uint8_t song);
 void stop_music_channel(struct channel *channel);
-bool music_channel_song(struct channel *channel);
 void music_tick(struct channel *channel);
 void music_play_note(uint8_t note, struct channel *channel);
 void music_pitch_envelope_1(struct channel *channel);
@@ -1635,7 +1527,7 @@ void set_music_attenuation(struct channel *channel, uint8_t music_attenuation);
 uint8_t next_track_byte(struct channel *channel);
 void drum_done(struct channel *channel);
 
-/* pcm_effects.c: the sampler's effects (commands 40-7F, and 3F by its argument) */
+/* pcm_effects.c: the sampler's effects (sounds 40-7F, and 3F by its argument) */
 void pcm_effect_3f_00(struct channel *channel);
 void pcm_effect_3f_00_wait_sample(struct channel *channel);
 void pcm_effect_3f_01(struct channel *channel);
@@ -1905,24 +1797,58 @@ void pcm_effect_7f(struct channel *channel);
 void pcm_effect_7f_retrigger(struct channel *channel);
 void pcm_effect_7f_set_attenuation(struct channel *channel);
 
-/* unused_effects.c: a group of four FM effects that no command the game sends reaches */
-void unused_effect_3c(struct channel *channel);
-void unused_effect_3c_slide(struct channel *channel);
-void unused_effect_3d(struct channel *channel);
-void unused_effect_3d_lower_noise(struct channel *channel);
-void unused_effect_3e(struct channel *channel);
-void unused_effect_3e_end(struct channel *channel);
-void unused_effect_3f(struct channel *channel);
-void unused_effect_3f_step(struct channel *channel);
-void unused_effect_3f_end(struct channel *channel);
-bool unused_effect_3f_update(struct channel *channel);
+/* later_effects.c: the four effects that the 2 players versions have more (sounds 39-3C) */
+bool has_later_effects(void);
+void fm_effect_39(struct channel *channel);
+void fm_effect_39_sound(struct channel *channel);
+void fm_effect_39_retrigger(struct channel *channel);
+void fm_effect_39_slide(struct channel *channel);
+void fm_effect_3a(struct channel *channel);
+void fm_effect_3a_delay(struct channel *channel);
+void fm_effect_3b(struct channel *channel);
+void fm_effect_3b_retrigger(struct channel *channel);
+void fm_effect_3b_slide(struct channel *channel);
+void fm_effect_3c(struct channel *channel);
+void fm_effect_3c_retrigger(struct channel *channel);
+void fm_effect_3c_slide(struct channel *channel);
 
-/* self_test.c: the program's self test as it was, over the board's bus: the game has its own in its place (runtime/src/sound_program.c) and does not build this file */
-void sound_reset(void);
-void BOARD_ORIGINAL(sound_reset)(void);
-void check_samples(void);
-void BOARD_ORIGINAL(check_samples)(void);
-void check_rom(void);
-void BOARD_ORIGINAL(check_rom)(void);
+/* main.c: the sounds the game asks for, the start of a song and of an effect, and the passes */
+void ask_sound(uint8_t sound, uint8_t argument);
+void start_sound(uint8_t sound);
+void stop_all_channels(void);
+void stop_music(void);
+void start_song(uint8_t song);
+uint8_t song_playing(void);
+void start_fade(uint8_t period);
+void stop_fade(void);
+void sound_start(void);
+void run_channel(struct channel *channel);
+void run_pcm_channel(struct channel *channel);
+void sound_pass(void);
+uint32_t sound_pass_time(void);
+
+/* voices.c: what the channels' voices are told: instruments, volumes, pitches, keys, the vibrato and the pan */
+void stop_channel(struct channel *channel);
+void set_channel_handler(channel_handler handler, struct channel *channel);
+void channel_idle(struct channel *channel);
+void load_patch(const struct fm_patch *patch, struct channel *channel);
+void pcm_load_patch(const struct pcm_patch *patch, struct channel *channel);
+void set_attenuation(struct channel *channel, uint8_t attenuation);
+void update_volume(struct channel *channel);
+uint8_t write_operator_level(uint8_t operator_number, uint8_t carriers, struct channel *channel, uint8_t level);
+void pcm_update_volume(struct channel *channel);
+void set_pitch(uint16_t pitch, struct channel *channel);
+void key_on(struct channel *channel);
+void pcm_key_on(struct channel *channel);
+void key_off(struct channel *channel);
+void fast_release(struct channel *channel);
+void set_lfo_pm_depth(uint8_t depth);
+void set_lfo_am_depth(uint8_t depth);
+void set_channel_pm_sensitivity(struct channel *channel, uint8_t sensitivity);
+void set_channel_am_sensitivity(struct channel *channel, uint8_t sensitivity);
+void set_lfo_frequency(uint8_t frequency);
+void set_lfo_waveform(uint8_t waveform);
+void set_pan(struct channel *channel, uint8_t pan);
+bool pcm_voice_ended(struct channel *channel);
 
 #endif

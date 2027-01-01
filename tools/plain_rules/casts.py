@@ -10,11 +10,10 @@ Author:      Sebastian Toyos
 """
 from pathlib import Path
 
-INCLUDE = Path(__file__).resolve().parents[2] / "runtime" / "include" / "game"
 # what the C uses besides its own: the runtime's functions and macros, and what it reads the data with until by_name.py
 # (what this pass is given still has the memory by its places: the headers of then, tools/placed)
 PLACED = Path(__file__).resolve().parents[1] / "placed" / "game"
-HEADERS = [INCLUDE / "screen.h", PLACED / "memory.h", PLACED / "places.h", INCLUDE / "support.h",
+HEADERS = [PLACED / "screen.h", PLACED / "memory.h", PLACED / "places.h", PLACED / "support.h",
            Path(__file__).with_name("data_by_place.h")]
 # the least and the most a number can be, where the C it is read in does not say it
 RANGES = {

@@ -1,13 +1,13 @@
 /**
  *    Name:        video/text.c
- *    Description: the text printers: the game's texts, texts at an address, hex digits
+ *    Description: the text printers: the game's texts, any other text, hex digits
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 

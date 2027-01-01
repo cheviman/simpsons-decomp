@@ -3,11 +3,11 @@
  *    Description: stage 1's woman in an apron and her device
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -174,8 +174,9 @@ void woman_in_apron_start(struct object *object)
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;
 	object->woman_in_apron.home_x = object->x + game.camera_x - 48;
 	struct object *child = spawn_child_object(object, woman_in_apron_child);
+	/* (she waits for there to be room for it) */
 	if (child == NULL)
-		child = object_list_end(woman_in_apron_child->list);
+		return;
 	object->woman_in_apron.device = child;
 	object->x = 398;
 	object->y -= 6;

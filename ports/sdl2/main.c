@@ -4,25 +4,29 @@
  *                 pace, around the same game the headless runs check
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    30-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
- *    Usage: simpsons [--script FILE [--fast]] [--hashes FILE] [--video-hashes FILE] [--sound-hashes FILE] [--service]
- *                    [--assets FOLDER]
+ *    Usage: simpsons [--script FILE [--fast]] [--record FILE] [--service] [--assets FOLDER] [--settings FILE]
+ *                    [--version SET] [--rules LIST]
  *
  *    The game (game/game.h) runs as it is: this file only wraps it. When each frame is done the port reads the keyboard
  *    and the game controllers into the game's controls for the next one, closes the frame's sound and queues it, puts
- *    the frame in the window, and waits for the frame's time (the arcade's 59.185 a second) to pass.
+ *    the frame in the window, and waits for the frame's time (59.19 a second) to pass.
  *
  *    The game's data is its assets (game/assets.h), the files tools/extract_assets.py writes from the player's ROM
  *    set: --assets, or the folder 'assets' beside the executable or up to three folders above it, or in the current
- *    folder. The game starts with the factory settings every time (from the assets).
+ *    folder.
+ *
+ *    The settings its options change and the high scores are kept in a file (game/settings.h says what it has): --settings,
+ *    or settings.txt in the folder the system gives the player's programs for their files (SDL_GetPrefPath), one more for
+ *    each version the assets are of. It is read as the game starts and written when something in it changes; with none, the
+ *    game starts as it leaves the factory. A script's run keeps none but the one --settings names, so that it repeats.
  *
  *    --script plays a control script (runtime/include/simpsons/script.h) instead of the keyboard, to its end;
- *    --fast runs it without waiting for the frames' time. --hashes and --video-hashes write for each frame the hashes
- *    kref writes, so a run in the window compares with the reference frame by frame; --sound-hashes the game's sound's
- *    own, which compare with the headless game's.
+ *    --fast runs it without waiting for the frames' time. --record writes the play's recording (game/play_record.h), the same as
+ *    the headless game's.
  *    --service holds the test switch all along (the game's options open).
  *
  *    Controls (the cabinet has four players, each with a coin slot and a start button, which the factory settings
@@ -36,8 +40,10 @@
  *    Game controllers, players 1 to 4 in the order they are plugged: the pad or the left stick moves, A attacks,
  *    B jumps, Back is the coin, Start the start button.
  */
-#include "game/data_numbers.h"
+#include "game/assets.h"
 #include "game/game.h"
+#include "game/play_record.h"
+#include "game/settings.h"
 #include "simpsons/script.h"
 
 #include <SDL.h>
@@ -53,12 +59,9 @@
 #define WINDOW_SCALE        3
 #define STICK_DEAD_ZONE     8000
 #define QUEUE_FRAMES_MAX    6          /* sound queued beyond this many frames is dropped */
-/* the arcade's refresh: 6 MHz pixels, 384 a line, 264 lines */
-#define FRAME_RATE_NUMERATOR    6000000u
-#define FRAME_RATE_DENOMINATOR  (384u * 264u)
 
-#define USAGE "Usage: simpsons [--script FILE [--fast]] [--hashes FILE] [--video-hashes FILE] [--sound-hashes FILE]" \
-	" [--service] [--assets FOLDER]"
+#define USAGE "Usage: simpsons [--script FILE [--fast]] [--record FILE]" \
+	" [--service] [--assets FOLDER] [--settings FILE] [--version SET] [--rules LIST]"
 
 static SDL_Window *window;
 static SDL_Renderer *renderer;
@@ -71,20 +74,63 @@ static simpsons_script *script;
 static uint64_t script_frames;
 static bool fast;
 static bool service_held;             /* --service: the test switch on all along */
-static FILE *hashes;
-static FILE *video_hashes;
-static FILE *sound_hashes;
+static FILE *record;
+static char settings_path[1024];      /* the file the settings and the high scores are kept in; none, they are not */
+static struct settings kept_settings; /* ... and what it has */
+static struct high_score_record kept_high_scores[HIGH_SCORES];
+
+/* ---- the settings and the high scores ---- */
+
+static void settings_are_kept(void)
+{
+	memcpy(&kept_settings, &game_settings, sizeof(kept_settings));
+	memcpy(kept_high_scores, game_high_scores, sizeof(kept_high_scores));
+}
+
+/* The file's over the factory's: what is wrong in it stays as the factory has it */
+static void read_settings(void)
+{
+	char *text = settings_path[0] ? SDL_LoadFile(settings_path, NULL) : NULL;
+
+	if (text)
+	{
+		const char *problem = settings_from_text(text, &game_settings, game_high_scores, false);
+
+		if (problem)
+			fprintf(stderr, "%s: %s\n", settings_path, problem);
+		SDL_free(text);
+	}
+	settings_are_kept();
+}
+
+static void write_settings_if_changed(void)
+{
+	char text[SETTINGS_TEXT_SIZE];
+	SDL_RWops *file;
+	size_t length, written = 0;
+
+	if (!settings_path[0] || (!memcmp(&kept_settings, &game_settings, sizeof(kept_settings))
+		&& !memcmp(kept_high_scores, game_high_scores, sizeof(kept_high_scores))))
+		return;
+	length = settings_to_text(text, sizeof(text));
+	file = SDL_RWFromFile(settings_path, "wb");
+	if (file)
+	{
+		written = SDL_RWwrite(file, text, 1, length);
+		if (SDL_RWclose(file) != 0)
+			written = 0;
+	}
+	if (!length || written != length)
+		fprintf(stderr, "%s: cannot be written\n", settings_path);
+	settings_are_kept();
+}
 
 /* ---- the end ---- */
 
 static void quit(void)
 {
-	if (hashes)
-		fclose(hashes);
-	if (video_hashes)
-		fclose(video_hashes);
-	if (sound_hashes)
-		fclose(sound_hashes);
+	if (record)
+		fclose(record);
 	simpsons_script_free(script);
 	if (audio)
 		SDL_CloseAudioDevice(audio);
@@ -258,7 +304,7 @@ static void read_controls(void)
 static void wait_for_frame(void)
 {
 	const uint64_t frequency = SDL_GetPerformanceFrequency();
-	const uint64_t period = frequency * FRAME_RATE_DENOMINATOR / FRAME_RATE_NUMERATOR;
+	const uint64_t period = frequency * GAME_FRAME_TIME / 1000000u;
 	uint64_t now = SDL_GetPerformanceCounter();
 
 	if (next_frame == 0 || now > next_frame + 4 * period)
@@ -279,18 +325,14 @@ static void on_frame_done(void)
 
 	read_events();
 	if (script)
-		simpsons_script_apply(script, number, &game_controls, game_poke);
+		simpsons_script_apply(script, number, &game_controls, game_set);
 	else
 		read_controls();
 	game_end_frame();
 	queue_sound();
-	if (hashes)
-		fprintf(hashes, "%" PRIu64 " %016" PRIx64 "\n", number, game_state_hash_now());
-	if (video_hashes)
-		fprintf(video_hashes, "%" PRIu64 " %016" PRIx64 "\n", number, picture_hash(game_picture()));
-	if (sound_hashes)
-		fprintf(sound_hashes, "%" PRIu64 " %016" PRIx64 " %016" PRIx64 "\n", number, game_sound_samples_hash(),
-			game_sound_state_hash());
+	if (record)
+		play_record_frame(record, number, picture_hash(game_picture()), game_sound_samples_hash());
+	write_settings_if_changed();
 	show_frame();
 	if (script && script_frames && number >= script_frames)
 		quit();
@@ -299,6 +341,17 @@ static void on_frame_done(void)
 }
 
 /* ---- the start ---- */
+
+/* The player's own file for the settings */
+static void find_settings(void)
+{
+	char *folder = SDL_GetPrefPath(NULL, TITLE);
+	const int set = game_assets_set();
+
+	if (folder)
+		snprintf(settings_path, sizeof(settings_path), "%ssettings%s%s.txt", folder, set ? "_" : "", set ? game_assets_set_name(set) : "");
+	SDL_free(folder);
+}
 
 /* 'assets' beside the executable or in a folder above it (build/bin's executable finds the repository's), else in
    the current folder */
@@ -315,7 +368,7 @@ static const char *find_assets(char *path, size_t size)
 	{
 		/* (the files every extraction writes now: an older, incomplete one is passed over) */
 		static const char *const k_needed[] = { "data/layout.txt", "data/structures.txt", "sound_data/layout.txt",
-			"eeprom.txt" };
+			"settings.txt" };
 		size_t length = strlen(folder);
 		bool complete = true;
 
@@ -367,7 +420,8 @@ static void fail(const char *message)
 int main(int argc, char **argv)
 {
 	char assets_path[1024];
-	const char *assets = NULL;
+	const char *assets = NULL, *version = NULL;
+	char version_path[1100];
 	const char *script_path = NULL;
 	bool service = false;
 	char message[1200];
@@ -378,16 +432,18 @@ int main(int argc, char **argv)
 			script_path = argv[++index];
 		else if (strcmp(argv[index], "--fast") == 0)
 			fast = true;
-		else if (strcmp(argv[index], "--hashes") == 0 && index + 1 < argc)
-			hashes = open_output(argv[++index]);
-		else if (strcmp(argv[index], "--video-hashes") == 0 && index + 1 < argc)
-			video_hashes = open_output(argv[++index]);
-		else if (strcmp(argv[index], "--sound-hashes") == 0 && index + 1 < argc)
-			sound_hashes = open_output(argv[++index]);
+		else if (strcmp(argv[index], "--record") == 0 && index + 1 < argc)
+			record = open_output(argv[++index]);
 		else if (strcmp(argv[index], "--service") == 0)
 			service = true;
 		else if (strcmp(argv[index], "--assets") == 0 && index + 1 < argc)
 			assets = argv[++index];
+		else if (strcmp(argv[index], "--settings") == 0 && index + 1 < argc)
+			snprintf(settings_path, sizeof(settings_path), "%s", argv[++index]);
+		else if (strcmp(argv[index], "--version") == 0 && index + 1 < argc)
+			version = argv[++index];
+		else if (strcmp(argv[index], "--rules") == 0 && index + 1 < argc)
+			game_choose_rules(argv[++index]);
 		else
 			fail(USAGE);
 	}
@@ -398,6 +454,12 @@ int main(int argc, char **argv)
 	}
 	if (!assets)
 		assets = find_assets(assets_path, sizeof(assets_path));
+	/* (another version than the one the assets are of: its own assets in their versions/SET, the rest theirs) */
+	if (version)
+	{
+		snprintf(version_path, sizeof(version_path), "%s/versions/%s", assets, version);
+		assets = version_path;
+	}
 	{
 		const char *problem = game_load(assets);
 
@@ -406,8 +468,6 @@ int main(int argc, char **argv)
 			snprintf(message, sizeof(message), "The game's assets in %s cannot be read: %s", assets, problem);
 			fail(message);
 		}
-		if (hashes && (problem = data_numbers_load(DATA_NUMBERS_FILE)) != NULL)
-			fail(problem);
 	}
 	if (script_path)
 	{
@@ -443,10 +503,13 @@ int main(int argc, char **argv)
 			fail(message);
 		}
 	}
+	if (!script && !settings_path[0])
+		find_settings();
+	read_settings();
 	service_held = service;
 	open_audio();
 	if (script)
-		simpsons_script_apply(script, 0, &game_controls, game_poke);
+		simpsons_script_apply(script, 0, &game_controls, game_set);
 	game_frame_done = on_frame_done;
 	game_run();
 	quit();

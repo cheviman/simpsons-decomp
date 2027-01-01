@@ -109,7 +109,7 @@ REWRITTEN = {
 	*p_slot = slot_object;
 	return true;
 """, "the search, and then what is done with what it found")],
-    "find_free_object_from_4d40": [
+    "find_free_object_past_players": [
         ("""	for (;;)
 	{
 		if (object->flags != OBJECT_FREE)

@@ -3,11 +3,11 @@
  *    Description: the name entry for a high score
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -20,8 +20,12 @@ bool name_entry(void)
 	case NAME_ENTRY_SET_UP:
 		return name_entry_set_up();
 	case NAME_ENTRY_TYPE_INITIALS:
+		if (game_rules.longer_ending)
+			name_entry_run_maggies();
 		return name_entry_type_initials();
 	case NAME_ENTRY_LINGER:
+		if (game_rules.longer_ending)
+			name_entry_run_maggies();
 		return name_entry_linger();
 	}
 	unreachable();
@@ -35,7 +39,7 @@ static struct sprite_entry *name_entry_print_score_digit(struct sprite_entry *sp
 		if (--game.entry_digit_state == 0)
 			digit = 0x10;
 	}
-	sprite = name_entry_print_tall_letter(sprite, digit + '0', 0xA + game.entry_player);
+	sprite = name_entry_print_tall_letter(sprite, digit + '0', 0xA + name_entry_character(game.entry_player));
 	game.sprite_text_x += 16;
 	return sprite;
 }
@@ -46,7 +50,7 @@ static void name_entry_find_places(void)
 {
 	struct name_entry_rank *ranked = &game.name_entry_ranking[0];
 
-	for (uint8_t players_ranked = 0; players_ranked != 4; players_ranked++)
+	for (uint8_t players_ranked = 0; players_ranked != name_entry_count(); players_ranked++)
 	{
 		const struct name_entry_player *player_record = name_entry_player_records[ranked->player];
 		struct name_entry_slot *no_place_entry = &game.name_entry_records[ranked->player];
@@ -66,31 +70,42 @@ static void name_entry_find_places(void)
 			ranked = ranked + 1;
 			no_place_entry->place = place;
 		}
-		no_place_entry->sprites = name_entry_player_sprites_of(player_record);
 	}
 }
 
 /* Draws the column of a player who made the table: its face, its place and its score. */
 static void name_entry_draw_column(const struct name_entry_player *player_record, struct name_entry_slot *entry, struct sprite_entry *sprite)
 {
-	name_entry_draw_picture(0, game.entry_player);
-	name_entry_draw_picture(game.entry_player, 4 + game.entry_player);
-	game.sprite_text_x = player_record->place_x;
+	uint8_t colour = 0xA + name_entry_character(game.entry_player);
+
+	if (game_rules.choose_character)
+		name_entry_draw_seat(game.entry_player);
+	else
+	{
+		name_entry_draw_picture(0, game.entry_player);
+		name_entry_draw_picture(game.entry_player, 4 + game.entry_player);
+	}
+	game.sprite_text_x = game_rules.choose_character ? 136 + 112 * game.entry_player : player_record->place_x;
 	game.sprite_text_y = player_record->place_y;
 	uint8_t place = entry->place + 1;
 	uint8_t place_tens = place / 10;
 	if (place_tens != 0)
-		sprite = print_sprite_letter(sprite, place_tens + '0', 0xA + game.entry_player);
+		sprite = print_sprite_letter(sprite, place_tens + '0', colour);
 	game.sprite_text_x += 16;
-	sprite = print_sprite_letter(sprite, place % 10 + '0', 0xA + game.entry_player);
+	sprite = print_sprite_letter(sprite, place % 10 + '0', colour);
 	game.sprite_text_x += 16;
 	const struct place_suffix *suffix = &place_suffixes[entry->place];
-	sprite = print_sprite_letter(sprite, suffix->first, 0xA + game.entry_player);
+	sprite = print_sprite_letter(sprite, suffix->first, colour);
 	game.sprite_text_x += 16;
-	sprite = print_sprite_letter(sprite, suffix->second, 0xA + game.entry_player);
+	sprite = print_sprite_letter(sprite, suffix->second, colour);
+	if (game_rules.score_by_enemy)
+	{
+		name_entry_print_score(player_record, place);
+		return;
+	}
 	game.entry_digit_state = 0;
 	player_record = game.entry_player_record;
-	game.sprite_text_x = player_record->score_x;
+	game.sprite_text_x = game_rules.choose_character ? 128 + 112 * game.entry_player : player_record->score_x;
 	game.sprite_text_y = player_record->score_y;
 	game.entry_digit_state++;
 	sprite = name_entry_print_score_digit(sprite, game.entry_score / 1000);
@@ -98,7 +113,7 @@ static void name_entry_draw_column(const struct name_entry_player *player_record
 	sprite = name_entry_print_score_digit(sprite, game.entry_score / 100 % 10);
 	game.entry_digit_state++;
 	sprite = name_entry_print_score_digit(sprite, game.entry_score / 10 % 10);
-	name_entry_print_tall_letter(sprite, game.entry_score % 10 + '0', game.entry_player + 0xA);
+	name_entry_print_tall_letter(sprite, game.entry_score % 10 + '0', colour);
 }
 
 /* Starts every player's initials at the letter A. */
@@ -143,7 +158,7 @@ bool name_entry_set_up(void)
 	name_entry_rank_players();
 	name_entry_find_places();
 	struct name_entry_slot *entry = &game.name_entry_records[0];
-	for (game.entry_player = 0; game.entry_player != 4; game.entry_player++)
+	for (game.entry_player = 0; game.entry_player != name_entry_count(); game.entry_player++)
 	{
 		const struct name_entry_player *player_record = name_entry_player_records[game.entry_player];
 
@@ -187,7 +202,7 @@ bool name_entry_type_initials(void)
 	}
 	struct name_entry_slot *entry = &game.name_entry_records[0];
 	uint8_t all_done = 0x80;
-	for (uint8_t count = 0; count < 4; count++)
+	for (uint8_t count = 0; count < name_entry_count(); count++)
 	{
 		all_done &= entry->place;
 		entry = entry + 1;
@@ -199,15 +214,15 @@ bool name_entry_type_initials(void)
 		return false;
 	}
 	entry = &game.name_entry_records[0];
-	game.sprite_text_x = 96;
+	game.sprite_text_x = game_rules.choose_character ? 152 : 96;
 	game.sprite_text_y = 216;
-	for (game.entry_player = 0; game.entry_player != 4; game.entry_player++)
+	for (game.entry_player = 0; game.entry_player != name_entry_count(); game.entry_player++)
 	{
 		uint16_t sprite_text_x = game.sprite_text_x;
 
 		if (!(entry->place & 0x80))
 			name_entry_edit_initials(entry, name_entry_player_records[game.entry_player]);
-		game.sprite_text_x = sprite_text_x + 72;
+		game.sprite_text_x = sprite_text_x + (game_rules.choose_character ? 112 : 72);
 		entry = entry + 1;
 	}
 	return false;
@@ -228,12 +243,12 @@ bool name_entry_save(void)
 {
 	struct name_entry_rank *ranked = &game.name_entry_ranking[0];
 
-	for (uint8_t entries_to_save = 0; entries_to_save < 4; entries_to_save++)
+	for (uint8_t entries_to_save = 0; entries_to_save < name_entry_count(); entries_to_save++)
 	{
 		if (ranked->place >= 0)
 		{
-			game.new_high_score_player = ranked->player;
-			const struct name_entry_player *name_entry_player = name_entry_player_records[game.new_high_score_player];
+			game.new_high_score_player = name_entry_character(ranked->player);
+			const struct name_entry_player *name_entry_player = name_entry_player_records[ranked->player];
 			struct name_initials *initials_at = name_entry_player_initials_of(name_entry_player);
 			game.new_high_score_initial_1 = initials_at->initials[0];
 			game.new_high_score_initial_2 = initials_at->initials[1];
@@ -249,6 +264,11 @@ bool name_entry_save(void)
 /* The name entry: orders the four players by their scores, best first. */
 void name_entry_rank_players(void)
 {
+	if (game_rules.choose_character)
+	{
+		name_entry_rank_seats();
+		return;
+	}
 	struct name_entry_rank *ranked = &game.name_entry_ranking[0];
 
 	game.name_entry_ranking[0].player = 0;
@@ -287,7 +307,7 @@ void name_entry_edit_initials(struct name_entry_slot *entry, const struct name_e
 {
 	if (*name_entry_player_repeat_wait_of(player_record) != 0)
 		(*name_entry_player_repeat_wait_of(player_record))--;
-	if ((*name_entry_player_controls_pressed_of(player_record) & 2) || (*name_entry_player_repeat_wait_of(player_record) == 0 && (*name_entry_player_controls_held_of(player_record) & 2)))
+	if ((*name_entry_player_controls_pressed_of(player_record) & 2) || (*name_entry_player_repeat_wait_of(player_record) == 0 && name_entry_holds(player_record, 2)))
 	{
 		*name_entry_player_repeat_wait_of(player_record) = 15;
 		queue_sound_always(0x4500);
@@ -295,7 +315,7 @@ void name_entry_edit_initials(struct name_entry_slot *entry, const struct name_e
 		if (++*letter_at > 0x62)
 			*letter_at = 0x40;
 	}
-	if ((*name_entry_player_controls_pressed_of(player_record) & 1) || (*name_entry_player_repeat_wait_of(player_record) == 0 && (*name_entry_player_controls_held_of(player_record) & 1)))
+	if ((*name_entry_player_controls_pressed_of(player_record) & 1) || (*name_entry_player_repeat_wait_of(player_record) == 0 && name_entry_holds(player_record, 1)))
 	{
 		*name_entry_player_repeat_wait_of(player_record) = 15;
 		queue_sound_always(0x4500);
@@ -306,6 +326,8 @@ void name_entry_edit_initials(struct name_entry_slot *entry, const struct name_e
 	if (*name_entry_player_controls_pressed_of(player_record) & BUTTONS_ATTACK_JUMP)
 	{
 		queue_sound_always(0x4400);
+		if (game_rules.longer_ending)
+			game.name_entry_maggies.letter_chosen++;
 		int8_t initial = entry->initial;
 		if (initial == 2)
 			entry->place = 0xFF;
@@ -325,7 +347,7 @@ void name_entry_edit_initials(struct name_entry_slot *entry, const struct name_e
 		uint8_t letter = *letter_at;
 
 		letter_at = letter_at + 1;
-		sprite = print_sprite_letter(sprite, letter, game.entry_player_record->colour + 0xA);
+		sprite = print_sprite_letter(sprite, letter, name_entry_character(game.entry_player_record->colour) + 0xA);
 		if (entry->place != 0xFF && initials_left == 1)
 			set_sprite_height(sprite - 1, name_entry_cursor_zooms[(game.frame_count & 0x1F) / 2]);
 		game.sprite_text_x += 16;
@@ -406,5 +428,55 @@ void name_entry_end(void)
 	queue_sound_always(SOUND_STOP);
 	end_game();
 	request_background_colour(0);
-	game.mode_step = ATTRACT_HIGH_SCORES;
+	game.mode_step = attract_step_of(ATTRACT_HIGH_SCORES);
+}
+
+/* How many players may enter their names. */
+uint8_t name_entry_count(void)
+{
+	return game_rules.choose_character ? SEATS : 4;
+}
+
+/* The character whose face and colours a player has. */
+uint8_t name_entry_character(uint8_t player)
+{
+	return game_rules.choose_character ? game.seats.chosen_characters[player] : player;
+}
+
+/* Whether a player holds the joystick to a side (a seat's has to have been there the frame before too). */
+bool name_entry_holds(const struct name_entry_player *player_record, uint8_t side)
+{
+	uint8_t held = *name_entry_player_controls_held_of(player_record);
+
+	if (game_rules.choose_character)
+		held &= game.seats.inputs[player_record->colour].last;
+	return held & side;
+}
+
+/* The name entry: orders the two seats by their scores, the best first. */
+void name_entry_rank_seats(void)
+{
+	uint8_t first = game.player_variables[0].score < game.player_variables[1].score;
+
+	game.name_entry_ranking[0].player = first;
+	game.name_entry_ranking[1].player = 1 - first;
+}
+
+/* The name entry: draws a seat's box, and the face of its character in it. */
+void name_entry_draw_seat(uint8_t seat)
+{
+	uint8_t character = game.seats.chosen_characters[seat];
+
+	draw_player_picture(0, name_entry_pictures[0], seat * 14, 0);
+	draw_player_picture(0, name_entry_pictures[1 + character], seat * 14, character << 6);
+}
+
+/* The score of who made the table, with the two zeros of its hundreds, in tiles under the face */
+void name_entry_print_score(const struct name_entry_player *player_record, uint8_t place)
+{
+	uint8_t column = game_rules.choose_character ? 22 + 14 * game.entry_player : 22 + (player_record->score_x - 128) / 8;
+
+	print_four_digits(column, 14, game.entry_score);
+	print_hex_byte(column + 4, 14, 0, 0);
+	game.entry_digit_state = place / 10 << 4 | place % 10;
 }

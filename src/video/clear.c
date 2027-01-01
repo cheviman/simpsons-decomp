@@ -3,11 +3,11 @@
  *    Description: clearing the three tile layers and the sprites
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -38,15 +38,10 @@ void clear_text_layer(void)
 	erase_cells(LAYER_TEXT, 14, 0, 36, LAYER_ROWS);
 	fill_cells(LAYER_TEXT, 12, 0, 2, LAYER_ROWS, 0x3F, 0);
 	fill_cells(LAYER_TEXT, 50, 0, 2, LAYER_ROWS, 0x3F, 0);
-	game.nobody.x = 0;
-	game.nobody.x_fraction = 0;
-	game.nobody.x_speed = 0;
-	game.nobody.y = 0;
-	game.nobody.y_fraction = 0;
-	game.nobody.y_speed = 0;
-	game.nobody.z = 0;
-	game.nobody.z_fraction = 0;
-	game.nobody.z_speed = 0;
+	/* (a new screen: nothing has been thrown in it) */
+	game.last_throw.x = 0;
+	game.last_throw.y = 0;
+	game.last_throw.z = 0;
 }
 
 /* Clears all the sprites. */

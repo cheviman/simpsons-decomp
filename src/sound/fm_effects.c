@@ -1,13 +1,13 @@
 /**
  *    Name:        fm_effects.c
- *    Description: the synthesizer's effects (commands 01-38), each a chain of handlers its channel runs one pass at a time
+ *    Description: the synthesizer's effects (sounds 01-38), each a chain of handlers its channel runs one pass at a time
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the sound program decompiled into C by
- *    tools/decompile_sound.py, with the names of sound_symbols.txt.
+ *    The Simpsons (Konami, 1991): its sound, decompiled into C by
+ *    tools/decompile_sound.py with the names of sound_symbols.txt.
  */
 #include "sound.h"
 

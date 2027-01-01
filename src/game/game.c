@@ -3,11 +3,11 @@
  *    Description: the game mode's frame and its first phase
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -18,6 +18,8 @@ void game_mode_frame(void)
 	next_random();
 	game.gauges_shown = true;
 	gauges_count_delays();
+	if (game_rules.choose_character)
+		find_seats_of_characters();
 	count_players_in_game();
 	switch (game.mode_phase)
 	{
@@ -28,6 +30,7 @@ void game_mode_frame(void)
 		game_run_step();
 		break;
 	case GAME_CONTINUE_PHASE:
+	case GAME_CHOOSING_PHASE:
 		game_continue_phase();
 		break;
 	case GAME_OVER_PHASE:
@@ -168,7 +171,10 @@ void end_game(void)
 	{
 		if (*status == PLAY_STATUS_PLAYING)
 		{
-			values->kept_life = 40;
+			if (game_rules.choose_character)
+				game.player_variables[game.seats.characters[4 - players_left]].kept_life = 40;
+			else
+				values->kept_life = 40;
 			players_going_on++;
 		}
 		status = status + 1;
@@ -185,9 +191,8 @@ void end_game(void)
 	}
 	reset_for_play();
 	game.game_mode = MODE_ATTRACT;
-	/* (what a skipped bonus left of its time: the original has the attract's waits in those two bytes) */
-	game.page_wait = game.scene_timer >> 8;
-	game.step_wait = game.scene_timer;
+	game.page_wait = 0;
+	game.step_wait = 0;
 	game.scene_timer = 0;
 	game.player_variables[0].state = 0;
 	game.player_variables[1].state = 0;

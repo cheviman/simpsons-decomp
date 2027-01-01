@@ -3,11 +3,11 @@
  *    Description: Mr. Burns' robot, the last boss: its entrance, its five forms and their attacks, how each form breaks, and its end
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -98,7 +98,11 @@ void burns_robot_run(struct object *robot)
 	game.floor_probe_dx = game.floor_probe_dx;
 	game.floor_probe_dy = robot->y_speed;
 	if (floor_at_scratch_offset(robot) >= 0)
+	{
+		if (game_rules.boss_balance)
+			burns_robot_keep_from_top(robot);
 		return;
+	}
 	robot->burns_robot.walk_direction -= TURN / 2;
 	burns_robot_stop(robot);
 }
@@ -210,7 +214,7 @@ void burns_robot_leave(struct object *robot)
 {
 	if (robot->animation_flags & ANIMATION_ENDED)
 	{
-		robot->points |= POINTS_DUE | 1;
+		robot->points |= POINTS_DUE | points_of_its_own(POINTS_200);
 		robot->flags = OBJECT_FREE;
 	}
 }
@@ -233,7 +237,8 @@ void burns_robot_form_3_broken(struct object *robot)
 static void burns_robot_begin_form(struct object *robot)
 {
 	robot->vitality = burns_robot_healths[robot->burns_robot.form_base + robot->burns_robot.form_extra];
-	robot->burns_robot.health_mark = robot->vitality;
+	if (!game_rules.open_bosses)
+		robot->burns_robot.health_mark = robot->vitality;
 	burns_robot_reset_timers(robot);
 	burns_robot_start_walking(robot);
 	burns_robot_choose_target(robot);
@@ -569,7 +574,8 @@ void burns_robot_place(struct object *robot)
 	robot->x = 1056 - game.camera_x;
 	robot->y = 232 + game.camera_y;
 	robot->vitality = 160;
-	robot->burns_robot.health_mark = 160;
+	if (!game_rules.open_bosses)
+		robot->burns_robot.health_mark = 160;
 	robot->burns_robot.step++;
 }
 
@@ -678,7 +684,10 @@ void burns_robot_walk_form_0(struct object *robot)
 	if (robot->animation != 4)
 		burns_robot_set_look(robot, 5 + robot->burns_robot.form_base);
 	burns_robot_aim_at_target(robot);
-	robot->burns_robot.walk_direction = robot->burns_robot.aim;
+	if (game_rules.boss_balance)
+		burns_robot_turn_to_aim(robot);
+	else
+		robot->burns_robot.walk_direction = robot->burns_robot.aim;
 	burns_robot_walk(robot);
 	if (robot->animation_flags & ANIMATION_MARK)
 		queue_sound(SOUND_HEAVY_MOVEMENT);
@@ -769,7 +778,8 @@ void burns_robot_wind_up(struct object *robot)
 		return;
 	}
 	queue_sound(SOUND_BURNS_ROBOT_WINDS_UP);
-	robot->flags |= OBJECT_INVULNERABLE;
+	if (!game_rules.open_bosses)
+		robot->flags |= OBJECT_INVULNERABLE;
 	uint8_t look = (robot->burns_robot.form_base + robot->burns_robot.form_extra) * 2 + 38 + robot->burns_robot.attack_choice;
 	burns_robot_set_look(robot, look);
 	robot->burns_robot.step++;
@@ -895,7 +905,8 @@ void burns_robot_lunge(struct object *robot)
 /* Slows to a quarter of its speed, then the next step. */
 void burns_robot_slow_down_step(struct object *robot)
 {
-	burns_robot_slow_down(robot);
+	if (!game_rules.boss_balance)
+		burns_robot_slow_down(robot);
 	robot->burns_robot.step++;
 }
 
@@ -943,7 +954,7 @@ void burns_robot_part_attack_raise(struct object *robot)
 /* At its frame holds out its part in front of it, harmful, for 64 frames. */
 void burns_robot_part_attack_hold(struct object *robot)
 {
-	if (!(robot->animation_flags & ANIMATION_MARK))
+	if (!(robot->animation_flags & (game_rules.boss_balance ? ANIMATION_ENDED : ANIMATION_MARK)))
 		return;
 	robot->flags &= ~OBJECT_INVULNERABLE;
 	struct object *held_object;
@@ -1277,7 +1288,7 @@ bool burns_robot_choose_target(struct object *robot)
 		return burns_robot_start_gloating(robot);
 	struct object *target_player = game.nearest_player_found;
 	struct object *current_target = robot->burns_robot.target_player;
-	if (current_target->flags == OBJECT_FREE || (current_target->state & 0x80) || robot->burns_robot.target_frames == 0)
+	if (current_target == NULL || current_target->flags == OBJECT_FREE || (current_target->state & 0x80) || robot->burns_robot.target_frames == 0)
 	{
 		robot->burns_robot.target_frames = 64;
 		robot->burns_robot.target_player = target_player;
@@ -1345,7 +1356,7 @@ bool burns_robot_target_in_reach(struct object *robot)
 /* True when the target is up to reach_y further back than the robot. */
 bool burns_robot_target_in_depth(struct object *robot, struct object *target)
 {
-	int16_t difference_y = target->y - robot->y;
+	int16_t difference_y = y_of_target(target) - robot->y;
 
 	return difference_y >= 0 && game.reach_y >= difference_y;
 }
@@ -1353,7 +1364,7 @@ bool burns_robot_target_in_depth(struct object *robot, struct object *target)
 /* True when the target is no farther across from the robot than reach_x. */
 bool burns_robot_target_across(struct object *robot, struct object *target)
 {
-	int16_t across = robot->x - target->x;
+	int16_t across = robot->x - x_of_target(target);
 	int16_t apart = across < 0 ? -across : across;
 
 	return game.reach_x >= apart;
@@ -1389,7 +1400,9 @@ void burns_robot_take_hit(struct object *robot)
 	striker->player.blow_landed = 1;
 	striker->player.object_hit = robot;
 	robot->flags &= ~(OBJECT_HITTABLE | OBJECT_INVULNERABLE);
-	if (robot->burns_robot.form_base != 2)
+	if (game_rules.boss_balance)
+		burns_robot_knock_back(robot);
+	else if (robot->burns_robot.form_base != 2)
 		burns_robot_stop(robot);
 	queue_sound(SOUND_BOSS_HIT);
 	burns_robot_set_box(robot, 0);
@@ -1397,6 +1410,8 @@ void burns_robot_take_hit(struct object *robot)
 	{
 		robot->points = robot->hit_by->shadow_player & ~SHADOW;
 		robot->flags &= ~OBJECT_HITTABLE;
+		if (game_rules.boss_balance)
+			burns_robot_stop(robot);
 		robot->state = 0xFE - robot->burns_robot.form_base - robot->burns_robot.form_extra;
 		robot->burns_robot.step = BURNS_ROBOT_HURT_FLASH;
 		return;
@@ -1410,16 +1425,19 @@ void burns_robot_take_hit(struct object *robot)
 bool burns_robot_start_attack(struct object *robot)
 {
 	robot->burns_robot.attack_choice = game.chosen_attack;
-	if (robot->burns_robot.target_player->state & 0x80)
+	if (target_is_down(robot->burns_robot.target_player))
 		return burns_robot_start_gloating(robot);
 	robot->state = robot->burns_robot.form_base * 2 + robot->burns_robot.attack_choice + 6;
 	burns_robot_set_look(robot, robot->burns_robot.form_base + robot->burns_robot.form_extra);
 	robot->burns_robot.step = 0;
 	robot->burns_robot.wait_frames = 0;
 	const uint8_t *chances = burns_robot_quick_attack_chances[robot->burns_robot.form_extra + robot->burns_robot.form_base];
-	uint8_t health_lost = robot->burns_robot.health_mark - robot->vitality;
+	uint8_t health_lost = game_rules.open_bosses ? 0 : robot->burns_robot.health_mark - robot->vitality;
 	if (random_byte() < chances[game.player_count - 1] || health_lost > 12)
-		robot->burns_robot.health_mark = robot->vitality;
+	{
+		if (!game_rules.open_bosses)
+			robot->burns_robot.health_mark = robot->vitality;
+	}
 	else
 		robot->burns_robot.wait_frames = 32;
 	return true;
@@ -1443,14 +1461,16 @@ void burns_robot_stop(struct object *self)
 {
 	self->x_speed = 0;
 	self->y_speed = 0;
-	self->z_speed = 0;
+	if (!game_rules.boss_balance)
+		self->z_speed = 0;
 }
 
 /* Slows to a quarter of its x and y speeds. */
 void burns_robot_slow_down(struct object *robot)
 {
-	robot->x_speed >>= 2;
-	robot->y_speed >>= 2;
+	uint8_t halvings = game_rules.boss_balance ? 4 : 2;
+	robot->x_speed >>= halvings;
+	robot->y_speed >>= halvings;
 }
 
 /* Sets up the new object part as the part of the number given in burns_robot_part_records at the robot's
@@ -1489,6 +1509,8 @@ bool burns_robot_on_screen(struct object *robot)
 /* True when the frames since its last bombs pass burns_robot_shot_times for the rank and form. */
 bool burns_robot_lob_due(struct object *robot)
 {
+	if (game_rules.boss_balance)
+		return robot->burns_robot.lob_frames > 1152;
 	int16_t lob_time = burns_robot_shot_times[((game.rank + robot->burns_robot.form_base + robot->burns_robot.form_extra) & 0x1E) / 2];
 
 	return lob_time < robot->burns_robot.lob_frames;
@@ -1500,4 +1522,37 @@ void burns_robot_reset_timers(struct object *robot)
 	robot->burns_robot.lob_frames = 0;
 	robot->burns_robot.volley_frames = 0;
 	robot->burns_robot.part_frames = 0;
+}
+
+/* Hit, it is thrown back from its target; where there is no floor, the other way. */
+void burns_robot_knock_back(struct object *robot)
+{
+	robot->burns_robot.target_heading = direction_to(robot, robot->burns_robot.target_player);
+	robot->burns_robot.walk_direction = robot->burns_robot.target_heading - TURN / 2;
+	burns_robot_walk(robot);
+	if (floor_ahead(robot) & 0x80)
+	{
+		robot->x_speed = -robot->x_speed;
+		robot->y_speed = -robot->y_speed;
+	}
+}
+
+/* Turns to where it aims, 8 in 256 of a turn a frame. */
+void burns_robot_turn_to_aim(struct object *robot)
+{
+	int8_t left = robot->burns_robot.aim - robot->burns_robot.walk_direction;
+
+	if (left != 0)
+		robot->burns_robot.walk_direction += left < 0 ? -8 : 8;
+}
+
+/* It turns back before it is too near the top of the screen. */
+void burns_robot_keep_from_top(struct object *robot)
+{
+	int16_t next_y = ((robot->y * 256 + robot->y_fraction + robot->y_speed) >> 8) - game.camera_y;
+
+	if (next_y >= 121)
+		return;
+	robot->y_speed = -robot->y_speed;
+	robot->burns_robot.walk_direction = -robot->burns_robot.walk_direction;
 }

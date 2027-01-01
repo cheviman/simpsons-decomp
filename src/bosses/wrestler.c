@@ -3,11 +3,11 @@
  *    Description: stage 1's boss, the wrestler
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -51,7 +51,7 @@ void wrestler_blink_out(struct object *object, uint8_t countdown_value)
 	object->flags |= (game.frame_count & 1) << 7;
 	if (++object->action_step == 64)
 	{
-		object->points |= POINTS_DUE | 1;
+		object->points |= POINTS_DUE | points_of_its_own(POINTS_20);
 		object->flags = OBJECT_FREE;
 		object->wrestler.partner->flags = OBJECT_FREE;
 		game.boss_beaten = true;
@@ -199,7 +199,8 @@ void wrestler_put_in(struct object *object)
 	object->z = 256 - game.camera_y;
 	object->z_speed = -PIXELS(1);
 	object->vitality = 192;
-	object->wrestler.last_health = 192;
+	if (!game_rules.open_bosses)
+		object->wrestler.last_health = 192;
 	game.boss_arrived++;
 	struct object *partner_object;
 	take_free_object(&partner_object, 2);
@@ -340,7 +341,8 @@ void wrestler_punch_wind_up(struct object *object)
 		return;
 	}
 	wrestler_set_animation(object, 2);
-	object->flags |= OBJECT_INVULNERABLE;
+	if (!game_rules.open_bosses)
+		object->flags |= OBJECT_INVULNERABLE;
 	object->action++;
 }
 
@@ -552,13 +554,13 @@ bool wrestler_approach(struct object *object)
 		return false;
 	if (!wrestler_within_reach(object, target))
 		return false;
-	if (object->wrestler.target->state & 0x80)
+	if (target_is_down(target))
 		return wrestler_go_idle(object);
 	object->x_speed = 0;
 	object->y_speed = 0;
 	wrestler_face_target(object);
 	object->action_step = 0;
-	uint8_t health_lost = object->wrestler.last_health - object->vitality;
+	uint8_t health_lost = game_rules.open_bosses ? 0 : object->wrestler.last_health - object->vitality;
 	if (wrestler_quick_attack_chances_by_players[game.player_count - 1] <= random_byte() && health_lost < 12)
 	{
 		object->state = WRESTLER_PUNCH;
@@ -566,12 +568,15 @@ bool wrestler_approach(struct object *object)
 		object->action_step = 32;
 		return true;
 	}
-	object->wrestler.last_health = object->vitality;
+	if (!game_rules.open_bosses)
+		object->wrestler.last_health = object->vitality;
 	if (wrestler_surrounded(object))
 	{
-		if (random_byte() < wrestler_guard_chances_by_players[game.player_count - 1])
+		uint8_t guard_roll = random_byte() + (game_rules.boss_balance ? game.frame_count : 0);
+		if (guard_roll < wrestler_guard_chances_by_players[game.player_count - 1])
 		{
-			object->flags |= OBJECT_INVULNERABLE;
+			if (!game_rules.open_bosses)
+				object->flags |= OBJECT_INVULNERABLE;
 			object->action_step = 64;
 			object->state = WRESTLER_GUARD;
 			object->action = WRESTLER_JUMP_RISE;
@@ -580,8 +585,9 @@ bool wrestler_approach(struct object *object)
 			return true;
 		}
 	}
-	uint8_t attack_roll = random_byte() + game.frame_count;
-	if (wrestler_jump_chances_by_rank[game.rank / 2] <= attack_roll)
+	/* (the chances are by the players then, not by the rank) */
+	uint8_t attack_roll = game_rules.boss_balance ? random_byte() * 2 : random_byte() + game.frame_count;
+	if (wrestler_jump_chances_by_rank[game_rules.boss_balance ? game.player_count - 1 : game.rank / 2] <= attack_roll)
 	{
 		object->state = WRESTLER_PUNCH;
 		object->action = WRESTLER_JUMP_RISE;
@@ -600,7 +606,7 @@ void wrestler_pick_target(struct object *object)
 	}
 	struct object *nearest = game.nearest_player_found;
 	struct object *target_player = object->wrestler.target;
-	if (target_player->flags == OBJECT_FREE || (target_player->state & 0x80) || object->wrestler.target_wait == 0)
+	if (target_player == NULL || target_player->flags == OBJECT_FREE || (target_player->state & 0x80) || object->wrestler.target_wait == 0)
 	{
 		object->wrestler.target_wait = 64;
 		object->wrestler.target = nearest;
@@ -672,12 +678,12 @@ void wrestler_keep_in_area(struct object *object)
 /* The wrestler: whether the given object is within its reach. */
 bool wrestler_within_reach(struct object *object, struct object *target)
 {
-	int16_t distance = object->x - target->x;
+	int16_t distance = object->x - x_of_target(target);
 	int16_t apart = distance < 0 ? -distance : distance;
 
 	if (apart <= 64)
 	{
-		distance = object->y - target->y;
+		distance = object->y - y_of_target(target);
 		apart = distance < 0 ? -distance : distance;
 		if (apart <= 4)
 			return true;

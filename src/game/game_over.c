@@ -3,11 +3,11 @@
  *    Description: GAME OVER and the high score check
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -47,6 +47,7 @@ void game_over_show(void)
 		return;
 	game_over_draw();
 	game.scene_timer = 384;
+	game.seats.seconds_to_choose = 0;
 	game.game_step++;
 }
 

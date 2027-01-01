@@ -3,11 +3,11 @@
  *    Description: stage 7's robot, its actions, its pieces, sparks and launched part
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -349,10 +349,10 @@ void robot_spark_fade(struct object *object)
 void robot_setup(struct object *object)
 {
 	start_object_from_setup(object, robot_object_setup);
+	object->vitality = game_rules.enemy_balance ? 48 : 64;
 	if (game.player_count & 1)
-		object->vitality = 48;
+		object->vitality = game_rules.enemy_balance ? 32 : 48;
 	enemy_look_at_target(object, enemy_target_nearest_player(object));
-	object->robot.spare_count = 4;
 	object->robot.flashing = 1;
 	object->behaviour = robot_behaviour;
 	object->retarget_time = 16;

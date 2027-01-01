@@ -3,11 +3,11 @@
  *    Description: stage 6's knight: its ways in, its blow and its fall out of its first form
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -45,6 +45,9 @@ void knight_update(struct object *object, uint8_t state)
 		enemy_remove_off_screen(object);
 		return;
 	}
+	if (game_rules.score_by_enemy)
+		object->points = (object->points & ~(POINTS_FOR_NO_ONE | POINTS_PLAYER)) |
+			(object->hit_by->shadow_player & (POINTS_FOR_NO_ONE | POINTS_PLAYER));
 	take_hit_box(object, knight_body_box);
 	queue_sound(SOUND_HIT);
 	object->flags = OBJECT_SHOWN;
@@ -94,9 +97,14 @@ void knight_fall(struct object *object)
 	if (!apply_gravity(object))
 		return;
 	spawn_child_object(object, knight_fall_child);
+	enemy_leave_side_if_holding(object, object->target);
+	if (game_rules.enemy_balance && object->carried != 0)
+	{
+		knight_fall_for_good(object);
+		return;
+	}
 	object->animation = ANIMATION_RESTART | 8;
 	object->action_step++;
-	enemy_leave_side_if_holding(object, object->target);
 }
 
 /* When that animation ends, the knight takes its fighting kind (fighting_kind) with one vitality point
@@ -134,6 +142,7 @@ void knight_setup(struct object *object)
 	{
 		entrance += parameter;
 		object->knight.second_form_kind = entrance->second_form_kind;
+		knight_may_fall_in_one(object, parameter);
 		object->parameter = 0;
 		object->state = ENEMY_THINK;
 		return;
@@ -142,6 +151,7 @@ void knight_setup(struct object *object)
 	entrance += object->parameter & 0x7F;
 	object->timer = entrance->wait;
 	object->kind = entrance->first_form_kind;
+	knight_may_fall_in_one(object, entrance->wait);
 	object->knight.second_form_kind = entrance->second_form_kind;
 	object->x = entrance->x * 16;
 	object->state++;
@@ -377,4 +387,24 @@ void knight_strike_end(struct object *object)
 	take_hit_box(object, knight_body_box);
 	object->state = ENEMY_THINK;
 	object->timer = 0;
+}
+
+/* One with an odd number has 1 of health, and does not get up once it falls. */
+void knight_may_fall_in_one(struct object *object, uint8_t number)
+{
+	if (!game_rules.enemy_balance || !(number & 1))
+		return;
+	object->carried = 1;
+	object->vitality = 1;
+}
+
+/* It fell and does not get up: it is beaten in its second form. */
+void knight_fall_for_good(struct object *object)
+{
+	object->state = ENEMY_HURT;
+	object->action = 0;
+	object->action_step = 0;
+	object->parameter = 0;
+	object->knight.first_form = 0;
+	object->kind = object->knight.second_form_kind;
 }

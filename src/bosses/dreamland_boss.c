@@ -3,11 +3,11 @@
  *    Description: stage 6's boss, the Dreamland's: its forms, routines, hits and death
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -556,7 +556,7 @@ bool dreamland_boss_fall(struct object *object)
 	if (object->z_speed >= 0)
 		return false;
 	if (object->z_speed < -PIXELS(16))
-		HIGH_BYTE(object->z_speed) = 0xF0;
+		object->z_speed = -PIXELS(16) + PART_OF_PIXEL(object->z_speed);
 	uint16_t land_at_height = object->floor_z + 16;
 	uint16_t height = object->z;
 	if (land_at_height < height)
@@ -715,7 +715,7 @@ void dreamland_boss_first_form_hit_start(struct object *object)
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	dreamland_boss_flash_on(object);
 	queue_sound(SOUND_BOSS_HIT);
-	if (!(--object->dreamland_boss.hit_count & 7))
+	if (!(--object->dreamland_boss.hit_count & (game_rules.boss_balance ? 3 : 7)))
 	{
 		object->dreamland_boss.keeps_acting = 0;
 		object->animation = ANIMATION_RESTART | 5;

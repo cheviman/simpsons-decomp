@@ -1,9 +1,9 @@
-# What the original program has and the game's C does not
+# What the arcade's programs have and the game has not
 
-Every function of the 053248's program is decompiled. 3626 were in the C that the 25 scenarios verified (`9053c56c`);
-these are the ones that are not in the game's C by themselves, with the reason of each group. Nothing else was taken out: what the
-original's other functions do is in `src/`, and where the C has functions that the original does not, it is because what
-several had in common was written once.
+Every function of both programs was decompiled. 3626 of the game's program were in the C that was first compared whole with the arcade
+(`9053c56c`). These are the ones that are not in the game's C by themselves, with the reason of each group. What the
+others do is in `src/`, and where the C has functions that the arcade's program does not, it is because what several had in common was written
+once. What is in `symbols.txt` only is the evidence: the names and places of all of them.
 
 ## Gone: 79
 
@@ -40,7 +40,7 @@ by a slot at the bank's start that jumps to it. They did nothing else; the C cal
 **2 that were no code of their own.** Where an entry past the end of a table of code would lead, the middle of another routine.
 The tables have their real length since, and the game never goes there: `palette_effects_overrun`, `story_1_bart_steps_overrun`.
 
-## With no function of their own any more: 105
+## With no function of their own any more: 111
 
 **104 that only did what another one does.** The original reaches some of its routines by more than one place: a kind's step that jumps
 to the routine of every kind, a second copy of the same code, or a stage's step that is the same in all of them. Their place in the tables of
@@ -109,16 +109,21 @@ one it wants (`request_palette_sets`, `request_palette_effect`, `request_backgro
 again, and three that only jump: `player_broom_swing` to `player_attack_move`, `burns_debris_run_other` to `burns_debris_run`, and
 `unused_vector_fireman_goon_effect`, which nothing calls, to `beaten_enemy_effect`.
 
-## Decompiled, kept to be read, and not built: 78
+**6 whose caller does it now.** `story_clear_player` only called `clear_object_kind_fields`. And a setting's page is one function,
+`test_choose_setting`, given the setting itself, where five went by its number in the settings' chip: `test_choose_setting_open`,
+`test_choose_setting_run`, `test_mark_setting`, `test_write_setting`, `test_read_setting`.
 
-`src/board/` holds what only the arcade's board needs. The owner of the project had them taken out of the game on
-30-12-2026: a computer has no such memories, chips nor coin doors to test.
+## Decompiled, and taken out: 78
+
+What only the arcade's board needs. The owner of the project had them taken out of the game on
+30-12-2026: a computer has no such memories, chips nor coin doors to test. They were kept in `src/board/`, to be read, until the
+settings had no chip to go by (`tools/plain_rules/complete/settings.py`, 01-01-2027).
 
 | File | Functions | What for |
 |---|---|---|
 | `boot.c` | 13 | the power-on test of the board's memories, its ROMs and its sound program |
 | `checks.c` | 13 | the test mode's ROM, screen, colour and I/O checks |
-| `eeprom.c` | 16 | the EEPROM's wires, a bit at a time; the settings are `game_settings` |
+| `eeprom.c` | 16 | the settings' chip, its wires a bit at a time; the settings are `game_settings` |
 | `menu.c` | 2 | the test mode's page runner, for the pages above |
 | `options.c` | 2 | the start buttons and the coin options of the cabinet |
 | `rom_check.c` | 17 | the test mode's ROM check |
@@ -153,19 +158,52 @@ again, and three that only jump: `player_broom_swing` to `player_attack_move`, `
 
 `text.c`: `print_hex_word`
 
-## Decompiled, and the runtime's own in their place: 5
+## With nothing left to do: 8
 
-| Function | Program | Why |
-|---|---|---|
-| `eeprom_write`, `eeprom_read` | 053248 | a setting sent bit by bit to the chip that keeps them; here `game_settings` (`runtime/replaced.txt`) |
-| `sound_reset` | Z80 | the reset's test, which writes and reads back every byte of the Z80's memory; the game's needs none, so it takes the time the test took (`runtime/sound_replaced.txt`) |
-| `check_rom` | Z80 | adds up the sound program's ROM, which the game does not have; it takes the time good chips take, and answers their sum |
-| `check_samples` | Z80 | adds up the samples' ROMs, for the arcade's test mode; the game's samples are sound files, so it answers the sums of good chips |
+**3 of the memory and the processor** (`tools/plain_rules/complete/memory.py`).
 
-What the three of the sound program were is in `src/sound/self_test.c`, to be read; the game does not build it.
+| Function | What it did |
+|---|---|
+| `ignore_interrupt` | the routine of two interrupts that nothing raises: it returned at once |
+| `rank_check_frame_limit` | looked at a count of frames and did nothing with it |
+| `end_sprites_with_no_slot` | an object with no room for its shadow's sprites wrote them over the start of the memory: now it has no shadow |
 
-**5 more of the sound program that the game has not by themselves** (`docs/native_sound.md`). Four were the arcade's chips, and with
-`--timed` they are written, for the reference: `write_fm_register` and `write_fm_channel_register`, which sent a value to the YM2151 when
-it was ready; `restart_pass_timer`, which started its timer again; and `nmi_return`, the end of a wait for the K053260. The game asks the
-layer instead (`runtime/include/sound/layer.h`), and `runtime/src/sound_schedule.c` says when a pass comes. The fifth,
-`start_music_channel`, took the next track of a song's header: it is a turn of the loop of who starts a song (`src/sound/main.c`).
+**5 of the settings** (`settings.py`), which are a structure with a name for each (`game_settings`) and no longer the 128 bytes of a chip: they took
+them from there, with their sum, or put the factory's back. `eeprom_load_settings`, `eeprom_read_byte`, `eeprom_write_defaults`,
+`eeprom_write_sum`, `eeprom_sum`.
+
+## Of the sound program, out of the game: 22
+
+`tools/plain_rules/complete/sound.py` takes them out ([native_sound.md](native_sound.md)); what they did is in `sound_symbols.txt`.
+
+| Functions | What they did |
+|---|---|
+| `sound_reset`, `check_rom`, `check_samples`, `self_test_failed` | the self test: the memory, the program's ROM and the samples' added up, and the loop it ended in |
+| `write_fm_register`, `write_fm_channel_register`, `restart_pass_timer`, `nmi_return` | a value sent to a chip when it was ready, its timer started again, the end of a wait |
+| `unused_effect_3c`, `unused_effect_3c_slide`, `unused_effect_3d`, `unused_effect_3d_lower_noise`, `unused_effect_3e`, `unused_effect_3e_end`, `unused_effect_3f`, `unused_effect_3f_step`, `unused_effect_3f_end`, `unused_effect_3f_update` | four effects nothing asked for |
+| `noise_on`, `noise_off`, `restore_release`, `next_pointer_byte` | what only those effects used, or nothing |
+
+## Of the sound program, in another function: 9
+
+`start_music_channel`, `music_channel_song` and `stop_channel_unless_kept` are a line of who called them. `sound_command` is `ask_sound`, `sound_main_loop` and `sound_main` are `sound_pass` and `sound_start`, and
+`pcm_set_pitch`, `pcm_key_off` and `pcm_fast_release` are a part of who called them.
+
+Of the 053248's, `reset_sound`, which started the sound program again when the test mode ended: the game starts again, and its sound with it
+(`tools/plain_rules/complete/clock.py`).
+
+## What the game does otherwise
+
+The plays recorded while the C was compared with the arcade's programs are the same with all this, in every picture and in how the game
+stands. These are the places where it could be told from the arcade, and why.
+
+- **With no target, no hitter, no parent.** Where a link leads to nothing the arcade's programs went on with what was at the start of the
+  memory. Mostly it was where a player had last thrown something from, and the enemies go there: that is now said so (`game.last_throw`). Where
+  nothing of the game's was there, nothing is done.
+- **A boss's shadow with no room.** In Dreamland, with all the sprites' slots taken, the arcade wrote the shadow over the start of the memory, and
+  from then on an enemy with no target could take it for where it was being looked at from. Here the shadow is not shown, and no more.
+- **Past the ends of a map** the arcade read on, whatever came next in its ROMs. Here there is nothing: the first block of the map, and flat floor.
+- **A player that comes in over no floor.** In Dreamland, while the camera goes up, a player that comes back falling may find no floor in the whole
+  row where it looks for some. The arcade freezes there: the original two players' program, run with the same play and the same settings, stops at the
+  same frame. Here the player looks in the next row, nearer (`tools/plain_rules/complete/fixes.py`).
+- **The sound's time** goes by passes of 2 ms, and not by how long the processor took with each ([native_sound.md](native_sound.md)).
+- **The settings and the high scores** are in a file, and the high scores are kept.

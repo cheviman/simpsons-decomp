@@ -3,11 +3,11 @@
  *    Description: the stages' scenery: the pieces that write their shape into the floor map, the rising, looping and solid ones, and debris
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -39,7 +39,6 @@ void floor_blocker_start(struct object *object)
 	object->y -= 2;
 	object->blocked++;
 	uint8_t row = floor_cell_under(object);
-	object->floor_blocker.floor_cell = FLOOR_CELL_AT(game.floor_cell_column, row);
 	object->floor_blocker.floor_start = game.floor_cell_column;
 	object->floor_blocker.floor_row = row;
 	object->floor_blocker.part = 0;
@@ -425,6 +424,8 @@ void platform_scenery_launch(struct object *object)
 	object->z_speed = PIXELS(4);
 	object->flags = OBJECT_SHOWN;
 	take_hit_box(object, platform_scenery_launch_box);
+	if (game_rules.hidden_items)
+		spawn_child_object(object, platform_scenery_launch_child_object);
 	object->state++;
 }
 
@@ -550,7 +551,6 @@ void charging_scenery_start(struct object *object)
 	object->y -= 2;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	uint8_t row = floor_cell_under(object);
-	object->charging_scenery.floor_cell = FLOOR_CELL_AT(game.floor_cell_column, row);
 	object->charging_scenery.floor_row = row;
 	uint8_t scenery_floor_column = cell_column(game.floor_cell_column - 2);
 	object->charging_scenery.floor_start = scenery_floor_column;

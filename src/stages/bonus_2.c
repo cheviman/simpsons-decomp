@@ -3,11 +3,11 @@
  *    Description: bonus stage 2
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -58,6 +58,7 @@ void bonus_2_draw(void)
 	draw_map_screen();
 	game.layer_a_scroll_y = -208;
 	game.scene_timer = 384;
+	game.seats.seconds_to_choose = 0;
 	game.step_phase++;
 }
 
@@ -87,15 +88,14 @@ void bonus_2_run(void)
 	update_players();
 }
 
-/* Waits after bonus stage 2's game until the low byte of scene_timer is 64, then notes players_present:
-   64 frames, or as many as there are from what was left of the instructions' time when a button skipped
-   them. */
+/* Waits after bonus stage 2's game, then notes players_present: 64 frames, or, when a button skipped the instructions, as many as there are
+   from what was left of their time to the next 64 of each 256. */
 void bonus_2_wait(void)
 {
-	if (++LOW_BYTE(game.scene_timer) == 64)
+	if ((++game.scene_timer & 0xFF) == 64)
 	{
 		game.players_present = game.players_playing;
-		game.scene_timer -= 64;
+		game.scene_timer = 0;
 		game.step_phase++;
 	}
 }

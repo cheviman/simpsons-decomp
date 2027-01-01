@@ -3,11 +3,11 @@
  *    Description: the fat goons' attacks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -263,7 +263,7 @@ void fat_goon_walk_up(struct object *object)
 /* Winds up for a time by the players in the game, or strikes at once if the target is in the air. */
 static void fat_goon_wind_up(struct object *object, struct object *target)
 {
-	if (target->z != target->floor_z)
+	if (target_in_air(target))
 		object->timer = 1;
 	else
 	{
@@ -333,12 +333,6 @@ void fat_goon_body_slam_jump(struct object *object)
 	object->x_speed = PIXELS(2);
 	if (object->attributes & OBJECT_FACES_LEFT)
 		object->x_speed = -object->x_speed;
-	if (object->enemy_rush.slow_down != 0)
-	{
-		/* what its last move kept is over; the original leaves its low byte after the direction */
-		object->fat_goon_delayed.speed = object->enemy_rush.slow_down;
-		object->enemy_rush.slow_down = 0;
-	}
 	object->fat_goon.direction = object->x_speed >> 8;
 	object->z_speed = PIXELS(6);
 	object->animation = ANIMATION_RESTART | 40;
@@ -447,7 +441,7 @@ void fat_goon_grab(struct object *object)
 {
 	struct object *target = object->target;
 
-	if (!(object->flags & OBJECT_WAS_HIT))
+	if (target == NULL || !(object->flags & OBJECT_WAS_HIT))
 	{
 		enemy_walk_to_grab(object, target, WALK_HALF_PIXELS(2));
 		return;

@@ -8,15 +8,15 @@ Created:     30-12-2026
 Modified:    30-12-2026
 Author:      Sebastian Toyos
 
-For tools/data_assets.py, which writes each as the name of what it leads to, so that the assets have no address.
-From the tables of tools/data_records.py on: every record of a table's piece, and of each piece a link leads to, from there
+For tools/data_files.py, which writes each as the name of what it leads to, so that the assets have no address.
+From the tables that the C reads on: every record of a table's piece, and of each piece a link leads to, from there
 to the piece's end. An address that leads to nothing the pieces have is no link (the FFFF of a table's empty entries), and
 is said.
 """
 from bisect import bisect_right
 
 import data_records as rules
-from data_records import OWN, Byte, Link, Self, Table, Window
+from data_records import OWN, Byte, Link, Self, Table, Times, Window
 
 FIXED_PLACE, BANK_BYTES = 0x78000, 0x2000
 NONE = 0xFFFF                 # (an entry that leads to nothing)
@@ -41,10 +41,11 @@ def place_of(address, of, own):
 
 
 class Links:
-    """image: the program's bytes; pieces: [(name, place, length)]; sizes: {a record of the C's: its bytes in the program}"""
+    """image: the program's bytes; pieces: [(name, place, length)]; sizes: {a record of the C's: its bytes in the program}; not_of:
+    (a place, a kind): whether what is there is nothing of that kind, for a record that the game never asks for"""
 
-    def __init__(self, image, pieces, sizes):
-        self.image, self.sizes = image, sizes
+    def __init__(self, image, pieces, sizes, not_of):
+        self.image, self.sizes, self.not_of = image, sizes, not_of
         self.pieces = sorted((place, length, name) for name, place, length in pieces)
         self.starts = [place for place, _, _ in self.pieces]
         self.named = {name: place for place, _, name in self.pieces}
@@ -52,6 +53,7 @@ class Links:
         self.kinds = {}                       # {a record's place: the kinds the C reads there}
         self.starts_of = {}                   # {a place something leads to: what kinds it is}
         self.windows = set()                  # (those that are a bank and a place in its window)
+        self.many = {}                        # {(the place, the kind) of what a link leads to: the most of them one takes}
         self.ends = []                        # (a list's start, its records, where, address, kind): it ends at an address of nothing
 
     def piece(self, place):
@@ -98,11 +100,14 @@ class Links:
                     if not (whole and first == start):
                         break
                 for at, address, target, to, past in targets:
-                    if target is None or address == NONE or self.piece(target) is None:
+                    if target is None or address == NONE or self.piece(target) is None or self.not_of(target + past, to):
                         continue
                     if self.found.setdefault(at, target) != target:
                         raise LinkError(f"{at:06X}: leads to {self.found[at]:06X} and to {target:06X}")
                     self.starts_of.setdefault(target + past, set()).add(self.sort(to))
+                    many = self.taken(place, kind, at, to, past)
+                    if many is not None:
+                        self.many[target + past, to] = max(many, self.many.get((target + past, to), 0))
                     work.append((target + past, to))
                 for past, to in self.after(place, kind):
                     self.starts_of.setdefault(past, set()).add(self.sort(to))
@@ -112,6 +117,15 @@ class Links:
                 if place + size > end or kind in self.kinds.get(place, ()) or self.other_starts(place, size, kind):
                     break
                 self.kinds.setdefault(place, set()).add(kind)
+
+    def taken(self, record, kind, at, to, past):
+        """How many of them the link at 'at' of a record takes, where the record or its kind says it"""
+        for declaration, first, what in rules.RECORDS[kind][1] if kind in rules.RECORDS else ():
+            if isinstance(what, Window):
+                return 1
+            if isinstance(what, Link) and what.many is not None and (first, what.kind, what.past) == (at - record, to, past):
+                return self.image[record + what.many.at] * what.many.by if isinstance(what.many, Times) else what.many
+        return None
 
     @staticmethod
     def after(record, kind):
@@ -152,11 +166,12 @@ class Links:
         elif not isinstance(what, (str, Self)) or what in rules.RECORDS:       # (a part that would keep its addresses as numbers)
             raise LinkError(f"{kind}: a part this does not follow, {what}")
 
-    def run(self):
-        for name, kind in rules.TABLES.items():
+    def run(self, tables):
+        """tables: {the name of a table that the C reads: its kind}"""
+        for name, kind in tables.items():
             if name not in self.named:
                 raise LinkError(f"{name}: no piece of the data has that name")
             self.starts_of.setdefault(self.named[name], set()).add(self.sort(kind))
-        for name, kind in rules.TABLES.items():
+        for name, kind in tables.items():
             self.follow(self.named[name], kind, whole=True)
         return self.found

@@ -3,11 +3,11 @@
  *    Description: the camera, the stages' scrolling and the screen shake
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -352,8 +352,6 @@ void camera_update(void)
 		game.players_push_x = 0;
 	if (game.camera_y_held)
 		game.players_push_y = 0;
-	if (game.players_push_x > 0)
-		game.camera_wait_frames = 0;
 	uint8_t camera_entry_advance = 0;
 	const struct camera_check *checks = game.stage_record_entry->checks;
 	game.camera_x_speed += game.players_push_x;
@@ -437,15 +435,12 @@ void camera_stop_at_x(const struct camera_check *check)
 	int16_t next_x = (game.camera_x_speed + (PIXELS(game.camera_x) + game.camera_x_fraction)) >> 8;
 
 	if (check->place <= next_x)
-		game.camera_x_speed = PIXELS(check->place_low) - (PIXELS(game.camera_x) + game.camera_x_fraction);
+		game.camera_x_speed = PIXELS(check->place - game.camera_x) - game.camera_x_fraction;
 }
 
-/* Moving right: counts the frames the camera waits (unless held) and moves to the record's next entry
-   once the camera passes the entry's x. */
+/* Moving right: moves to the record's next entry once the camera passes the entry's x. */
 void camera_next_entry_at_x(void)
 {
-	if (!game.camera_x_held)
-		game.camera_wait_frames++;
 	uint32_t moved_camera_x = game.camera_x_speed + (PIXELS(game.camera_x) + game.camera_x_fraction);
 	uint16_t next_x = moved_camera_x >> 8;
 	if (game.stage_record_entry->x <= next_x)
@@ -489,7 +484,7 @@ void camera_stop_at_x_left(const struct camera_check *check)
 	int16_t next_x = (game.camera_x_speed + (PIXELS(game.camera_x) + game.camera_x_fraction)) >> 8;
 
 	if (next_x <= check->place)
-		game.camera_x_speed = PIXELS(check->place_low) - (PIXELS(game.camera_x) + game.camera_x_fraction);
+		game.camera_x_speed = PIXELS(check->place - game.camera_x) - game.camera_x_fraction;
 }
 
 /* Takes the players' x push back out of the x move: the camera does not move in x. */
@@ -554,7 +549,7 @@ void camera_stop_at_y(const struct camera_check *check)
 	int16_t next_y = (game.camera_y_speed + (PIXELS(game.camera_y) + game.camera_y_fraction)) >> 8;
 
 	if (check->place <= next_y)
-		game.camera_y_speed = PIXELS(check->place_low) - (PIXELS(game.camera_y) + game.camera_y_fraction);
+		game.camera_y_speed = PIXELS(check->place - game.camera_y) - game.camera_y_fraction;
 }
 
 /* No y check. */
@@ -568,7 +563,7 @@ void camera_stop_at_y_up(const struct camera_check *check)
 	int16_t next_y = (game.camera_y_speed + (PIXELS(game.camera_y) + game.camera_y_fraction)) >> 8;
 
 	if (next_y <= check->place)
-		game.camera_y_speed = PIXELS(check->place_low) - (PIXELS(game.camera_y) + game.camera_y_fraction);
+		game.camera_y_speed = PIXELS(check->place - game.camera_y) - game.camera_y_fraction;
 }
 
 /* Takes the players' y push back out of the y move: the camera does not move in y. */
@@ -652,23 +647,21 @@ void camera_entry_start_none(void)
 {
 }
 
-/* Start of a camera entry going up: drops an upward push on y, keeps the camera's y and sets the x move
-   onto the last entry's x. */
+/* Start of a camera entry going up: drops an upward push on y and sets the x move onto the last entry's
+   x. */
 void camera_entry_start_going_up(const struct camera_entry *entry)
 {
 	if (game.camera_y_speed < 0)
 		camera_drop_push_y();
-	game.entry_start_camera_y = PIXELS(game.camera_y) + game.camera_y_fraction;
 	camera_move_to_last_entry_x(entry);
 }
 
-/* Start of a camera entry going down: drops a downward push on y, keeps the camera's y and sets the x
-   move onto the last entry's x. */
+/* Start of a camera entry going down: drops a downward push on y and sets the x move onto the last
+   entry's x. */
 void camera_entry_start_going_down(const struct camera_entry *entry)
 {
 	if (game.camera_y_speed >= 0)
 		camera_drop_push_y();
-	game.entry_start_camera_y = PIXELS(game.camera_y) + game.camera_y_fraction;
 	camera_move_to_last_entry_x(entry);
 }
 
@@ -756,7 +749,7 @@ void dreamland_scroll(void)
 	else if (!(scroll_step & 7))
 		game.layer_b_scroll_y++;
 	scroll_step = game.stage_scroll_step;
-	if (game.flip_screen)
+	if (game_settings.flip_screen)
 		scroll_step = ~scroll_step;
 	if (scroll_step & 0x20)
 	{

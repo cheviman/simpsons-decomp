@@ -3,11 +3,11 @@
  *    Description: bonus 2: wake up (the step after stage 6), yelling to fill a level
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -69,12 +69,14 @@ void bonus_2_intro_try(void)
 	game.bonus_2_player_number = 0;
 	uint8_t controls = game.player_controls[0].pressed;
 	uint8_t bit = 0;
-	bonus_2_player(&game.player_variables[0], &game.objects[0], &controls, &bit);
+	bonus_2_player(&game.objects[0], &controls, &bit);
 }
 
 /* Bonus 2's contest: puts the four players, shows READY and sets the timer to 10 seconds. */
 void bonus_2_set_up(void)
 {
+	if (game_rules.choose_character)
+		bonus_number_characters();
 	struct object *player_object = &game.objects[0];
 
 	game.bonus_2_player_bits = game.players_playing;
@@ -92,8 +94,11 @@ void bonus_2_set_up(void)
 	game.bonus_2_timer = 100;
 	bonus_show_ready();
 	game.bonus_seconds = 10;
-	game.bonus_draw_x = 224;
-	game.bonus_draw_y = 184;
+	if (!game_rules.bonus_details)
+	{
+		game.bonus_draw_x = 224;
+		game.bonus_draw_y = 184;
+	}
 	bonus_2_draw_sign();
 	bonus_draw_timer();
 	bonus_2_show_portraits();
@@ -168,7 +173,7 @@ void bonus_2_results(void)
 	if (bonus_results())
 	{
 		game.bonus_2_state = BONUS_2_END;
-		game.bonus_2_timer = 10;
+		game.bonus_2_timer = game_rules.bonus_details ? 20 : 10;
 		game.objects[0].parameter = 6;
 		game.objects[2].parameter = 6;
 		game.objects[4].parameter = 6;
@@ -209,25 +214,25 @@ bool bonus_2_all_players(uint8_t *p_last_controls, uint8_t *p_bit)
 	game.bonus_2_player_number = 0;
 	uint8_t controls = game.player_controls[0].pressed;
 	uint8_t bit = 1;
-	bool level_full = bonus_2_player(&game.player_variables[0], &game.objects[0], &controls, &bit);
+	bool level_full = bonus_2_player(&game.objects[0], &controls, &bit);
 	if (!level_full)
 	{
 		game.bonus_2_player_number = 1;
 		controls = game.player_controls[1].pressed;
 		bit = 2;
-		level_full = bonus_2_player(&game.player_variables[1], &game.objects[2], &controls, &bit);
+		level_full = bonus_2_player(&game.objects[2], &controls, &bit);
 		if (!level_full)
 		{
 			game.bonus_2_player_number = 2;
 			controls = game.player_controls[2].pressed;
 			bit = 4;
-			level_full = bonus_2_player(&game.player_variables[2], &game.objects[4], &controls, &bit);
+			level_full = bonus_2_player(&game.objects[4], &controls, &bit);
 			if (!level_full)
 			{
 				game.bonus_2_player_number = 3;
 				controls = game.player_controls[3].pressed;
 				bit = 8;
-				level_full = bonus_2_player(&game.player_variables[3], &game.objects[6], &controls, &bit);
+				level_full = bonus_2_player(&game.objects[6], &controls, &bit);
 			}
 		}
 	}
@@ -240,18 +245,17 @@ bool bonus_2_all_players(uint8_t *p_last_controls, uint8_t *p_bit)
 
 /* The second bonus, one player: takes its presses (an absent player presses at random), plays the sign's
    sound on its marked frame and runs its reaction. */
-bool bonus_2_player(struct player_values *player_vars, struct object *player, uint8_t *p_controls, uint8_t *p_bit)
+bool bonus_2_player(struct object *player, uint8_t *p_controls, uint8_t *p_bit)
 {
 	uint8_t bit = *p_bit;
 	uint8_t controls = *p_controls;
 
 	game.bonus_2_meter_offset = 0;
 	player->player.controls_pressed = controls;
-	game.bonus_2_player_variables = player_vars;
 	if (player[14].bonus_results.look != 3)
 	{
 		player->player.controls_pressed = 0;
-		if ((((player->kind - 0xA) ^ random_byte()) & 0xF) < 2)
+		if ((((player->kind - 0xA) ^ random_byte()) & 0xF) < (game_rules.bonus_details ? 3 : 2))
 			player->player.controls_pressed = BUTTON_ATTACK;
 	}
 	if (player[22].animation_flags & ANIMATION_MARK)
@@ -316,7 +320,7 @@ void bonus_2_wait_start(struct object *player)
 bool bonus_2_end_pose(struct object *player, uint8_t *p_controls, uint8_t *p_bit)
 {
 	player->bonus_2.reaction++;
-	HIGH_BYTE(player->bonus_2.level) = 0x5C;
+	player->bonus_2.level = 92 * 256;
 	if (player[14].bonus_2.result_place == 1)
 	{
 		player->animation = ANIMATION_RESTART | 10;
@@ -526,7 +530,7 @@ void bonus_2_not_full(void)
 uint16_t bonus_2_portrait_x(void)
 {
 	if (game.bonus_2_state != BONUS_2_INTRO_TRY)
-		return bonus_2_player_x[game.bonus_2_player_number];
+		return bonus_2_player_x[bonus_place_of(game.bonus_2_player_number)];
 	return 168;
 }
 
@@ -543,6 +547,8 @@ uint16_t bonus_2_place_meter(struct object *player)
    put. */
 void bonus_2_draw_sign(void)
 {
+	if (game_rules.bonus_details)
+		print_big_text(bonus_time_text, 0);
 }
 
 /* Unused: would put a sign 40 pixels left of the bonus screen's drawing position. */

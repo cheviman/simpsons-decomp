@@ -3,11 +3,11 @@
  *    Description: bonus 1: blow up the balloon (the step after stage 1)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -203,7 +203,7 @@ void bonus_1_intro_set_up(void)
 	uint8_t intro_player_shown = 0;
 	for (uint8_t intro_player_number = 0; intro_player_number < 4; intro_player_number++)
 	{
-		if (!balloon->bonus_1.in_game || intro_player_shown)
+		if (!balloon_is_played(balloon) || intro_player_shown)
 		{
 			balloon->flags = OBJECT_FREE;
 			balloon->bonus_1.flyer->flags = OBJECT_FREE;
@@ -333,7 +333,7 @@ static void balloon_stop_blowing(struct object *balloon)
 	struct object *blower = balloon->bonus_1.blower;
 
 	blower->animation = ANIMATION_RESTART | 1;
-	if (!balloon->bonus_1.in_game)
+	if (!balloon_is_played(balloon))
 		blower->animation = ANIMATION_RESTART | 41;
 	balloon->bonus_1.middle_part->animation = ANIMATION_RESTART | 1;
 }
@@ -356,7 +356,7 @@ void bonus_1_blow_until_done(void)
 	{
 		balloon_stop_blowing(balloon);
 		uint16_t size_over_minimum = balloon->bonus_1.size - 160;
-		HIGH_BYTE(balloon->bonus_player.result) = size_over_minimum / 4;
+		game.objects[2 * bonus_character_of(balloon_count)].bonus_player.result = size_over_minimum / 4 * 256;
 		balloon = balloon + 2;
 	}
 	game.scene_state++;
@@ -411,11 +411,11 @@ void bonus_1_results(void)
 			balloon->bonus_1.too_small++;
 			struct object *blower = balloon->bonus_1.blower;
 			blower->animation = ANIMATION_RESTART | 2;
-			if (!balloon->bonus_1.in_game)
+			if (!balloon_is_played(balloon))
 				blower->animation = ANIMATION_RESTART | 42;
 			balloon->bonus_1.middle_part->animation = ANIMATION_RESTART | 1;
 		}
-		game.bonus_1_flight_waits[player_counter] = 15 * game.results_places[player_counter];
+		game.bonus_1_flight_waits[player_counter] = 15 * game.results_places[bonus_character_of(player_counter)];
 		balloon = balloon + 2;
 	}
 	game.scene_substate++;
@@ -524,13 +524,13 @@ static void bonus_1_take_press(struct object *object, const struct bonus_player 
 		object->timer = 0;
 		struct object *blower = object->bonus_1.blower;
 		blower->animation = 2;
-		if (!object->bonus_1.in_game)
+		if (!balloon_is_played(object))
 			blower->animation = 42;
 		blower->animation_flags &= ~ANIMATION_HELD;
 		struct object *middle_part = object->bonus_1.middle_part;
 		if (middle_part->animation != 2)
 			middle_part->animation = ANIMATION_RESTART | 2;
-		object->bonus_1.growth = 0x1C00;
+		object->bonus_1.growth = game_rules.bonus_details ? 0x1800 : 0x1C00;
 		object->bonus_1.growing = 16;
 	}
 }
@@ -587,7 +587,7 @@ void bonus_1_blow(struct object *object, const struct bonus_player *record, uint
 	object->box_dx = 0;
 	object->box_dy = 32;
 	object->box_height = 1;
-	if (object->bonus_1.in_game)
+	if (balloon_is_played(object))
 	{
 		object->animation = ANIMATION_RESTART | 6;
 		if ((object->bonus_1.width_zoom >> 8) == (NORMAL_SIZE * 11) / 4 && (object->bonus_1.height_zoom >> 8) == (NORMAL_SIZE * 11) / 4)
@@ -690,7 +690,7 @@ void bonus_1_take_off(struct object *object)
 
 	flyer->flags = OBJECT_SHOWN;
 	flyer->animation = ANIMATION_RESTART | 3;
-	if (!object->bonus_1.in_game)
+	if (!balloon_is_played(object))
 		flyer->animation = ANIMATION_RESTART | 43;
 	object->bonus_1.middle_part->animation = ANIMATION_RESTART | 3;
 	struct object *blower = object->bonus_1.blower;
@@ -725,7 +725,7 @@ void bonus_1_rise(struct object *object)
 {
 	object->z_speed += PIXELS(1) / 32;
 	object->bonus_1.flyer->z_speed += PIXELS(1) / 32;
-	if (!object->bonus_1.in_game && (object->z < 0 || object->z > 128))
+	if (!balloon_is_played(object) && (object->z < 0 || object->z > 128))
 	{
 		object->bonus_1.flight = BONUS_1_POPPED;
 		object->bonus_1.flight_step = 0;
@@ -837,6 +837,8 @@ bool bonus_timer_tick(void)
    nothing calls). */
 void bonus_draw_timer(void)
 {
+	if (game_rules.bonus_details)
+		bonus_print_time();
 }
 
 /* Unused: would draw the bonus timer's 4 digits, seconds and frames, as sprites. */
@@ -872,6 +874,8 @@ void unused_bonus_draw_timer_digits(void)
    put. */
 void bonus_1_draw_sign(void)
 {
+	if (game_rules.bonus_details)
+		print_big_text(bonus_time_text, 0);
 }
 
 /* Unused: would put a sign at the bonus screen's drawing position. */
@@ -893,16 +897,21 @@ void bonus_1_put_players(void)
 
 	for (uint8_t player_number = 0; player_number < 4; player_number++)
 	{
-		bonus_put_placement(balloon, player_number);
-		if (!balloon->bonus_1.in_game)
-			bonus_put_placement(balloon, 16);
+		if (game_rules.choose_character)
+			bonus_1_put_with_look(player_number, balloon_is_played(balloon) ? balloon->bonus_1.in_game : 16);
+		else
+		{
+			bonus_put_placement(balloon, player_number);
+			if (!balloon->bonus_1.in_game)
+				bonus_put_placement(balloon, 16);
+		}
 		balloon->timer = 1;
 		balloon->zoom_x = NORMAL_SIZE;
-		if (!balloon->bonus_1.in_game)
+		if (!balloon_is_played(balloon))
 			balloon->zoom_x = (NORMAL_SIZE * 11) / 4;
 		balloon->bonus_1.width_zoom = 0xB000;
 		balloon->zoom_y = NORMAL_SIZE;
-		if (!balloon->bonus_1.in_game)
+		if (!balloon_is_played(balloon))
 			balloon->zoom_y = (NORMAL_SIZE * 11) / 4;
 		balloon->bonus_1.height_zoom = 0xB000;
 		balloon = balloon + 2;
@@ -912,10 +921,17 @@ void bonus_1_put_players(void)
 	{
 		for (uint8_t balloon_part = 0; balloon_part != 3; balloon_part++)
 		{
-			struct object *placed_part = bonus_put_placement(player_object, balloon_part * 4 + balloon_player_number + 4);
+			struct object *placed_part;
 
-			if (!player_object->bonus_1.in_game)
-				placed_part = bonus_put_placement(placed_part, 17 + balloon_part);
+			if (game_rules.choose_character)
+				placed_part = bonus_1_put_with_look(balloon_part * 4 + balloon_player_number + 4,
+					balloon_is_played(player_object) ? balloon_part * 4 + player_object->bonus_1.in_game + 4 : 17 + balloon_part);
+			else
+			{
+				placed_part = bonus_put_placement(player_object, balloon_part * 4 + balloon_player_number + 4);
+				if (!player_object->bonus_1.in_game)
+					placed_part = bonus_put_placement(placed_part, 17 + balloon_part);
+			}
 			if (balloon_part == 0)
 				player_object->bonus_1.flyer = placed_part;
 			else if (balloon_part == 1)
@@ -958,6 +974,11 @@ struct object *bonus_put_placement(struct object *default_object, uint8_t record
 /* Bonus 1: copies each player in the game's newly pressed controls into its bonus record. */
 void bonus_1_take_presses(void)
 {
+	if (game_rules.choose_character)
+	{
+		bonus_1_take_seat_presses();
+		return;
+	}
 	struct object *balloon = &game.objects[0];
 
 	for (uint8_t player_counter = 0; player_counter < 4; player_counter++)
@@ -983,7 +1004,7 @@ void bonus_1_set_absent_rates(void)
 	{
 		struct object *player_object = bonus_player_object_of(bonus_1_player_records[record_index]);
 
-		if (!player_object->bonus_1.in_game)
+		if (!balloon_is_played(player_object))
 		{
 			if (!absent_player_seen)
 			{
@@ -993,7 +1014,7 @@ void bonus_1_set_absent_rates(void)
 			else
 				player_object->bonus_1.press_rate = player_counter + record_index;
 		}
-		player_object->bonus_1.press_rate += 5;
+		player_object->bonus_1.press_rate += game_rules.bonus_details ? 4 : 5;
 		record_index = (record_index + 1) & 3;
 	}
 }
@@ -1005,7 +1026,7 @@ void bonus_1_absent_presses(void)
 
 	for (uint8_t player_counter = 0; player_counter < 4; player_counter++)
 	{
-		if (!balloon->bonus_1.in_game)
+		if (!balloon_is_played(balloon))
 		{
 			const struct bonus_player *bonus_player = bonus_1_player_records[player_counter];
 
@@ -1044,6 +1065,11 @@ void bonus_1_press_sound(void)
 /* Bonus 1: marks each player's object with whether the player is in the game. */
 void bonus_mark_players_in_game(void)
 {
+	if (game_rules.choose_character)
+	{
+		bonus_mark_seats_in_game();
+		return;
+	}
 	struct object *balloon = &game.objects[0];
 	uint8_t player_bit = 1;
 
@@ -1084,10 +1110,16 @@ bool bonus_pan(void)
 	unreachable();
 }
 
-/* The bonuses' introduction: goes on to the camera's pan; it shows nothing, and its one write, kept from
-   the original, sets player 4's countdown seconds to 80. */
+/* The bonuses' introduction: goes on to the camera's pan; it shows nothing. The fourth player's
+   count to go on starts again from 80 in it, or its GAME OVER has 64 frames left. */
 bool bonus_pan_start(struct player_counters *player_counters)
 {
+	if (game_rules.choose_character)
+	{
+		bonus_number_characters();
+		game.step_subphase++;
+		return false;
+	}
 	if (game.player_variables[3].state == PLAYER_GAME_OVER)
 		player_counters->game_over_frames = 128;
 	else
@@ -1217,6 +1249,8 @@ void bonus_title_done(void)
 /* The bonuses' end: each player in first place with points gets 20 health, up to the full 40. */
 void bonus_reward_winners(void)
 {
+	if (game_rules.bonus_details)
+		return;
 	struct object *box = &game.objects[14];
 	struct player_values *values = &game.player_variables[0];
 
@@ -1230,5 +1264,84 @@ void bonus_reward_winners(void)
 		}
 		box = box + 2;
 		values = values + 1;
+	}
+}
+
+/* The place from the left that a character has in the bonuses: its own, or, with two seats, what bonus_number_characters gave it. */
+uint8_t bonus_place_of(uint8_t character)
+{
+	return game_rules.choose_character ? game.seats.bonus_places[character] : character;
+}
+
+/* The character that has a place in the bonuses. */
+uint8_t bonus_character_of(uint8_t place)
+{
+	return game_rules.choose_character ? game.seats.bonus_characters[place] : place;
+}
+
+/* Gives each character its place in the bonuses: the seats' have the second and the third, and the others those that are left. */
+void bonus_number_characters(void)
+{
+	bool taken[4] = { false, false, false, false };
+
+	memset(game.seats.bonus_places, 0xFF, sizeof(game.seats.bonus_places));
+	for (uint8_t seat = 0; seat < SEATS; seat++)
+	{
+		if (!(game.seats.playing & 1 << seat))
+			continue;
+		game.seats.bonus_places[game.seats.characters[seat]] = seat + 1;
+		game.seats.bonus_characters[seat + 1] = game.seats.characters[seat];
+		taken[seat + 1] = true;
+	}
+	for (uint8_t place = 0; place < 4; place++)
+	{
+		if (taken[place])
+			continue;
+		uint8_t character = 0;
+		while (game.seats.bonus_places[character] != 0xFF)
+			character++;
+		game.seats.bonus_places[character] = place;
+		game.seats.bonus_characters[place] = character;
+	}
+}
+
+/* Whether somebody blows a balloon (with two seats, it says which character). */
+bool balloon_is_played(const struct object *balloon)
+{
+	return game_rules.choose_character ? balloon->bonus_1.in_game != NO_CHARACTER : balloon->bonus_1.in_game != 0;
+}
+
+/* Bonus 1: gives the seats that play their balloons, the second and the third. */
+void bonus_mark_seats_in_game(void)
+{
+	for (uint8_t place = 0; place < 4; place++)
+		game.objects[2 * place].bonus_1.in_game = NO_CHARACTER;
+	for (uint8_t seat = 0; seat < SEATS; seat++)
+		if (game.seats.playing & 1 << seat)
+			game.objects[2 * (seat + 1)].bonus_1.in_game = game.seats.characters[seat];
+}
+
+/* Bonus 1: puts what one of the placements puts, in its place, with the look of another one. */
+struct object *bonus_1_put_with_look(uint8_t place_record, uint8_t look_record)
+{
+	const struct placement *place = bonus_placements[place_record];
+	struct object *object = &game.objects[place->object];
+
+	object->flags |= OBJECT_SHOWN;
+	take_placement(object, place, 176);
+	object->kind = bonus_placements[look_record]->kind;
+	object->animation = bonus_placements[look_record]->animation | ANIMATION_RESTART;
+	return object;
+}
+
+/* Bonus 1: copies what the characters of the two seats newly press into the records of their balloons. */
+void bonus_1_take_seat_presses(void)
+{
+	for (uint8_t seat = 0; seat < SEATS; seat++)
+	{
+		uint8_t character = game.objects[2 * (seat + 1)].bonus_1.in_game;
+
+		if (character != NO_CHARACTER)
+			game.bonus_1_presses[seat + 1] = game.player_controls[character].pressed;
 	}
 }

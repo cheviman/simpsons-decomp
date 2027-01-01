@@ -8,9 +8,8 @@
  *
  *    license:BSD-3-Clause
  *    A story's script says which variable an operation reads or sets, a page of the test mode which cursor it has, a profile's
- *    text which count types it. The original has the variable's place in its memory there; the assets have its name, and the
- *    loader (runtime/src/assets.c) gives the game the number that is here. tools/data_names.py has the same names for the
- *    extractor, with the original's places.
+ *    text which count types it. The files have its name, and the loader (runtime/src/data_lists.c) gives the game the number that is
+ *    here. tools/data_names.py has the same names for the extractor.
  */
 #ifndef GAME_DATA_NAMES_H
 #define GAME_DATA_NAMES_H
@@ -53,10 +52,9 @@ enum data_field_name
 	FIELD_FLAGS,
 	FIELD_ANIMATION,
 	FIELD_ATTRIBUTES,
-	FIELD_Y_LOW,
-	FIELD_Y_SPEED_LOW,
-	FIELD_Z_HIGH,
-	FIELD_Z_LOW,
+	FIELD_Y,
+	FIELD_Y_SPEED,
+	FIELD_Z,
 	FIELD_CHILD_1,
 	FIELD_CHILD_2,
 	DATA_FIELD_NAMES

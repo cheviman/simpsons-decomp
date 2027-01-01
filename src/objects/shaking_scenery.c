@@ -3,11 +3,11 @@
  *    Description: the scenery that shakes when hit, and what falls off it
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -214,14 +214,12 @@ void shaking_scenery_start(struct object *object)
 	scenery_block_floor(object);
 }
 
-/* Marks the 3 floor cells under the object as no floor, keeping the cell's old value and place. */
+/* Marks the 3 floor cells under the object as no floor, keeping their place. */
 void scenery_block_floor(struct object *object)
 {
 	object->blocked++;
 	uint8_t row = floor_cell_under(object);
-	object->scenery.floor_cell = FLOOR_CELL_AT(game.floor_cell_column, row);
 	object->scenery.floor_start = game.floor_cell_column;
-	object->scenery.floor_row = row;
 	uint8_t column = object->scenery.floor_start - 2;
 	for (uint8_t floor_columns_left = 3; floor_columns_left != 0; floor_columns_left--)
 	{

@@ -3,11 +3,11 @@
  *    Description: an enemy's states: thinking, attacking, the hit reactions, climbing
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -36,6 +36,12 @@ static bool enemy_run_reaction(struct object *object)
 		break;
 	case ENEMY_KNOCKED_BACK:
 		enemy_knocked_back(object, step);
+		break;
+	case ENEMY_KNOCKED_FORWARD_FAR:
+		enemy_knocked_forward_far(object, step);
+		break;
+	case ENEMY_KNOCKED_BACK_FAR:
+		enemy_knocked_back_far(object, step);
 		break;
 	case ENEMY_GET_UP:
 		enemy_get_up(object, step);
@@ -119,19 +125,18 @@ static struct object *enemy_choose_target_again(struct object *object, struct ob
 	struct object *target = NULL;
 
 	object->retarget_time = 16;
-	if (--target_player->player.attackers < 0)
+	if (target_player != NULL && --target_player->player.attackers < 0)
 		target_player->player.attackers = 0;
 	target = enemy_target_nearest_player(object);
-	if (game.attackers_per_player_limit <= target->player.attackers)
+	if (target != NULL && game.attackers_per_player_limit <= target->player.attackers)
 	{
 		find_least_attacked_player();
 		target = game.least_attacked_player;
-		/* (no player in play, and none was ever the least attacked: it goes on with nobody) */
-		if (target == NULL)
-			target = &game.nobody;
+		/* (no one, with no player in play and none ever the least attacked) */
 		object->target = target;
 	}
-	target->player.attackers++;
+	if (target != NULL)
+		target->player.attackers++;
 	if (target != target_player)
 	{
 		enemy_leave_side_if_holding(object, target_player);
@@ -162,7 +167,7 @@ void enemy_think(struct object *object)
 	{
 		if (object->parameter != 1)
 		{
-			if (object->parameter == 2 && target_player->player.sides_taken < 0xC0)
+			if (object->parameter == 2 && *sides_of_target(target_player) < 0xC0)
 			{
 				object->parameter = 0;
 				object->timer = 0;
@@ -182,7 +187,7 @@ void enemy_think(struct object *object)
 		enemy_pick_action(object, target_player);
 		return;
 	}
-	if (target_player->player.sides_taken >= 0xC0)
+	if (*sides_of_target(target_player) >= 0xC0)
 	{
 		object->parameter = 2;
 		object->timer = 0;
@@ -208,14 +213,14 @@ void enemy_think(struct object *object)
    already has it. */
 void enemy_take_side_on_right(struct object *object, struct object *target_player)
 {
-	uint8_t taken_sides = target_player->player.sides_taken;
+	uint8_t taken_sides = *sides_of_target(target_player);
 
 	if (taken_sides & 0x80)
 	{
 		enemy_take_side_on_left(object, target_player);
 		return;
 	}
-	target_player->player.sides_taken = taken_sides | 0x80;
+	*sides_of_target(target_player) = taken_sides | 0x80;
 	object->enemy.side &= 0x7F;
 	enemy_pick_action(object, target_player);
 }
@@ -224,14 +229,14 @@ void enemy_take_side_on_right(struct object *object, struct object *target_playe
    already has it. */
 void enemy_take_side_on_left(struct object *object, struct object *target_player)
 {
-	uint8_t sides = target_player->player.sides_taken;
+	uint8_t sides = *sides_of_target(target_player);
 
 	if (sides & 0x40)
 	{
 		enemy_take_side_on_right(object, target_player);
 		return;
 	}
-	target_player->player.sides_taken = sides | 0x40;
+	*sides_of_target(target_player) = sides | 0x40;
 	object->enemy.side |= 0x80;
 	enemy_pick_action(object, target_player);
 }
@@ -271,7 +276,7 @@ static void enemy_pick_attack(struct object *object, const struct attack_range *
    its move. */
 void enemy_pick_action(struct object *object, struct object *target_player)
 {
-	if ((target_player->state & 0x80) && object->parameter == 1)
+	if (target_is_down(target_player) && object->parameter == 1)
 	{
 		enemy_leave_side(object, target_player);
 		object->parameter = 3;
@@ -284,12 +289,12 @@ void enemy_pick_action(struct object *object, struct object *target_player)
 		enemy_pick_move(object);
 		return;
 	}
-	if (!enemy_on_screen(object) || (target_player->state & 0x80))
+	if (!enemy_on_screen(object) || target_is_down(target_player))
 	{
 		enemy_go_on_moving(object);
 		return;
 	}
-	int16_t floor_difference = target_player->floor_z - object->floor_z;
+	int16_t floor_difference = floor_of_target(target_player) - object->floor_z;
 	uint16_t floor_distance = floor_difference < 0 ? -floor_difference : floor_difference;
 	if (floor_distance > 32 || object->z != object->floor_z)
 	{

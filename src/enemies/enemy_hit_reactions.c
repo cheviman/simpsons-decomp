@@ -3,11 +3,11 @@
  *    Description: flinching, knocked down, getting up, dying
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -369,5 +369,47 @@ void enemy_sent_flying_step(struct object *object)
 	{
 		object->z++;
 		object->x_speed = object->enemy_sent_flying.flight_x_speed;
+	}
+}
+
+/* The hit throws the enemy 4 pixels a frame along the way it faces or backward, and up. */
+static void enemy_thrown_far(struct object *object, uint8_t animation, int16_t x_speed)
+{
+	object->x_speed = object->attributes & OBJECT_FACES_LEFT ? -x_speed : x_speed;
+	object->z_speed = PIXELS(5) + PIXELS(random_byte() & 2);
+	object->animation = animation;
+	queue_sound(SOUND_HIT);
+	object->y_speed = 0;
+	object->action_step++;
+}
+
+/* Knocked far forward, flying the way it faces; on landing it dies or lies to get up. */
+void enemy_knocked_forward_far(struct object *object, uint8_t step)
+{
+	switch (step)
+	{
+	case ENEMY_KNOCKED_FORWARD_START:
+		enemy_thrown_far(object, ANIMATION_RESTART | 14, PIXELS(4));
+		break;
+	case ENEMY_KNOCKED_FALL:
+		enemy_knocked_fall(object);
+		break;
+	}
+}
+
+/* Knocked far backward; on landing it lies on its back, then dies or gets up. */
+void enemy_knocked_back_far(struct object *object, uint8_t step)
+{
+	switch (step)
+	{
+	case ENEMY_KNOCKED_BACK_START:
+		enemy_thrown_far(object, ANIMATION_RESTART | 12, -PIXELS(4));
+		break;
+	case ENEMY_KNOCKED_BACK_FALL:
+		enemy_knocked_back_fall(object);
+		break;
+	case ENEMY_LIE_THEN_GET_UP:
+		enemy_lie_then_get_up(object);
+		break;
 	}
 }

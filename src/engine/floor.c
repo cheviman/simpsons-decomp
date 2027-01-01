@@ -1,13 +1,13 @@
 /**
  *    Name:        engine/floor.c
- *    Description: the floor map (work RAM 4000): the cell under an object or where its speeds take it
+ *    Description: the floor map: the cell under an object or where its speeds take it
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -252,7 +252,7 @@ void check_floor_ahead(struct object *object)
 		}
 		return;
 	}
-	if (object->target->floor_z != object->floor_z)
+	if (floor_of_target(object->target) != object->floor_z)
 	{
 		object->x_speed = 0;
 		object->y_speed = 0;

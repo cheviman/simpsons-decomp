@@ -3,11 +3,11 @@
  *    Description: the robot's objects: the wall it breaks out of, the part it tosses, its debris, shots, bombs and held part, Mr. Burns and Maggie at the end
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -68,7 +68,7 @@ void burns_debris_run(struct object *debris)
 /* What falls from the beaten robot and turns into Maggie: runs its step. */
 void rescued_maggie_run(struct object *maggie, uint8_t state)
 {
-	switch (maggie->state)
+	switch (maggie->state + (game_rules.object_details && maggie->state > RESCUED_MAGGIE_BOUNCE_2 ? 2 : 0))
 	{
 	case RESCUED_MAGGIE_WAIT:
 		rescued_maggie_wait();
@@ -256,7 +256,7 @@ void burns_breakout_break_wall(struct object *shape)
 
 		for (uint8_t wall_tiles_left = 32; wall_tiles_left != 0; wall_tiles_left--)
 		{
-			/* past the layer's last column the original goes on in the row below */
+			/* (past the layer's last column it goes on in the row below) */
 			erase_cell(LAYER_B, column % LAYER_COLUMNS, row + column / LAYER_COLUMNS);
 			column++;
 		}
@@ -324,10 +324,10 @@ void burns_debris_blink(struct object *debris)
 void burns_debris_bounce(struct object *debris)
 {
 	if (floor_ahead(debris) & 0x80)
-		HIGH_BYTE(debris->x_speed) = -(debris->x_speed >> 8);
+		debris->x_speed = -PIXELS(debris->x_speed >> 8) + PART_OF_PIXEL(debris->x_speed);
 	if (burns_part_fall(debris))
 	{
-		HIGH_BYTE(debris->z_speed) = -(debris->z_speed >> 8) >> 1;
+		debris->z_speed = PIXELS(-(debris->z_speed >> 8) >> 1) + PART_OF_PIXEL(debris->z_speed);
 		if (debris->state != BURNS_DEBRIS_BLINK)
 		{
 			debris->state++;

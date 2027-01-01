@@ -13793,8 +13793,8 @@ comment dreamland_boss_chain_head_withdraw Sounds at its moment and, when the la
 comment dreamland_boss_chain_head_retract Puts the head on the path that pulls it back in (dreamland_boss_beaten_path).
 # 035442 "LDU #$4D40; LDA #$18", "LDB #$00,U; BNE", "LDU #$0030; BSETW D,X,U" (cleared, field 59 kept), "LDB #$04; STB
 # #$00,U", "LEAU #$60,U"
-035442  func  find_free_object_from_4d40
-comment find_free_object_from_4d40 Takes the first free object of 24 from the ninth on, cleared but for its sprites and hidden; NULL when there is none.
+035442  func  find_free_object_past_players
+comment find_free_object_past_players Takes the first free object of 24 from the ninth on, cleared but for its sprites and hidden; NULL when there is none.
 # 035472 dreamland_boss_sines: "ANDA #$3F", "LDA A,U; MUL", "LDA #$3F; SUBA <$EF", the quadrant by bits 6 and 7, into <$E8 / <$EA
 035472  func  chain_link_offset
 comment chain_link_offset Works out the x and height offsets of a chain's link from its direction and distance, by dreamland_boss_sines.
@@ -21187,9 +21187,9 @@ scoped global dreamland_boss_chain_head_choose_lash 48F0 lash_number u8
 scoped global cap_fall_and_land 48E8 land_at_height u16
 scoped global dreamland_boss_fall 48E8 land_at_height u16
 # a taken slot's place in the sprite RAM, kept while the slot is cleared (take_free_object 07CA64 "LDD #$59,U; STD <$E8",
-# 07CA75 "LDD <$E8; STD #$59,U"; find_free_object_from_4d40 03544F, 03545D)
+# 07CA75 "LDD <$E8; STD #$59,U"; find_free_object_past_players 03544F, 03545D)
 scoped global take_free_object 48E8 free_slot_sprites u16
-scoped global find_free_object_from_4d40 48E8 free_slot_sprites u16
+scoped global find_free_object_past_players 48E8 free_slot_sprites u16
 # the child's x offset from its parent, negated when the parent faces left (07CAB4 "STD <$E8", 07CAC6 "NEGW <$E8", 07CAC9
 # "LDD <$E8")
 scoped global place_child_object 48E8 child_dx s16
@@ -24317,7 +24317,7 @@ local dreamland_boss_chain_setup 0350EC d list
 # 03510C "LDD #$FE00" / 035111 "LDD #$FF02; STD #$01,U": the type and state of the piece made (head FE, link FF 2)
 local dreamland_boss_chain_setup 03510C,035111 a piece_type
 local dreamland_boss_chain_setup 03510C,035111 b piece_state
-# U: the piece taken (find_free_slot, find_free_object_from_4d40, 035109 "LDU <$F2"), then 035160 "LDU #$798E" the
+# U: the piece taken (find_free_slot, find_free_object_past_players, 035109 "LDU <$F2"), then 035160 "LDU #$798E" the
 # links' parameters read with "LDA ,U+"
 # Y: the piece the new one is tied to (0350F8 "LEAY ,X", 035158 "LEAY ,U"), then the walk down the chain (035170
 # "LDY #$2C,Y": each piece's next)
@@ -24342,8 +24342,8 @@ local dreamland_boss_chain_head_follow_path 035379,03537E y loop_path
 # 0353B2 "LDU #$...; LDA A,U; STA <$F0": the lash chosen from dreamland_boss_lash_choices
 local dreamland_boss_chain_head_choose_lash 0353B2 a path_choice
 # 035455 "TFR U,X; LDU #$0030; BSETW D,X,U": the 48 words of the free object cleared, X running over them
-local find_free_object_from_4d40 035455,03545A x cursor
-local find_free_object_from_4d40 035457,03545A u words_left
+local find_free_object_past_players 035455,03545A x cursor
+local find_free_object_past_players 035457,03545A u words_left
 # done: bosses/dreamland_boss_objects.c
 
 # ======== enemies/enemy_states.c ========
@@ -31037,11 +31037,11 @@ local dreamland_boss_chain_head_follow_path 035380 t1 loop_step_address path_ste
 local dreamland_boss_chain_head_follow_path 035380 t4 loop_step_word
 # 035445 "LDA #$18" the slots to look at, 03546D "DECA; BNE" (C "t1 = a; a = t1 - 1u; if (t1 != 1u)"); 035454 "CLRD"
 # the word 03545A "BSETW D,X,U" fills the slot with; 03545D "LDD <$E8" the sprites' place kept across the clearing
-local find_free_object_from_4d40 035445,03546D a slots_left
-local find_free_object_from_4d40 03546D t1 slots_before
-local find_free_object_from_4d40 035454 a clear_high
-local find_free_object_from_4d40 035454 b clear_low
-local find_free_object_from_4d40 03545D t4 kept_sprites
+local find_free_object_past_players 035445,03546D a slots_left
+local find_free_object_past_players 03546D t1 slots_before
+local find_free_object_past_players 035454 a clear_high
+local find_free_object_past_players 035454 b clear_low
+local find_free_object_past_players 03545D t4 kept_sprites
 # 0354B7 "ANDA #$C0": the direction's quarter (C "t1 = chain_direction & 0xC0u")
 local chain_link_offset 0354B7 t2 quarter
 # done: bosses/dreamland_boss_objects.c
@@ -34335,7 +34335,7 @@ local unused_homer_object_wait_hit 02F7F8 u hitter object.player
 
 # ---- 32, 35, 37, 3C, 3E, 3F, 50-53: the dreamland boss's chain pieces ----
 # dreamland_boss_chain_setup gives each piece it puts in (U: 0350EC "LBSR $867D" find_free_slot, 035101 "LBSR $7442"
-# find_free_object_from_4d40, 035109 "LDU <$F2" the head) the chain's fields: 03512F "LDD #$0002; STD #$3E,U"
+# find_free_object_past_players, 035109 "LDU <$F2" the head) the chain's fields: 03512F "LDD #$0002; STD #$3E,U"
 # (next_direction 0, next_distance 2), 035132 "STD #$35,U" (queued_direction 0), 035135 "STA #$37,U" (direction 0),
 # 03513A "STA #$3C,U" (10), 035143 "STX #$2A,U" (chain_base), 035146 "STY #$2E,U" (previous_link), 035149 "STU #$2C,Y"
 # (next_link of the one before), 03514C "CLRW #$50,U; CLRW #$52,U" (next_dx, next_dz), 035155 "STA #$32,U" (link_index):
@@ -35205,9 +35205,9 @@ flag bonus_2_results cy results_done
 # _leap_fall test it ("if (carry == 0u) return;")
 flag dreamland_boss_fall cy on_floor
 
-# find_free_object_from_4d40: 035447 "LDB #$00,U; BNE" a free object of the 24 from 4D40: cleared and marked,
+# find_free_object_past_players: 035447 "LDB #$00,U; BNE" a free object of the 24 from 4D40: cleared and marked,
 # 035468 "COMB; RTS"; none: 035470 "CLRB; RTS". dreamland_boss_chain_setup tests it ("if (carry)" the piece put)
-flag find_free_object_from_4d40 cy found
+flag find_free_object_past_players cy found
 
 # done: src/bosses
 
@@ -36470,7 +36470,7 @@ local bonus_2_portrait_x 020E7B s10001 player_x_high
 
 # ---- src/bosses/dreamland_boss_objects.c ----
 # 035452 "PUSHS U,X", 035455 "TFR U,X", 03545A "BSETW D,X,U" (clearing the free object), then "PULLS X,U": U the free object
-local find_free_object_from_4d40 035452 s2 saved_free_object
+local find_free_object_past_players 035452 s2 saved_free_object
 # done: src/bosses/dreamland_boss_objects.c
 
 # ---- src/enemies/enemy_hits.c ----
@@ -37919,7 +37919,7 @@ local burns_part_fall 03B6E3 t5 new_z
 # ======== bosses/: names and types of what the C still said by a register or a flag ========
 # ---- flags: the free slot and the child put in (callers that only drop the result) ----
 # 03A9E3, 03AA73, 03AB04, 03AB86, 03ABF0, 03ACF4, 03B5B9 "LBSR $867D" (vector_find_free_slot): carry when a slot is
-# found (flag take_free_object / find_free_object_from_4d40), never read by these
+# found (flag take_free_object / find_free_object_past_players), never read by these
 flag burns_robot_drop_maggie cy slot_found
 flag burns_robot_let_burns_out cy slot_found
 flag burns_robot_throw_piece cy slot_found
@@ -37929,7 +37929,7 @@ flag burns_robot_throw_piece_4 cy slot_found
 flag burns_breakout_wait cy slot_found
 # 022B48 "LBSR $867D": the same, for the helper it puts in
 flag stage_7_boss_put_in cy slot_found
-# 0350EC "LBSR $867D" (read) and 035101 "LBSR $7442" (find_free_object_from_4d40, read): a free slot either way
+# 0350EC "LBSR $867D" (read) and 035101 "LBSR $7442" (find_free_object_past_players, read): a free slot either way
 flag dreamland_boss_chain_setup cy slot_found
 # 03CD16, 034452, 034D4F, 034EBC, 03C39A, 03D1C8 "LBSR $862C" (vector_spawn_child): the same carry, never read
 flag bear_change cy slot_found

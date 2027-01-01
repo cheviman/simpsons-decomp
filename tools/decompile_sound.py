@@ -10,11 +10,7 @@ Author:      Sebastian Toyos
 The script is the core's (arcade-decomp, which tools/core holds); tools/game_profile.py tells it about this game
 (its SOUND_ settings: the Z80's memory map, the board's chips, the tables the game loads from its assets).
 Its usage is the core's:
-  python tools/decompile_sound.py            src/sound/, the game's: its sound layer in place of the chips, no Z80 time
-                                             (runtime/src/sound_program.c), and build/sound/timing.txt (kref --sound-timing)
-  python tools/decompile_sound.py --timed --out build/sound_timed
-                                             the reference tools': the chips' registers and the Z80's time, on the board's
-                                             model (runtime/src/sound_cpu.c, sound_board.c)
+  python tools/decompile_sound.py            src/sound/, the game's: its own voices in place of the chips, no Z80 time
   python tools/decompile_sound.py --check    what does not lift, and what each function takes and hands back
 """
 import runpy

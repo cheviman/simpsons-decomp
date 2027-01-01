@@ -3,11 +3,11 @@
  *    Description: the goons' strikes, jumps, grabs and throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -686,9 +686,7 @@ void goon_keep_distance_backing(struct object *object)
    goon_strike_waits_by_players, else for one frame. */
 void goon_wait_for_target_on_floor(struct object *object)
 {
-	struct object *target_player = object->target;
-
-	if (target_player->z != target_player->floor_z)
+	if (target_in_air(object->target))
 	{
 		object->action_step++;
 		object->timer = 1;
@@ -911,7 +909,7 @@ void enemy_hold_player(struct object *object, struct object *target_player)
 /* Walks at the player to grab it; goes back to choosing when the player is down or its time is up. */
 void enemy_walk_to_grab(struct object *object, struct object *target, uint8_t speed)
 {
-	if ((target->state & 0x80) || --object->timer == 0)
+	if (target_is_down(target) || --object->timer == 0)
 	{
 		object->state = ENEMY_THINK;
 		object->timer = 0;
@@ -928,7 +926,7 @@ void goon_grab_try(struct object *object)
 {
 	struct object *target_player = object->target;
 
-	if (object->flags & OBJECT_WAS_HIT)
+	if (target_player != NULL && (object->flags & OBJECT_WAS_HIT))
 	{
 		if (target_player->player.blink_frames != 0 || target_player->player.hold_presses != 0)
 		{
@@ -1039,9 +1037,7 @@ void bomb_goon_throw_release(struct object *object)
    shovel_goon_near_strike_waits_by_players, else for one frame. */
 void shovel_goon_wait_for_target(struct object *object)
 {
-	struct object *target_player = object->target;
-
-	if (target_player->z != target_player->floor_z)
+	if (target_in_air(object->target))
 	{
 		object->action_step++;
 		object->timer = 1;
@@ -1267,15 +1263,16 @@ void hat_goon_throw_release(struct object *object)
 		object->timer = 0;
 		return;
 	}
-	object->hat_goon_throw.hat = hat;
-	object->timer = 48;
+	if (!game_rules.straight_hats)
+		object->hat_goon_throw.hat = hat;
+	object->timer = game_rules.straight_hats ? 16 : 48;
 	object->action_step++;
 }
 
 /* Done once the hat is gone; after 48 frames it catches it. */
 void hat_goon_throw_wait(struct object *object)
 {
-	if (object->hat_goon_throw.hat->flags == OBJECT_FREE)
+	if (!game_rules.straight_hats && object->hat_goon_throw.hat->flags == OBJECT_FREE)
 	{
 		object->state = ENEMY_THINK;
 		object->timer = 0;

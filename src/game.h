@@ -3,22 +3,24 @@
  *    Description: prototypes of the game's functions
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #ifndef SIMPSONS_GAME_H
 #define SIMPSONS_GAME_H
 
 #include "game/support.h"
-#include "ram.h"
+#include "state.h"
 
 /* attract/demo.c: the attract's demo: the recorded inputs played through the game */
 void attract_demo(void);
 void demo_start(void);
 void demo_play(void);
+void demo_start_seats(const struct demo *demo);
+void demo_play_seats(void);
 
 /* attract/high_scores.c: the attract's high score table */
 void high_scores_set_up(void);
@@ -37,6 +39,7 @@ void high_scores_start(void);
 void high_scores_draw_background(void);
 void high_scores_show(void);
 void high_scores_close(void);
+struct sprite_entry *print_sprite_hundreds(struct sprite_entry *sprite);
 
 /* attract/intro.c: the attract's opening and the family's profiles */
 void attract_opening(void);
@@ -113,6 +116,10 @@ void attract_title_clear(void);
 void attract_title_wait(void);
 void draw_map_screen(void);
 void attract_title_draw(void);
+void attract_seats(void);
+uint8_t attract_scene(void);
+uint8_t attract_step_of(uint8_t scene);
+uint8_t demo_to_play(void);
 
 /* attract/title.c: the attract's title screen (its end) and the title shown after a coin */
 void title_show_notices(void);
@@ -123,6 +130,7 @@ void attract_coin_title(void);
 void coin_title_start(void);
 void coin_title_draw(void);
 void coin_title_blink(void);
+void coin_title_show_credits(void);
 
 /* attract/warning.c: the attract's export warning (skipped in this set) */
 void attract_warning(void);
@@ -197,6 +205,13 @@ void bonus_title_wait(void);
 void bonus_title_show(uint8_t bonus_number);
 void bonus_title_done(void);
 void bonus_reward_winners(void);
+uint8_t bonus_place_of(uint8_t character);
+uint8_t bonus_character_of(uint8_t place);
+void bonus_number_characters(void);
+bool balloon_is_played(const struct object *balloon);
+void bonus_mark_seats_in_game(void);
+struct object *bonus_1_put_with_look(uint8_t place_record, uint8_t look_record);
+void bonus_1_take_seat_presses(void);
 
 /* bonus/results.c: the bonuses' READY and GO signs, the ranking of the results and the portraits row */
 void bonus_show_ready(void);
@@ -218,6 +233,7 @@ void bonus_results_type_text(struct object *box);
 void bonus_results_print_number(uint8_t number);
 uint8_t bonus_first_player_in_game(void);
 void bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look);
+void bonus_show_joined_seat(uint8_t character);
 
 /* bonus/wake_up.c: bonus 2: wake up (the step after stage 6), yelling to fill a level */
 void bonus_2_start_music(void);
@@ -232,7 +248,7 @@ void bonus_2_results(void);
 void bonus_2_end(void);
 void bonus_2_show_portraits(void);
 bool bonus_2_all_players(uint8_t *p_last_controls, uint8_t *p_bit);
-bool bonus_2_player(struct player_values *player_vars, struct object *player, uint8_t *p_controls, uint8_t *p_bit);
+bool bonus_2_player(struct object *player, uint8_t *p_controls, uint8_t *p_bit);
 void bonus_2_wait_start(struct object *player);
 bool bonus_2_end_pose(struct object *player, uint8_t *p_controls, uint8_t *p_bit);
 void bonus_2_full(struct object *player);
@@ -375,6 +391,9 @@ void burns_robot_place_part(struct object *self, struct object *part, uint8_t pa
 bool burns_robot_on_screen(struct object *robot);
 bool burns_robot_lob_due(struct object *robot);
 void burns_robot_reset_timers(struct object *robot);
+void burns_robot_knock_back(struct object *robot);
+void burns_robot_turn_to_aim(struct object *robot);
+void burns_robot_keep_from_top(struct object *robot);
 
 /* bosses/burns_robot_parts.c: the robot's objects: the wall it breaks out of, the part it tosses, its debris, shots, bombs and held part, Mr. Burns and Maggie at the end */
 void burns_breakout_run(struct object *shape);
@@ -578,7 +597,7 @@ void dreamland_boss_chain_head_choose_lash(struct object *object);
 void dreamland_boss_chain_head_lash(struct object *object);
 void dreamland_boss_chain_head_withdraw(struct object *object);
 void dreamland_boss_chain_head_retract(struct object *object);
-struct object *find_free_object_from_4d40(void);
+struct object *find_free_object_past_players(void);
 void chain_link_offset(uint8_t direction, uint8_t distance);
 
 /* bosses/football_player.c: stage 4's boss, the football player, its football and its charge's line */
@@ -664,7 +683,7 @@ void krusty_balloon_rebound(struct object *object);
 void krusty_balloon_rebound_end(struct object *object);
 void krusty_balloon_start_chase(struct object *object);
 void krusty_balloon_hit(struct object *object);
-void krusty_balloon_stomp(struct object *object, struct object *target);
+void krusty_balloon_stomp(struct object *object, const struct place *far_off);
 bool krusty_balloon_lose_target(struct object *object);
 void krusty_balloon_keep_in_arena_x(struct object *object);
 void krusty_balloon_keep_in_arena_y(struct object *object);
@@ -756,6 +775,9 @@ void stage_7_boss_order_ninja(struct object *object, uint8_t door_number);
 void stage_7_boss_stand(struct object *object);
 void stage_7_boss_go_idle(struct object *object);
 void stage_7_boss_take_hit(struct object *object);
+void stage_7_boss_guard(struct object *object);
+void stage_7_boss_charge_warning(struct object *object);
+void stage_7_boss_charge_warned(struct object *object);
 
 /* bosses/stage_7_boss_door.c: the four doors of stage 7's boss */
 void stage_7_boss_door_update(struct object *object);
@@ -856,7 +878,7 @@ struct object *stage_boss_pick_random_player(void);
 struct object *stage_boss_next_player_slot(struct object *player);
 void stage_boss_turn_toward(struct object *object, struct object *other);
 void stage_boss_note_beater(struct object *object);
-void stage_boss_award_score(struct object *object);
+void stage_boss_award_score(struct object *object, uint8_t points);
 bool stage_boss_find_near_player(struct object *object);
 bool stage_boss_player_is_near(struct object *object, struct object *player, uint8_t playing_bits);
 bool stage_boss_any_player_off_floor(void);
@@ -865,7 +887,7 @@ void stage_boss_shield(struct object *object);
 void stage_boss_unshield(struct object *object);
 void stage_boss_take_blow(struct object *object, int8_t hit);
 bool stage_boss_check_hit(struct object *object, const uint8_t *health_limits);
-bool stage_boss_blink_out(struct object *object);
+bool stage_boss_blink_out(struct object *object, uint8_t points);
 bool stage_boss_attack_frame(struct object *object, uint8_t damage, uint8_t attack);
 void stage_boss_set_hit_box(struct object *object, const struct boss_box *box);
 void stage_boss_face_nearest_player(struct object *object);
@@ -1037,6 +1059,8 @@ void enemy_drop_fall(struct object *object);
 void enemy_sent_flying(struct object *object, uint8_t step);
 void enemy_sent_flying_start(struct object *object);
 void enemy_sent_flying_step(struct object *object);
+void enemy_knocked_forward_far(struct object *object, uint8_t step);
+void enemy_knocked_back_far(struct object *object, uint8_t step);
 
 /* enemies/enemy_hits.c: an enemy taking a hit, the reaction it starts, letting go of its target */
 void enemy_take_special_hit_or_fall(struct object *object);
@@ -1050,6 +1074,7 @@ void enemy_mark_defeated(struct object *object);
 void enemy_release_target(struct object *object);
 void enemy_leave_side_if_holding(struct object *object, struct object *target);
 void enemy_leave_side(struct object *object, struct object *target);
+void enemy_react_knocked_far(struct object *object);
 
 /* enemies/enemy_moves.c: the moves an enemy's behaviour picks while it thinks */
 void enemy_face_noting_direction(struct object *object);
@@ -1525,6 +1550,8 @@ void knight_leap_land(struct object *object);
 void knight_strike_start(struct object *object);
 void knight_strike_hit(struct object *object);
 void knight_strike_end(struct object *object);
+void knight_may_fall_in_one(struct object *object, uint8_t number);
+void knight_fall_for_good(struct object *object);
 
 /* enemies/lumberjack.c: stage 5's lumberjack and its axe */
 void lumberjack_update(struct object *object, uint8_t state);
@@ -1754,8 +1781,9 @@ int16_t walk_sine_from_table(const uint8_t *quarter_wave, uint8_t heading);
 void set_walk_speeds_from_direction(struct object *object, uint8_t heading);
 uint8_t direction_to_beside(struct object *object, struct object *other, int8_t x_offset);
 uint8_t direction_to(struct object *object, struct object *other);
+uint8_t direction_to_place(const struct object *object, const struct place *place);
 
-/* engine/floor.c: the floor map (work RAM 4000): the cell under an object or where its speeds take it */
+/* engine/floor.c: the floor map: the cell under an object or where its speeds take it */
 int8_t floor_at_scratch_offset(struct object *object);
 void unused_take_floor_height_and_priority(struct object *object);
 uint8_t floor_cell_under(struct object *object);
@@ -1784,6 +1812,7 @@ void game_phase_check(void);
 void game_phase_check_none(void);
 void check_players_out(void);
 void continue_screen(void);
+void check_seat_choosing(void);
 
 /* game/game.c: the game mode's frame and its first phase */
 void game_mode_frame(void);
@@ -1815,11 +1844,19 @@ void name_entry_phase(void);
 void name_entry_start(void);
 void name_entry_run(void);
 void name_entry_end(void);
+uint8_t name_entry_count(void);
+uint8_t name_entry_character(uint8_t player);
+bool name_entry_holds(const struct name_entry_player *player_record, uint8_t side);
+void name_entry_rank_seats(void);
+void name_entry_draw_seat(uint8_t seat);
+void name_entry_print_score(const struct name_entry_player *player_record, uint8_t place);
 
 /* game/score.c: the players' scores and the high score table */
 void add_score(uint16_t *score, uint8_t addition);
 bool high_score_rank(uint16_t score);
 void insert_high_score(int8_t place);
+uint8_t points_of_its_own(uint8_t points);
+void high_scores_to_factory(void);
 
 /* game/skip.c: whether a player's button skips what is on (a story) */
 bool check_skip(uint8_t wait);
@@ -1830,6 +1867,8 @@ void portraits_start(void);
 void portraits_run(void);
 void portraits_wait(void);
 void portraits_end(void);
+void portraits_run_choice(void);
+void portraits_wait_choice(void);
 
 /* objects/beaten_enemy_effect.c: an effect of the goon dressed as a fireman: it shows its animation once */
 void spawn_beaten_enemy_effect(struct object *object);
@@ -2314,6 +2353,9 @@ void item_carrier_pause(struct object *object);
 void item_carrier_pause_end(struct object *object);
 void carried_item_start(struct object *object);
 void carried_item_pop(struct object *object);
+void stage_8_boss_food_update(struct object *object);
+void stage_8_boss_food_start(struct object *object);
+void stage_8_boss_food_bounce(struct object *object);
 
 /* objects/kent_brockman.c: stage 7's Kent Brockman, who takes six hits */
 void kent_brockman_update(struct object *object, uint8_t state);
@@ -2406,6 +2448,7 @@ void take_hit_box(struct object *object, const struct hit_box *box);
 void stop_beyond_screen_edge(struct object *object);
 void enemy_remove_off_screen(struct object *object);
 bool enemy_on_screen(struct object *object);
+void enemy_stop_deep_fall(struct object *object);
 
 /* objects/obstacles.c: the obstacles: raising the floor, picked up, thrown and broken */
 void carried_obstacle_update(struct object *object, uint8_t state);
@@ -2498,6 +2541,8 @@ void dreamland_obstacle_throw_in(struct object *object);
 void dreamland_obstacle_land(struct object *object);
 void dreamland_obstacle_settle(struct object *object);
 void dreamland_obstacle_pick_up(struct object *object);
+void tossed_obstacle_drop_and_open(struct object *object);
+void obstacle_smash_hit(struct object *object);
 
 /* objects/one_eared_rabbit.c: Krustyland's rabbit with one ear, let out by the doors */
 void one_eared_rabbit_update(struct object *object, uint8_t state);
@@ -2587,6 +2632,7 @@ void running_animal_idle(void);
 void running_animal_picked_up(struct object *object);
 void running_animal_thrown(struct object *object);
 void running_animal_land(struct object *object);
+void running_animal_fall(struct object *object);
 
 /* objects/scripted_object.c: the object that runs a script of commands */
 void scripted_object(struct object *object);
@@ -2862,6 +2908,8 @@ void continue_erase_count(void);
 void gauges_put_picture(uint8_t column, uint8_t row, const uint8_t *picture, bool blank);
 void draw_player_picture(uint8_t player, const uint8_t *block, int8_t column, uint8_t palette);
 void gauge_draw_picture(uint8_t quarter, uint8_t picture);
+void seats_draw_gauges(void);
+void print_score(uint8_t column, uint8_t row, uint16_t score);
 
 /* players/motion.c: a player's motion against walls, floors, the screen's edges and the scroll, and helpers on its speeds and partner */
 void player_check_motion(struct object *player);
@@ -2897,6 +2945,14 @@ void player_continue_countdown(const struct player *player, struct coin_slot *sl
 void player_game_over(const struct player *player, struct coin_slot *slot);
 void count_players_in_game(void);
 void award_enemy_points(void);
+void update_seats(void);
+void seat_out(uint8_t seat, const struct coin_slot *slot);
+void seat_join(uint8_t seat);
+void seat_choose_character(uint8_t seat, struct coin_slot *slot);
+void seat_playing(uint8_t seat, struct coin_slot *slot);
+void seat_continue_countdown(uint8_t seat, struct coin_slot *slot);
+void seat_game_over(uint8_t seat, const struct coin_slot *slot);
+void find_seats_of_characters(void);
 
 /* players/reactions.c: what touches a player each frame: pickups, weapons, blows by their strength, another player's team-up */
 void player_take_touches(struct object *player);
@@ -2926,6 +2982,7 @@ void player_hurt_end(struct object *player);
 void player_let_go(struct object *held, struct object *player);
 void player_drop_held(struct object *held, struct object *player);
 void player_break_team(struct object *player);
+bool player_presses_attack(const struct object *player);
 
 /* players/second_sprite.c: each player's second sprite (balloons, thrown things) */
 void players_update_second_sprites(void);
@@ -3039,6 +3096,9 @@ void player_team_together(struct object *player);
 void player_team_set_animation(struct object *player, uint8_t animation_base);
 void player_team_go_on(struct object *player);
 void player_set_animation(const struct xz_offset *carry_offsets, struct object *player, uint8_t base_animation);
+void player_team_hit_in_air(struct object *player);
+void player_face_joystick(struct object *player);
+void player_work_on(struct object *player);
 
 /* scenes/ending.c: the ending */
 void ending(void);
@@ -3074,6 +3134,9 @@ void portrait_wait(struct object *object);
 void portrait_come_alive(struct object *object, const struct portrait_record *portrait_record);
 void portrait_blink_now_and_then(struct object *object);
 void portrait_wait_animation(struct object *object);
+void game_start_put_cursors(void);
+void game_start_choose_characters(void);
+void portrait_run_choice(struct object *object, const struct portrait_record *portrait_record);
 
 /* scenes/scene_objects.c: the scripted scenes' placements and the blanked places of absent players */
 struct object *scene_put_placement(struct object *default_object, uint8_t record_number);
@@ -3248,7 +3311,6 @@ struct object *story_put_object(const struct story_object_start *record);
 
 /* scenes/story_actor.c: the story actor and its script's operations */
 void story_actor_run(struct object *object);
-void story_clear_player(struct object *player);
 void story_actor_next_operation(const uint8_t *script, struct object *object);
 void story_actor_set_kind(const uint8_t *script, struct object *object);
 void story_actor_set_animation(const uint8_t *script, struct object *object);
@@ -3349,7 +3411,6 @@ void rank_add_base(void);
 void rank_add_players(void);
 void rank_add_time_step(void);
 void rank_add_scene(void);
-void rank_check_frame_limit(void);
 void hurry_up_timer(void);
 void set_spawn_level(void);
 
@@ -3476,6 +3537,7 @@ void stage_6_over(void);
 void stage_6_exit(void);
 void stage_6_closing_scene(void);
 void stage_6_end_phase(void);
+void stage_6_vital_scene(void);
 
 /* stages/stage_7.c: stage 7, Channel 6 */
 void step_stage_7(void);
@@ -3558,28 +3620,25 @@ struct object *title_card_put_picture(uint8_t record_number);
 void title_card_set_up_screen(void);
 void title_card_load_palettes(void);
 void start_player_colour_cycles(void);
+uint8_t title_card_next_frame(void);
+void title_card_forget_frames(void);
+void players_refill_health(void);
 
 /* system/boot.c: the start: the screen set up, the memory cleared, the main loop that runs the jobs */
 void boot(void);
-void ignore_interrupt(void);
 void apply_settings(void);
 void draw_boot_pattern(void);
-void reset_sound(void);
-
-/* system/eeprom.c: the EEPROM's test and reset */
-void eeprom_load_settings(void);
-uint8_t eeprom_read_byte(uint8_t cell);
-void eeprom_write_defaults(void);
-void eeprom_write_sum(void);
-void eeprom_sum(void);
 
 /* system/inputs.c: the coin slots, the credits and the players' controls, read at each frame */
 bool coin_inserted(uint8_t coin_bit);
 void add_coin(struct coin_slot *slot);
 void read_controls(uint8_t player);
 void update_controls(struct player_input *controls, uint8_t switches);
+void update_seat_controls(uint8_t seat, uint8_t switches);
+void read_seat_controls(uint8_t seat);
+void take_service_credit(void);
 
-/* system/interrupts.c: the game's own code of each frame (the inputs, the coin counters, the scrolls, the jobs) and what follows the screen's taking the sprites */
+/* system/frame.c: the game's own code of each frame (the inputs, the coin counters, the scrolls, the jobs) and what follows the screen's taking the sprites */
 void run_frame(void);
 void test_mode(void);
 void test_mode_start(void);
@@ -3621,8 +3680,6 @@ void test_menu_open(void);
 bool test_menu_update(void);
 void test_mark_line(uint8_t colour, uint8_t line);
 void test_colour_row(uint8_t row, uint8_t colour);
-void test_write_setting(uint16_t setting, uint8_t value);
-uint8_t test_read_setting(uint16_t setting);
 void test_open_page(uint8_t text_number);
 const uint8_t *test_print(uint8_t colour, uint8_t *p_column, uint8_t *p_row, const uint8_t *text);
 void test_put_tile(uint8_t column, uint8_t row, uint8_t tile, uint8_t colour);
@@ -3632,7 +3689,7 @@ void test_silence(void);
 /* test_mode/options.c: start buttons and the coin/game options */
 void test_options_page(void);
 uint8_t test_print_plural(uint8_t column, uint8_t row, uint8_t count);
-void test_print_coinage(uint8_t column, uint8_t row);
+void test_print_coinage(uint8_t column, uint8_t row, uint8_t coins, uint8_t credits);
 void test_options_open(void);
 void test_print_off_on(uint8_t column, uint8_t row, uint8_t value);
 void test_exit(void);
@@ -3644,16 +3701,15 @@ void test_difficulty_page(void);
 void test_attract_sound_page(void);
 void test_screen_flip_page(void);
 void test_sound_output_page(void);
-bool test_choose_setting(uint16_t setting, uint8_t *p_choice);
-bool test_choose_setting_open(uint16_t setting, uint8_t *p_mark);
-bool test_choose_setting_run(uint16_t setting, uint8_t *p_choice);
-uint8_t test_mark_setting(uint16_t setting);
+bool test_choose_setting(uint8_t text_number, uint8_t *setting);
 void test_factory_setting_page(void);
 void test_factory_setting_apply(void);
 void test_premium_start_page(void);
 void test_coinage_page(void);
 void test_premium_coins_page(void);
 void test_premium_coinage_page(void);
+uint8_t test_coinage_line(void);
+void test_choose_coinage(uint8_t text_number);
 
 /* video/background_maps.c: the tile layers' maps: the edges drawn as they scroll, whole layers, the floor map, tile pictures, the tile banks */
 void draw_scrolled_layer_edges(void);
@@ -3715,7 +3771,7 @@ void palette_job_load_sets(struct palette_job *palette_job);
 void palette_job_effect(struct palette_job *palette_job);
 void palette_effect_forward(const struct palette_effect_step *step, struct palette_job *palette_job);
 void palette_effect_backward(const struct palette_effect_step *step, struct palette_job *palette_job);
-bool palette_effect_command(struct palette_job *palette_job, uint8_t step_mark, const struct palette_effect_step *step);
+bool palette_effect_command(struct palette_job *palette_job, const struct palette_effect_step *step);
 bool palette_effect_stop(struct palette_job *palette_job);
 void palette_effect_reverse(struct palette_job *palette_job, const struct palette_effect_step *step);
 void palette_effect_repeat(struct palette_job *palette_job, const struct palette_effect_step *step);
@@ -3745,7 +3801,7 @@ struct object *borrow_object_for_sprites(void);
 void set_object_priority(struct object *object);
 struct sprite_entry *write_shadow_sprite(struct object *object, struct sprite_entry *sprite);
 
-/* video/text.c: the text printers: the game's texts, texts at an address, hex digits */
+/* video/text.c: the text printers: the game's texts, any other text, hex digits */
 void print_two_digits(uint8_t column, uint8_t row, uint8_t number);
 void print_four_digits(uint8_t column, uint8_t row, uint16_t number);
 void print_big_text(const uint8_t *text, uint8_t colour);
@@ -3754,5 +3810,57 @@ void print_game_text(uint8_t colour, uint8_t text_number);
 void print_text(const uint8_t *text, uint8_t colour);
 void erase_text(const uint8_t *text);
 void print_hex_byte(uint8_t column, uint8_t row, uint8_t printed_byte, uint8_t colour);
+
+/* bonus/time.c: the bonuses' time, shown as it runs, and given as points to the first */
+void bonus_print_time(void);
+void bonus_results_print_hundreds(uint8_t number);
+void bonus_results_add_to_score(uint8_t character, uint8_t points);
+void bonus_results_give_time(void);
+
+/* game/name_entry_maggies.c: the Maggies of the name entry, who jump as a letter is chosen */
+void name_entry_run_maggies(void);
+
+/* objects/bombs.c: a bomb that lies in the stage, to be picked up and thrown */
+void bomb_update(struct object *object, bool on_screen);
+void bomb_start(struct object *object);
+void bomb_throw(struct object *object);
+void bomb_fly(struct object *object);
+void bomb_rebound(struct object *object);
+void bomb_burn(struct object *object);
+void bomb_burn_fuse(struct object *object);
+void bomb_explode(struct object *object);
+
+/* objects/food_rocks.c: a rock that raises the floor under it and, thrown, lets a food out */
+void food_rock_update(struct object *object);
+void food_rock_start(struct object *object);
+bool food_rock_raise_floor(struct object *object, uint8_t raise_steps);
+void food_rock_restore_floor(struct object *object);
+void food_rock_carried(struct object *object);
+void food_rock_pick_up(struct object *object);
+void food_rock_thrown(struct object *object);
+void food_rock_fly(struct object *object);
+
+/* objects/hidden_items.c: what the stages' scenery hides: items, droppers, and the food and items they let out */
+void run_hidden_object(struct object *object, uint8_t type, bool on_screen);
+void released_item_update(struct object *object);
+void released_item_start(struct object *object);
+void released_item_land(struct object *object);
+void hidden_item_update(struct object *object);
+void hidden_item_start(struct object *object);
+void hidden_item_release(struct object *object);
+void scenery_dropper_update(struct object *object);
+void scenery_dropper_hit(struct object *object);
+void popped_food_update(struct object *object);
+void popped_food_appear(struct object *object);
+
+/* scenes/reunion.c: the seven more who come to the reunion after stage 8's last boss */
+void reunion_place_crowd(void);
+void reunion_run_crowd(void);
+void ending_forget_players(void);
+
+/* scenes/vital_bonus.c: the health left at a stage's end, counted down into points as its story goes on */
+void story_actor_count_vitality(const uint8_t *script, struct object *object);
+void vital_bonus_erase(void);
+void vital_bonus_run(struct object *object);
 
 #endif

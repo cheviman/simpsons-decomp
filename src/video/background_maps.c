@@ -3,11 +3,11 @@
  *    Description: the tile layers' maps: the edges drawn as they scroll, whole layers, the floor map, tile pictures, the tile banks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -220,17 +220,13 @@ void draw_layer_columns_with_floor_map(uint8_t layer, uint8_t columns)
 }
 
 /* Draws a picture of tiles (tile_pictures) in the text layer in its colour, or, with 128 added to the
-   number, blank tiles over the place of the first picture. Nobody clears the byte that says so: it has what the camera's move left
-   in it. */
+   number, blank tiles over the place of the first picture. */
 void draw_tile_picture(uint8_t picture_number)
 {
-	uint8_t picture_blank = game.layer_move_y >> 8;
+	bool picture_blank = picture_number & 0x80;
 
-	if (picture_number & 0x80)
-	{
+	if (picture_blank)
 		picture_number = 0;
-		picture_blank++;
-	}
 	const struct tile_picture_place *picture_place = tile_pictures[picture_number];
 	uint8_t column = cell_column(picture_place->tiles);
 	uint8_t row = cell_row(picture_place->tiles);
@@ -296,7 +292,7 @@ void find_layer_column(uint8_t layer, const uint16_t **p_map_cell, uint8_t *p_co
 	game.map_draw_scroll = layer_scroll_y(layer);
 	int16_t view_y = game.map_draw_scroll + *layer_offset_y2(layer);
 	int16_t cell_offset = ((view_y >> 1) & ~0xF) + strip_column;
-	const uint16_t *map_cell = map_strip_cells(&map_strips[strip_index / 2], cell_offset / 2, 0);
+	const uint16_t *map_cell = map_strip_cells(&map_strips[strip_index / 2], cell_offset / 2);
 	*p_block_column = ((layer_scroll_x(layer) + *layer_offset_x(layer)) >> 3) & 3;
 	*p_map_cell = map_cell;
 }
@@ -325,9 +321,9 @@ void find_layer_row(uint8_t layer, struct map_row *map_row, uint8_t *p_column, u
 	uint16_t map_view_y = layer_scroll_y(layer) + *layer_offset_y(layer);
 	int16_t view_y = map_view_y + *layer_offset_y2(layer);
 	int16_t row_in_strip = (view_y >> 1) & ~0xF;
-	map_row->cells[0] = map_strip_cells(strip, (row_in_strip + map_place_offset) / 2, 0);
-	map_row->cells[1] = map_strip_cells(strip + 1, row_in_strip / 2, 1);
-	map_row->cells[2] = map_strip_cells(strip + 2, row_in_strip / 2, 2);
+	map_row->cells[0] = map_strip_cells(strip, (row_in_strip + map_place_offset) / 2);
+	map_row->cells[1] = map_strip_cells(strip + 1, row_in_strip / 2);
+	map_row->cells[2] = map_strip_cells(strip + 2, row_in_strip / 2);
 	uint16_t row_view_y = layer_scroll_y(layer) + *layer_offset_y(layer);
 	*p_block_row = ((row_view_y + *layer_offset_y2(layer)) >> 1) & 0xC;
 }
@@ -483,7 +479,7 @@ void fill_floor_map_row(const struct map_row *map_row, uint8_t block_row)
 	game.floor_map_row = row;
 }
 
-/* The address of a map block by its number, in the block array of the layer the map is being drawn for. */
+/* A map block by its number, among those of the layer the map is being drawn for. */
 const uint8_t *find_map_block(uint16_t block_number)
 {
 	game.map_block = block_number;
@@ -507,8 +503,7 @@ static const uint8_t *find_area_block(const struct block_area **scene_lists, uin
 	return &scene_lists[scene_number][game.map_area].blocks[block_place];
 }
 
-/* The address of one of layer A's map blocks (18 bytes each) in the scene's area's block array
-   (block_scenes_a). */
+/* One of layer A's map blocks, of the scene's area (block_scenes_a). */
 const uint8_t *find_layer_a_block(void)
 {
 	const struct block_area **scene_lists = block_scenes_a;
@@ -522,8 +517,7 @@ const uint8_t *find_layer_a_block(void)
 	return find_area_block(scene_lists, scene_number);
 }
 
-/* The address of one of layer B's map blocks (18 bytes each) in the scene's area's block array
-   (block_scenes_b). */
+/* One of layer B's map blocks, of the scene's area (block_scenes_b). */
 const uint8_t *find_layer_b_block(void)
 {
 	const struct block_area **scene_lists = block_scenes_b;

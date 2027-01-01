@@ -3,11 +3,11 @@
  *    Description: Krustyland's rabbit with one ear, let out by the doors
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -81,7 +81,6 @@ void one_eared_rabbit_start(struct object *object)
 {
 	start_object_from_setup(object, one_eared_rabbit_setup);
 	object->one_eared_rabbit.vanishes = 1;
-	object->one_eared_rabbit.setup_count++;
 	object->behaviour = one_eared_rabbit_behaviour;
 	if (enemy_start_fighting(object))
 		return;

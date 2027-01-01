@@ -3,11 +3,11 @@
  *    Description: stage 3's ghost on a rope, which hangs above and drops on the players
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -116,7 +116,6 @@ void ghost_on_rope_setup(struct object *object)
 	object->enemy_class--;
 	const struct drop_start *start = &ghost_on_rope_drop_starts[object->parameter];
 	object->ghost_on_rope.drop_x_offset = start->x_offset;
-	object->ghost_on_rope.drop_unused = start->unused;
 	object->parameter = start->mode;
 	object->ghost_on_rope.stage_x = object->x + game.camera_x;
 	object->state++;

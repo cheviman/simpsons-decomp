@@ -3,11 +3,11 @@
  *    Description: the stages' title cards
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -19,7 +19,7 @@ void stage_title_card(void)
 	if (game.in_attract)
 	{
 		start_player_colour_cycles();
-		game.step_subphase = 0;
+		title_card_forget_frames();
 		game.step_phase++;
 		return;
 	}
@@ -62,7 +62,7 @@ void stage_title_card(void)
 void title_card_none(void)
 {
 	start_player_colour_cycles();
-	game.step_subphase = 0;
+	title_card_forget_frames();
 	game.step_phase++;
 }
 
@@ -70,7 +70,7 @@ void title_card_none(void)
    step given by title_card_step. */
 void stage_1_title_card(void)
 {
-	if (++game.step_subphase == 192 || check_skip(64))
+	if (title_card_next_frame() == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
@@ -128,6 +128,8 @@ void stage_6_title_sound(void)
    moves to the next title card step. */
 void title_card_ready_screen(void)
 {
+	if (game_rules.vital_bonus)
+		players_refill_health();
 	set_scroll_x(-16);
 	set_scroll_y(0);
 	queue_job(0, 1);
@@ -205,7 +207,7 @@ void title_card_count_frames(void)
    current step. */
 void stage_2_title_card(void)
 {
-	if (++game.step_subphase == 192 || check_skip(64))
+	if (title_card_next_frame() == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
@@ -243,7 +245,7 @@ void stage_2_title_show(void)
    current step. */
 void stage_3_title_card(void)
 {
-	if (++game.step_subphase == 192 || check_skip(64))
+	if (title_card_next_frame() == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
@@ -292,7 +294,7 @@ void stage_3_title_show(void)
    current step. */
 void stage_4_title_card(void)
 {
-	if (++game.step_subphase == 192 || check_skip(64))
+	if (title_card_next_frame() == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
@@ -330,7 +332,7 @@ void stage_4_title_show(void)
    current step. */
 void stage_5_title_card(void)
 {
-	if (++game.step_subphase == 192 || check_skip(64))
+	if (title_card_next_frame() == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
@@ -380,7 +382,7 @@ void stage_5_title_show(void)
    current step. */
 void stage_6_title_card(void)
 {
-	if (++game.step_subphase == 192 || check_skip(64))
+	if (title_card_next_frame() == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
@@ -418,7 +420,7 @@ void stage_6_title_show(void)
    current step. */
 void stage_7_title_card(void)
 {
-	if (++game.step_subphase == 192 || check_skip(64))
+	if (title_card_next_frame() == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
@@ -453,7 +455,10 @@ void stage_7_title_show(void)
 	object->z_speed = PIXELS(1);
 	object = title_card_put_picture(9);
 	object->attributes = 0;
-	game.step_countdown = 128;
+	if (game_rules.later_fixes)
+		game.title_card.picture_wait = 128;
+	else
+		game.step_countdown = 128;
 	game.title_card_step++;
 }
 
@@ -468,7 +473,8 @@ void stage_7_title_second_picture(void)
 		object->x_speed = 0;
 	if (object->z == 70)
 		object->z_speed = 0;
-	if (--game.step_countdown == 0)
+	uint8_t *picture_wait = game_rules.later_fixes ? &game.title_card.picture_wait : &game.step_countdown;
+	if (--*picture_wait == 0)
 	{
 		struct object *picture = title_card_put_picture(7);
 
@@ -482,7 +488,7 @@ void stage_7_title_second_picture(void)
    current step. */
 void stage_8_title_card(void)
 {
-	if (++game.step_subphase == 192 || check_skip(64))
+	if (title_card_next_frame() == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
@@ -523,7 +529,7 @@ void title_card_end(void)
 	clear_text_layer();
 	clear_layer_a();
 	clear_objects();
-	game.step_subphase = 0;
+	title_card_forget_frames();
 	game.step_phase++;
 }
 
@@ -564,4 +570,29 @@ void start_player_colour_cycles(void)
 	request_palette_effect(8);
 	request_palette_effect(9);
 	request_palette_effect(10);
+}
+
+/* Counts a frame of the title card: how many it has been up. The later program counts them apart from the step's own number. */
+uint8_t title_card_next_frame(void)
+{
+	if (!game_rules.later_fixes)
+		return ++game.step_subphase;
+	return ++game.title_card.frames;
+}
+
+/* A title card's count back to 0. */
+void title_card_forget_frames(void)
+{
+	if (game_rules.later_fixes)
+		game.title_card.frames = 0;
+	else
+		game.step_subphase = 0;
+}
+
+/* Each player in the game starts the stage with its health full. */
+void players_refill_health(void)
+{
+	for (uint8_t player = 0; player < 4; player++)
+		if (game.players_playing & (1 << player))
+			game.player_variables[player].kept_life = 40;
 }

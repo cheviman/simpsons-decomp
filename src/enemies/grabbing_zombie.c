@@ -3,11 +3,11 @@
  *    Description: stage 3's zombie that takes hold of the players
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -144,7 +144,7 @@ void enemy_start_grab(struct object *object)
 {
 	struct object *target_player = object->target;
 
-	if ((target_player->state & 0x80) || target_player->player.hold_presses != 0)
+	if (target_is_down(target_player) || (target_player != NULL && target_player->player.hold_presses != 0))
 	{
 		object->state = ENEMY_THINK;
 		object->timer = 0;
@@ -164,7 +164,7 @@ void zombie_grab_reach(struct object *object)
 {
 	struct object *target_player = object->target;
 
-	if ((object->flags & OBJECT_WAS_HIT) && target_player->player.blink_frames == 0 && target_player->player.hold_presses == 0 && target_player == object->hit_by)
+	if (target_player != NULL && (object->flags & OBJECT_WAS_HIT) && target_player->player.blink_frames == 0 && target_player->player.hold_presses == 0 && target_player == object->hit_by)
 	{
 		if (object->target_dx < 8)
 		{

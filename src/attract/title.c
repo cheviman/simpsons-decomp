@@ -3,11 +3,11 @@
  *    Description: the attract's title screen (its end) and the title shown after a coin
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -81,7 +81,8 @@ void attract_coin_title(void)
 /* Queues the tile layers' clear for the title after a coin */
 void coin_title_start(void)
 {
-	queue_job(0, 0);
+	if (!game_rules.choose_character || !game.layer_clear_pending)
+		queue_job(0, 0);
 	game.mode_phase++;
 }
 
@@ -96,6 +97,8 @@ void coin_title_draw(void)
 	queue_sound(SOUND_STOP);
 	clear_objects();
 	attract_title_draw();
+	if (game_rules.choose_character)
+		coin_title_show_credits();
 	game.layer_a_scroll_x = -128;
 	game.layer_b_scroll_x = 128;
 }
@@ -107,5 +110,16 @@ void coin_title_blink(void)
 
 	if (game.frame_count & 0x20)
 		erase = 0x80;
+	if (game_rules.choose_character && game.credits != 0)
+		erase++;
 	print_game_text(0x80, erase + 18);
+}
+
+/* Writes CREDIT and how many there are under the title, unless each seat has its own coin slot. */
+void coin_title_show_credits(void)
+{
+	if (game_settings.separate_coin_slots)
+		return;
+	print_game_text(0, 20);
+	print_two_digits(22, 29, gauges_at_most_99(game.credits > 0xFF ? 0xFF : game.credits));
 }

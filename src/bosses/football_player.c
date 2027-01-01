@@ -3,11 +3,11 @@
  *    Description: stage 4's boss, the football player, its football and its charge's line
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -160,8 +160,9 @@ void football_player_start(struct object *object)
 	object->entrance_pending = 0x14;
 	game.object_group_count = 0;
 	struct object *marker = spawn_child_object(object, football_player_child);
+	/* (with no room for it the story goes by the boss himself) */
 	if (marker == NULL)
-		marker = object_list_end(football_player_child->list);
+		marker = object;
 	game.stage_kept_object = marker;
 }
 
@@ -200,7 +201,7 @@ static void football_player_look_for_tackle(struct object *object)
 		return;
 	}
 	uint8_t health_lost = object->football_player.attack_health - object->vitality;
-	if (health_lost < 12)
+	if (health_lost < (game_rules.boss_balance ? 8 : 12))
 	{
 		object->football_player.wait = football_player_attack_delays_by_players[game.player_count - 1];
 		object->football_player.phase = FOOTBALL_PLAYER_START_TACKLE;
@@ -261,11 +262,9 @@ void football_player_start_run(struct object *object)
 	football_player_check_hit(object);
 }
 
-/* Starts a rest and checks for hits; the rest's count is written into a tile's colour instead of its own
-   wait. */
+/* Starts a rest and checks for hits. */
 void football_player_start_rest(struct object *object)
 {
-	set_cell_colours(LAYER_TEXT, 60, 0, 0x1E);
 	stage_boss_set_state(object, FOOTBALL_PLAYER_REST, 0, ANIMATION_RESTART | 5);
 	football_player_check_hit(object);
 }
@@ -454,7 +453,8 @@ void football_player_start_tackle(struct object *object)
 	stage_boss_set_state(object, FOOTBALL_PLAYER_TACKLE, 40, ANIMATION_RESTART | 4);
 	object->box_width = 28;
 	object->box_dx = 28;
-	stage_boss_shield(object);
+	if (!game_rules.open_bosses)
+		stage_boss_shield(object);
 	stage_boss_face_nearest_player(object);
 	object->football_player.wrong_way = 0;
 	football_player_tackle(object);
@@ -629,9 +629,8 @@ void football_player_knocked_out(struct object *object)
 /* Blinks out; then plays area_clear, marks the boss beaten and moves the stage on */
 void football_player_defeated(struct object *object)
 {
-	if (!stage_boss_blink_out(object))
+	if (!stage_boss_blink_out(object, POINTS_30))
 		return;
-	game.unused_stage_flag = 0;
 	queue_sound_unless_attract(SONG_AREA_CLEAR);
 	stage_boss_is_beaten();
 }

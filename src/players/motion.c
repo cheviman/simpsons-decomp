@@ -3,11 +3,11 @@
  *    Description: a player's motion against walls, floors, the screen's edges and the scroll, and helpers on its speeds and partner
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -36,6 +36,8 @@ static void player_stand_on_floor(struct object *player, struct object *mover, i
 	player->attributes = (player->attributes & ~OBJECT_PRIORITY) | game.player_floor_priority;
 	mover->x_speed = player->x_speed;
 	game.running_player_values->kept_life = player->vitality;
+	if (game_rules.later_fixes)
+		player->player.blow_landed = false;
 }
 
 /* Stops the player before the front line and at the screen's edges. */
@@ -124,6 +126,8 @@ void player_check_motion(struct object *player)
 	}
 	mover->x_speed = player->x_speed;
 	game.running_player_values->kept_life = player->vitality;
+	if (game_rules.later_fixes)
+		player->player.blow_landed = false;
 }
 
 /* The height of a floor cell, 8 pixels a step; keeps the floor's priority. */
@@ -137,6 +141,8 @@ int16_t player_take_floor_cell(uint8_t floor_cell)
 void player_keep_life(struct object *player)
 {
 	game.running_player_values->kept_life = player->vitality;
+	if (game_rules.later_fixes)
+		player->player.blow_landed = false;
 }
 
 /* The floor's height at the player's next place. True when it is a wall. */
@@ -240,7 +246,15 @@ void player_place_carried(struct object *carried, const struct carried_offset *o
 
 	if (player->attributes & OBJECT_FACES_LEFT)
 		x_offset = -x_offset;
-	object_or_nobody(carried)->x = x_offset + player->x;
+	if (carried == NULL)
+	{
+		/* (it has just been thrown, and this is where from) */
+		game.last_throw.x = x_offset + player->x;
+		game.last_throw.y = player->y - 2;
+		game.last_throw.z = offset->height + player->z;
+		return;
+	}
+	carried->x = x_offset + player->x;
 	player_place_carried_above(carried, player, offset->height);
 }
 
@@ -248,8 +262,6 @@ void player_place_carried(struct object *carried, const struct carried_offset *o
    speeds in depth and height. */
 void player_place_carried_above(struct object *carried, struct object *player, int8_t height)
 {
-	/* (once it is thrown nothing is carried any more) */
-	carried = object_or_nobody(carried);
 	carried->z = height + player->z;
 	carried->y = player->y - 2;
 	carried->x_fraction = player->x_fraction;
@@ -286,8 +298,6 @@ void player_team_release(struct object *partner, struct object *player)
 	partner->player.teamed = 0;
 	player->player.hold_presses = 0;
 	partner->player.hold_presses = 0;
-	player->player.team_spare = 0;
-	partner->player.team_spare = 0;
 	partner->floor_z = player->floor_z;
 	player->shadow_player = player->kind << 4;
 	partner->shadow_player = partner->kind << 4;

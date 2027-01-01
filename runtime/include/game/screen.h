@@ -10,13 +10,11 @@
  *    license:BSD-3-Clause
  *    The game says what is on its screen in the screen's own terms: a tile at a cell, a layer's scroll, a sprite's
  *    picture, size and place, a colour ("what the game draws with", below). struct screen holds it as plain values, in
- *    the computer's order, and screen_draw makes the picture from it and from nothing else: there is no video chip, no
- *    register and no video memory here. The picture is the arcade's, pixel for pixel (docs/native_video.md).
+ *    the computer's order, and screen_draw makes the picture from it and from nothing else: there is nothing of a
+ *    video chip here. The picture is the arcade's, pixel for pixel (docs/screen.md).
  */
 #ifndef GAME_SCREEN_H
 #define GAME_SCREEN_H
-
-#include "game/memory.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -58,19 +56,20 @@ struct screen_layer_state
 	uint8_t colours;                /* the first of its colours, in palettes of 16 */
 };
 
-/* A sprite: a picture of 1 to 8 by 1 to 8 cells of 16 x 16 pixels, about its centre */
-struct screen_sprite
+/* A sprite: a picture of 1, 2, 4 or 8 by as many cells of 16 x 16 pixels, about its centre. Nothing looks into one but the functions
+   below and the drawing */
+struct sprite_entry
 {
-	uint16_t picture;               /* its first cell */
-	int16_t x, y;                   /* 0-1023 */
-	uint16_t zoom_x, zoom_y;        /* 0x40 its size, 0x80 half of it */
-	uint8_t columns, rows;          /* cells */
+	uint8_t form;                   /* enum sprite_form, and how many cells it has; 0: it is off */
 	uint8_t order;                  /* among the sprites: the greater ones over the others */
-	uint8_t depth;                  /* against the layers' */
-	uint8_t colours;                /* its colours, a palette of 16 */
-	bool flip_x, flip_y;
-	bool mirror_x, mirror_y;        /* half of it, and the same turned round */
+	uint16_t picture;               /* its first cell */
+	uint16_t x, y;                  /* they go round every 1024 */
+	uint8_t width, height;          /* NORMAL_SIZE its own, half of that twice it */
+	uint8_t colours;                /* its colours, a palette of 16 of the sprites' */
+	uint8_t depth;                  /* against the layers': the smaller, the nearer */
 	bool shadow;                    /* its last colour darkens what is under it */
+	bool mirror_x, mirror_y;        /* half of it, and the same turned round */
+	struct object *borrowed_object; /* (the game's own: the object that lends the sprites from the ninth on) */
 };
 
 struct screen
@@ -86,19 +85,16 @@ struct screen
 	uint8_t background_colours;           /* the palette whose first colour is behind everything, in palettes of 512 */
 	uint8_t sprite_colours;               /* the first of the sprites' colours, in palettes of 16 */
 	uint16_t colour[SCREEN_COLOURS];      /* blue, green, red, 5 bits each from the top */
-	struct screen_sprite sprite[SCREEN_SPRITES];
+	struct sprite_entry sprite[SCREEN_SPRITES];
 	int sprites;                          /* how many it shows */
 };
 
 /* ---- what the game draws with ----
 
    The game's program (src/) reaches its screen by these, and says where in a layer's columns (0-63) and rows (0-31). How
-   the cells and the colours are kept is this file's business and no one else's: the colours of the cells are in the order of
-   the arcade's, because the original goes by one now and then where it follows a link that is nothing (game/memory.h,
-   docs/native_video.md). The sprites it hands over are its state's (game.sprites). A layer goes round: past its last column is its first one, and so with its rows. */
+   the cells and the colours are kept is this file's business and no one else's. The sprites it hands over are its state's (game.sprites). A layer goes round: past its last column is its first one, and so with its rows. */
 
-/* What the game has on its screen. The cells' colours are the memory's: the runtime takes them from there when it draws the
-   screen, and the ones here are old in between */
+/* What the game has on its screen */
 extern struct screen game_screen;
 
 /* Where a layer has a cell: this file's own */
@@ -115,12 +111,7 @@ static inline void set_cell_tile(uint32_t layer, uint32_t column, uint32_t row, 
 
 static inline void set_cell_colours(uint32_t layer, uint32_t column, uint32_t row, uint32_t colours)
 {
-	*memory_byte(MEMORY_COLOURS + layer * MEMORY_LAYER_TILES + screen_cell(column, row)) = (uint8_t)colours;
-}
-
-static inline uint8_t cell_colours(uint32_t layer, uint32_t column, uint32_t row)
-{
-	return *memory_byte(MEMORY_COLOURS + layer * MEMORY_LAYER_TILES + screen_cell(column, row));
+	game_screen.layer[layer].colour[screen_cell(column, row)] = (uint8_t)colours;
 }
 
 static inline void draw_cell(uint32_t layer, uint32_t column, uint32_t row, uint32_t tile, uint32_t colours)
@@ -180,11 +171,8 @@ static inline void erase_layer(uint32_t layer)
 	erase_cells(layer, 0u, 0u, LAYER_COLUMNS, LAYER_ROWS);
 }
 
-/* The program's data, and the few variables of its state that keep a cell, have it as one number: read here into its
-   column and its row, and made here for those variables. How far one cell is from another is a number too, across (from
-   31 to the left to 32 to the right) and down */
-#define CELL_NUMBERS 0x2000u        /* the text layer's first cell; A's and B's go on from its last */
-
+/* The program's data has a cell as one number, read here into its column and its row. How far one cell is from another is a
+   number too, across (from 31 to the left to 32 to the right) and down */
 static inline uint8_t cell_column(uint32_t number)
 {
 	return number & (LAYER_COLUMNS - 1u);
@@ -193,11 +181,6 @@ static inline uint8_t cell_column(uint32_t number)
 static inline uint8_t cell_row(uint32_t number)
 {
 	return number / LAYER_COLUMNS & (LAYER_ROWS - 1u);
-}
-
-static inline uint16_t cell_number(uint32_t layer, uint32_t column, uint32_t row)
-{
-	return (uint16_t)(CELL_NUMBERS + layer * LAYER_TILES + screen_cell(column, row));
 }
 
 static inline int cells_across(uint32_t distance)
@@ -229,31 +212,7 @@ static inline void fill_palettes(uint32_t palette, uint32_t palettes, uint32_t c
 		set_colour(palette, number, colour);
 }
 
-/* The program's data has a colour as one number: its palette and which of its 16 it is */
-static inline uint8_t colour_palette(uint32_t number)
-{
-	return number / (2u * PALETTE_COLOURS) & (SCREEN_PALETTES - 1u);
-}
-
-static inline uint8_t colour_in_palette(uint32_t number)
-{
-	return number / 2u & (PALETTE_COLOURS - 1u);
-}
-
-/* ---- the sprites: 256, eight for each of the game's objects, which hold them by a pointer nothing else looks into ---- */
-
-struct sprite_entry
-{
-	uint8_t flags;                  /* its form */
-	uint8_t depth;                  /* its order among the sprites */
-	uint16_t code;                  /* its picture */
-	uint16_t y;
-	uint16_t x;
-	uint16_t zoom_y;
-	uint16_t zoom_x;
-	uint16_t priority_and_colour;
-	struct object *borrowed_object; /* (the game's own: the object that lends the sprites from the ninth on) */
-};
+/* ---- the sprites: 256, eight for each of the game's objects ---- */
 
 /* A sprite's form: how many columns (bits 0-1) and rows (2-3) of cells it has, 1, 2, 4 or 8, as the animations' data say
    it, and these */
@@ -265,18 +224,24 @@ enum sprite_form
 	SPRITE_SHOWN = 0x80
 };
 
-#define SPRITE_SHADOW 0x80          /* with a sprite's depth (set_sprite_colours): its last colour darkens what is under it */
+/* With a sprite's depth (set_sprite_colours) */
+enum sprite_depth
+{
+	SPRITE_DARKENS = 0x0C,          /* any of them: its last colour darkens what is under it */
+	SPRITE_MIRRORED = 0x40,         /* half of it, and the same turned round */
+	SPRITE_SHADOW = 0x80            /* the same, upside down: a shadow on the floor */
+};
 
 static inline bool sprite_is_on(const struct sprite_entry *sprite)
 {
-	return sprite->flags != 0;
+	return sprite->form != 0;
 }
 
 /* no picture, and no order among the others */
 static inline void take_sprite_off(struct sprite_entry *sprite)
 {
-	sprite->flags = 0;
-	sprite->depth = 0;
+	sprite->form = 0;
+	sprite->order = 0;
 }
 
 /* all of it, what the game keeps beside it too */
@@ -287,51 +252,30 @@ static inline void clear_sprite(struct sprite_entry *sprite)
 
 static inline void set_sprite_picture(struct sprite_entry *sprite, uint32_t picture, uint32_t form)
 {
-	sprite->code = (uint16_t)picture;
-	sprite->flags = (uint8_t)form;
+	sprite->picture = (uint16_t)picture;
+	sprite->form = (uint8_t)form;
 }
 
 /* its order among the sprites: the greater ones over the others; none with 0 */
 static inline void set_sprite_order(struct sprite_entry *sprite, uint32_t order)
 {
-	sprite->depth = (uint8_t)order;
+	sprite->order = (uint8_t)order;
 }
 
-/* its colours, a palette of the sprites', and its depth against the layers', with bit 7 for a shadow */
+/* its colours, a palette of the sprites', and its depth against the layers', 0 to 3 (and half of one more with bit 7 of the
+   colours), with enum sprite_depth's */
 static inline void set_sprite_colours(struct sprite_entry *sprite, uint32_t colours, uint32_t depth)
 {
-	sprite->priority_and_colour = (uint16_t)(depth << 8 | (colours & 0xFFu));
-}
-
-/* what a sprite was given: its picture and its form, where it is across, its height, and its colours with its depth over them */
-static inline uint16_t sprite_picture_of(const struct sprite_entry *sprite)
-{
-	return sprite->code;
-}
-
-static inline uint8_t sprite_form_of(const struct sprite_entry *sprite)
-{
-	return sprite->flags;
-}
-
-static inline uint16_t sprite_x_of(const struct sprite_entry *sprite)
-{
-	return sprite->x;
-}
-
-static inline uint8_t sprite_height_of(const struct sprite_entry *sprite)
-{
-	return (uint8_t)sprite->zoom_y;
-}
-
-static inline uint16_t sprite_colours_of(const struct sprite_entry *sprite)
-{
-	return sprite->priority_and_colour;
+	sprite->colours = colours & 0x1Fu;
+	sprite->depth = (uint8_t)((depth & 0x0Fu) << 2 | (colours & 0x80u) >> 6);
+	sprite->shadow = (depth & SPRITE_DARKENS) != 0;
+	sprite->mirror_x = (depth & SPRITE_MIRRORED) != 0;
+	sprite->mirror_y = (depth & SPRITE_SHADOW) != 0;
 }
 
 static inline bool sprite_is_shadow(const struct sprite_entry *sprite)
 {
-	return (sprite->priority_and_colour & 0x8000u) != 0;
+	return sprite->mirror_y;
 }
 
 static inline void place_sprite(struct sprite_entry *sprite, uint32_t x, uint32_t y)
@@ -350,12 +294,12 @@ static inline void move_sprite(struct sprite_entry *sprite, uint32_t x, uint32_t
    one that is not so any more; or one way alone */
 static inline void set_sprite_height(struct sprite_entry *sprite, uint32_t size)
 {
-	sprite->zoom_y = (sprite->zoom_y & 0xFF00u) | (uint8_t)size;
+	sprite->height = (uint8_t)size;
 }
 
 static inline void set_sprite_width(struct sprite_entry *sprite, uint32_t size)
 {
-	sprite->zoom_x = (sprite->zoom_x & 0xFF00u) | (uint8_t)size;
+	sprite->width = (uint8_t)size;
 }
 
 static inline void set_sprite_size(struct sprite_entry *sprite, uint32_t size)
@@ -365,7 +309,7 @@ static inline void set_sprite_size(struct sprite_entry *sprite, uint32_t size)
 
 static inline void set_sprite_sizes(struct sprite_entry *sprite, uint32_t width, uint32_t height)
 {
-	sprite->flags &= (uint8_t)~SPRITE_ONE_SIZE;
+	sprite->form &= (uint8_t)~SPRITE_ONE_SIZE;
 	set_sprite_width(sprite, width);
 	set_sprite_height(sprite, height);
 }
@@ -378,12 +322,11 @@ struct picture
 	uint32_t pixels[SCREEN_WIDTH * SCREEN_HEIGHT];
 };
 
-/* Draws the screen, with the tiles and the sprites' cells of the assets (game/data.h) */
+/* Draws the screen, with the tiles and the sprites' cells of the assets (game/pictures.h) */
 void screen_draw(const struct screen *screen, struct picture *picture);
 
-/* A sprite as the game writes it, its eight words (struct sprite_entry), put among the ones the screen shows; one that is
-   off (or has no order yet) is not */
-void screen_take_sprite(struct screen *screen, const uint16_t words[8]);
+/* A sprite of the game's put among the ones the screen shows; one that is off (or has no order yet) is not */
+void screen_take_sprite(struct screen *screen, const struct sprite_entry *sprite);
 
 /* The colours of the layers, the sprites and the background, from the game's two bytes of them: which palettes the
    background (bits 0-1), the sprites (2-3) and the text (4-5) have; and layers A (0-2) and B (3-5) */

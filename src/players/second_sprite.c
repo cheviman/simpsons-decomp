@@ -3,11 +3,11 @@
  *    Description: each player's second sprite (balloons, thrown things)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -131,14 +131,14 @@ void player_second_sprite_overhead(struct object *object)
 void player_second_sprite_throw_fast(struct object *object)
 {
 	object[1].flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	player_second_sprite_throw(10, object, 4);
+	player_second_sprite_throw(10, object, game_rules.player_balance ? 12 : 4);
 }
 
 /* Throws the second sprite slowly, at 3 pixels a frame. */
 void player_second_sprite_throw_slow(struct object *object)
 {
 	object[1].flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
-	player_second_sprite_throw(3, object, 8);
+	player_second_sprite_throw(game_rules.player_balance ? 6 : 3, object, 8);
 }
 
 /* Starts the thrown thing from the player's side at its character's height */

@@ -3,11 +3,11 @@
  *    Description: stage 3's zombie, with its swipe, its burrow and its leap, and the wandering zombie that rises, walks a while and sinks back
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    31-12-2026
+ *    Modified:    01-01-2027
  *    Author:      Sebastian Toyos
  *
- *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
- *    tools/decompile.py, with the names of symbols.txt.
+ *    The Simpsons (Konami, 1991), decompiled into C by tools/decompile.py with the names of
+ *    symbols.txt.
  */
 #include "game.h"
 
@@ -68,6 +68,8 @@ void zombie_swipe_action(struct object *object, uint8_t step)
    sinks at once. */
 void wandering_zombie_update(struct object *object, uint8_t state)
 {
+	if (game_rules.no_wandering_zombie)
+		return;
 	switch (state)
 	{
 	case WANDERING_ZOMBIE_SETUP:
@@ -177,7 +179,7 @@ void wandering_zombie_setup(struct object *object)
 {
 	start_object_from_setup(object, wandering_zombie_object_setup);
 	object->flags = OBJECT_HIDDEN;
-	const struct timed_move *move = &wandering_zombie_moves[(int8_t)(object->parameter * 4) / 4];
+	const struct timed_move *move = &wandering_zombie_moves[object->parameter & 0x7F];
 	object->wandering_zombie.wait = move->delay;
 	object->timer = move->travel;
 	object->parameter = move->animation;
