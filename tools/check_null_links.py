@@ -103,7 +103,7 @@ PLAYERS = {
         "player_work_heavy_object": "player->player.held->action"},
     "a hit of FF is of what touched it: take_hit_from, give_hit and players_touch set the two together": {
         "player_stand_attack": "picked_up->attack picked_up->carried picked_up->kind picked_up->parent picked_up->shadow_player picked_up->state picked_up->throwable"},
-    "a blow that landed is told with the one that took it": {"player_show_hit_spark": "object_hit->x"},
+    "a blow that landed is told with the one that took it": {"player_show_hit_spark": "player->player.object_hit->x"},
 }
 # {(a function, what it follows): why it is never NULL there, or what is done when it is}
 SETTLED = {
@@ -117,7 +117,7 @@ SETTLED = {
     ("drink_vendor_wait_child", "object->parent->state"): "child_out is 1 only with the one let out in parent",
     ("hat_goon_throw_wait", "object->hat_goon_throw.hat->flags"): "the step before sets it, or goes back to thinking",
     **dict.fromkeys((("bonus_put_placement", "placed->flags"), ("scene_put_placement", "object->flags")),
-                    "who calls gives one where the data has none (PLACEMENTS)"),
+                    "the data has an object, or who calls gives one (PLACEMENTS)"),
     **dict.fromkeys((("palette_job_effect", "step->address"), ("palette_effect_forward", "palette_job->effect.step->address"),
                      ("palette_effect_backward", "palette_job->effect.step->address")), "a job is of this kind from start_palette_effect on, which gives it its steps"),
     ("player_run_all", "player->player.held->flags"): "after holds_object",

@@ -176,7 +176,7 @@ branch was not written.
 | `check_scenarios.py`, with stand-ins for the two programs | the runs go to `build/scenarios_game_state/` and a file planted in `build/scenarios/` stays (the script before writes over it); a program that ends with a code is said to |
 | `decompile.py` | **not to its end**: stopped at 2.4 GB, this computer's limit for a job, after 10 minutes, as it wrote the C (at `882e207`) |
 
-Not run: another compiler, the game on a big-endian computer, and the translation scaffold.
+Not run: another compiler, the game compiled for a big-endian computer (in Python it ran as one: the README), and the translation scaffold.
 
 What `check_state_hash.py` can not see: a field that is missing or out of place where every state of the plays has 0 there
 (of the 10,826 bytes a field stands for, 4,686 were not 0 in some state; the 2,436 with none were 0 in all); whether the

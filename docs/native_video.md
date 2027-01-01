@@ -162,7 +162,8 @@ past 2 text 0001
 (Five of the 47 start a bank, and the word before them is the memory's last, `5FFE`: 0.)
 
 So a map's list is of `struct map_strip`: its cells, or that number. `map_strip_cells` (`src/ram.h`) gives the cells of either: those of the text
-are read when the strip is asked for, two tiles' colours for the number of a block. The rest are lists by their numbers:
+are read when the strip is asked for, two tiles' colours for the number of a block. Over the first of them the original has nobody, the object that is none,
+which is `game.nobody` in the C: `text_cell_colours` gives its bytes for those cells. The rest are lists by their numbers:
 
 - **Strips.** The loader puts the three where the list would have them, before its first entry and after its last (`runtime/src/assets.c`,
   `runtime/src/program_data.c`). A row goes over three strips, and the original works out the third: as far from the second as the second from
@@ -177,13 +178,15 @@ are read when the strip is asked for, two tiles' colours for the number of a blo
 - **Patterns.** There are 152, and the program ends 4 bytes after the last. The original goes on at `0000`, the text's colours again, and so does
   `floor_pattern_cell`.
 
-It is seen in stage 6, at frame 15,441 of its play: a player holding nothing has left `9E` and `00` at the colours `0012` and `0013`
-(`player_place_nothing`), and the strip after the last of layer B's nine has the block `9E00` in its second row. What is drawn is block 512, 41 pixels past
+It is seen in stage 6, at frame 15,441 of its play: a player holding nothing has left `9E` and `00` at `0012` and `0013`
+(`player_place_carried`: nobody's `y` and its fraction), and the strip after the last of layer B's nine has the block `9E00` in its second row. What is drawn is block 512, 41 pixels past
 the screen's right edge. The floor's is at `80C8`, where the program has `FF`: pattern 255, which is the colours from cell `066C` on, 0. Four cells
 of the floor's map (column 36, rows 4 to 7) are 0 for it, and `FF` with a blank strip.
 
-**Left out.** A block of the floor's whose place is in the original's memory (`0000` to `5FFF`) is 0 in the C, and one in the program's code past the
-1,024 (from `C800` on) has 0 where the assets have no byte of it. No play kept comes to one.
+**Left out.** Only the floor's 16 bits come to these, and no play kept does. A block past the end of the original's 64 KB is 0 in the C: there it is the
+original's memory, and after it the set's bytes before the blocks. One in the program's code past the 1,024 (from `C800` on) is 0 where the assets have no
+byte of it. And a strip's rows past the text layer's 2,048 cells are 0. With colours at random in the text's cells, the 170 columns of the layers
+tried where the game draws past a map's end are the original's; of the floor's 106, 16 are not, and each of those has one of those blocks.
 
 ## The colours of the tiles, by their places
 
@@ -274,7 +277,7 @@ passes have written it again since, and what was run over today's is in the [REA
 | the game's runtime against the board's model | five frames of random tiles, colours, scrolls, sprites and memory, said once by the game's calls and once by the board's registers, both through `ports/headless/main.c`: the same state hashes, the same pictures, the same dumps where the hash looks |
 | the drawer, against the one that drew from the chips' memories | 66 random pictures (three layers, scroll by lines, the screen turned round, up to 256 sprites with sizes, mirrors and shadows): 0 pixels differ |
 | the whole game, against the game on the board's model | 21,840 frames of eight scripts (attract, stage5, stage8, bonus1, four_players, test_options, test_screen, eeprom_reset; the first 1,500 to 3,660 of each): the same memory, tiles, colours, scrolls, sprites, settings and coins in every frame |
-| the whole game as a big-endian computer, against itself | 2,700 frames of two scripts: the same |
+| the whole game as a big-endian computer, its state against the arcade's | the 17 scripts to their end, one frame in 250: the same |
 | the 274 functions the change wrote in another way, against what they were | from states of those frames with bytes changed at random, 8 runs each: 258 the same; the other 16 differ only with arguments the game does not give, or run out of what their callers prepare, or take other parameters now |
 
 **The calls by column and row** (31-12-2026), the C of the pass `cells` against the C before it:

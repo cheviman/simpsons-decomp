@@ -35,6 +35,10 @@ on MAME's cores), frame by frame, each frame's state and picture (`tools/check_s
   function by function. The 40 left are 23 that nothing calls or that do nothing, the 12 of the camera, four of the test mode and an empty
   interrupt. The 17th script, `enemy_no_target` (4,401 frames), was made after that and takes an enemy where no play had: a copy of the
   C without what was put right there stops in it.
+- As a big-endian computer runs it, the C read and run in Python (`tools/c_model.py`): the 17 scripts from their start to their end, the state the
+  arcade's in each of the 1,208 frames looked at, one every 250; the data as they are loaded (`tools/check_loaded_data.py --big-endian`); the sound
+  program's songs (their first 10 seconds) and effects (`tools/check_native_sound.py --big-endian --quick`); and 6,000 columns and rows of the maps, drawn
+  the same in both orders. What is read 16 bits at a time at an odd address is in the data's packed records alone, which a compiler reads by bytes.
 - Not compiled yet: any other compiler (Visual Studio's, Clang), any other system, any big-endian one.
 
 - [x] ROM set verification (MAME set `simpsons`, 4 Players World, set 1), by CRC32 and SHA-1 of every file

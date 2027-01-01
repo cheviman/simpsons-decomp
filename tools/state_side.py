@@ -7,8 +7,19 @@ from pathlib import Path
 import both_versions as T
 
 NO_RECORD = 0xE0000000            # (a link the state has that leads to no record: these and its 16 bits)
-WIDTH = dict(BYTE=1, WORD=2, LINK=2, DATA_LINK=2, TEXT_CELL=2, FLOOR_CELL=2, FLOOR_ROW=2, FLOOR_BYTE=1, DATA_LINK_LOW=0)
-SIZE = dict(BYTE=1, WORD=2, LINK=4, DATA_LINK=4, DATA_LINK_LOW=4)
+WIDTH = dict(BYTE=1, WORD=2, LINK=2, DATA_LINK=2, TEXT_CELL=2, FLOOR_CELL=2, FLOOR_ROW=2, FLOOR_BYTE=1, DATA_LINK_LOW=0, DIGITS=1, DIGITS_WORD=2)
+SIZE = dict(BYTE=1, WORD=2, LINK=4, DATA_LINK=4, DATA_LINK_LOW=4, DIGITS_WORD=2)
+
+
+def in_digits(number):
+    """A number as the original keeps it, in decimal digits of four bits (projection.c's)"""
+    return number // 1000 % 10 << 12 | number // 100 % 10 << 8 | number // 10 % 10 << 4 | number % 10
+
+
+def from_digits(digits):
+    return (digits >> 12) * 1000 + (digits >> 8 & 15) * 100 + (digits >> 4 & 15) * 10 + (digits & 15)
+
+
 # the data each link of the state leads to: a kind of record and its bank (None: that of the object's type)
 LEADS = {0x4873: ("spawn", 0x1B), 0x48A4: ("camera_entry", 0x13), 0x590D: ("u8", 0x2F), ("palette_job", 2): ("palette_effect_step", 0x2E),
          ("palette_job", 3): ("palette_effect_step", 0x2E), ("object", 0x2A): ("u8", None), ("object", 0x2C): ("path_step", 0x1A),
@@ -179,6 +190,7 @@ class StateBranch(T.Branch):
         self.taker = operator.itemgetter(*sources)
         self.links = [t for t in self.things if t[2] == "LINK"]
         self.data_links = [t for t in self.things if t[2] == "DATA_LINK"]
+        self.digits = [t for t in self.things if t[2] in ("DIGITS", "DIGITS_WORD")]
         self.cells = [t for t in self.things if t[2] in ("TEXT_CELL", "FLOOR_CELL", "FLOOR_ROW", "FLOOR_BYTE")]
         self.cells.sort(key=lambda t: ("FLOOR_ROW", "FLOOR_BYTE", "TEXT_CELL", "FLOOR_CELL").index(t[2]))
         self.taken = {t[0]: t[4] for t in self.cells if t[2] == "FLOOR_ROW" and t[4] is not None}     # {where a row is: where it is said whether there is one}
@@ -235,6 +247,8 @@ class StateBranch(T.Branch):
         for t in self.data_links:
             at, place = t[0], t[3]; word = image[place] << 8 | image[place + 1]
             made[at:at + 4] = ((self.data_link(t, word, image) if word >= 0x6000 else 0) or word and NO_RECORD | word).to_bytes(4, "little")
+        for at, each, _, place, *_ in self.digits:
+            made[at:at + each] = (from_digits(int.from_bytes(image[place:place + each], "big")) & (1 << 8 * each) - 1).to_bytes(each, "little")
         for at, _, what, place, row, *_ in self.cells:
             word = image[place] << 8 | image[place + 1]
             if what == "FLOOR_BYTE":
@@ -294,6 +308,8 @@ class StateBranch(T.Branch):
                     continue
                 elif what in ("BYTE", "WORD"):
                     v, w, order = int.from_bytes(now[at:at + each], "little"), each, each
+                elif what in ("DIGITS", "DIGITS_WORD"):
+                    v, w, order = in_digits(int.from_bytes(now[at:at + each], "little")) & (1 << 8 * each) - 1, each, each
                 elif what == "LINK":
                     v = int.from_bytes(now[at:at + 4], "little"); w, order = 2, 5
                     v = self.place_of(v) if v else 0
@@ -327,6 +343,8 @@ class StateBranch(T.Branch):
                 v = self.place_of(v) if v else 0
             elif what in ("DATA_LINK", "DATA_LINK_LOW"):
                 v = self.number(v) if v else 0
+            elif what in ("DIGITS", "DIGITS_WORD"):
+                v = in_digits(v)
             elif what not in ("BYTE", "WORD"):
                 v = self.cell_number(what, M[base + at], M[base + row] if row is not None else None)
             out.add(v >> 8 * (max(WIDTH[what], 1) - 1 - b) & 0xFF)
