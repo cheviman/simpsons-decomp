@@ -99,7 +99,7 @@ def named(names, bytes_of, files):
 def in_c(source):
     """({function: its file} of src/, {function: the kinds of LEFT it has}), a static function that the original has not, a part of
     another's, counted in who calls it"""
-    import noise_report
+    import plain_noise_report as noise_report
     sources = [path for path in sorted(source.rglob("*.c")) if source == ROOT / "src" or path.relative_to(source).parts[0] != "sound"]
     sound = [] if source == ROOT / "src" else sorted((ROOT / "src/sound").glob("*.c"))
     hits = []

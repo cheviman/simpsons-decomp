@@ -63,7 +63,7 @@ EDITS = {
 
 HEADERS = {
     "sound.h": [
-        ("the sound program's ports, variables, tables, structures and functions", "the sound's variables, tables, structures and functions"),
+        ("the sound program's variables, tables, structures and functions", "the sound's variables, tables, structures and functions"),
         ("#include <string.h>\n\n/* registers the whole program keeps (sound_symbols.txt's register lines; defined in tables.c) */\n\n", "#include <string.h>\n"),
         ("#define FM_LOWEST_NOTE 13 ", "#define PASS_TIME      2002489u /* from one pass to the next, in nanoseconds: 499.4 a second */\n#define FM_LOWEST_NOTE 13 "),
         ("/* an instrument of the FM chip: how", "/* an instrument of the synthesizer: how"),

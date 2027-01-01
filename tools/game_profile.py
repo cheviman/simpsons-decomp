@@ -4,7 +4,7 @@ Description: what the shared decompiler core (tools/core) needs to know of The S
              ROM set, and its settings
 Version:     0.1.0
 Created:     05-11-2026
-Modified:    30-12-2026
+Modified:    01-01-2027
 Author:      Sebastian Toyos
 
 The core (arcade-decomp: the decompiler, the CPU frontends, the analysis, the checks) is the same for every
@@ -105,6 +105,8 @@ DIRECT_PAGE_SET = 0x07871B
 # The decompiled program (tools/decompile.py: konami_cpu/decompile.py; it runs on runtime/src/game_program.c): the
 # frame waits by name, and when src/ was first written
 DECOMPILER = "konami_cpu.decompile"
+NOISE_REPORT = "plain_noise_report"           # the meter for a C with nothing of its board's (the core's)
+STRUCTURE_CHECK = "plain_check_structure"
 # (FRAME_WAITS' places in the fixed program, in order: FRAME_WAIT_NAMES, at the end, keys them by their CPU address)
 FRAME_WAIT_MACROS = ("SIMPSONS_FRAME_WAIT", "SIMPSONS_BOOT_WAIT", "SIMPSONS_SWITCH_WAIT")
 DECOMPILED = "06-11-2026"
@@ -446,6 +448,19 @@ SOUND_NAMES_PAST_STORES = True
 SOUND_NATIVE = "sound_native.py"
 # ... and what the 2 players versions' sound program has more (z80/variants.py)
 SOUND_VARIANTS = "variants_sound.py"
+# ... what its chip writes change is followed bit by bit, and a pointer stepped between them is stepped once (z80/events.py)
+SOUND_EVENT_BITS = True
+SOUND_EVENT_STEPS = True
+# ... a result of a byte or a pair through its pointer, arrays only where the code indexes them, a function's first block
+# copied for a jump back to it where that takes a control variable away, a value put into the rest a byte's write keeps,
+# and the comments of sound_symbols.txt as they are
+SOUND_NARROW_RESULTS = True
+# no local of it takes the name of a register, which a parameter with no other name has
+SOUND_REGISTER_NAMES_KEPT = True
+SOUND_ARRAYS_ONLY_INDEXED = True
+SOUND_COPIED_ENTRIES = True
+SOUND_PARTS_INLINED = True
+SOUND_DESCRIBED_AS_GIVEN = True
 
 # ---- the last step over the 053248's C (decompiler/board_calls.py): the game calls no board ----
 #

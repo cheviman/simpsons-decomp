@@ -3,7 +3,7 @@ Name:        check_noise_report.py
 Description: shows each kind of tools/noise_report.py counting, on made-up C with exact counts
 Version:     0.1.0
 Created:     30-12-2026
-Modified:    30-12-2026
+Modified:    01-01-2027
 Author:      Sebastian Toyos
 
 A count of 0 says something only if the kind can be seen to count. Three made-up trees of C, in the two ways this
@@ -12,7 +12,7 @@ helpers) and one with none of any of it, each kind with the number it must give 
 the same number of lines from --list. Every kind of the meter has to be in one of them.
 
 Usage: python tools/check_noise_report.py [--meter FILE]
-  --meter   another copy of tools/core/noise_report.py (to see a fault put into the meter caught)
+  --meter   another copy of tools/core/plain_noise_report.py (to see a fault put into the meter caught)
 """
 import contextlib
 import importlib.util
@@ -293,7 +293,7 @@ void BOARD_ORIGINAL(reset)(void)
 #define patch_ADDRESS 0x6000u
 #define BANK_FE00 0xFE00u
 #define CHANNEL(address) ((struct channel *)sound_ram_at(address))
-#define SAMPLE(address) ((const struct sample *)sound_rom_at(address))
+#define SAMPLE(address) ((const struct sample *)sound_data_at(address))
 #pragma pack(push, 1)
 struct patch
 {
@@ -502,7 +502,7 @@ def check(meter, folder, name, tree, expected):
 def main():
     arguments = sys.argv[1:]
     path = Path(arguments[arguments.index("--meter") + 1]) if "--meter" in arguments \
-        else TOOLS / "core" / "noise_report.py"
+        else TOOLS / "core" / "plain_noise_report.py"
     meter = load(path.resolve())
     meter.CONTROL = "\tbool "    # (off for this game, whose passes write flags as bools: shown with it on)
     with tempfile.TemporaryDirectory() as temporary:
