@@ -46,6 +46,21 @@ GROUPS = {
     "demo_variables": (0x5800, 0x5900, "the demo's"),
     "test_mode_variables": (0x5900, 0x59F0, "the test mode's"),
 }
+# (the original clears each of these as a block of its memory)
+CLEARS = {
+    "scene_variables": ("clear_scene_variables", "Clears the variables of a scene.", "reset_for_stage"),
+    "object_run_variables": ("clear_object_run_variables", "Clears what the objects of a stage count and share.", "reset_for_stage"),
+    "stage_run_variables": ("clear_stage_run_variables", "Clears what a stage has of its own while it runs.", "reset_for_stage"),
+    "stage_variables": ("clear_stage_variables", "Clears a stage's variables: its map, its camera and its layers.", "reset_for_stage"),
+    "play_variables": ("clear_play_variables", "Clears a play's variables, and a stage's.", "reset_for_stage", "stage_variables"),
+    "name_entry_variables": ("clear_name_entry_variables", "Clears the variables of the entry of the names.", "reset_for_stage"),
+    "test_mode_variables": ("clear_test_mode_variables", "Clears the test mode's variables.", "reset_for_stage"),
+}
+FORGETS = [
+    ("clear_object_kind_fields", "object", "hit_box", "Clears what an object has of its kind's own, and its hit box; the rest of what every kind has stays.", "clear_objects"),
+    ("clear_object_doings", "object", "damage", "Clears what an object does, and what it has of its kind's own: what it is, where it is and how it looks stay.",
+     "clear_objects", "clear_object_kind_fields", "hit_box"),
+]
 SECTIONS = {
     0x2000: "the screen's sprites, and the first object of each depth: each leads to the next", 0x3C00: "the palettes' jobs",
     0x4000: "the floor's height at each cell of layer A", 0x4800: "the game's mode and its steps", 0x480E: "the cabinet, its coins and its controls",
@@ -81,8 +96,8 @@ NUMBERED = {"floor_map_cell": ("floor_map", 2048)}
 
 PARTS = {"object": [
     ("what it is, where it is and how it looks", (0x00, 0x1C), (0x59, 0x60)),
-    ("what it does: a player who comes in starts with all from here on at 0", (0x57, 0x59), (0x1C, 0x28)),
-    ("... and one a story takes or hands back, all from here on", (0x28, 0x57)),
+    ("what it does: a player who comes in starts with all this, and what is of its kind, at 0", (0x57, 0x59), (0x1C, 0x28)),
+    ("what it is hit by: one a story takes or hands back starts with this, and what is of its kind, at 0", (0x28, 0x57)),
 ]}
 
 # the scenes that show pictures count in the type's place: no object with a type reads it there
@@ -103,7 +118,7 @@ FLOOR = "struct floor_map_cell"
 FIELDS = {
     # (a sprite's zooms are words of the screen's, and what the game writes there is never more than a byte)
     "sprite_entry": {"zoom_y": ("uint16_t", 8), "zoom_x": ("uint16_t", 10)},
-    "player_counters": {"unused_04": ("uint16_t", 4), "unused_06": ("uint8_t", 6)},
+    "player_counters": {"unused_04": ("uint16_t", 4), "unused_06": ("uint8_t", 6), "game_over_frames": ("uint8_t", 0)},
     "object": {
     # (cells of the floor's map: the one under what stands on it, and the first of its row)
     **{f"{kind}.{name}": (FLOOR, None) for kind, *names in (
@@ -199,26 +214,10 @@ TEXTS = {
 
     # (a throw that goes on once the thing has left: the original places it all the same, by a link that leads nowhere)
     "player_place_carried_above": [
-        ("/* Puts the carried object B above the player's height, just in front of it, with the player's speeds. */\n",
-         "/* The same with nothing carried any more, once it is thrown: what the original writes goes over the colours of the\n"
-         "   text layer's first row, which is out of the screen. */\n"
-         "static void player_place_nothing(struct object *player, int8_t height)\n{\n"
-         "\tput_word(MEMORY_COLOURS + 0x16, height + player->z);\n"
-         "\tput_word(MEMORY_COLOURS + 0x11, player->y - 2);\n"
-         "\tput_byte(MEMORY_COLOURS + 0x0E, player->x_fraction);\n"
-         "\tput_byte(MEMORY_COLOURS + 0x13, player->y_fraction);\n"
-         "\tput_byte(MEMORY_COLOURS + 0x18, player->z_fraction);\n"
-         "\tput_word(MEMORY_COLOURS + 0x14, player->y_speed);\n"
-         "\tput_word(MEMORY_COLOURS + 0x19, player->z_speed);\n"
-         "\tput_byte(MEMORY_COLOURS + 0x06, byte_at(MEMORY_COLOURS + 0x06) | ANIMATION_DRAW_NOW);\n}\n\n"
-         "/* Puts the carried object B above the player's height, just in front of it, with the player's speeds. */\n"),
         ("\tcarried->z = height + player->z;\n",
-         "\tif (carried == NULL)\n\t{\n\t\tplayer_place_nothing(player, height);\n\t\treturn;\n\t}\n"
-         "\tcarried->z = height + player->z;\n")],
+         "\t/* (once it is thrown nothing is carried any more) */\n\tcarried = object_or_nobody(carried);\n\tcarried->z = height + player->z;\n")],
     "player_place_carried": [
-        ("\tcarried->x = x_offset + player->x;\n",
-         "\tif (carried != NULL)\n\t\tcarried->x = x_offset + player->x;\n\telse\n"
-         "\t\tput_word(MEMORY_COLOURS + 0x0C, x_offset + player->x);\n")],
+        ("\tcarried->x = x_offset + player->x;\n", "\tobject_or_nobody(carried)->x = x_offset + player->x;\n")],
 
     # ---- where the original has the place of a record for a number of its own: each object does it at its time. The place of the object n is 4A40 + 60 * n, and what is said
     # here is what the bits that are looked at come to ----
@@ -244,24 +243,19 @@ TEXTS = {
         # the original takes for one what is at place 0)
         ("\t\t\tuint8_t state = object->state;\n",
          "\t\t\tuint8_t state = object->state;\n\t\t\tstruct object **target = enemy_target(object);\n"
-         "\t\t\tstruct object *nobody = *target == NULL ? object_in_colours() : NULL;\n"),
-        ("\t\t\tswitch (object_type & 0x7F)\n", "\t\t\tif (nobody != NULL)\n\t\t\t\t*target = nobody;\n\t\t\tswitch (object_type & 0x7F)\n"),
+         "\n\t\t\t/* (one with no target yet goes for nobody) */\n\t\t\tif (*target == NULL)\n\t\t\t\t*target = &game.nobody;\n"),
         ("\t\t\tif (object->enemy_class >= 0)\n",
-         "\t\t\tif (nobody != NULL || *target == &nobody_object)\n\t\t\t{\n\t\t\t\tleave_in_colours(&nobody_object);\n"
-         "\t\t\t\tif (*target == &nobody_object)\n"
-         "\t\t\t\t\t*target = NULL;\n\t\t\t}\n\t\t\tif (object->enemy_class >= 0)\n")],
+         "\t\t\tif (*target == &game.nobody)\n\t\t\t\t*target = NULL;\n\t\t\tif (object->enemy_class >= 0)\n")],
     # (the links that nothing has set where they are followed, in the original too: tools/check_null_links.py names each)
     "enemy_choose_target_again": [
         ("\t\ttarget = game.least_attacked_player;\n",
          "\t\ttarget = game.least_attacked_player;\n"
-         "\t\t/* (no player in play, and none was ever the least attacked: the original goes on with what is at place 0) */\n"
-         "\t\tif (target == NULL)\n\t\t\ttarget = target_player == &nobody_object ? target_player : object_in_colours();\n")],
+         "\t\t/* (no player in play, and none was ever the least attacked: it goes on with nobody) */\n"
+         "\t\tif (target == NULL)\n\t\t\ttarget = &game.nobody;\n")],
     "enemy_release_target": [
         ("\tstruct object *target = object->target;\n",
          "\t/* (the goons' bomb has no target, and gives one back when it goes off the screen) */\n"
-         "\tstruct object *target = object_or_nobody(object->target);\n"),
-        ("\tenemy_leave_side(object, target);\n",
-         "\tenemy_leave_side(object, target);\n\tif (object->target == NULL)\n\t\tleave_in_colours(target);\n")],
+         "\tstruct object *target = object_or_nobody(object->target);\n")],
     "enemy_hurt_start": [
         ("\tstruct object *hitter = object->hit_by;\n",
          "\t/* (one that a player broke free of is hurt with nobody that hit it) */\n\tstruct object *hitter = object_or_nobody(object->hit_by);\n")],
@@ -363,21 +357,21 @@ TEXTS = {
     # ---- the sprites ----
     "write_object_sprites": [("sprite[-1].borrowed_object->sprites", "sprite[-1].borrowed_object != NULL ? sprite[-1].borrowed_object->sprites : NULL"),
                              ("/* Writes the frame's listed sprites into the object's slots",
-                              "/* The end of a frame that has filled the slots of the last who lends any. The original follows a link that is not there, and\n"
-                              "   goes on where the colours of two of the text's cells say. They are 0, for nothing puts a colour in them, and so it is over\n"
-                              "   the colours of the text layer's first rows, which are out of the screen: the shadow goes there, and what looks like a\n"
-                              "   sprite left over after it is taken off. */\n"
-                              "static void end_sprites_in_colours(struct object *object)\n{\n"
-                              "\tuint32_t place = 0;\n\n"
+                              "/* The end of a frame that has filled the slots of the last who lends any: there is none for the shadow, and it is not drawn.\n"
+                              "   (The original has it over the object that is none, and takes it off there in the next frame of these with no shadow.) */\n"
+                              "static void end_sprites_with_no_slot(struct object *object)\n{\n"
                               "\tif (ram.draw_shadow_sprite != 0)\n\t{\n"
-                              "\t\tstruct sprite_entry *shadow = sprite_in_colours(place);\n\n"
-                              "\t\twrite_shadow_sprite(object, shadow);\n\t\tleave_sprite_in_colours(shadow, place);\n"
-                              "\t\tplace += 16;\n\t\tram.sprite_slot++;\n\t}\n"
-                              "\twhile (ram.sprite_slot < 8 && byte_at(MEMORY_COLOURS + place) != 0)\n\t{\n"
-                              "\t\tput_word(MEMORY_COLOURS + place, 0);\n\t\tplace += 16;\n\t\tram.sprite_slot++;\n\t}\n}\n\n"
+                              "\t\tstruct sprite_entry *shadow = &game.nobodys_shadow;\n\n"
+                              "\t\twrite_shadow_sprite(object, shadow);\n"
+                              "\t\tgame.nobody.flags = sprite_form_of(shadow);\n\t\tgame.nobody.state = sprite_picture_of(shadow) >> 8;\n"
+                              "\t\tgame.nobody.animation_flags = sprite_x_of(shadow) >> 8;\n"
+                              "\t\tgame.nobody.attributes = sprite_height_of(shadow);\n\t\tgame.nobody.x = sprite_colours_of(shadow);\n"
+                              "\t\tram.sprite_slot++;\n\t}\n"
+                              "\telse if (ram.sprite_slot < 8 && game.nobody.flags != 0)\n\t{\n"
+                              "\t\ttake_sprite_off(&game.nobodys_shadow);\n\t\tgame.nobody.flags = 0;\n\t\tram.sprite_slot++;\n\t}\n}\n\n"
                               "/* Writes the frame's listed sprites into the object's slots"),
                              ("\tobject->flags &= ~OBJECT_ZOOMED;\n",
-                              "\tobject->flags &= ~OBJECT_ZOOMED;\n\tif (sprite == NULL)\n\t{\n\t\tend_sprites_in_colours(object);\n\t\treturn object;\n\t}\n")],
+                              "\tobject->flags &= ~OBJECT_ZOOMED;\n\tif (sprite == NULL)\n\t{\n\t\tend_sprites_with_no_slot(object);\n\t\treturn object;\n\t}\n")],
     "clear_sprites": [("""	struct sprite_entry *sprite = SPRITE_ENTRY(MEMORY_SPRITES);
 
 	for (uint16_t sprites_left = MEMORY_SPRITES_SIZE / sizeof(*sprite); sprites_left != 0; sprites_left--)
@@ -760,6 +754,191 @@ TEXTS = {
     "teacup_goon_ride_start": [("	ram.unread_teacup_byte = 0;\n", "")],                      # (1881: the same)
 }
 
+# ---- numbers that the original keeps in decimal digits, as its processor adds them: here they are numbers ----
+DIGITS = ("bonus_seconds", "bonus_frames", "continue_seconds", "continue_seconds_heard", "new_high_score_points",
+          "player_values.score", "player_counters.seconds", "high_score_record.score")
+# (the frames of a player's game over are counted, as they are, where the seconds of its countdown were)
+OVER = {"player_counters": ("game_over_frames",)}
+
+SCORES = " + ".join(f"game.player_variables[{number}].score" for number in range(4))
+LAST = {
+    "add_score": [("*score = bcd_add16((score_additions[addition].high << 8) | score_additions[addition].low, *score);",
+                   "*score = (*score + 100 * two_digits(score_additions[addition].high) + two_digits(score_additions[addition].low)) % 10000;")],
+    "boot": [("score = data_word(record + 3);", "score = 100 * two_digits(record[3]) + two_digits(record[4]);")],
+    "player_join": [("	player_countdown_of(player)->seconds = 0;\n", "	player_countdown_of(player)->seconds = 0;\n	player_countdown_of(player)->game_over_frames = 0;\n"),
+                    ("(the original has its low byte over the camera's move, where draw_tile_picture finds it)",
+                     "(draw_tile_picture finds in the camera's move whether its last two digits are 0)"),
+                    ("last_score << 8", "last_score % 100 << 8")],
+    "cemetery_obstacle_start": [(f"(({SCORES}) & 7)", "((" + " + ".join(f"game.player_variables[{number}].score % 10" for number in range(4)) + ") & 7)")],
+
+    # ---- the seconds ----
+    **{function: [("game.bonus_seconds = 0x10;", "game.bonus_seconds = 10;")] for function in ("bonus_1_contest_set_up", "bonus_2_set_up")},
+    "bonus_timer_tick": [("""	uint8_t old_frames = game.bonus_frames;
+
+	if (old_frames == 0)
+		game.bonus_frames = old_frames;
+	else
+	{
+		uint8_t frames = bcd_add8(old_frames, 0x99);
+
+		if (frames == 0)
+			game.bonus_frames = frames;
+		else
+		{
+			frames = bcd_add8(frames, 0x99);
+			game.bonus_frames = frames;
+			if (frames != 0)
+				return false;
+		}
+	}
+	uint8_t seconds = game.bonus_seconds;
+	if (seconds != 0)
+	{
+		game.bonus_seconds = bcd_add8(seconds, 0x99);
+		game.bonus_frames = 0x98;
+		return false;
+	}
+""", """	if (game.bonus_frames > 2)
+	{
+		game.bonus_frames -= 2;
+		return false;
+	}
+	game.bonus_frames = 0;
+	if (game.bonus_seconds != 0)
+	{
+		game.bonus_seconds--;
+		game.bonus_frames = 98;
+		return false;
+	}
+""")],
+    "unused_bonus_draw_timer_digits": [("game.bonus_seconds >> 4", "game.bonus_seconds / 10"), ("(game.bonus_seconds & 0xF)", "game.bonus_seconds % 10"),
+                         ("(game.bonus_frames >> 4)", "game.bonus_frames / 10"), ("(game.bonus_frames & 0xF)", "game.bonus_frames % 10")],
+    # (player 4's: it is what is left of its countdown, or gone of its game over)
+    "bonus_pan_start": [("	player_counters->seconds = 0x80;\n",
+                         "	if (game.player_variables[3].state == PLAYER_GAME_OVER)\n		player_counters->game_over_frames = 128;\n	else\n"
+                         "		player_counters->seconds = 80;\n")],
+    "continue_screen": [("""		uint8_t seconds = bcd_add8(0x99, game.continue_seconds);
+
+		if (seconds == 0x99)
+		{
+			continue_time_over();
+			return;
+		}
+		game.continue_seconds = seconds;
+		game.continue_frames = 0;
+""", """		if (game.continue_seconds == 0)
+		{
+			continue_time_over();
+			return;
+		}
+		game.continue_seconds--;
+		game.continue_frames = 0;
+"""), ("""		uint8_t seconds = bcd_add8(0x99, game.continue_seconds);
+
+		if (seconds == 0x99)
+		{
+			continue_time_over();
+			return;
+		}
+		game.continue_frames = 0;
+		game.continue_seconds = seconds;
+		countdown->seconds = seconds;
+""", """
+		if (game.continue_seconds == 0)
+		{
+			continue_time_over();
+			return;
+		}
+		game.continue_frames = 0;
+		game.continue_seconds--;
+		countdown->seconds = game.continue_seconds;
+""")],
+    "player_playing": [("->seconds = 0x20;", "->seconds = 20;"), ("game.continue_seconds = 0x20;", "game.continue_seconds = 20;")],
+    "player_continue_countdown": [("""			countdown_digits->seconds = bcd_add8(0x99, countdown_digits->seconds);
+			if (countdown_digits->seconds == 0x99)
+			{
+				countdown_digits->seconds = 0;
+				countdown_digits->frames = 0;
+""", """			if (countdown_digits->seconds != 0)
+				countdown_digits->seconds--;
+			else
+			{
+"""), ("countdown_digits", "countdown", 5)],
+    "player_game_over": [("->seconds++;", "->game_over_frames++;"), ("->seconds < 0xC0", "->game_over_frames < 0xC0"), ("->seconds = 0;", "->game_over_frames = 0;")],
+
+    # ---- what shows them ----
+    "print_two_digits": [("uint8_t bcd_byte)", "uint8_t number)"), ("bcd_byte >> 4", "number / 10"), ("bcd_byte & 0xF", "number % 10")],
+    "print_four_digits": [("""	uint8_t high_byte = value >> 8;
+
+	print_digit_or_blank(column, row, high_byte >> 4);
+	print_digit_or_blank(column + 1, row, high_byte & 0xF);
+	uint8_t low_byte = value;
+	uint8_t digit = low_byte >> 4;
+	if (digit == 0 && high_byte == 0)
+""", """	print_digit_or_blank(column, row, number / 1000);
+	print_digit_or_blank(column + 1, row, number / 100 % 10);
+	uint8_t digit = number / 10 % 10;
+	if (number < 10)
+"""), ("low_byte & 0xF", "number % 10"), ("uint16_t value)", "uint16_t number)")],
+    "gauges_at_most_99": [("""	uint8_t bits = value;
+	const uint8_t *bcd_powers = bcd_bit_values;
+	bool past_99 = false;
+	uint8_t bcd = 0;
+
+	for (uint8_t bit_count = 0; bit_count < 8; bit_count++)
+	{
+		if (bits & 1)
+		{
+			uint8_t bit_value = *bcd_powers;
+
+			past_99 = bcd_add8_carry(bcd, bit_value);
+			bcd = bcd_add8(bcd, bit_value);
+		}
+		if (past_99)
+			break;
+		bcd_powers++;
+		bits >>= 1;
+	}
+	if (past_99)
+		return 153;
+	return bcd;
+""", """	return value > 99 ? 99 : value;
+""")],
+    "gauge_print_count": [("""	uint8_t tens_index = count & ~0xF;
+
+	if (tens_index == 0)
+		tens_index = 0xA0;
+	const struct big_digit *digit = &big_digits[tens_index >> 4];
+""", """	const struct big_digit *digit = &big_digits[count < 10 ? 10 : count / 10];
+"""), ("&big_digits[count & 0xF]", "&big_digits[count % 10]")],
+    "continue_draw_count": [("continue_digit_pictures[seconds >> 4], (seconds >> 4) == 0)", "continue_digit_pictures[seconds / 10], seconds < 10)"),
+                            ("continue_digit_pictures[seconds & 0xF]", "continue_digit_pictures[seconds % 10]")],
+    "high_scores_print_entries": [
+        ("table_place >> 4", "table_place / 10"), ("(table_place & 0xF)", "table_place % 10"), ("table_place = bcd_add8(table_place, 1);", "table_place++;"),
+        ("		uint16_t digits_shifted = score_record->score;\n", "		uint16_t digit_value = 1000;\n"),
+        ("""			if (table_digit_shown || table_characters_left == 1 || (digits_shifted & 0xF000))
+			{
+				sprite = print_sprite_letter(sprite, (digits_shifted >> 12) + '0', 0);
+""", """			uint8_t digit = score_record->score / digit_value % 10;
+
+			if (table_digit_shown || table_characters_left == 1 || digit != 0)
+			{
+				sprite = print_sprite_letter(sprite, digit + '0', 0);
+"""), ("			digits_shifted <<= 4;\n", "			digit_value /= 10;\n")],
+    "name_entry_draw_column": [
+        ("	game.entry_digit_state = bcd_add8(entry->place, 1);\n	uint8_t place_tens = game.entry_digit_state >> 4;\n",
+         "	uint8_t place = entry->place + 1;\n	uint8_t place_tens = place / 10;\n"),
+        ("(game.entry_digit_state & 0xF) + '0'", "place % 10 + '0'"),
+        ("game.entry_score >> 12", "game.entry_score / 1000"), ("(game.entry_score >> 8) & 0xF", "game.entry_score / 100 % 10"),
+        ("(game.entry_score >> 4) & 0xF", "game.entry_score / 10 % 10"), ("(game.entry_score & 0xF) + '0'", "game.entry_score % 10 + '0'")],
+
+    # (its table holds no code: there is nowhere to go)
+    "unused_enemy_run_action_jump": [("	invalid_jump(action);\n", "")],
+    # (where the object that is none is goes with the layer's cells, as the original has it there)
+    "clear_text_layer": [("	fill_cells(LAYER_TEXT, 50, 0, 2, LAYER_ROWS, 0x3F, 0);\n", "	fill_cells(LAYER_TEXT, 50, 0, 2, LAYER_ROWS, 0x3F, 0);\n" + "".join(
+        f"	game.nobody.{axis}{part} = 0;\n" for axis in "xyz" for part in ("", "_fraction", "_speed")))],
+}
+
 FIRST = """\
 /* The settings the EEPROM keeps, by their cells from 68 on: those the game reads */
 enum setting
@@ -777,9 +956,21 @@ enum setting
 """
 
 # (what is taken for an object where a link leads to none: one for all, so that who is given it can be told from it)
-BESIDE = ["struct object nobody_object;"]
+# what the original takes for an object where a link leads to none: its place 0, where the colours of the text layer's first cells are, out
+# of the screen. These are the fields that the game looks at or changes there; the rest of it stays at 0
+NOBODY = [("nobodys_shadow", "sprite_entry", "the shadow of who has no slot left for it: it is not drawn, and what is set of it is the object's below too",
+           ("flags", "depth", "code", "y", "x", "zoom_y", "zoom_x", "priority_and_colour")),
+          ("nobody", "object", "the object that is none: the game goes by it, and even moves it, where it follows a link that nothing has set",
+          ("flags", "state", "animation_flags", "attributes", "x", "x_fraction", "x_speed", "y", "y_fraction", "y_speed", "z", "z_fraction", "z_speed",
+           "vitality", "shadow_player", "floor_z", "player.hold_presses", "player.blink_frames", "player.attackers", "player.sides_taken"))]
 
 AFTER_STATE = """\
+/* The number that a byte of the data says, two decimal digits */
+static inline uint8_t two_digits(uint8_t digits)
+{
+	return 10 * (digits >> 4) + (digits & 0xF);
+}
+
 /* What comes after the last object of a list (0 enemies, 1, 2 child objects, 3 the stage's event) */
 static inline struct object *object_list_end(uint8_t list)
 {
@@ -905,71 +1096,14 @@ static inline struct object *player_object_of(const struct player *player)
 	return &game.objects[2 * player->number];
 }
 
-/* What the text's colours have from a place on, as a sprite's entry (its lender is not looked at) */
-static inline struct sprite_entry *sprite_in_colours(uint32_t place)
-{
-	static struct sprite_entry nobodys;
-
-	nobodys.flags = byte_at(MEMORY_COLOURS + place);
-	nobodys.depth = byte_at(MEMORY_COLOURS + place + 1u);
-	nobodys.code = word_at(MEMORY_COLOURS + place + 2u);
-	nobodys.y = word_at(MEMORY_COLOURS + place + 4u);
-	nobodys.x = word_at(MEMORY_COLOURS + place + 6u);
-	nobodys.zoom_y = word_at(MEMORY_COLOURS + place + 8u);
-	nobodys.zoom_x = word_at(MEMORY_COLOURS + place + 10u);
-	nobodys.priority_and_colour = word_at(MEMORY_COLOURS + place + 12u);
-	return &nobodys;
-}
-
-/* ... and what is written of it, in those colours */
-static inline void leave_sprite_in_colours(const struct sprite_entry *sprite, uint32_t place)
-{
-	put_byte(MEMORY_COLOURS + place, sprite->flags);
-	put_byte(MEMORY_COLOURS + place + 1u, sprite->depth);
-	put_word(MEMORY_COLOURS + place + 2u, sprite->code);
-	put_word(MEMORY_COLOURS + place + 4u, sprite->y);
-	put_word(MEMORY_COLOURS + place + 6u, sprite->x);
-	put_word(MEMORY_COLOURS + place + 8u, sprite->zoom_y);
-	put_word(MEMORY_COLOURS + place + 10u, sprite->zoom_x);
-	put_word(MEMORY_COLOURS + place + 12u, sprite->priority_and_colour);
-}
-
 /* A choice of the test mode's that is no setting of the EEPROM's: the two of the premium start */
 #define PREMIUM_START_CHOICE 0
 #define PREMIUM_COINS_CHOICE 1
 
-/* What the original finds where it follows a link that leads to none, at place 0: the first tiles' colours, as the fields that
-   are looked at, and as the two that are changed */
-extern struct object nobody_object;
-
-static inline struct object *object_in_colours(void)
-{
-	nobody_object.flags = byte_at(MEMORY_COLOURS + 0x00u);
-	nobody_object.state = byte_at(MEMORY_COLOURS + 0x02u);
-	nobody_object.attributes = byte_at(MEMORY_COLOURS + 0x09u);
-	nobody_object.x = word_at(MEMORY_COLOURS + 0x0Cu);
-	nobody_object.x_speed = (int16_t)word_at(MEMORY_COLOURS + 0x0Fu);
-	nobody_object.y = (int16_t)word_at(MEMORY_COLOURS + 0x11u);
-	nobody_object.z = (int16_t)word_at(MEMORY_COLOURS + 0x16u);
-	nobody_object.vitality = byte_at(MEMORY_COLOURS + 0x1Bu);
-	nobody_object.player.hold_presses = byte_at(MEMORY_COLOURS + 0x3Du);
-	nobody_object.player.blink_frames = byte_at(MEMORY_COLOURS + 0x3Eu);
-	nobody_object.player.attackers = (int8_t)byte_at(MEMORY_COLOURS + 0x45u);
-	nobody_object.player.sides_taken = byte_at(MEMORY_COLOURS + 0x46u);
-	nobody_object.shadow_player = byte_at(MEMORY_COLOURS + 0x5Bu);
-	nobody_object.floor_z = (int16_t)word_at(MEMORY_COLOURS + 0x5Cu);
-	return &nobody_object;
-}
-
-static inline void leave_in_colours(const struct object *nobody)
-{
-	put_byte(MEMORY_COLOURS + 0x45u, (uint8_t)nobody->player.attackers);
-	put_byte(MEMORY_COLOURS + 0x46u, nobody->player.sides_taken);
-}
-
+/* What a link leads to, or the object that is none */
 static inline struct object *object_or_nobody(struct object *object)
 {
-	return object != NULL ? object : object_in_colours();
+	return object != NULL ? object : &game.nobody;
 }
 
 /* The link an enemy has to the player it goes for: four bosses have it in one of their own */
@@ -990,9 +1124,6 @@ static inline struct object **enemy_target(struct object *object)
 	}
 }
 
-/* A record's fields from one on, in the order the structure has them, to 0 */
-#define CLEAR_FROM(record, field) \\
-	memset(&(record)->field, 0, (size_t)((const uint8_t *)((record) + 1) - (const uint8_t *)&(record)->field))
 """
 
 LINES = [

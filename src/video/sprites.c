@@ -467,27 +467,26 @@ static struct object *write_zoomed_sprite(struct object *object, struct sprite_e
 	return object;
 }
 
-/* The end of a frame that has filled the slots of the last who lends any. The original follows a link that is not there, and
-   goes on where the colours of two of the text's cells say. They are 0, for nothing puts a colour in them, and so it is over
-   the colours of the text layer's first rows, which are out of the screen: the shadow goes there, and what looks like a
-   sprite left over after it is taken off. */
-static void end_sprites_in_colours(struct object *object)
+/* The end of a frame that has filled the slots of the last who lends any: there is none for the shadow, and it is not drawn.
+   (The original has it over the object that is none, and takes it off there in the next frame of these with no shadow.) */
+static void end_sprites_with_no_slot(struct object *object)
 {
-	uint32_t place = 0;
-
 	if (game.draw_shadow_sprite != 0)
 	{
-		struct sprite_entry *shadow = sprite_in_colours(place);
+		struct sprite_entry *shadow = &game.nobodys_shadow;
 
 		write_shadow_sprite(object, shadow);
-		leave_sprite_in_colours(shadow, place);
-		place += 16;
+		game.nobody.flags = sprite_form_of(shadow);
+		game.nobody.state = sprite_picture_of(shadow) >> 8;
+		game.nobody.animation_flags = sprite_x_of(shadow) >> 8;
+		game.nobody.attributes = sprite_height_of(shadow);
+		game.nobody.x = sprite_colours_of(shadow);
 		game.sprite_slot++;
 	}
-	while (game.sprite_slot < 8 && nobody_byte(place) != 0)
+	else if (game.sprite_slot < 8 && game.nobody.flags != 0)
 	{
-		set_nobody_word(place, 0);
-		place += 16;
+		take_sprite_off(&game.nobodys_shadow);
+		game.nobody.flags = 0;
 		game.sprite_slot++;
 	}
 }
@@ -535,7 +534,7 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 	object->flags &= ~OBJECT_ZOOMED;
 	if (sprite == NULL)
 	{
-		end_sprites_in_colours(object);
+		end_sprites_with_no_slot(object);
 		return object;
 	}
 	if (game.draw_shadow_sprite != 0)

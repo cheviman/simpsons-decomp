@@ -28,13 +28,14 @@
 
 /* The bytes of the assets a view has before what was asked for and after its piece's end: an index of a byte with its sign
    goes 128 words back, one without it 256 on */
-#define VIEW_BEFORE 0x100u
-#define VIEW_AFTER  0x200u
+#define VIEW_BEFORE 0x100
+#define VIEW_AFTER  0x200
 
 typedef struct
 {
-	uint32_t stretch, first, end;           /* its first record's place in the stretch, and where its last one ends */
-	uint32_t followed_first, followed_end;  /* those whose links have been asked for */
+	uint32_t stretch;
+	int32_t first, end;                     /* its first record's place in the stretch, and where its last one ends */
+	int32_t followed_first, followed_end;   /* those whose links have been asked for */
 	uint8_t *records;
 } view;
 
@@ -54,7 +55,7 @@ static bool g_no_memory;
 /* ---- what is asked for ---- */
 
 /* The end of the piece of a stretch a place is in */
-static uint32_t piece_end(const game_data_stretch *stretch, uint32_t at)
+static int32_t piece_end(const game_data_stretch *stretch, uint32_t at)
 {
 	uint32_t low = 0, high = stretch->piece_count;
 
@@ -67,28 +68,28 @@ static uint32_t piece_end(const game_data_stretch *stretch, uint32_t at)
 		else
 			high = middle;
 	}
-	return low < stretch->piece_count ? stretch->ends[low] : stretch->size;
+	return (int32_t)(low < stretch->piece_count ? stretch->ends[low] : stretch->size);
 }
 
 /* Asks for a piece from a place on as records of a kind: a view of its own, or one there is, made longer */
-static void ask(uint32_t stretch, uint32_t at, uint16_t kind)
+static void ask(uint32_t stretch, int32_t at, uint16_t kind)
 {
-	const uint32_t bytes = game_records[kind].bytes, phase = at % bytes;
+	const int32_t bytes = game_records[kind].bytes, there = (int32_t)g_stretches[stretch].size + GAME_DATA_SLACK;
 	views_of *all = &g_views[g_same[kind]];
-	uint32_t first, end;
+	int32_t first, end;
 
-	if (bytes == 1u || at > g_stretches[stretch].size + GAME_DATA_SLACK)
+	if (bytes == 1 || at < 0 || at > there)
 		return;
-	first = at < VIEW_BEFORE ? phase : at - VIEW_BEFORE / bytes * bytes;
-	end = piece_end(&g_stretches[stretch], at) + VIEW_AFTER;
-	if (end > g_stretches[stretch].size + GAME_DATA_SLACK)
-		end = g_stretches[stretch].size + GAME_DATA_SLACK;
-	end = first + (end - first + bytes - 1u) / bytes * bytes;
+	first = at - VIEW_BEFORE / bytes * bytes;
+	end = piece_end(&g_stretches[stretch], (uint32_t)at) + VIEW_AFTER;
+	if (end > there)
+		end = there;
+	end = first + (end - first + bytes - 1) / bytes * bytes;
 	for (uint32_t index = 0; index < all->count; index++)
 	{
 		view *asked = &all->views[index];
 
-		if (asked->stretch == stretch && asked->first % bytes == phase && first <= asked->end && end >= asked->first)
+		if (asked->stretch == stretch && (asked->first - first) % bytes == 0 && first <= asked->end && end >= asked->first)
 		{
 			if (first < asked->first)
 				asked->first = first;
@@ -120,7 +121,7 @@ static void ask(uint32_t stretch, uint32_t at, uint16_t kind)
 }
 
 /* The first link of a stretch from a place on */
-static uint32_t first_link(const game_data_stretch *stretch, uint32_t at)
+static uint32_t first_link(const game_data_stretch *stretch, int32_t at)
 {
 	uint32_t low = 0, high = stretch->link_count;
 
@@ -137,7 +138,7 @@ static uint32_t first_link(const game_data_stretch *stretch, uint32_t at)
 }
 
 /* The link two bytes of a record are, the links of the record going from 'link' on; NULL: they are none */
-static const game_data_link *link_at(const game_data_stretch *stretch, uint32_t link, uint32_t at)
+static const game_data_link *link_at(const game_data_stretch *stretch, uint32_t link, int32_t at)
 {
 	for (; link < stretch->link_count && stretch->links[link].at <= at; link++)
 		if (stretch->links[link].at == at)
@@ -146,13 +147,13 @@ static const game_data_link *link_at(const game_data_stretch *stretch, uint32_t 
 }
 
 /* What the links of the records of a kind from a place of a stretch to another lead to */
-static void ask_for_links(uint32_t of, uint32_t first, uint32_t end, uint16_t kind)
+static void ask_for_links(uint32_t of, int32_t first, int32_t end, uint16_t kind)
 {
 	const game_record *record = &game_records[kind];
 	const game_data_stretch *stretch = &g_stretches[of];
 	uint32_t link = first_link(stretch, first);
 
-	for (uint32_t start = first; start < end; start += record->bytes)
+	for (int32_t start = first; start < end; start += record->bytes)
 	{
 		while (link < stretch->link_count && stretch->links[link].at < start)
 			link++;
@@ -162,10 +163,10 @@ static void ask_for_links(uint32_t of, uint32_t first, uint32_t end, uint16_t ki
 			const game_data_link *found;
 
 			if (part->bytes == DATA_BESIDE_IT)
-				ask(of, (uint32_t)((int32_t)start + part->past), part->leads_to);
+				ask(of, start + part->past, part->leads_to);
 			else if (part->bytes == DATA_LINK && (stretch->bytes[start] & part->mask) == part->value
-				&& (found = link_at(stretch, link, start + part->at)) != NULL)
-				ask(found->stretch, (uint32_t)((int32_t)found->to + part->past), part->leads_to);
+				&& (found = link_at(stretch, link, start + part->at)) != NULL && found->stretch != GAME_DATA_NUMBER)
+				ask(found->stretch, (int32_t)found->to + part->past, part->leads_to);
 		}
 	}
 }
@@ -216,19 +217,19 @@ static void join_views(uint16_t kind)
 }
 
 /* What is at a place of a stretch, as records of a kind */
-static const void *data_as(uint32_t stretch, uint32_t at, uint16_t kind)
+static const void *data_as(uint32_t stretch, int32_t at, uint16_t kind)
 {
 	const game_record *record = &game_records[kind];
 	const views_of *all = &g_views[g_same[kind]];
 
 	if (record->bytes == 1u)                /* (up to the bytes there are before the stretch and after it) */
-		return (uint32_t)(at + GAME_DATA_SLACK) <= g_stretches[stretch].size + 2u * GAME_DATA_SLACK
-			? g_stretches[stretch].bytes + (int32_t)at : NULL;
+		return at >= -(int32_t)GAME_DATA_SLACK && at <= (int32_t)(g_stretches[stretch].size + GAME_DATA_SLACK)
+			? g_stretches[stretch].bytes + at : NULL;
 	for (uint32_t index = 0; index < all->count; index++)
 	{
 		const view *made = &all->views[index];
 
-		if (made->stretch == stretch && at >= made->first && at < made->end && (at - made->first) % record->bytes == 0u)
+		if (made->stretch == stretch && at >= made->first && at < made->end && (at - made->first) % record->bytes == 0)
 			return made->records + (size_t)((at - made->first) / record->bytes) * record->size;
 	}
 	return NULL;                            /* (nothing of a view is one that nobody asked for) */
@@ -252,10 +253,10 @@ static void make_records(const view *made, uint16_t kind)
 	uint32_t link = first_link(stretch, made->first);
 	uint8_t *to = made->records;
 
-	for (uint32_t start = made->first; start < made->end; start += record->bytes, to += record->size)
+	for (int32_t start = made->first; start < made->end; start += record->bytes, to += record->size)
 	{
 		const uint8_t *bytes = stretch->bytes + start;
-		const uint32_t there = stretch->size + GAME_DATA_SLACK - start;      /* the bytes there are from here on */
+		const uint32_t there = (uint32_t)((int32_t)(stretch->size + GAME_DATA_SLACK) - start);      /* the bytes there are from here on */
 
 		if (!record->parts)
 		{
@@ -270,19 +271,27 @@ static void make_records(const view *made, uint16_t kind)
 			const void *data = NULL;
 
 			if (part->bytes == DATA_BESIDE_IT)
-				data = data_as(made->stretch, (uint32_t)((int32_t)start + part->past), part->leads_to);
+				data = data_as(made->stretch, start + part->past, part->leads_to);
 			else if (part->bytes == DATA_LINK)
 			{
 				const game_data_link *found = (bytes[0] & part->mask) == part->value
 					? link_at(stretch, link, start + part->at) : NULL;
 
-				if (!found)
+				if (!found || found->stretch == GAME_DATA_NUMBER)
 					continue;
-				data = data_as(found->stretch, (uint32_t)((int32_t)found->to + part->past), part->leads_to);
+				data = data_as(found->stretch, (int32_t)found->to + part->past, part->leads_to);
 			}
 			else
 			{
-				if (part->at < there)
+				const game_data_link *found = part->bytes == 2u ? link_at(stretch, link, start + part->at) : NULL;
+
+				if (found && found->stretch == GAME_DATA_NUMBER)       /* (past its table's end: what the table has there) */
+				{
+					const uint16_t value = (uint16_t)found->to;
+
+					memcpy(to + part->in_c, &value, sizeof(value));
+				}
+				else if (part->at < there)
 					put_bytes(to + part->in_c, bytes + part->at, part->bytes, there - part->at);
 				continue;
 			}
@@ -344,7 +353,7 @@ const char *game_data_load(void)
 			snprintf(problem, sizeof(problem), "the game's table %s is in no asset", game_tables[index].name);
 			return problem;
 		}
-		ask(stretch, at, game_tables[index].kind);
+		ask(stretch, (int32_t)at, game_tables[index].kind);
 	}
 	while (more && !g_no_memory)
 	{
@@ -354,8 +363,8 @@ const char *game_data_load(void)
 			{
 				/* (the views may move, and this one grow, while its links are asked for) */
 				view *asked = &g_views[kind].views[index];
-				const uint32_t stretch = asked->stretch, first = asked->first, end = asked->end;
-				const uint32_t from = asked->followed_first, to = asked->followed_end;
+				const uint32_t stretch = asked->stretch;
+				const int32_t first = asked->first, end = asked->end, from = asked->followed_first, to = asked->followed_end;
 
 				if (first == from && end == to)
 					continue;
@@ -376,7 +385,7 @@ const char *game_data_load(void)
 		uint32_t stretch, at;
 
 		if (game_assets_piece(game_tables[index].name, &stretch, &at))
-			*game_tables[index].data = data_as(stretch, at, game_tables[index].kind);
+			*game_tables[index].data = data_as(stretch, (int32_t)at, game_tables[index].kind);
 	}
 	return g_no_memory ? "no memory for the game's data" : NULL;
 }
@@ -408,31 +417,9 @@ bool game_data_find(const void *data, uint32_t *stretch, uint32_t *at)
 			if (pointer < records || pointer >= records + (uintptr_t)((made->end - made->first) / record->bytes) * record->size)
 				continue;
 			*stretch = made->stretch;
-			*at = made->first + (uint32_t)((pointer - records) / record->size) * record->bytes
+			*at = (uint32_t)made->first + (uint32_t)((pointer - records) / record->size) * record->bytes
 				+ (record->parts ? 0u : (uint32_t)((pointer - records) % record->size));
 			return true;
-		}
-	return false;
-}
-
-bool game_data_goes_on(const void *data, int32_t records)
-{
-	const uintptr_t pointer = (uintptr_t)data;
-
-	for (size_t kind = 0; kind < game_record_count; kind++)
-		for (uint32_t index = 0; index < g_views[kind].count; index++)
-		{
-			const game_record *record = &game_records[kind];
-			const view *made = &g_views[kind].views[index];
-			const uintptr_t first = (uintptr_t)made->records;
-			const int64_t count = (made->end - made->first) / record->bytes;
-
-			if (pointer >= first && pointer < first + (uintptr_t)count * record->size)
-			{
-				const int64_t number = (int64_t)((pointer - first) / record->size) + records;
-
-				return number >= 0 && number < count;
-			}
 		}
 	return false;
 }
@@ -445,9 +432,10 @@ const uint8_t *data_link(const uint8_t *bytes)
 
 		if (bytes >= stretch->bytes && bytes < stretch->bytes + stretch->size)
 		{
-			const uint32_t at = (uint32_t)(bytes - stretch->bytes), link = first_link(stretch, at);
+			const int32_t at = (int32_t)(bytes - stretch->bytes);
+			const uint32_t link = first_link(stretch, at);
 
-			if (link == stretch->link_count || stretch->links[link].at != at)
+			if (link == stretch->link_count || stretch->links[link].at != at || stretch->links[link].stretch == GAME_DATA_NUMBER)
 				return NULL;
 			return g_stretches[stretch->links[link].stretch].bytes + stretch->links[link].to;
 		}

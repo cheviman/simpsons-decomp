@@ -29,7 +29,7 @@ void gauges_draw(void)
 	uint8_t credits_shown = credits_count;
 	if (credits_count > 0xFF)
 		credits_shown = 0xFF;
-	print_bcd_byte(45, 29, gauges_byte_to_bcd(credits_shown));
+	print_two_digits(45, 29, gauges_at_most_99(credits_shown));
 }
 
 /* Draws CONTINUE? and the continue's countdown */
@@ -68,7 +68,7 @@ void gauges_count_delays(void)
 /* Prints a player's score in its quarter */
 void gauge_print_score(const struct gauge_player *gauge_player)
 {
-	print_bcd_word(cell_column(gauge_player->score_tiles), cell_row(gauge_player->score_tiles), *gauge_player_score_of(gauge_player));
+	print_four_digits(cell_column(gauge_player->score_tiles), cell_row(gauge_player->score_tiles), *gauge_player_score_of(gauge_player));
 }
 
 /* Draws a player's quarter by its status: playing, continue count, game over or waiting */
@@ -83,7 +83,7 @@ void gauge_draw_player(uint8_t player_number)
 
 		if (lives_count > 0xFF)
 			lives_shown = 0xFF;
-		gauge_print_count(gauge_player, cell_column(gauge_player->lives_tiles), cell_row(gauge_player->lives_tiles), gauges_byte_to_bcd(lives_shown - 1));
+		gauge_print_count(gauge_player, cell_column(gauge_player->lives_tiles), cell_row(gauge_player->lives_tiles), gauges_at_most_99(lives_shown - 1));
 		gauge_draw_player_picture(gauge_player);
 		gauge_draw_health(gauge_player);
 		gauge_draw_picture(gauge_player->number, 0);
@@ -113,31 +113,10 @@ void gauge_draw_player(uint8_t player_number)
 	gauge_draw_picture(gauge_player->number, 3);
 }
 
-/* Turns a byte into two decimal digits, 99 at most. */
-uint8_t gauges_byte_to_bcd(uint8_t value)
+/* A number as two digits can show it: 99 at most. */
+uint8_t gauges_at_most_99(uint8_t value)
 {
-	uint8_t bits = value;
-	const uint8_t *bcd_powers = bcd_bit_values;
-	bool past_99 = false;
-	uint8_t bcd = 0;
-
-	for (uint8_t bit_count = 0; bit_count < 8; bit_count++)
-	{
-		if (bits & 1)
-		{
-			uint8_t bit_value = *bcd_powers;
-
-			past_99 = bcd_add8_carry(bcd, bit_value);
-			bcd = bcd_add8(bcd, bit_value);
-		}
-		if (past_99)
-			break;
-		bcd_powers++;
-		bits >>= 1;
-	}
-	if (past_99)
-		return 153;
-	return bcd;
+	return value > 99 ? 99 : value;
 }
 
 /* Draws the four tiles of a health gauge with so many steps full. */
@@ -208,19 +187,15 @@ void gauge_draw_health(const struct gauge_player *gauge_player)
 	gauge_draw_steps(gauge_player, gauge_steps);
 }
 
-/* Prints a BCD count in two big two-row digits in the player's colour (a 0 first is blank) */
+/* Prints a count up to 99 in two big two-row digits in the player's colour (a 0 first is blank) */
 void gauge_print_count(const struct gauge_player *gauge_player, uint8_t column, uint8_t row, uint8_t count)
 {
 	uint8_t player_colour = gauge_player_columns[gauge_player->number].colour;
-	uint8_t tens_index = count & ~0xF;
-
-	if (tens_index == 0)
-		tens_index = 0xA0;
-	const struct big_digit *digit = &big_digits[tens_index >> 4];
+	const struct big_digit *digit = &big_digits[count < 10 ? 10 : count / 10];
 	uint8_t digit_attribute = digit->attribute | player_colour;
 	draw_cell(LAYER_TEXT, column, row, digit->top, digit_attribute);
 	draw_cell(LAYER_TEXT, column, row + 1, digit->bottom, digit_attribute);
-	digit = &big_digits[count & 0xF];
+	digit = &big_digits[count % 10];
 	digit_attribute = digit->attribute | player_colour;
 	draw_cell(LAYER_TEXT, column + 1, row, digit->top, digit_attribute);
 	draw_cell(LAYER_TEXT, column + 1, row + 1, digit->bottom, digit_attribute);
@@ -239,8 +214,8 @@ void continue_draw_count(void)
 {
 	uint8_t seconds = game.continue_seconds;
 
-	gauges_put_picture(24, 16, continue_digit_pictures[seconds >> 4], (seconds >> 4) == 0);
-	gauges_put_picture(32, 16, continue_digit_pictures[seconds & 0xF], false);
+	gauges_put_picture(24, 16, continue_digit_pictures[seconds / 10], seconds < 10);
+	gauges_put_picture(32, 16, continue_digit_pictures[seconds % 10], false);
 }
 
 /* Blanks the continue's countdown */

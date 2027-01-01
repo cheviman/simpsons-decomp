@@ -157,7 +157,7 @@ void stage_8_start_wait_end(void)
 /* Stage 8's opening is over: the scene's variables, the sound and the objects cleared. */
 void stage_8_start_finish(void)
 {
-	CLEAR_FIELDS(&game, scene_state, maggie_rescuer);
+	clear_scene_variables();
 	queue_sound(SOUND_STOP);
 	clear_objects();
 	game.scene_running = 0;

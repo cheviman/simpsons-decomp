@@ -46,7 +46,7 @@ class StateBranch(T.Branch):
         host = {n: (lambda *a: 0) for n in quiet}
         host.update(native_sound_rate=lambda: 48000, port_frame=self.frame, game_assets_data=self.stretches, game_assets_piece=self.piece, data_number=self.number)
         extra = T.write(work / "extra.c", EXTRA)
-        names = [n for n in ("memory", "projection", "cabinet", "game_program", "konami_ops", "native_calls", "game", "program_data", "past_data", "game_sound",
+        names = [n for n in ("memory", "projection", "cabinet", "game_program", "konami_ops", "native_calls", "game", "program_data", "game_sound",
                  "screen", "pictures", "state") if (RT / f"runtime/src/{n}.c").exists()]
         sources = [T.renamed(RT / f"runtime/src/{n}.c", work, "nrt_") for n in names] + [extra]
         sources.append(T.together([p for p in sorted(S.rglob("*.c")) if p.parent.name not in ("sound", "board")], work / "all.c"))
@@ -105,9 +105,9 @@ class StateBranch(T.Branch):
             slack, last = self.loaded_assets.SLACK, self.names[self.loaded_assets.LAST_SET][0]
             self.first = self.m.malloc(24 * len(self.data)); rows = b""
             for i, (held, links, ends) in enumerate(self.data):
-                after = self.data[last][0][:slack] if i != last and len(held) == self.loaded_assets.SET else bytes(slack)
+                after = self.data[last][0].ljust(self.loaded_assets.AFTER_SET, b"\0") if i != last and len(held) == self.loaded_assets.SET else bytes(slack)
                 at = self.m.new(bytes(slack) + held + after) + slack
-                rows += struct.pack("<6I", at, len(held), self.m.new(b"".join(struct.pack("<III", *x) for x in links) or bytes(4)), len(links),
+                rows += struct.pack("<6I", at, len(held), self.m.new(b"".join(struct.pack("<iII", *x) for x in links) or bytes(4)), len(links),
                                     self.m.new(struct.pack(f"<{len(ends)}I", *ends) or bytes(4)), len(ends))
             M[self.first:self.first + len(rows)] = rows
         M[count:count + 4] = len(self.data).to_bytes(4, "little")

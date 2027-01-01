@@ -2,7 +2,7 @@
 Name:        make_scenarios.py
 Description: writes the control scripts of tests/controls: the attract mode, the EEPROM's factory reset, each page
              of the test mode, games of one and four players, a continue, the story before the first stage
-             untouched, and a four-player game in each of the eight stages and the two bonus games, to its
+             untouched, an enemy with no player to go after, and a four-player game in each of the eight stages and the two bonus games, to its
              boss's end and, in the last, the ending
 Version:     0.1.0
 Created:     05-11-2026
@@ -61,6 +61,8 @@ PAST_THE_END = 1500
 # (its mode 1 about 45000) and the attract mode
 ENDING_LAST = 50000
 # a one-player game's player who does nothing after the story: her lives run out about frames 3100 and 4100
+NO_PLAYER_AT = 2912             # in a game where nobody presses anything, the first player's first life is gone
+ATTACKERS_OF_FIRST = 0x4A85     # how many enemies go after the first player (byte 45 of its object)
 CONTINUE_AT = 4600              # and the continue countdown runs until about 5700
 BUY_IN_AT = 3000                # a coin while she plays: a life more
 SERVICE_AT = 700                # the test mode's menu opens with the test switch pressed in the attract mode
@@ -223,6 +225,15 @@ def main():
     lines.append("11000 end")
     write("continue", ["A one-player game that continues: Marge does nothing after the story, her lives run out, and",
                        "a coin and the start button during the continue countdown bring her back"], lines)
+
+    lines = []
+    start(lines, [1])
+    lines.append(f"{SKIP_STORY_AT} press attack1 8    # the story skipped")
+    lines += [f"{NO_PLAYER_AT} poke {ATTACKERS_OF_FIRST:04X} 02    # one more after Marge than her share", "4400 end"]
+    write("enemy_no_target", ["An enemy with no player to go after: a one-player game where Marge does nothing. Between her first",
+                              "two lives no player is there (frames 2912 to 2942) and the enemy, which has to choose again, finds",
+                              "her share full: it asks for the player the fewest go after, whom nobody has been yet, and goes after",
+                              "what is at place 0, as the original does"], lines)
 
     lines = []
     start(lines, [1])

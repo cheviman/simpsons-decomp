@@ -131,29 +131,26 @@ void continue_screen(void)
 	continue_draw();
 	if (++game.continue_frames == 60)
 	{
-		uint8_t seconds = bcd_add8(0x99, game.continue_seconds);
-
-		if (seconds == 0x99)
+		if (game.continue_seconds == 0)
 		{
 			continue_time_over();
 			return;
 		}
-		game.continue_seconds = seconds;
+		game.continue_seconds--;
 		game.continue_frames = 0;
 	}
 	if ((game.player_controls[0].pressed | game.player_controls[1].pressed | game.player_controls[2].pressed | game.player_controls[3].pressed) & BUTTON_ATTACK)
 	{
 		struct player_counters *countdown = player_countdown_of(player_records[game.continue_player]);
-		uint8_t seconds = bcd_add8(0x99, game.continue_seconds);
 
-		if (seconds == 0x99)
+		if (game.continue_seconds == 0)
 		{
 			continue_time_over();
 			return;
 		}
 		game.continue_frames = 0;
-		game.continue_seconds = seconds;
-		countdown->seconds = seconds;
+		game.continue_seconds--;
+		countdown->seconds = game.continue_seconds;
 		continue_shorten_countdowns();
 	}
 	if (game.continue_seconds != game.continue_seconds_heard)

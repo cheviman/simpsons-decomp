@@ -30,9 +30,10 @@ import data_assets
 import data_names
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE, ROOM = 0x600000, 0x800000     # Made's bytes in a model's memory, and the room kept for them
+BASE, ROOM = 0x600000, 0x1000000    # Made's bytes in a model's memory, and the room kept for them
 KEPT = ROOT / "build" / "loaded_assets.pickle"
-SLACK, SET, LAST_SET = 256, 0x2000, "fixed_program_start"      # game/assets.h: GAME_DATA_SLACK, GAME_DATA_SET, GAME_DATA_LAST_SET
+# game/assets.h: GAME_DATA_SLACK, _SET, _AFTER_SET, _NUMBER, _LAST_SET
+SLACK, SET, AFTER_SET, NUMBER, LAST_SET = 256, 0x2000, 0x10000, 0xFFFFFFFF, "fixed_program_start"
 OF_THE_TOOL = """#include "{source}"
 int load_data(const char *folder) {{ return read_program_data(folder); }}
 const char *said(void) {{ return g_problem; }}
@@ -85,7 +86,7 @@ def loaded(folder=None):
     for index in range(count):                      # (the model's pointers are 4 bytes)
         at, size, links, many = struct.unpack_from("<4I", M, first + 24 * index)
         ends, pieces = struct.unpack_from("<2I", M, first + 24 * index + 16)
-        stretches.append((bytes(M[at:at + size]), [struct.unpack_from("<3I", M, links + 12 * number) for number in range(many)],
+        stretches.append((bytes(M[at:at + size]), [struct.unpack_from("<i2I", M, links + 12 * number) for number in range(many)],
                           list(struct.unpack_from(f"<{pieces}I", M, ends))))
     names, index = {}, 0
     while name := module.call("name_of", index, where):
@@ -155,7 +156,7 @@ class Made:
         for name in program.functions:
             if name not in program.defined and name not in c_model.File.LIBRARY:
                 program.host.setdefault(name, None)
-        for name in ("game", "game_memory", "game_screen"):     # (the state's: the loader has none of it)
+        for name in ("game", "game_memory", "game_screen", "nobody_object"):     # (the state's: the loader has none of it)
             program.places.setdefault(name, 0)
         self.model = program.link(BASE + ROOM + 0x100000)
         self.model.heap = BASE
@@ -196,7 +197,7 @@ class Made:
         self.model.M[place:place + 4] = value.to_bytes(4, self.order)
 
     def words(self, values):
-        return self.model.new(b"".join(value.to_bytes(4, self.order) for value in values) or bytes(4))
+        return self.model.new(b"".join((value & 0xFFFFFFFF).to_bytes(4, self.order) for value in values) or bytes(4))
 
     def game_assets_data(self, count):
         self.first = self.model.malloc(24 * len(self.data))
@@ -211,7 +212,7 @@ class Made:
     def after(self, stretch):
         """The bytes there are after a stretch's (assets.c's put_after_sets)"""
         last = self.names[LAST_SET][0]
-        return self.data[last][0][:SLACK] if stretch != last and len(self.data[stretch][0]) == SET else bytes(SLACK)
+        return self.data[last][0].ljust(AFTER_SET, b"\0") if stretch != last and len(self.data[stretch][0]) == SET else bytes(SLACK)
 
     def game_assets_piece(self, name, stretch, at):
         found = self.names.get(self.model.text(name))
@@ -238,10 +239,12 @@ class Made:
 
     def all_views(self):
         """[(kind, stretch, its first record's place there, where its last one ends, the records)]"""
+        def signed(place):
+            return (self.word(place) ^ 0x80000000) - 0x80000000
         found, views = [], self.word(self.model.address("g_views__program_data"))
         for kind in range(self.word(self.model.address("game_record_count"))):
             first, count = self.word(views + 12 * kind), self.word(views + 12 * kind + 4)
-            found += [(kind, *(self.word(first + 24 * index + 4 * number) for number in (0, 1, 2, 5))) for index in range(count)]
+            found += [(kind, self.word(at), signed(at + 4), signed(at + 8), self.word(at + 20)) for at in range(first, first + 24 * count, 24)]
         return found
 
     # ---- what is read as what ----
@@ -256,7 +259,7 @@ class Made:
         """{a kind's name: [(stretch, at, records)]}: the places the C is led to as records of the kind, by a table or from one, and how
         many there are from there to the end of the piece"""
         ends = [links for _, _, links in self.data]
-        links = [{at: (stretch, to) for at, stretch, to in held} for _, held, _ in self.data]
+        links = [{at: (stretch, to) for at, stretch, to in held if stretch != NUMBER} for _, held, _ in self.data]
         pools, seen = defaultdict(list), set()
         waiting = [(*self.names[name][:2], kind) for name, _, kind in tables]
         while waiting:

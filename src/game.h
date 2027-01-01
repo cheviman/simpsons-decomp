@@ -1772,6 +1772,8 @@ void enemy_start_climbing(struct object *object);
 
 /* engine/objects.c: clearing the objects' slots, all of them or a list's */
 void clear_child_objects(void);
+void clear_object_kind_fields(struct object *object);
+void clear_object_doings(struct object *object);
 void clear_objects(void);
 void clear_enemy_objects(void);
 void clear_list_1_objects(void);
@@ -2851,7 +2853,7 @@ void game_over_draw(void);
 void gauges_count_delays(void);
 void gauge_print_score(const struct gauge_player *gauge_player);
 void gauge_draw_player(uint8_t player_number);
-uint8_t gauges_byte_to_bcd(uint8_t value);
+uint8_t gauges_at_most_99(uint8_t value);
 void gauge_draw_health(const struct gauge_player *gauge_player);
 void gauge_print_count(const struct gauge_player *gauge_player, uint8_t column, uint8_t row, uint8_t count);
 void gauge_draw_player_picture(const struct gauge_player *gauge_player);
@@ -3601,6 +3603,13 @@ void job_none(void);
 void next_random(void);
 
 /* system/reset.c: clearing the variables of a stage, of a game, and the scores */
+void clear_scene_variables(void);
+void clear_object_run_variables(void);
+void clear_stage_run_variables(void);
+void clear_stage_variables(void);
+void clear_play_variables(void);
+void clear_name_entry_variables(void);
+void clear_test_mode_variables(void);
 void reset_for_stage(void);
 void reset_sprites_and_objects(void);
 void reset_for_game(void);
@@ -3737,8 +3746,8 @@ void set_object_priority(struct object *object);
 struct sprite_entry *write_shadow_sprite(struct object *object, struct sprite_entry *sprite);
 
 /* video/text.c: the text printers: the game's texts, texts at an address, hex digits */
-void print_bcd_byte(uint8_t column, uint8_t row, uint8_t bcd_byte);
-void print_bcd_word(uint8_t column, uint8_t row, uint16_t value);
+void print_two_digits(uint8_t column, uint8_t row, uint8_t number);
+void print_four_digits(uint8_t column, uint8_t row, uint16_t number);
 void print_big_text(const uint8_t *text, uint8_t colour);
 void erase_big_text(const uint8_t *text);
 void print_game_text(uint8_t colour, uint8_t text_number);

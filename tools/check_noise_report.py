@@ -127,7 +127,7 @@ static void original_places(struct object *object, uint16_t place)
 	use(object_in_colours());
 	use(layer_of(map));
 	use(FLOOR_AT(1, 2));
-	use(data_past(table, place, 2));
+	use(data_list(table, place));
 	CLEAR_FIELDS(object, flags, kind);
 	switch (place)
 	{
@@ -378,7 +378,7 @@ NOW_COUNTS = {
     "ram_variables": 2,          # first, objects
     "ram_addresses": 4,          # MEMORY_SPRITES, FIRST_ADDRESS, FLOOR_AT, case 0x1852 (not case 0x05)
     "code_addresses": 1,         # handler_ADDRESS
-    "table_addresses": 3,        # SPAWN, table_ADDRESS, data_past
+    "table_addresses": 3,        # SPAWN, table_ADDRESS, data_list
     "page_links": 1,
     "place_steps": 5,            # OBJECT_NUMBER, AFTER (three times), ACROSS16
     "ram_blocks": 2,             # fill_bytes, CLEAR_FIELDS

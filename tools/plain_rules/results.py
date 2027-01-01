@@ -74,10 +74,10 @@ RETURNED = {
 
 FUNCTIONS = {
     # both callers print 99 for more than 99
-    "gauges_byte_to_bcd": [
+    "gauges_at_most_99": [
         ("*p_bcd = bcd;", "if (past_99) bcd = 0x99u; *p_bcd = bcd;", "what its callers put there past 99")],
     "gauges_draw": [
-        ("credits_bcd = credits_bcd_2; if (past_99) credits_bcd = 0x99u;", "credits_bcd = credits_bcd_2;", "gauges_byte_to_bcd says 99 itself")],
+        ("credits_bcd = credits_bcd_2; if (past_99) credits_bcd = 0x99u;", "credits_bcd = credits_bcd_2;", "gauges_at_most_99 says 99 itself")],
     "gauge_draw_player": [
-        ("lives_bcd = lives_bcd_2; if (past_99) lives_bcd = 0x99u;", "lives_bcd = lives_bcd_2;", "gauges_byte_to_bcd says 99 itself")],
+        ("lives_bcd = lives_bcd_2; if (past_99) lives_bcd = 0x99u;", "lives_bcd = lives_bcd_2;", "gauges_at_most_99 says 99 itself")],
 }

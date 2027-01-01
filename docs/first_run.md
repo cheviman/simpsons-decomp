@@ -1,11 +1,11 @@
-# From a new clone to "N of 16"
+# From a new clone to "N of 17"
 
 Run on 31-12-2026 with GCC 16.2 (w64devkit 2.12.1) and Ninja on Windows: the game, its window and `kref` build with no warning, and the
-count is **16 of 16** (below, "What was run"). The commands for the other compilers were only read against `CMakeLists.txt`.
+count is **17 of 17** (below, "What was run"). The commands for the other compilers were only read against `CMakeLists.txt`.
 
-The plan's 25 scripts are 16 that the game plays and 9 that it does not (`eeprom_reset`, `test_*`: the power-on
-settings' reset and the test mode's pages, which the game has not). So the game's count is **N of 16**; the other 9 run
-on the reference and on the translation scaffold, where all 25 can be compared.
+The 26 scripts are 17 that the game plays and 9 that it does not (`eeprom_reset`, `test_*`: the power-on
+settings' reset and the test mode's pages, which the game has not). So the game's count is **N of 17**; the other 9 run
+on the reference and on the translation scaffold, where all 26 can be compared.
 
 ## The commands, in order
 
@@ -156,7 +156,7 @@ build/bin/simpsons_game_headless --script tests/controls/NAME.txt --dump FRAME -
 
 ## What was run
 
-With the compiler, on 31-12-2026 (`check_scenarios.py --video`): the 16 scripts of the game, 294,700 frames, the same as `kref`'s in
+With the compiler, on 31-12-2026 (`check_scenarios.py --video`): the 17 scripts of the game, 299,101 frames, the same as `kref`'s in
 state and picture. The first run found two things that no reading of the C had: bonus 1 read the list of a map's strips past
 where it is kept, and SDL2's two libraries were linked in the wrong order for GNU's linker.
 

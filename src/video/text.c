@@ -12,35 +12,32 @@
 #include "game.h"
 
 /* Prints a digit of the text layer, a blank for a 0. */
-static void print_bcd_digit(uint8_t column, uint8_t row, uint8_t digit)
+static void print_digit_or_blank(uint8_t column, uint8_t row, uint8_t digit)
 {
 	if (digit == 0)
 		digit = BLANK_TILE;
 	draw_cell(LAYER_TEXT, column, row, digit, 0);
 }
 
-/* Prints a two-digit decimal byte as two tiles of the text layer, with a blank for a
+/* Prints a number up to 99 as two tiles of the text layer, with a blank for a
    leading zero. */
-void print_bcd_byte(uint8_t column, uint8_t row, uint8_t bcd_byte)
+void print_two_digits(uint8_t column, uint8_t row, uint8_t number)
 {
-	print_bcd_digit(column, row, bcd_byte >> 4);
-	draw_cell(LAYER_TEXT, column + 1, row, bcd_byte & 0xF, 0);
+	print_digit_or_blank(column, row, number / 10);
+	draw_cell(LAYER_TEXT, column + 1, row, number % 10, 0);
 }
 
-/* Prints a four-digit decimal word as tiles of the text layer, with blanks for the leading zeros (a 0 in
+/* Prints a number up to 9999 as four tiles of the text layer, with blanks for the leading zeros (a 0 in
    the hundreds is blank even after a thousands digit). */
-void print_bcd_word(uint8_t column, uint8_t row, uint16_t value)
+void print_four_digits(uint8_t column, uint8_t row, uint16_t number)
 {
-	uint8_t high_byte = value >> 8;
-
-	print_bcd_digit(column, row, high_byte >> 4);
-	print_bcd_digit(column + 1, row, high_byte & 0xF);
-	uint8_t low_byte = value;
-	uint8_t digit = low_byte >> 4;
-	if (digit == 0 && high_byte == 0)
+	print_digit_or_blank(column, row, number / 1000);
+	print_digit_or_blank(column + 1, row, number / 100 % 10);
+	uint8_t digit = number / 10 % 10;
+	if (number < 10)
 		digit = BLANK_TILE;
 	draw_cell(LAYER_TEXT, column + 2, row, digit, 0);
-	draw_cell(LAYER_TEXT, column + 3, row, low_byte & 0xF, 0);
+	draw_cell(LAYER_TEXT, column + 3, row, number % 10, 0);
 }
 
 /* Prints text in characters of 2 by 2 tiles, in colour plus 2: the text gives its cell, '/' starts a new cell and

@@ -102,7 +102,7 @@ NOISE_CONVERSION_CALLS = ("keep_link", "kept_link", "game_data_number", "object_
 # what reaches the original's memory by its places (the record of no object is at 0, where the text's colours are)
 NOISE_ACCESS_CALLS = ("nobody_byte", "nobody_word", "set_nobody_byte", "set_nobody_word")
 # reads of the program's data by where it is in it, past the end of its own table as the original does
-NOISE_TABLE_CALLS = ("data_past", "map_strip", "find_map_row")
+NOISE_TABLE_CALLS = ()
 # the sound's call that stands for the board's bank register
 NOISE_SOUND_BUS_CALLS = ("select_song_bank",)
 # files of src/ that are the loader's, not the game's (the tables' registry, the places of struct work_ram checked)
@@ -728,7 +728,7 @@ LEFTOVERS = {
         # ... the animation it has just set
         "wrestler_take_hit": [("($number & 0xFFu) | 0xFF00u", "0xFF00u | object->animation", "")],
         # what its caller had in Y, kept and given back
-        "gauges_byte_to_bcd": [("saved_tiles = bcd_powers;", "", ""), ("*p_bcd_powers = saved_tiles;", "", "")],
+        "gauges_at_most_99": [("saved_tiles = bcd_powers;", "", ""), ("*p_bcd_powers = saved_tiles;", "", "")],
         # ... the last colours the layer was cleared with, 0
         "test_menu_update": [("$line = (uint8_t)last_edge_colours;", "$line = 0u;", "")],
         # ... and the 0500 of the piece's last speed (03AACF "STD #$0C,U": what burns_robot_throw_piece leaves in D)

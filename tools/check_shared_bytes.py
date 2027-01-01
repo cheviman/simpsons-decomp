@@ -62,11 +62,14 @@ SETTLED = {
     ("fat_goon_delayed.speed", "fat_goon_delayed_start"): "the same",
     ("ghost_on_rope.stage_x", "ghost_on_rope_setup"): "a ghost has no behaviour until it becomes a goon, and that goes over all of it",
     ("entrance_pending", "story_actor_start_script"): "it writes 0 where it has just cleared the children",
+    ("entrance_pending", "clear_object_kind_fields"): "it clears the children too: it writes 0 in all that is of an object's kind",
 }
 # (a player has one or the other in hand: native.py, EITHER)
 EITHER = {frozenset(("player.held", "player.weapon"))}
 # {a record whose slots are taken again without being cleared: (who starts one of a kind, who runs each by its kind)}
 RECORDS = {"palette_job": ("start_palette_job", "run_palette_jobs")}
+# {a record that is of no kind, with two names over the same bytes: why one is never read where the other was set}
+TURNS = {"player_counters": "the frames of the game over are counted from 0 once the seconds of the countdown are 0, and both are 0 when the player joins again"}
 # {a field that one of a kind takes as the last in its slot left it: why}
 AS_LEFT = {"fade.range": "a fade goes on from the range the last one was at, and an effect's repeats are the same byte and storage"}
 CAR = "the car is put there by the end of stage 1 alone (ALONE), which goes by none of the other, and stage 2 clears them"
@@ -97,9 +100,9 @@ VARIABLES = {
 ALONE = {"police_car_part_1": "stage_1_end_put_police_car"}
 # {a variable of the pairs of VARIABLES: the functions that go by it, which is all that was looked at to say why}
 USERS = {
-    "stage_8_boss_bomb_random": "stage_8_boss_bomb_fly stage_8_boss_bomb_throw stage_8_boss_start story_actor_remove",
-    "stage_8_door_order": "stage_8_events story_actor_remove set_named",
-    "scene_countdown": "bonus_1_contest_ready bonus_1_contest_set_up stage_6_end_effect stage_6_end_start story_1 story_1_end story_1_finish "
+    "stage_8_boss_bomb_random": "clear_stage_run_variables stage_8_boss_bomb_fly stage_8_boss_bomb_throw stage_8_boss_start story_actor_remove",
+    "stage_8_door_order": "clear_stage_run_variables stage_8_events story_actor_remove set_named",
+    "scene_countdown": "clear_scene_variables bonus_1_contest_ready bonus_1_contest_set_up stage_6_end_effect stage_6_end_start story_1 story_1_end story_1_finish "
                        "story_1_last_view story_1_redraw story_1_rise_coast story_1_set_up_street story_1_street",
     "scene_timer": "attract_start_game bonus_1_draw bonus_1_intro_phase bonus_2_draw bonus_2_intro_phase bonus_2_wait end_game game_over_show "
                    "game_over_wait",
@@ -115,7 +118,7 @@ FOUND = {
     ("layer_move_y", "draw_tile_picture "): (
         ("chain_pieces_left",), "the chain is of the dream's boss, and the picture of stage 3's forest", None),
 }
-ONE_BYTE = ("BYTE", "FLOOR_BYTE", "DATA_LINK_LOW")
+ONE_BYTE = ("DIGITS", "BYTE", "FLOOR_BYTE", "DATA_LINK_LOW")
 WIDTHS = {"uint8_t": 1, "int8_t": 1, "bool": 1, "uint16_t": 2, "int16_t": 2}
 
 
@@ -160,8 +163,9 @@ class Fields:
 def rows_of(folder):
     """{structure: [(field, first byte, end, what it is)]} of state_places.c; "game": the variables"""
     found = defaultdict(list)
+    from check_c_types import without_nobodys
     for struct, name, place, what, count in re.findall(r"\{ offsetof\(struct (\w+), ([\w.]+)\), 0x(\w+), STATE_(\w+), (\d+)",
-                                                       (folder / "state_places.c").read_text(encoding="ascii")):
+                                                       without_nobodys((folder / "state_places.c").read_text(encoding="ascii"))[0]):
         first = int(place, 16)
         found[struct].append((name, first, first + (1 if what in ONE_BYTE else 2) * int(count), what))
     return found
@@ -411,6 +415,8 @@ def check_records(folder, texts):
         if struct in ("game", "object") or not over:
             continue
         pairs += len(over)
+        if struct in TURNS:
+            continue
         if struct not in RECORDS or RECORDS[struct][0] not in inline:
             problems.append(f"struct {struct}: {', '.join(' / '.join(one) for one in over)}: over the same bytes, and no function starts one of a kind")
             continue
@@ -450,6 +456,9 @@ def check_records(folder, texts):
 
 # ---- the variables ----
 
+CLEARS = re.compile(r"^\t(?:game\.(\w+) = (?:0|NULL);|memset\(&?game\.(\w+), 0, sizeof\(game\.\2\)\);)$", re.M)
+
+
 class Variables:
     """struct game: 'order' {name: where it goes among the others}, the names of one storage with the same number"""
 
@@ -467,8 +476,8 @@ class Variables:
         return {one for one, at in self.order.items() if at == self.order[name]}
 
     def cleared(self, body):
-        """The storages a function's CLEAR_FIELDS go over"""
-        return {at for first, last in re.findall(r"CLEAR_FIELDS\(&game, (\w+), (\w+)\)", body) for at in range(self.order[first], self.order[last] + 1)}
+        """The storages a function writes 0 in, whatever it finds"""
+        return {self.order[found[1] or found[2]] for found in CLEARS.finditer(body)}
 
 
 def check_variables(folder, texts):
@@ -497,11 +506,14 @@ def check_variables(folder, texts):
     for loop in loops:
         for name in reach(loop):
             where[name].add("the objects")
-    used = {name: set(re.findall(r"\bgame\.(\w+)", body)) for name, body in bodies.items()}
+    used = {name: set(re.findall(r"\bgame\.(\w+)", CLEARS.sub("", body))) for name, body in bodies.items()}
+    zeros = {name: {found[1] or found[2] for found in CLEARS.finditer(body)} for name, body in bodies.items()}
     pairs = over_each_other(rows_of(folder)["game"])
     for pair in pairs:
         names = [variables.alike(one) for one in pair]
-        users = [{name for name, some in used.items() if some & alike} for alike in names]
+        # (who writes 0 in both is no user of either)
+        users = [{name for name, some in used.items() if some & alike or zeros[name] & alike and not zeros[name] & other} for alike, other in (names, names[::-1])]
+
         places = [set().union(*(where.get(name) or {name} for name in some)) for some in users]
         said = next((key for key in (pair, pair[::-1]) if key in VARIABLES), None)
         if not places[0] & places[1] and not (places[0] | places[1]) - set(steps):
@@ -519,7 +531,7 @@ def check_variables(folder, texts):
         asked.add(said)
         for one, other, by in ((pair[0], pair[1], users[1]), (pair[1], pair[0], users[0])):
             if one in ALONE:
-                writers = {name for name, body in bodies.items() if written_variable(body, variables.alike(one))}
+                writers = {name for name, body in bodies.items() if written_variable(body, variables.alike(one)) and not (zeros[name] & variables.alike(one) and zeros[name] & variables.alike(other))}
                 where_it_is = where.get(ALONE[one], set())
                 if writers != {ALONE[one]} or len(where_it_is) != 1 or any(where_it_is & where.get(name, set()) for name in by):
                     problems.append(f"{one} / {other}: {', '.join(sorted(writers))} of {', '.join(sorted(where_it_is))} writes the one, "
@@ -531,7 +543,7 @@ def check_variables(folder, texts):
     problems += [f"{' / '.join(one)}: in VARIABLES, and nothing asks for it" for one in sorted(set(VARIABLES) - asked)]
     problems += [f"{' / '.join(one)}: in VARIABLES, and neither is in USERS or ALONE" for one in VARIABLES if not set(one) & {*USERS, *ALONE}]
     for one, known in USERS.items():
-        now = {name for name, some in used.items() if one in variables.order and some & variables.alike(one)}
+        now = {name for name, some in used.items() if one in variables.order and (some | zeros[name]) & variables.alike(one)}
         if now != set(known.split()):
             problems.append(f"{one}: used by others than VARIABLES was looked at for: {', '.join(sorted(now ^ set(known.split())))}")
     return problems, len(pairs), apart

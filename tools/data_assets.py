@@ -38,6 +38,9 @@ A piece is written as lines of typed items, which give its bytes back in order:
     s8 -3 +12 ... / s16 -300          signed bytes / words, decimal
     step DX DY / loop BACK NEXT TIMES  an object path's step (2 bytes), and its end: FFFF, where it goes back to, the
                                       path after it, how many times
+    past NUMBER NAME[+N]              in a map: the strip the game finds where the map's list has none, before its first one (-1)
+    past NUMBER text CELL             or after its last; or that it is the colours of the text layer's tiles, from that cell on (hex).
+                                      Neither gives a byte: it is past the end of the piece (past_lines)
     object N                          an object of the game's, by its number, or "callers": the one its function is given
     name NAME                         a variable of the game's, by its name (tools/data_names.py, for both)
     unread NAME                       the same where the game does not ask for it: the name is for who reads the file
@@ -51,7 +54,7 @@ tiles or as a map past a map's edges, tools/data_walk.py's code_read_as_data: da
 structure a line: its name and its values' types in byte order, u8 s8 u16 s16 object name), so that the files read back without
 symbols.txt; and data/layout.txt: each piece's name, length and family, in their order, with an empty line where one does not
 follow the one before it or starts another set of data, and "- LENGTH" where the original has so many bytes of code between two
-pieces of the last set (runtime/src/assets.c; what is read past a set's end is of that one: runtime/src/past_data.c). No file says where a piece was in the program: only the tools need it, to
+pieces of the last set (runtime/src/assets.c; what is read past a set's end is of that one). No file says where a piece was in the program: only the tools need it, to
 check the assets against the ROM and to write the C by the pieces' names, and have it in build/data_places.txt.
 """
 import re
@@ -324,7 +327,7 @@ def parse_lines(lines, places=None, layouts=None):
                 else:
                     out.append(ord(body[at]))
                     at += 1
-        elif line.strip():
+        elif line.strip() and kind != "past":
             raise SystemExit(f"data: a line no format reads: {line}")
     return bytes(out)
 
@@ -657,6 +660,28 @@ def with_links(lines, place, links, resolve, layouts, places):
     return out
 
 
+def past_lines(image, place, length, found):
+    """What the game finds past the ends of a map's list of strips, by their numbers there. Near an end the camera is over less than
+    a strip of the map, and the game asks for the one before the first and for the two after the last. The list has none: the
+    original takes the two bytes there for the address of one. Where they lead to the program's data it is that. In the rest they
+    are a small number: a place at the start of its memory, where it has the colours of the text layer's tiles, a byte a cell
+    ("text CELL"). (Before a bank's first byte is the end of its memory, which nothing writes: 0. And one map has 5E5E there, which
+    is there too and past the text's cells: a strip of 0.) ('found': the pieces, [(name, place, length, family)])"""
+    lines, bank, count = [], place // BANK, length // 2
+    for number in (-1, count, count + 1):
+        at = place + 2 * number
+        word = image[at] << 8 | image[at + 1] if at // BANK == bank else 0
+        if word < 0x6000:
+            lines.append(f"past {number} text {word:04X}")
+            continue
+        to = ALWAYS_THERE + word - 0x8000 if word >= 0x8000 else bank * BANK + word - 0x6000
+        name = next((f"{name}+{to - first:X}" if to > first else name for name, first, size, _ in found if first <= to < first + size), None)
+        if name is None:
+            raise SystemExit(f"data: strip {number} of the map at {place:06X} is at {to:06X}, in no piece")
+        lines.append(f"past {number} {name}")
+    return lines
+
+
 def layout_lines(found):
     """layout.txt: "NAME LENGTH FAMILY" a piece, in the order the program has them; a line with nothing where what follows
     is not right after what is before it, or is in another set of data (a bank); and "- LENGTH" for the code between two pieces
@@ -786,11 +811,13 @@ def export(image, code, walk_spans, described, fill, names, folder, names_of_cod
     links = {where: (target, where in walk.windows) for where, target in walk.found.items()}
     places = {name: place for name, place, _, _ in found}
     by_family = defaultdict(list)
-    layout = []
+    layout, maps = [], []
     used = set()
     for index, (name, place, length, kind) in enumerate(found):
         lines = with_links(piece_lines(index, name, place, length, kind, resolve), place, links, resolve, layouts, places)
         family = FAMILIES.get(kind, "fill" if kind == "fill" else "unknown" if kind == "unknown" else "tables")
+        if kind == "map":
+            maps.append((len(by_family[family]), place, length))
         by_family[family].append(f"[{name}] {kind}\n" + "\n".join(lines))
         layout.append((name, place, length, family))
         used.update(line.split()[1] for line in lines if line.startswith("record "))
@@ -807,6 +834,8 @@ def export(image, code, walk_spans, described, fill, names, folder, names_of_cod
         names_used.add(name)
         by_family["code_read"].append(f"[{name}] {kind}\n" + "\n".join(hex_lines(image[place:stop])))
         layout.append((name, place, stop - place, "code_read"))
+    for number, place, length in maps:
+        by_family["maps"][number] += "\n" + "\n".join(past_lines(image, place, length, layout))
     for family, sections in by_family.items():
         (folder / f"{family}.txt").write_text("\n\n".join(sections) + "\n", encoding="ascii")
     (folder / "layout.txt").write_text("\n".join(layout_lines(layout)) + "\n", encoding="ascii")

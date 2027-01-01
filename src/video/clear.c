@@ -38,6 +38,15 @@ void clear_text_layer(void)
 	erase_cells(LAYER_TEXT, 14, 0, 36, LAYER_ROWS);
 	fill_cells(LAYER_TEXT, 12, 0, 2, LAYER_ROWS, 0x3F, 0);
 	fill_cells(LAYER_TEXT, 50, 0, 2, LAYER_ROWS, 0x3F, 0);
+	game.nobody.x = 0;
+	game.nobody.x_fraction = 0;
+	game.nobody.x_speed = 0;
+	game.nobody.y = 0;
+	game.nobody.y_fraction = 0;
+	game.nobody.y_speed = 0;
+	game.nobody.z = 0;
+	game.nobody.z_fraction = 0;
+	game.nobody.z_speed = 0;
 }
 
 /* Clears all the sprites. */

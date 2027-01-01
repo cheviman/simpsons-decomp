@@ -24,7 +24,6 @@
 #include "game/game_stop.h"
 #include "game/host.h"
 #include "game/memory.h"
-#include "game/past_data.h"
 #include "game/program_data.h"
 #include "game/screen.h"
 #include "konami/ops.h"
@@ -53,6 +52,12 @@ extern "C" {
 
 /* A place in the 256-byte page 'base' points into, 'low' bytes from its start */
 #define IN_PAGE(base, low) (((base) & ~0xFFu) | (low))
+
+/* The cells of a row of a map, in each of the strips it goes over from the screen's left edge on */
+struct map_row
+{
+	const uint16_t *cells[3];
+};
 
 /* ---- the tiles' colours, by a place worked out as a number ---- */
 

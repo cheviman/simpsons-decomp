@@ -40,7 +40,7 @@ import play_verified    # noqa: E402  (the controls' scripts, over the verified 
 
 PLAYS = ["attract:1800:150", "four_players:1800:150", "stage1:2400:200", "bonus1:3400:200"]    # (bonus1: from 2500)
 KINDS = ("STATE_BYTE", "STATE_WORD", "STATE_LINK", "STATE_DATA_LINK", "STATE_TEXT_CELL", "STATE_FLOOR_CELL",
-         "STATE_FLOOR_ROW", "STATE_FLOOR_BYTE", "STATE_DATA_LINK_LOW")    # (game/projection.h's enum, in its order)
+         "STATE_FLOOR_ROW", "STATE_FLOOR_BYTE", "STATE_DATA_LINK_LOW", "STATE_DIGITS", "STATE_DIGITS_WORD")    # (game/projection.h's enum, in its order)
 FAKE_LINKS = 0x40000000    # a link to the program's data, made of the number the original has
 # what table.c and the functions taken from game.c name and the hash never runs
 NOT_HERE = ("boot", "game_stop", "run_frame", "screen_choose_colours", "sprites_taken")
@@ -264,7 +264,7 @@ def homes(records):
         for record in range(one["count"]):
             for place in one["list"]:
                 kind = KINDS[place["kind"]]
-                width = 1 if kind in ("STATE_BYTE", "STATE_FLOOR_BYTE", "STATE_DATA_LINK_LOW") else 2
+                width = 1 if kind in ("STATE_BYTE", "STATE_FLOOR_BYTE", "STATE_DATA_LINK_LOW", "STATE_DIGITS") else 2
                 for element in range(place["count"]):
                     at = one["first"] + record * one["bytes"] + place["place"] + element * width
                     for byte in range(width):
@@ -320,7 +320,7 @@ def changes(sides, state, reference_bytes):
         """(its address, size and kind) of a field of struct game by its entry of state_places.c"""
         kind = KINDS[entry["kind"]]
         one = records[index]
-        size = {"STATE_BYTE": 1, "STATE_WORD": 2, "STATE_LINK": 4, "STATE_DATA_LINK": 4}.get(kind, 1)
+        size = {"STATE_BYTE": 1, "STATE_WORD": 2, "STATE_DIGITS_WORD": 2, "STATE_LINK": 4, "STATE_DATA_LINK": 4}.get(kind, 1)
         return base + one["offset"] + record * one["size"] + entry["offset"] + element * size, size, kind
 
     def field_changes(index, record, entry, element, others=()):

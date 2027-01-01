@@ -92,7 +92,7 @@ void stage_7_closing_scene(void)
 	run_child_objects();
 	if (!game.scene_running)
 	{
-		CLEAR_FIELDS(&game, scene_state, maggie_rescuer);
+		clear_scene_variables();
 		game.step_phase++;
 	}
 	stage_scroll();

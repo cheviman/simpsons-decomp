@@ -23,14 +23,16 @@
  *                                             between two: 0 here), the files' [NAME] sections of typed lines
  *                                             (tools/data_assets.py's parse_lines: u8, s8, s16, u16, object, name, unread, ref, set,
  *                                             sprite, frame, end, step, area, load, setup, picture, demo, loop,
- *                                             colours, text, record STRUCT, the last by structures.txt)
+ *                                             colours, text, record STRUCT, the last by structures.txt; and past NUMBER
+ *                                             REF or past NUMBER text CELL, which give no byte: what a map has for
+ *                                             a strip past its ends)
  *      sound_data/                            the Z80 program's data: layout.txt, the files' sections of u8 lines (and of
  *                                             "sample NAME PITCH" ones, the samples by their numbers: NAME is a WAV's),
  *                                             and the music (the songs' headers and tracks) from the songs' MIDI
  *                                             files in sound_data/music (tools/sound_data_assets.py,
  *                                             tools/sound_music.py; runtime/src/music.c reads them)
  *    A ref is a piece's name (+ a hex offset): what the original has the address of there. It is kept as a link
- *    (game_data_link); its two bytes are 0, but where a map's column can go past its end (put_link_numbers).
+ *    (game_data_link); its two bytes are 0, but where a map's column can go past its end (put_link_number).
  *    An object of the game's is its number, and a variable the number that game/data_names.h has for its name.
  */
 #include "game/assets.h"
@@ -1103,16 +1105,31 @@ typedef struct
 	game_data_link *links;      /* of the section being read, each from its start */
 	size_t link_count, link_capacity;
 	size_t *link_capacities;    /* of each stretch */
+	uint32_t last;              /* the last set's stretch */
 } data_context;
 
-/* A ref (NAME[+N]): two bytes of 0, and what they lead to */
-static int put_link(data_context *context, writer *into, const char *item, const char *where)
+/* A link so many bytes after the section's start */
+static int keep_link(data_context *context, int32_t at, uint32_t stretch, uint32_t to)
+{
+	game_data_link *added;
+
+	context->links = grow(context->links, &context->link_capacity, context->link_count + 1, sizeof(game_data_link));
+	if (!context->links)
+		return fail("no memory for the game's data");
+	added = &context->links[context->link_count++];
+	added->at = at;
+	added->stretch = stretch;
+	added->to = to;
+	return 1;
+}
+
+/* A ref (NAME[+N]): what it leads to */
+static int add_link(data_context *context, int32_t at, const char *item, const char *where)
 {
 	const char *plus = strchr(item, '+');
 	const size_t length = plus ? (size_t)(plus - item) : strlen(item);
 	char name[256];
 	const piece *found;
-	game_data_link *added;
 	uint32_t offset = 0;
 
 	if (length >= sizeof(name))
@@ -1125,14 +1142,13 @@ static int put_link(data_context *context, writer *into, const char *item, const
 		return fail("%s: %s has an offset that is not hex", where, item);
 	if (offset > g_data[found->stretch].size - found->place)
 		return fail("%s: %s is past the end of the data it is in", where, item);
-	context->links = grow(context->links, &context->link_capacity, context->link_count + 1, sizeof(game_data_link));
-	if (!context->links)
-		return fail("no memory for the game's data");
-	added = &context->links[context->link_count++];
-	added->at = (uint32_t)into->size;
-	added->stretch = found->stretch;
-	added->to = found->place + offset;
-	return put(into, 0u, 2);
+	return keep_link(context, at, found->stretch, found->place + offset);
+}
+
+/* One that is two bytes of the piece's, 0 */
+static int put_link(data_context *context, writer *into, const char *item, const char *where)
+{
+	return add_link(context, (int32_t)into->size, item, where) && put(into, 0u, 2);
 }
 
 static int put_hex(writer *into, const char *item, uint32_t most, int bytes, const char *where)
@@ -1253,6 +1269,20 @@ static int program_line(void *data, writer *into, char *line, const char *where)
 		if (kind[0] == 'u')
 			return put_hex(into, item, 0xFFFF, 2, where);
 		return put_link(context, into, item, where);
+	}
+	if (!strcmp(kind, "past"))
+	{
+		int32_t number;
+		uint32_t cell;
+
+		if (!(item = next_token(&rest)) || !decimal_number(item, &number) || !(item = next_token(&rest)))
+			return fail("%s: a past line is a number and a name, or text and a cell", where);
+		if (strcmp(item, "text"))
+			return next_token(&rest) ? fail("%s: a past line of more than a number and a name", where)
+				: add_link(context, 2 * number, item, where);
+		if (!hex_number(next_token(&rest), &cell) || cell > 0xFFFF || next_token(&rest))
+			return fail("%s: no cell of the text layer in a past line", where);
+		return keep_link(context, 2 * number, GAME_DATA_NUMBER, cell);
 	}
 	if (!strcmp(kind, "object") || !strcmp(kind, "name") || !strcmp(kind, "unread"))
 	{
@@ -1421,6 +1451,19 @@ static int program_line(void *data, writer *into, char *line, const char *where)
 	return fail("%s: a line no format reads (%s)", where, kind);
 }
 
+/* In a whole set of the data and in the last one, the two bytes of a link are the ones the original has there, where what it
+   leads to is in its sight: a map's column that goes on past the end of the map takes them for blocks, and draws them */
+static void put_link_number(const game_data_link *link, uint32_t stretch, uint32_t last)
+{
+	uint8_t *bytes = (uint8_t *)g_data[stretch].bytes + link->at;
+	const uint32_t seen = (link->stretch == last ? GAME_DATA_LAST_SET_SEEN : GAME_DATA_SET_SEEN) + link->to;
+
+	if ((stretch != last && g_data[stretch].size != GAME_DATA_SET) || (link->stretch != stretch && link->stretch != last))
+		return;
+	bytes[0] = (uint8_t)(seen >> 8);
+	bytes[1] = (uint8_t)seen;
+}
+
 static int program_section(void *data, piece *owner, writer *from, const char *file)
 {
 	data_context *context = data;
@@ -1448,14 +1491,16 @@ static int program_section(void *data, piece *owner, writer *from, const char *f
 		game_data_link *link = (game_data_link *)&stretch->links[stretch->link_count++];
 
 		*link = context->links[index];
-		link->at += owner->place;
+		link->at += (int32_t)owner->place;
+		if (context->links[index].at >= 0 && context->links[index].at < (int32_t)owner->length)     /* (one of its own bytes) */
+			put_link_number(link, owner->stretch, context->last);
 	}
 	return 1;
 }
 
 static int by_link_place(const void *first, const void *second)
 {
-	const uint32_t a = ((const game_data_link *)first)->at, b = ((const game_data_link *)second)->at;
+	const int32_t a = ((const game_data_link *)first)->at, b = ((const game_data_link *)second)->at;
 
 	return a < b ? -1 : a > b;
 }
@@ -1477,7 +1522,8 @@ static int make_data(layout *pieces, uint32_t stretches)
 	}
 	for (uint32_t index = 0; index < stretches; index++)
 	{
-		uint8_t *bytes = calloc(1, g_data[index].size + 2 * GAME_DATA_SLACK);
+		uint8_t *bytes = calloc(1, g_data[index].size + GAME_DATA_SLACK
+			+ (g_data[index].size == GAME_DATA_SET ? GAME_DATA_AFTER_SET : GAME_DATA_SLACK));
 
 		g_data[index].bytes = bytes ? bytes + GAME_DATA_SLACK : NULL;
 		g_data[index].ends = malloc((g_data[index].piece_count + 1) * sizeof(uint32_t));
@@ -1508,32 +1554,13 @@ static int make_data(layout *pieces, uint32_t stretches)
 	return 1;
 }
 
-/* In a whole set of the data and in the last one, the two bytes of a link are the ones the original has there, where what it
-   leads to is in its sight: a map's column that goes on past the end of the map takes them for blocks, and draws them */
-static void put_link_numbers(uint32_t last)
-{
-	for (uint32_t index = 0; index < g_data_count; index++)
-		for (uint32_t number = 0; number < g_data[index].link_count; number++)
-		{
-			const game_data_link *link = &g_data[index].links[number];
-			uint8_t *bytes = (uint8_t *)g_data[index].bytes + link->at;
-			const uint32_t seen = (link->stretch == last ? GAME_DATA_LAST_SET_SEEN : GAME_DATA_SET_SEEN) + link->to;
-
-			if ((index != last && g_data[index].size != GAME_DATA_SET) || (link->stretch != index && link->stretch != last))
-				continue;
-			bytes[0] = (uint8_t)(seen >> 8);
-			bytes[1] = (uint8_t)seen;
-		}
-}
-
-/* After each whole set of the data, the first bytes of the last one */
+/* After each whole set of the data, the last one */
 static void put_after_sets(uint32_t last)
 {
-	if (g_data[last].size < GAME_DATA_SLACK)
-		return;
 	for (size_t index = 0; index < g_data_count; index++)
 		if (index != last && g_data[index].size == GAME_DATA_SET)
-			memcpy((uint8_t *)g_data[index].bytes + GAME_DATA_SET, g_data[last].bytes, GAME_DATA_SLACK);
+			memcpy((uint8_t *)g_data[index].bytes + GAME_DATA_SET, g_data[last].bytes,
+				g_data[last].size < GAME_DATA_AFTER_SET ? g_data[last].size : GAME_DATA_AFTER_SET);
 }
 
 static int read_program_data(const char *folder)
@@ -1541,13 +1568,15 @@ static int read_program_data(const char *folder)
 	layout pieces;
 	structures records;
 	data_context context;
-	uint32_t stretches = 0, last, at;
+	uint32_t stretches = 0, at;
 	int ok;
 
 	memset(&pieces, 0, sizeof(pieces));
 	memset(&context, 0, sizeof(context));
 	ok = read_structures(folder, &records) && read_layout(folder, "data", &pieces, &stretches)
 		&& make_data(&pieces, stretches);
+	if (ok && !game_assets_piece(GAME_DATA_LAST_SET, &context.last, &at))
+		ok = fail("data/layout.txt: no " GAME_DATA_LAST_SET);
 	if (ok)
 	{
 		context.pieces = &pieces;
@@ -1558,11 +1587,8 @@ static int read_program_data(const char *folder)
 		for (uint32_t index = 0; index < stretches && ok; index++)
 			if (g_data[index].link_count)
 				qsort((void *)g_data[index].links, g_data[index].link_count, sizeof(game_data_link), by_link_place);
-		if (ok && game_assets_piece(GAME_DATA_LAST_SET, &last, &at))
-		{
-			put_link_numbers(last);
-			put_after_sets(last);
-		}
+		if (ok)
+			put_after_sets(context.last);
 	}
 	free(context.links);
 	free(context.link_capacities);

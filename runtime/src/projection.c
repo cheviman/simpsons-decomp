@@ -18,11 +18,11 @@
 #define FLOOR_MAP 0x4000u
 
 /* The bytes of each kind here (of a cell, its column's), and in the original */
-static const uint8_t k_sizes[] = { 1, sizeof(uint16_t), sizeof(void *), sizeof(void *), 1, 1, 1, 1, sizeof(void *) };
-static const uint8_t k_widths[] = { 1, 2, 2, 2, 2, 2, 2, 1, 1 };
+static const uint8_t k_sizes[] = { 1, sizeof(uint16_t), sizeof(void *), sizeof(void *), 1, 1, 1, 1, sizeof(void *), 1, sizeof(uint16_t) };
+static const uint8_t k_widths[] = { 1, 2, 2, 2, 2, 2, 2, 1, 1, 1, 2 };
 
 /* The order they are put in: what is not 0 goes over what was put before. They are taken the other way round, a cell's row first */
-static const enum state_kind k_order[] = { STATE_DATA_LINK_LOW, STATE_BYTE, STATE_FLOOR_BYTE, STATE_WORD, STATE_TEXT_CELL, STATE_FLOOR_CELL,
+static const enum state_kind k_order[] = { STATE_DATA_LINK_LOW, STATE_DIGITS, STATE_DIGITS_WORD, STATE_BYTE, STATE_FLOOR_BYTE, STATE_WORD, STATE_TEXT_CELL, STATE_FLOOR_CELL,
 	                                       STATE_FLOOR_ROW, STATE_DATA_LINK, STATE_LINK };
 #define KINDS (sizeof(k_order) / sizeof(k_order[0]))
 
@@ -59,6 +59,8 @@ static void *state_pointer_to(uint16_t at)
 {
 	uint8_t *state = state_game;
 
+	if (at == 0)
+		return NULL;
 	for (size_t index = 1; index < state_records_count; index++)
 	{
 		const struct state_records *records = &state_records[index];
@@ -71,7 +73,7 @@ static void *state_pointer_to(uint16_t at)
 	{
 		const struct state_place *place = &state_records[0].places[index];
 
-		if (at != 0 && place->kind == STATE_BYTE && at >= place->place && at < (uint32_t)place->place + place->count)
+		if (place->kind == STATE_BYTE && at >= place->place && at < (uint32_t)place->place + place->count)
 			return state + place->offset + (at - place->place);
 	}
 	return NULL;
@@ -95,6 +97,17 @@ static uint16_t cell_value(enum state_kind kind, unsigned column, unsigned row)
 	}
 }
 
+/* A number of up to four digits as the original keeps it, a digit in each four bits, and back */
+static uint16_t in_digits(unsigned number)
+{
+	return (uint16_t)(number / 1000u % 10u << 12 | number / 100u % 10u << 8 | number / 10u % 10u << 4 | number % 10u);
+}
+
+static uint16_t from_digits(unsigned digits)
+{
+	return (uint16_t)((digits >> 12) * 1000u + (digits >> 8 & 15u) * 100u + (digits >> 4 & 15u) * 10u + (digits & 15u));
+}
+
 /* The number the original has for a link to the program's data */
 static uint16_t data_number(const void *link)
 {
@@ -111,9 +124,12 @@ static uint16_t value_of(const uint8_t *record, unsigned element, const struct s
 	{
 	case STATE_BYTE:
 		return *from;
+	case STATE_DIGITS:
+		return in_digits(*from);
 	case STATE_WORD:
+	case STATE_DIGITS_WORD:
 		memcpy(&word, from, sizeof(word));
-		return word;
+		return place->kind == STATE_WORD ? word : in_digits(word);
 	case STATE_FLOOR_ROW:
 		return (place->row ? record[place->row] : *from) ? (uint16_t)(FLOOR_MAP + *from % LAYER_ROWS * LAYER_COLUMNS) : 0;
 	case STATE_TEXT_CELL:
@@ -128,6 +144,8 @@ static uint16_t value_of(const uint8_t *record, unsigned element, const struct s
 
 static void project_record(uint8_t *memory, const uint8_t *record, const struct state_records *records, enum state_kind kind)
 {
+	const bool nobody = records->first == 0 && records->bytes != 0;
+
 	for (uint32_t index = 0; index < records->place_count; index++)
 	{
 		const struct state_place *place = &records->places[index];
@@ -139,7 +157,7 @@ static void project_record(uint8_t *memory, const uint8_t *record, const struct 
 			const uint16_t value = value_of(record, element, place);
 			uint8_t *to = memory + place->place + element * k_widths[kind];
 
-			if (value == 0)
+			if (value == 0 && !nobody)
 				continue;
 			if (k_widths[kind] == 2)
 				*to++ = (uint8_t)(value >> 8);
@@ -161,7 +179,8 @@ void state_project(uint8_t *memory, size_t size)
 			uint8_t *to = memory + records->first + record * records->bytes;
 			const uint8_t *from = (const uint8_t *)state_game + records->offset + record * records->size;
 
-			memset(to, 0, records->bytes);
+			if (records->first != 0)
+				memset(to, 0, records->bytes);
 			for (size_t kind = 0; kind < KINDS; kind++)
 				project_record(to, from, records, k_order[kind]);
 		}
@@ -201,13 +220,20 @@ static void take_value(const struct state_records *records, uint8_t *record, uns
 	const uint8_t *from)
 {
 	uint8_t *to = record + place->offset + element * k_sizes[place->kind];
-	const uint16_t word = k_widths[place->kind] == 1 ? *from : (uint16_t)(from[0] << 8 | from[1]);
+	uint16_t word = k_widths[place->kind] == 1 ? *from : (uint16_t)(from[0] << 8 | from[1]);
 	const void *link;
 
 	switch (place->kind)
 	{
 	case STATE_BYTE:
 		*to = *from;
+		break;
+	case STATE_DIGITS:
+		*to = (uint8_t)from_digits(*from);
+		break;
+	case STATE_DIGITS_WORD:
+		word = from_digits(word);
+		memcpy(to, &word, sizeof(word));
 		break;
 	case STATE_WORD:
 		memcpy(to, &word, sizeof(word));
@@ -283,4 +309,30 @@ bool state_poke(uint8_t *memory, size_t size, uint16_t place, uint8_t value)
 	state_project(memory, size);
 	memory[place] = value;
 	return take(memory, place, place + 1u);
+}
+
+bool state_nobodys_byte(uint16_t place, uint8_t *value)
+{
+	bool there = false;
+
+	for (size_t index = 1; index < state_records_count; index++)
+	{
+		const struct state_records *records = &state_records[index];
+
+		if (records->first != 0 || place >= records->bytes)
+			continue;
+		for (uint32_t which = 0; which < records->place_count; which++)
+		{
+			const struct state_place *part = &records->places[which];
+			const uint32_t width = k_widths[part->kind];
+
+			if (place < part->place || place >= part->place + width)
+				continue;
+			const uint16_t whole = value_of((const uint8_t *)state_game + records->offset, 0, part);
+
+			*value = (uint8_t)(width == 2 && place == part->place ? whole >> 8 : whole);    /* (the last one has it: as it is projected) */
+			there = true;
+		}
+	}
+	return there;
 }

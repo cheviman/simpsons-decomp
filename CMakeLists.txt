@@ -159,7 +159,7 @@ list(FILTER SIMPSONS_DECOMPILED EXCLUDE REGEX "/sound/[^/]*\\.c$")    # (the sou
 list(FILTER SIMPSONS_DECOMPILED EXCLUDE REGEX "/board/[^/]*\\.c$")    # (what only served the board, kept to be read: native_calls.c has the game's)
 if(SIMPSONS_DECOMPILED)
 	add_library(simpsons_game_decompiled STATIC runtime/src/game.c runtime/src/game_program.c runtime/src/cabinet.c
-		runtime/src/program_data.c runtime/src/past_data.c runtime/src/data_numbers.c runtime/src/memory.c runtime/src/projection.c runtime/src/native_calls.c runtime/src/konami_ops.c ${SIMPSONS_DECOMPILED})
+		runtime/src/program_data.c runtime/src/data_numbers.c runtime/src/memory.c runtime/src/projection.c runtime/src/native_calls.c runtime/src/konami_ops.c ${SIMPSONS_DECOMPILED})
 	target_include_directories(simpsons_game_decompiled PUBLIC runtime/include PRIVATE runtime/src ${SIMPSONS_DECOMPILED_DIR})
 	target_link_libraries(simpsons_game_decompiled PUBLIC simpsons_screen simpsons_state simpsons_native_sound
 		simpsons_assets)

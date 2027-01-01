@@ -161,8 +161,6 @@ void enemy_release_target(struct object *object)
 	if (--target->player.attackers < 0)
 		target->player.attackers = 0;
 	enemy_leave_side(object, target);
-	if (object->target == NULL)
-		leave_in_colours(target);
 }
 
 /* Gives the target's side back when the enemy holds one. */

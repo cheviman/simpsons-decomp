@@ -11,10 +11,10 @@
  */
 #include "game.h"
 
-/* Adds an entry of score_additions, picked by addition, to a player's score in decimal digits. */
+/* Adds an entry of score_additions, picked by addition, to a player's score, which goes round at 10000. */
 void add_score(uint16_t *score, uint8_t addition)
 {
-	*score = bcd_add16((score_additions[addition].high << 8) | score_additions[addition].low, *score);
+	*score = (*score + 100 * two_digits(score_additions[addition].high) + two_digits(score_additions[addition].low)) % 10000;
 }
 
 /* Finds the place of a score in the high score table (high_score_place_found, 0 to 9). True when it gets

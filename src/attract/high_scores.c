@@ -135,12 +135,12 @@ void high_scores_print_entries(uint8_t first_place)
 	game.sprite_text_y = 304;
 	for (uint8_t table_entries_left = 5; table_entries_left != 0; table_entries_left--)
 	{
-		uint8_t place_tens = table_place >> 4;
+		uint8_t place_tens = table_place / 10;
 
 		if (place_tens != 0)
 			sprite = print_sprite_letter(sprite, place_tens + '0', 0);
 		game.sprite_text_x += 16;
-		sprite = print_sprite_letter(sprite, (table_place & 0xF) + '0', 0);
+		sprite = print_sprite_letter(sprite, table_place % 10 + '0', 0);
 		game.sprite_text_x = 184;
 		uint8_t *initial_at = score_record->initials;
 		for (uint8_t table_characters_left = 3; table_characters_left != 0; table_characters_left--)
@@ -152,16 +152,18 @@ void high_scores_print_entries(uint8_t first_place)
 			game.sprite_text_x += 16;
 		}
 		game.sprite_text_x = 224;
-		uint16_t digits_shifted = score_record->score;
+		uint16_t digit_value = 1000;
 		uint8_t table_digit_shown = 0;
 		for (uint8_t table_characters_left = 4; table_characters_left != 0; table_characters_left--)
 		{
-			if (table_digit_shown || table_characters_left == 1 || (digits_shifted & 0xF000))
+			uint8_t digit = score_record->score / digit_value % 10;
+
+			if (table_digit_shown || table_characters_left == 1 || digit != 0)
 			{
-				sprite = print_sprite_letter(sprite, (digits_shifted >> 12) + '0', 0);
+				sprite = print_sprite_letter(sprite, digit + '0', 0);
 				table_digit_shown++;
 			}
-			digits_shifted <<= 4;
+			digit_value /= 10;
 			game.sprite_text_x += 16;
 		}
 		game.sprite_text_x = 296;
@@ -171,7 +173,7 @@ void high_scores_print_entries(uint8_t first_place)
 		sprite = print_sprite_letter(sprite, (icon_frame & 3) + high_score_icons[score_record->icon], 0);
 		game.sprite_text_x = 136;
 		game.sprite_text_y -= 24;
-		table_place = bcd_add8(table_place, 1);
+		table_place++;
 		score_record = score_record + 1;
 	}
 }

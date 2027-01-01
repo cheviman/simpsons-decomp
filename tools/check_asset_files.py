@@ -24,8 +24,8 @@ file it opens (the sheets are read here by tools/core/asset_formats.py: the mode
 With --fault it goes over a copy of the assets (build/assets_fault) with a file more, a tile's code changed for the next one's and a
 level of a sample changed once the game has it: it has to find the three; and before, over one with a sample's line taken out of
 samples.txt, where the loader has to stop. What is wrong with the first four of the above makes it return 1; the pieces are a
-count. A piece nothing leads to may still be read by what goes on past the end of the one before it
-(runtime/src/past_data.c), which this does not see.
+count. A piece nothing leads to may still be read by what goes on past the end of the one before it (a map's column under its
+last row, and the blocks past a set's end), which this does not see.
 """
 import argparse
 import re
@@ -175,7 +175,8 @@ def pieces_read(folder, c_folder):
     leads = defaultdict(set)
     for stretch, (_, links, _) in enumerate(stretches):
         for at, of, to in links:
-            leads[piece_at(stretch, at)].add(piece_at(of, to))
+            if of != loaded_assets.NUMBER:         # (that is a number a map has past its ends)
+                leads[piece_at(stretch, at)].add(piece_at(of, to))
     tables = re.findall(r'^\t\{ "(\w+)", &', (c_folder / "table.c").read_text(encoding="ascii"), re.M)
     left, read = [name for name in tables if name in names], set()
     while left:

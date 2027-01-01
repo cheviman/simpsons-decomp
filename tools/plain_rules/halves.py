@@ -31,7 +31,7 @@ NAMES = {
     ("vector_queue_job", "job"): ("job", "argument"),
     ("award_enemy_points", "job"): ("job", "points_won"),
     # "Prints the BCD byte in A ... in colour B", "Prints A as two hex digits ... in colour B"
-    ("print_bcd_byte", "value"): ("bcd_byte", "colour"),
+    ("print_two_digits", "value"): ("bcd_byte", "colour"),
     ("gauges_draw", "value"): ("bcd_byte", "colour"),
     ("print_hex_byte", "value"): ("printed_byte", "colour"),
     ("unused_vector_print_hex_byte", "value"): ("printed_byte", "colour"),
@@ -44,7 +44,7 @@ NAMES = {
     ("vector_floor_at_offset", "offsets"): ("x_offset", "y_offset"),
     ("vector_floor_at_offset", "p_offsets"): ("floor_cell", "cell_place_low"),
     # the byte goes in, its BCD comes out
-    ("gauges_byte_to_bcd", "p_value"): ("bcd", "bits_left"),
+    ("gauges_at_most_99", "p_value"): ("bcd", "bits_left"),
     # the nearest distance's high byte, and the low one of the last player's looked at
     ("find_nearest_player", "nearest_result"): ("distance_high", "distance_low"),
     ("find_nearest_player", "p_nearest_result"): ("distance_high", "distance_low"),

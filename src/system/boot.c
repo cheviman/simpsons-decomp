@@ -128,7 +128,7 @@ void boot(void)
 		const uint8_t *record = &default_high_scores[8 * entry];
 
 		memcpy(game.high_scores[entry].initials, record, 3);
-		game.high_scores[entry].score = data_word(record + 3);
+		game.high_scores[entry].score = 100 * two_digits(record[3]) + two_digits(record[4]);
 		game.high_scores[entry].icon = record[5];
 	}
 	clear_objects();

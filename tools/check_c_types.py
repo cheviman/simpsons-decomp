@@ -1147,11 +1147,48 @@ def native_places(folder):
     state_places.c says them for the projection"""
     path, found = Path(folder) / "state_places.c", {}
     if path.is_file():
-        for struct, name, place, what, count, of, row in re.findall(
-                r"\{ offsetof\(struct (\w+), ([\w.]+)\), 0x([0-9A-F]+), STATE_(\w+), (\d+)(?:, offsetof\(struct (\w+), ([\w.]+)\))? \}",
-                path.read_text(encoding="ascii")):
-            found.setdefault(struct, {})[name] = (int(place, 16), what, int(count), row if of in ("", struct) else f"{of}?")
+        found = places_said(without_nobodys(path.read_text(encoding="ascii"))[0])
     return found
+
+
+def places_said(text):
+    """The places that lines of state_places.c say. A number that the original keeps in decimal digits is as wide as they are (the rules'
+    DIGITS: decimals)"""
+    from plain_rules import native
+    found = {}
+    for struct, name, place, what, count, of, row in re.findall(
+            r"\{ offsetof\(struct (\w+), ([\w.]+)\), 0x([0-9A-F]+), STATE_(\w+), (\d+)(?:, offsetof\(struct (\w+), ([\w.]+)\))? \}", text):
+        if (name if struct == "game" else f"{struct}.{name}") in native.DIGITS:
+            what = {"DIGITS": "BYTE", "DIGITS_WORD": "WORD"}.get(what, f"{what} and not its digits")
+        found.setdefault(struct, {})[name] = (int(place, 16), what, int(count), row if of in ("", struct) else f"{of}?")
+    return found
+
+
+def without_nobodys(text):
+    """state_places.c without the tables of what there is where a link leads to none (the rules' NOBODY), and {its name: its table}"""
+    from plain_rules import native
+    tables = {}
+    for name, *_ in getattr(native, "NOBODY", ()):
+        found = re.search(rf"^static const struct state_place k_{name}\[\] =\n\{{\n.*?^\}};\n", text, re.S | re.M)
+        if found:
+            tables[name], text = found[0], text.replace(found[0], "")
+    return text, tables
+
+
+def check_nobodys(folder, report):
+    """What there is where a link leads to none is of the state's structures, each field at the place its structure has it"""
+    from plain_rules import native
+    path = Path(folder) / "state_places.c"
+    text, tables = without_nobodys(path.read_text(encoding="ascii")) if path.is_file() else ("", {})
+    own = places_said(text)
+    for name, struct, _, wanted in getattr(native, "NOBODY", ()) if text else ():
+        said = places_said(tables.get(name, "")).get(struct, {})
+        if set(said) != set(wanted):
+            report("state_places.c", "struct game", name, f"its fields are not the rules': {', '.join(sorted(set(said) ^ set(wanted)))}")
+        for field, one in said.items():
+            other = own.get(struct, {}).get(field)
+            if other is not None and other[:3] != one[:3]:
+                report("state_places.c", f"struct {struct}", field, f"at {one} for {name}, and at {other} for the others")
 
 
 def cell_rules(places):
@@ -1243,6 +1280,7 @@ def check_layout(orders, folder, report):
     names, arrays = load_symbols(report)
     layouts, members = {}, {}
     native, added = native_places(folder), native_rules()
+    check_nobodys(folder, report)
     ram_names = None
     for big, declarations in orders.items():
         layout = layouts[big] = Layout(declarations)
@@ -1512,6 +1550,8 @@ def check_state(folder, names, arrays, fields, places, wanted, gone, report):
     for name, leaf in fields.items():
         kind = leaf.kind.base if leaf.kind.kind == "array" else leaf.kind
         count = leaf.kind.count if leaf.kind.kind == "array" else None
+        if name in {one[0]: one[1] for one in getattr(native, "NOBODY", ())}:       # (check_nobodys)
+            continue
         if kind.kind == "struct":
             row = rows.get(name)
             rule = native.RECORDS.get(kind.name)
@@ -1613,7 +1653,7 @@ def check_native(struct, size, fields, places, lines, families, added, report):
         if leaf.offset in storage:
             report("state_places.c", f"struct {struct}", path, "a storage with two lines")
         storage[leaf.offset] = said
-        if said in seen and not {path, seen[said]} & plain:
+        if said in seen and not {path, seen[said]} & {*plain, *native.OVER.get(struct, ())}:
             report("state_places.c", f"struct {struct}", f"{path} / {seen[said]}", "two storages of one place and width")
         seen[said] = path
     for path, leaf in fields.items():

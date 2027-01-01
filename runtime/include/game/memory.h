@@ -39,6 +39,15 @@ static inline uint8_t *memory_byte(uint32_t place)
 	return &game_memory[place];
 }
 
+/* ---- the text layer's, as what a map has past its ends (docs/native_video.md) ---- */
+
+/* The colours of a tile of the text layer, by the number of its cell; 0: it has no such cell. Over some of the first ones the original has the
+   object that is none, and it is what that object has there (projection.h: state_nobodys_byte) */
+uint8_t text_cell_colours(uint32_t cell);
+/* 64 words of them, two tiles a word, from a cell on: as many as a strip of a map has cells on the screen. They are good until the same
+   'turn' (0 to 2) is asked for again */
+const uint16_t *text_colour_words(uint32_t cell, uint32_t turn);
+
 #ifdef __cplusplus
 }
 #endif

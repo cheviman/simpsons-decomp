@@ -217,7 +217,7 @@ def draw(cells, out, commit):
 
     def box(x, y, width, height, fill, edge):
         pen.rectangle([round(x * s), round(y * s), round((x + width) * s) - 1, round((y + height) * s) - 1], fill=fill, outline=edge, width=max(1, s // 2))
-    text(24, 18, "The Simpsons (Konami, 1991): decompiled to C", 42, TITLE, bold=True)
+    text(24, 18, f"The Simpsons (Konami, 1991): {done_of(cells)} decompiled to C", 42, TITLE, bold=True)
     text(24, 80, "Not byte matching (the C is not compiled for the 053248): the C runs identical to the arcade, frame by frame, in state and picture.",
          22, TEXT)
     folders = defaultdict(lambda: defaultdict(list))
@@ -254,6 +254,12 @@ def draw(cells, out, commit):
     image.resize(SIZE, Image.LANCZOS).save(out, optimize=True)
 
 
+def done_of(cells):
+    """How much of the two programs is C with nothing of the machine left in it, by the functions' bytes: 100% only if it is all of it"""
+    total, left = sum(cell[3] for cell in cells), sum(cell[3] for cell in cells if cell[4] == LEFTOVER)
+    return "100%" if not left else f"{int(1000 * (total - left) / total) / 10:.1f}%"
+
+
 def main():
     arguments = sys.argv[1:]
     options = {"--out": str(ROOT / "docs/treemap.png"), "--commit": None}
@@ -276,6 +282,7 @@ def main():
         if listed and colour in (LEFTOVER,):
             for cell in sorted(mine):
                 print(f"        {cell[0]}/{cell[1]}.c: {cell[2]}: {cell[5]}")
+    print(f"{done_of(cells)} of the bytes")
     commit = options["--commit"] or subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--format=commit %h, %ad", "--date=short"], capture_output=True, text=True).stdout.strip()
     draw(cells, options["--out"], commit)
     print(options["--out"])

@@ -5,7 +5,7 @@ arcade's board, no video chip, no register, no port, no interrupt and no bank of
 is the arcade's program on its board; the board's model is still here, for the tools that run that program ("What stays of
 the board", below). The sound had already gone the same way: [native_sound.md](native_sound.md).
 
-**State (31-12-2026): compiled, and the same as the reference, picture by picture, in the 16 scripts that play the game (294,700
+**State (31-12-2026): compiled, and the same as the reference, picture by picture, in the 17 scripts that play the game (299,101
 frames).** What was compared before by running the C in Python, and what is left to check, is in the last two sections.
 
 ## What the game sees
@@ -134,25 +134,56 @@ others. No other object needs it:
 ## What a map reads past its end
 
 A map is a list of strips (256 pixels across, 8 blocks a row), a strip's cells are numbers of blocks, and a block has 4 x 4 tiles and the number
-of the pattern it puts in the floor's map. None of the three lists says how many it has, and the original asks none. After the last strip of
-every one of the 71 maps there is no strip but a number, and the screen's right edge goes there when the camera gets to the end. It takes
-the strip from that far in its memory, whatever is there at that moment; its cells are then any number, so are the blocks, and so are the
-patterns of the floor. What comes out decides where one can stand (stage 6, from frame 15,441 of its play), so the C has to find the same.
+of the pattern it puts in the floor's map. None of the three lists says how many it has, and the original asks none. Near a map's ends the
+game asks for strips that the map does not have:
 
-`runtime/src/past_data.c` does it, and five calls of `src/video/background_maps.c` go to it. They are the five that `tools/noise_report.py` counts as
-`table_addresses` and as `rom_functions`. No address is left in them: each gives a list and a number in it. None can be a plain element of the
-list, and the loader can not give them beforehand, because what they find is not in the data:
+- the one before the first (-1), where a picture is drawn from x -16: its last column of cells only, off the screen's left;
+- the ones after the last. While a stage scrolls, two maps: stage 3's (scene `86`, both layers) and stage 6's (scene `8A`, layer B), of 9 strips,
+  where the camera stops with the right edge 31 and 39 pixels past the end (its records say so: `1983 + 352` and `1991 + 352` against `2304`). In
+  stage 6 that is the floor's map. Every other stage's camera stops at least 33 pixels before. And the pictures whose map has one strip, drawn
+  38 columns wide.
 
-| Call | What it asks for | Why it stays |
+There the original takes the two bytes at that place of the list for the address of a strip. The assets have what they are: the section of each of
+the 55 maps the game uses ends, in `data/maps.txt`, with three lines that are past its end and give no byte of the program (`past_lines`,
+`tools/data_assets.py`):
+
+```
+past -1 block_scenes_a_high_4_2+E8
+past 1 text 0000
+past 2 text 0001
+```
+
+| What the two bytes lead to | Which | What the line has |
 |---|---|---|
-| `find_layer_column`: `map_strip` | the strip at the column's x | of the 8,767 places a map's strip number can lead to that have no strip, 7,872 have a number of the memory, which changes as the game goes |
-| `find_layer_row`: `find_map_row` | the strips a row goes over: that one, the next, and a third as far from the second as the second from the first | the same, and the third is no strip of the list at all |
-| `find_area_block`: `data_past` | a block by its number | a strip that is none of the map's has any number up to 65,535; and 1,256 of the maps' own 20,544 cells ask for one past their area's |
-| `copy_block_floor_column`: `data_past` | the pattern of the floor of a block | there are 152 and a block that is none has any number up to 255: the data end there, and the memory comes after |
-| `copy_block_floor_row`: `data_past` | the same, for a row | the same |
+| the program's data | the strip before the first of 7 maps: the original's code in 6 (`code_read.txt`), its own set of data in 1 | a link to it |
+| the start of the original's memory | the two after the last of all 55, from `0000` to `001D`; the one before the first of 47, from `0000` to `0404` | the cell of the text layer it is: the original has the colours of its tiles there, a byte a cell |
+| `5E5E` | the one before the first of layer A of scene `8D`, area 2 | that number: past the text's cells, and a strip of 0. Nothing ever writes from `5E00` to the end of the memory |
 
-It is no rarity: each of the seven scripts looked at (`stage1`, `stage4`, `stage6`, `stage7`, `stage8`, `bonus2`, `buy_in`) took a strip that is none of its map's.
-To have none of the five, the C would have to stop at the map's end, and then its floor would not be the original's.
+(Five of the 47 start a bank, and the word before them is the memory's last, `5FFE`: 0.)
+
+So a map's list is of `struct map_strip`: its cells, or that number. `map_strip_cells` (`src/ram.h`) gives the cells of either: those of the text
+are read when the strip is asked for, two tiles' colours for the number of a block. The rest are lists by their numbers:
+
+- **Strips.** The loader puts the three where the list would have them, before its first entry and after its last (`runtime/src/assets.c`,
+  `runtime/src/program_data.c`). A row goes over three strips, and the original works out the third: as far from the second as the second from
+  the first. In the 154 threes of the maps that is the next one of the list, but in one: strips 6 to 8 of layer B of scene `84`, area 1, where no
+  row is drawn. With one of the first two past an end it would be another place, and the game asks for none there: of the 2,069 rows the
+  original draws in its 16 plays, two take a strip past the end (stage 7's play, frames 30,030 and 30,031, a map of one strip), and they end in it.
+- **Blocks.** Drawing takes 10 bits of a cell, 1,024 blocks, and a set of data ends before. After it the original has the last set, and so has the
+  loader. `code_read.txt` has the code that is there, as far as the last of the 1,024. The cells of the maps' own strips name none past their set, but
+  those of a strip that is code or the text's colours do, and so does a column that goes on under a map's last row.
+- **The floor's blocks.** Filling the floor's map takes the 16 bits of a cell. No cell of a map's own strips has any of the other 6; two of the text's
+  colours may. Its block is then the one that number times 18 leads to, of 16 bits too: `block_place`.
+- **Patterns.** There are 152, and the program ends 4 bytes after the last. The original goes on at `0000`, the text's colours again, and so does
+  `floor_pattern_cell`.
+
+It is seen in stage 6, at frame 15,441 of its play: a player holding nothing has left `9E` and `00` at the colours `0012` and `0013`
+(`player_place_nothing`), and the strip after the last of layer B's nine has the block `9E00` in its second row. What is drawn is block 512, 41 pixels past
+the screen's right edge. The floor's is at `80C8`, where the program has `FF`: pattern 255, which is the colours from cell `066C` on, 0. Four cells
+of the floor's map (column 36, rows 4 to 7) are 0 for it, and `FF` with a blank strip.
+
+**Left out.** A block of the floor's whose place is in the original's memory (`0000` to `5FFF`) is 0 in the C, and one in the program's code past the
+1,024 (from `C800` on) has 0 where the assets have no byte of it. No play kept comes to one.
 
 ## The colours of the tiles, by their places
 

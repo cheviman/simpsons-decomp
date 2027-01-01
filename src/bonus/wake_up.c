@@ -91,7 +91,7 @@ void bonus_2_set_up(void)
 	game.bonus_2_state = BONUS_2_COUNTDOWN;
 	game.bonus_2_timer = 100;
 	bonus_show_ready();
-	game.bonus_seconds = 0x10;
+	game.bonus_seconds = 10;
 	game.bonus_draw_x = 224;
 	game.bonus_draw_y = 184;
 	bonus_2_draw_sign();

@@ -7619,7 +7619,7 @@ struct player
 #endif
 };
 
-/* four decimal digits that a score job adds to a player's score, by its argument: score_additions */
+/* what a score job adds, in four decimal digits, to a player's score, by its argument: score_additions */
 struct score_addition
 {
 #if GAME_BIG_ENDIAN
@@ -8360,7 +8360,17 @@ struct layer_map
 /* one area of a scene's map */
 struct map_area
 {
-	const uint16_t **strips;  /* its strips of 256 pixels each across, rows of 8 map block numbers, 32 pixels a row */
+	const struct map_strip *strips;  /* its strips of 256 pixels each across; there is what the game takes for the
+	                                    one before the first and for the two after the last too */
+};
+
+/* a strip of a map, 256 pixels across */
+struct map_strip
+{
+	const uint16_t *cells;  /* rows of 8 map block numbers, 32 pixels a row; NULL: it is none of the map's, past its
+	                           ends */
+	uint16_t text_cell;     /* then, the cell of the text layer from which on it is the colours of that layer's
+	                           tiles, two to a block's number */
 };
 
 /* the map blocks of one area of a scene */
@@ -9102,7 +9112,7 @@ struct queued_job
 struct high_score_record
 {
 	uint8_t initials[3];  /* the three letters, as characters of the sprite font */
-	uint16_t score;       /* the score in four decimal digits */
+	uint16_t score;       /* the score, up to 9999 */
 	uint8_t icon;         /* 0 to 3, the player who set it: picks its little face; loaded from default_high_scores at
 	                         start */
 };
@@ -9115,7 +9125,7 @@ struct player_values
 	                          after a scripted scene (any other way in gives 40, full health) */
 	uint8_t entry_status;  /* 0 to bring them into the stage, 1 once in, 2 once the blinking in which nothing hits
 	                          them is over; only 0 is ever tested */
-	uint16_t score;        /* their score in four decimal digits */
+	uint16_t score;        /* their score, up to 9999 */
 	int8_t grab_hints;     /* how many times a grab has given them its hint, up to 5 */
 	uint8_t state;         /* where they are (PLAYER_...): out, joining, playing, counting down to continue, game
 	                          over, joining again */
@@ -9124,12 +9134,13 @@ struct player_values
 /* the counts of one player that its gauge shows and runs by */
 struct player_counters
 {
-	uint8_t seconds;      /* seconds left of its countdown to continue, in decimal digits */
-	uint8_t frames;       /* frames gone of the countdown's present second */
-	uint8_t gauge_step;   /* the step of the health gauge now drawn, which moves toward the player's health */
-	uint8_t gauge_delay;  /* frames before the gauge moves another step, 2 each time */
-	uint16_t unused_04;   /* cleared at reset; nothing else touches it */
-	uint8_t unused_06;    /* cleared at reset; nothing else touches it */
+	uint8_t seconds;           /* seconds left of its countdown to continue */
+	uint8_t game_over_frames;  /* frames gone of its game over, which its gauge shows until they are 192 */
+	uint8_t frames;            /* frames gone of the countdown's present second */
+	uint8_t gauge_step;        /* the step of the health gauge now drawn, which moves toward the player's health */
+	uint8_t gauge_delay;       /* frames before the gauge moves another step, 2 each time */
+	uint16_t unused_04;        /* cleared at reset; nothing else touches it */
+	uint8_t unused_06;         /* cleared at reset; nothing else touches it */
 };
 
 /* one thing in play (player, enemy, boss, prop, shot or effect): how it looks, where it is and what it is doing.
@@ -9173,7 +9184,7 @@ struct object
 	int16_t floor_z;               /* height of the floor under it, in pixels, 8 for each level of the floor map */
 	struct object *draw_next;      /* the next object of its row of the screen to draw, while the sprites are put in
 	                                  order; NULL ends */
-	/* what it does: a player who comes in starts with all from here on at 0 */
+	/* what it does: a player who comes in starts with all this, and what is of its kind, at 0 */
 	uint8_t damage;
 	uint8_t attack;                /* what kind of hit its box deals, a number of the hits; a negative one only
 	                                  touches */
@@ -9190,7 +9201,7 @@ struct object
 	                                  POINTS_FOR_NO_ONE nobody does, POINTS_DUE it is to be given */
 	uint8_t entrance_pending;      /* nonzero while it is still coming in: it is not counted yet among the enemies
 	                                  that have entered */
-	/* ... and one a story takes or hands back, all from here on */
+	/* what it is hit by: one a story takes or hands back starts with this, and what is of its kind, at 0 */
 	const struct hit_box *hit_box;
 	/* what a kind of object has of its own; a place several of them use is the same in all */
 	union
@@ -12195,9 +12206,6 @@ extern const void *game_over_picture_data;
 /* picture of the label of the credits, at the bottom of the screen */
 extern const void *credit_picture_data;
 #define credit_picture ((const uint8_t *)credit_picture_data)
-/* what each of a byte's 8 bits is worth in decimal digits, to show the byte as two digits */
-extern const void *bcd_bit_values_data;
-#define bcd_bit_values ((const uint8_t *)bcd_bit_values_data)
 /* the colours loaded at start into the palettes from 64 on */
 extern const void *palette_sets_0_1_data;
 #define palette_sets_0_1 ((const uint16_t *)palette_sets_0_1_data)
@@ -12274,7 +12282,7 @@ enum setting
 	SETTING_FIRST_CREDIT_COINS = 10,
 };
 
-/* The game's state, in the order the original has it in: a new game and a stage clear stretches of it. What the original has at
+/* The game's state, in the order the original has it in. What the original has at
    one place by turns, now one thing and now another, is a union if the two are of a kind and variables apart if not */
 struct game
 {
@@ -12566,9 +12574,9 @@ struct game
 	uint8_t skip_wait;                                    /* frames counted in a scene; a button skips it once they
 	                                                         pass the wait asked */
 	uint8_t objects_frozen;                               /* true while the continue screen holds the objects still */
-	uint8_t bonus_seconds;                                /* seconds left of a bonus's timer, two decimal digits */
-	uint8_t bonus_frames;                                 /* what is left of the current second, two decimal digits
-	                                                         that go down 2 a frame */
+	uint8_t bonus_seconds;                                /* seconds left of a bonus's timer */
+	uint8_t bonus_frames;                                 /* hundredths left of the current second, which go down 2 a
+	                                                         frame */
 	uint8_t boss_arrived;                                 /* not 0 once the stage's boss is in */
 	uint8_t boss_beaten;                                  /* true once the boss is beaten: the enemies stop and the
 	                                                         scene's music is left alone */
@@ -12705,8 +12713,7 @@ struct game
 	                                                         (PLAY_STATUS_...) */
 	struct player_counters player_gauges[4];              /* each player's continue countdown and the step of their
 	                                                         gauges' drawing */
-	uint8_t continue_seconds;                             /* the continue count on the screen, two decimal digits,
-	                                                         from 20 */
+	uint8_t continue_seconds;                             /* the continue count on the screen, from 20 */
 	uint8_t continue_player;                              /* the player whose countdown the screen follows: the last
 	                                                         to run out of lives */
 	uint8_t continue_seconds_heard;                       /* the count the last counting sound was for */
@@ -12806,8 +12813,7 @@ struct game
 	                                                         put in */
 	uint8_t bonus_portrait_player;                        /* the player whose portrait is being put in */
 	int8_t cage_part_number;                              /* the number of the next part of the bear's cage */
-	uint8_t entry_digit_state;                            /* the place in the table in decimal digits, then a count
-	                                                         that blanks a score's leading zeros */
+	uint8_t entry_digit_state;                            /* a count that blanks a score's leading zeros */
 	uint8_t floor_cell_ahead;                             /* the floor cell where the object check_floor is moving
 	                                                         goes next */
 	uint8_t new_high_score_initial_2;                     /* the second letter of the score insert_high_score puts in
@@ -12882,10 +12888,22 @@ struct game
 	uint8_t floor_map_row;                                /* the floor map row being filled */
 	uint8_t results_print_column;                         /* the column a results box's number prints by */
 	uint8_t results_print_row;                            /* the row a results box's number prints on */
+
+	/* the shadow of who has no slot left for it: it is not drawn, and what is set of it is the object's below too */
+	struct sprite_entry nobodys_shadow;
+
+	/* the object that is none: the game goes by it, and even moves it, where it follows a link that nothing has set */
+	struct object nobody;
 };
 
 extern struct game game;  /* the game's variables in one structure: what a stage, a scene, the players and the
                              cabinet have, each by its name */
+
+/* The number that a byte of the data says, two decimal digits */
+static inline uint8_t two_digits(uint8_t digits)
+{
+	return 10 * (digits >> 4) + (digits & 0xF);
+}
 
 /* What comes after the last object of a list (0 enemies, 1, 2 child objects, 3 the stage's event) */
 static inline struct object *object_list_end(uint8_t list)
@@ -13092,29 +13110,6 @@ static inline uint32_t sprite_number(const struct sprite_entry *sprite)
 	return (uint32_t)(sprite - game.sprites);
 }
 
-/* What the original reads and writes of an object that is none, by where its record has it: it goes to its place 0 for it, where the
-   colours of the text's cells are, one after another */
-static inline uint8_t nobody_byte(uint32_t at)
-{
-	return cell_colours(LAYER_TEXT, at, at / LAYER_COLUMNS);
-}
-
-static inline uint16_t nobody_word(uint32_t at)
-{
-	return (uint16_t)(nobody_byte(at) << 8 | nobody_byte(at + 1u));
-}
-
-static inline void set_nobody_byte(uint32_t at, uint32_t value)
-{
-	set_cell_colours(LAYER_TEXT, at, at / LAYER_COLUMNS, (uint8_t)value);
-}
-
-static inline void set_nobody_word(uint32_t at, uint32_t value)
-{
-	set_nobody_byte(at, value >> 8);
-	set_nobody_byte(at + 1u, value);
-}
-
 /* The step of an effect that a slot of the palette jobs still has, when another job goes over the high byte of its place: the low byte stays */
 static inline void leave_palette_step(struct palette_job *job)
 {
@@ -13168,71 +13163,14 @@ static inline struct object *player_object_of(const struct player *player)
 	return &game.objects[2 * player->number];
 }
 
-/* What the text's colours have from a place on, as a sprite's entry (its lender is not looked at) */
-static inline struct sprite_entry *sprite_in_colours(uint32_t place)
-{
-	static struct sprite_entry nobodys;
-
-	nobodys.flags = nobody_byte(place);
-	nobodys.depth = nobody_byte(place + 1u);
-	nobodys.code = nobody_word(place + 2u);
-	nobodys.y = nobody_word(place + 4u);
-	nobodys.x = nobody_word(place + 6u);
-	nobodys.zoom_y = nobody_word(place + 8u);
-	nobodys.zoom_x = nobody_word(place + 10u);
-	nobodys.priority_and_colour = nobody_word(place + 12u);
-	return &nobodys;
-}
-
-/* ... and what is written of it, in those colours */
-static inline void leave_sprite_in_colours(const struct sprite_entry *sprite, uint32_t place)
-{
-	set_nobody_byte(place, sprite->flags);
-	set_nobody_byte(place + 1u, sprite->depth);
-	set_nobody_word(place + 2u, sprite->code);
-	set_nobody_word(place + 4u, sprite->y);
-	set_nobody_word(place + 6u, sprite->x);
-	set_nobody_word(place + 8u, sprite->zoom_y);
-	set_nobody_word(place + 10u, sprite->zoom_x);
-	set_nobody_word(place + 12u, sprite->priority_and_colour);
-}
-
 /* A choice of the test mode's that is no setting of the EEPROM's: the two of the premium start */
 #define PREMIUM_START_CHOICE 0
 #define PREMIUM_COINS_CHOICE 1
 
-/* What the original finds where it follows a link that leads to none, at place 0: the first tiles' colours, as the fields that
-   are looked at, and as the two that are changed */
-extern struct object nobody_object;
-
-static inline struct object *object_in_colours(void)
-{
-	nobody_object.flags = nobody_byte(0x00u);
-	nobody_object.state = nobody_byte(0x02u);
-	nobody_object.attributes = nobody_byte(0x09u);
-	nobody_object.x = nobody_word(0x0Cu);
-	nobody_object.x_speed = (int16_t)nobody_word(0x0Fu);
-	nobody_object.y = (int16_t)nobody_word(0x11u);
-	nobody_object.z = (int16_t)nobody_word(0x16u);
-	nobody_object.vitality = nobody_byte(0x1Bu);
-	nobody_object.player.hold_presses = nobody_byte(0x3Du);
-	nobody_object.player.blink_frames = nobody_byte(0x3Eu);
-	nobody_object.player.attackers = (int8_t)nobody_byte(0x45u);
-	nobody_object.player.sides_taken = nobody_byte(0x46u);
-	nobody_object.shadow_player = nobody_byte(0x5Bu);
-	nobody_object.floor_z = (int16_t)nobody_word(0x5Cu);
-	return &nobody_object;
-}
-
-static inline void leave_in_colours(const struct object *nobody)
-{
-	set_nobody_byte(0x45u, (uint8_t)nobody->player.attackers);
-	set_nobody_byte(0x46u, nobody->player.sides_taken);
-}
-
+/* What a link leads to, or the object that is none */
 static inline struct object *object_or_nobody(struct object *object)
 {
-	return object != NULL ? object : object_in_colours();
+	return object != NULL ? object : &game.nobody;
 }
 
 /* The link an enemy has to the player it goes for: four bosses have it in one of their own */
@@ -13253,9 +13191,6 @@ static inline struct object **enemy_target(struct object *object)
 	}
 }
 
-/* A record's fields from one on, in the order the structure has them, to 0 */
-#define CLEAR_FROM(record, field) \
-	memset(&(record)->field, 0, (size_t)((const uint8_t *)((record) + 1) - (const uint8_t *)&(record)->field))
 
 
 
@@ -13268,6 +13203,24 @@ static inline void read_child_object(struct child_object *child_object, const ui
 	child_object->list = script[5];
 	child_object->state = script[6];
 	child_object->type = script[7];
+}
+
+/* The cells of a strip from one of them on, in the first, the second or the third a row goes over ('turn', 0 to 2). Past a map's ends
+   there is no strip: the original takes the colours of the text layer's tiles for one, two for the number of a block */
+static inline const uint16_t *map_strip_cells(const struct map_strip *strip, int16_t first, uint8_t turn)
+{
+	uint16_t text_cell = strip->text_cell + first * 2;
+
+	return strip->cells != NULL ? strip->cells + first : text_colour_words(text_cell, turn);
+}
+
+/* A cell of one of the floor's patterns. There are 152, at the end of the original's program but for 4 bytes: a number past them, which
+   only a block of a strip past a map's end has, is of the colours of the text layer's tiles too */
+static inline uint8_t floor_pattern_cell(const uint8_t *patterns, uint8_t pattern, uint8_t cell)
+{
+	uint16_t number = pattern * 16 + cell;
+
+	return number < 152 * 16 + 4 ? patterns[number] : text_cell_colours(number - (152 * 16 + 4));
 }
 
 #endif

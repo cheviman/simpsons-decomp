@@ -126,7 +126,17 @@ SAID = {"player_run_state": ("player_team_attack_homer(OBJECT(left_in_x), player
 Plain = check_same_c.Version
 TILES = 0x2000                                             # (game/support.h: TILE_TO_COLOUR; the three layers')
 NOWHERE = 0xFFFFFFF0                                       # (where a link leads that the function has no name for)
-WIDTH = {"BYTE": 1, "WORD": 2, "LINK": 2, "DATA_LINK": 2}
+WIDTH = {"BYTE": 1, "WORD": 2, "LINK": 2, "DATA_LINK": 2, "DIGITS": 1, "DIGITS_WORD": 2}
+
+
+def in_digits(number):
+    """A number up to 9999 as the original keeps it, a decimal digit in each four bits (projection.c)"""
+    return int(str(number % 10000), 16)
+
+
+def from_digits(digits):
+    """... and back"""
+    return sum((digits >> 4 * at & 15) * 10 ** at for at in range(4))
 LINKS = ("LINK", "DATA_LINK", "CELL")                         # (what no byte of the original's is written over by itself)
 OF_DATA = "data "                                          # (what a link to the program's data leads to: this and the kind of record)
 COLOURS = 0x1800                                           # (the colours of the screen's tiles, from place 0 on: AFTER's game_memory)
@@ -590,6 +600,9 @@ class Version(Plain):
                 image[place:place + 2] = word.to_bytes(2, "big")
         self.keep_down(image)
         self.cells_legal(image)
+        for _, size, at in self.layout.digits_there:        # (a digit is up to 9)
+            digits = "".join(str(int(one, 16) % 10) for one in bytes(image[at:at + size]).hex())
+            image[at:at + size] = bytes.fromhex(digits)
         for (function, variable), may in STARTS.items():
             if function == name:
                 place = CELL_VARIABLES[variable][0] if variable in CELL_VARIABLES else \
@@ -760,12 +773,14 @@ class Version(Plain):
         for at in range(0, len(own), 24):
             some = own[at:at + 24]
             self.groups.append((some[0][4], some[-1][4] + some[-1][5] - some[0][4], "game", 0, some))
-        self.links_there = []
+        self.links_there, self.digits_there = [], []
         for start, _, struct, first, some in self.groups:
             base = start if struct != "game" else 0
             for path, place, what, leads, offset, size in some:
                 if what in LINKS:
                     self.links_there.append((base + offset, first + place - LOW, struct, place, leads, path))
+                elif what in ("DIGITS", "DIGITS_WORD"):
+                    self.digits_there.append((base + offset, size, first + place - LOW))
                 elif what == "BYTE":
                     sources[base + offset] = first + place - LOW
                 else:
@@ -832,6 +847,8 @@ class Version(Plain):
             if path == "player.held" and (struct, place) in self.links and word < 0x100:
                 word = 0
             made[offset:offset + 4] = self.link(word, leads).to_bytes(4, order)
+        for offset, size, at in self.digits_there:
+            made[offset:offset + size] = from_digits(int.from_bytes(image[at:at + size], "big")).to_bytes(size, order)
         for _, column, row, place, what, _ in sorted(self.cells, key=lambda one: one[4] == "FLOOR_BYTE"):
             at = place - LOW
             word = image[at] if what == "FLOOR_BYTE" else image[at] << 8 | image[at + 1]
@@ -884,10 +901,12 @@ class Version(Plain):
                             for one, many in self.over[struct, offset]):
                         continue
                     if what == "LINK":
-                        # (a record that is not of the state is nobody's, as the projection has it: object_in_colours)
+                        # (a record that is not of the state is nobody's, as the projection has it)
                         value = self.address(value, 1) if self.game <= value < self.game + self.game_size or self.colours_at <= value < self.colours_at + COLOURS else 0
                     elif what == "DATA_LINK":
                         value = self.number_of(value)
+                    elif what in ("DIGITS", "DIGITS_WORD"):
+                        value = in_digits(value)
                     changed.append((value != 0, WIDTH[what], what in LINKS, first + place, value))
         for at, place in self.low:
             if any(now[at:at + 4]):
@@ -982,6 +1001,8 @@ class Version(Plain):
             if at not in self.poked and at not in [one[2] for one in mine]:
                 continue
             whole = now[first - LOW:first - LOW + WIDTH[what]]
+            if what in ("DIGITS", "DIGITS_WORD"):
+                whole = from_digits(int.from_bytes(whole, "big")).to_bytes(WIDTH[what], "big")
             M[self.game + at:self.game + at + WIDTH[what]] = whole if self.program.big_endian else whole[::-1]
             self.poked.add(at)
 

@@ -240,36 +240,16 @@ void player_place_carried(struct object *carried, const struct carried_offset *o
 
 	if (player->attributes & OBJECT_FACES_LEFT)
 		x_offset = -x_offset;
-	if (carried != NULL)
-		carried->x = x_offset + player->x;
-	else
-		set_nobody_word(0x0C, x_offset + player->x);
+	object_or_nobody(carried)->x = x_offset + player->x;
 	player_place_carried_above(carried, player, offset->height);
-}
-
-/* The same with nothing carried any more, once it is thrown: what the original writes goes over the colours of the
-   text layer's first row, which is out of the screen. */
-static void player_place_nothing(struct object *player, int8_t height)
-{
-	set_nobody_word(0x16, height + player->z);
-	set_nobody_word(0x11, player->y - 2);
-	set_nobody_byte(0x0E, player->x_fraction);
-	set_nobody_byte(0x13, player->y_fraction);
-	set_nobody_byte(0x18, player->z_fraction);
-	set_nobody_word(0x14, player->y_speed);
-	set_nobody_word(0x19, player->z_speed);
-	set_nobody_byte(0x06, nobody_byte(0x06) | ANIMATION_DRAW_NOW);
 }
 
 /* Puts the carried object the height given above the player, just in front of it, with the player's
    speeds in depth and height. */
 void player_place_carried_above(struct object *carried, struct object *player, int8_t height)
 {
-	if (carried == NULL)
-	{
-		player_place_nothing(player, height);
-		return;
-	}
+	/* (once it is thrown nothing is carried any more) */
+	carried = object_or_nobody(carried);
 	carried->z = height + player->z;
 	carried->y = player->y - 2;
 	carried->x_fraction = player->x_fraction;

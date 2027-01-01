@@ -77,12 +77,12 @@ static void name_entry_draw_column(const struct name_entry_player *player_record
 	name_entry_draw_picture(game.entry_player, 4 + game.entry_player);
 	game.sprite_text_x = player_record->place_x;
 	game.sprite_text_y = player_record->place_y;
-	game.entry_digit_state = bcd_add8(entry->place, 1);
-	uint8_t place_tens = game.entry_digit_state >> 4;
+	uint8_t place = entry->place + 1;
+	uint8_t place_tens = place / 10;
 	if (place_tens != 0)
 		sprite = print_sprite_letter(sprite, place_tens + '0', 0xA + game.entry_player);
 	game.sprite_text_x += 16;
-	sprite = print_sprite_letter(sprite, (game.entry_digit_state & 0xF) + '0', 0xA + game.entry_player);
+	sprite = print_sprite_letter(sprite, place % 10 + '0', 0xA + game.entry_player);
 	game.sprite_text_x += 16;
 	const struct place_suffix *suffix = &place_suffixes[entry->place];
 	sprite = print_sprite_letter(sprite, suffix->first, 0xA + game.entry_player);
@@ -93,12 +93,12 @@ static void name_entry_draw_column(const struct name_entry_player *player_record
 	game.sprite_text_x = player_record->score_x;
 	game.sprite_text_y = player_record->score_y;
 	game.entry_digit_state++;
-	sprite = name_entry_print_score_digit(sprite, game.entry_score >> 12);
+	sprite = name_entry_print_score_digit(sprite, game.entry_score / 1000);
 	game.entry_digit_state++;
-	sprite = name_entry_print_score_digit(sprite, (game.entry_score >> 8) & 0xF);
+	sprite = name_entry_print_score_digit(sprite, game.entry_score / 100 % 10);
 	game.entry_digit_state++;
-	sprite = name_entry_print_score_digit(sprite, (game.entry_score >> 4) & 0xF);
-	name_entry_print_tall_letter(sprite, (game.entry_score & 0xF) + '0', game.entry_player + 0xA);
+	sprite = name_entry_print_score_digit(sprite, game.entry_score / 10 % 10);
+	name_entry_print_tall_letter(sprite, game.entry_score % 10 + '0', game.entry_player + 0xA);
 }
 
 /* Starts every player's initials at the letter A. */

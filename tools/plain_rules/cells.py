@@ -17,16 +17,16 @@ FUNCTIONS, HEADS, CELLS, PALETTES = {}, {}, {}, {}
 # ======== the texts (video/text.c) ========
 
 HEADS.update({
-    "print_bcd_digit": ("static uint16_t print_bcd_digit(uint16_t place, uint8_t digit)",
-                        "static void print_bcd_digit(uint8_t column, uint8_t row, uint8_t digit)"),
-    "print_bcd_byte": ("void print_bcd_byte(uint16_t place, uint8_t bcd_byte)",
-                       "void print_bcd_byte(uint8_t column, uint8_t row, uint8_t bcd_byte)"),
-    "print_bcd_word": ("void print_bcd_word(uint16_t place, uint16_t value)",
-                       "void print_bcd_word(uint8_t column, uint8_t row, uint16_t value)"),
+    "print_digit_or_blank": ("static uint16_t print_digit_or_blank(uint16_t place, uint8_t digit)",
+                        "static void print_digit_or_blank(uint8_t column, uint8_t row, uint8_t digit)"),
+    "print_two_digits": ("void print_two_digits(uint16_t place, uint8_t bcd_byte)",
+                       "void print_two_digits(uint8_t column, uint8_t row, uint8_t bcd_byte)"),
+    "print_four_digits": ("void print_four_digits(uint16_t place, uint16_t value)",
+                       "void print_four_digits(uint8_t column, uint8_t row, uint16_t value)"),
     "print_hex_byte": ("void print_hex_byte(uint16_t place, uint8_t printed_byte, uint8_t colour)",
                        "void print_hex_byte(uint8_t column, uint8_t row, uint8_t printed_byte, uint8_t colour)"),
 })
-CELLS.update({"print_bcd_byte": 0, "print_bcd_word": 0, "print_hex_byte": 0})
+CELLS.update({"print_two_digits": 0, "print_four_digits": 0, "print_hex_byte": 0})
 
 _TEXT_CELL = ("uint16_t place = data_word(text);",
               """
@@ -34,24 +34,24 @@ _TEXT_CELL = ("uint16_t place = data_word(text);",
               uint8_t row = cell_row(data_word(text));
               """, "a text starts with its cell")
 FUNCTIONS.update({
-    "print_bcd_digit": [
+    "print_digit_or_blank": [
         ("Prints a digit at a tile, a blank for a 0, and gives the tile after it.",
          "Prints a digit of the text layer, a blank for a 0.", "its comment"),
         ("draw_tile(place, digit, 0); place++; return place;", "draw_cell(LAYER_TEXT, column, row, digit, 0);", "one cell")],
-    "print_bcd_byte": [
+    "print_two_digits": [
         ("as two tiles at place in the given colour, with a blank for a leading zero.",
          "as two tiles of the text layer, with a blank for a\n   leading zero.", "its comment"),
-        ("draw_tile(print_bcd_digit(place, bcd_byte >> 4), bcd_byte & 0xF, 0);",
+        ("draw_tile(print_digit_or_blank(place, bcd_byte >> 4), bcd_byte & 0xF, 0);",
          """
-         print_bcd_digit(column, row, bcd_byte >> 4);
+         print_digit_or_blank(column, row, bcd_byte >> 4);
          draw_cell(LAYER_TEXT, column + 1, row, bcd_byte & 0xF, 0);
          """, "two cells")],
-    "print_bcd_word": [
+    "print_four_digits": [
         ("as tiles at place, with blanks", "as tiles of the text layer, with blanks", "its comment"),
-        ("place = print_bcd_digit(print_bcd_digit(place, high_byte >> 4), high_byte & 0xF);",
+        ("place = print_digit_or_blank(print_digit_or_blank(place, high_byte >> 4), high_byte & 0xF);",
          """
-         print_bcd_digit(column, row, high_byte >> 4);
-         print_bcd_digit(column + 1, row, high_byte & 0xF);
+         print_digit_or_blank(column, row, high_byte >> 4);
+         print_digit_or_blank(column + 1, row, high_byte & 0xF);
          """, "the first two"),
         ("draw_tile(place, digit, 0); place++; draw_tile(place, low_byte & 0xF, 0);",
          """

@@ -73,7 +73,7 @@ void player_run(struct player_values *record, uint8_t buttons_now, uint8_t press
 		}
 		uint8_t status = player->player.status;
 		player->animation = ANIMATION_RESTART;
-		CLEAR_FROM(player, damage);
+		clear_object_doings(player);
 		player->player.status = status;
 		if (!(status & 2))
 		{
@@ -533,13 +533,14 @@ void player_join(const struct player *player, struct coin_slot *slot)
 	*player_life_of(player) = 40;
 	player_object_of(player)->vitality = 40;
 	player_countdown_of(player)->seconds = 0;
+	player_countdown_of(player)->game_over_frames = 0;
 	player_countdown_of(player)->frames = 0;
 	if (*player_state_of(player) != PLAYER_JOIN_AGAIN)
 	{
 		uint16_t last_score = *player_score_of(player);
 
-		/* (the original has its low byte over the camera's move, where draw_tile_picture finds it) */
-		game.layer_move_y = last_score << 8;
+		/* (draw_tile_picture finds in the camera's move whether its last two digits are 0) */
+		game.layer_move_y = last_score % 100 << 8;
 		game.new_high_score_points = last_score;
 		*player_score_of(player) = 0;
 		if (high_score_rank(last_score))
@@ -566,8 +567,8 @@ void player_playing(const struct player *player, struct coin_slot *slot)
 		game.continue_player = player->number;
 		player_countdown_of(player)->seconds = 0;
 		player_countdown_of(player)->frames = 0;
-		player_countdown_of(player)->seconds = 0x20;
-		game.continue_seconds = 0x20;
+		player_countdown_of(player)->seconds = 20;
+		game.continue_seconds = 20;
 		game.continue_frames = 0;
 		*player_play_status_of(player) = PLAY_STATUS_CONTINUING;
 		*player_state_of(player) = PLAYER_CONTINUE_COUNTDOWN;
@@ -600,16 +601,15 @@ void player_continue_countdown(const struct player *player, struct coin_slot *sl
 	}
 	if (game.gauges_shown)
 	{
-		struct player_counters *countdown_digits = player_countdown_of(player);
+		struct player_counters *countdown = player_countdown_of(player);
 
-		if (++countdown_digits->frames == 60)
+		if (++countdown->frames == 60)
 		{
-			countdown_digits->frames = 0;
-			countdown_digits->seconds = bcd_add8(0x99, countdown_digits->seconds);
-			if (countdown_digits->seconds == 0x99)
+			countdown->frames = 0;
+			if (countdown->seconds != 0)
+				countdown->seconds--;
+			else
 			{
-				countdown_digits->seconds = 0;
-				countdown_digits->frames = 0;
 				*player_credit_given_of(player) = 0;
 				*player_play_status_of(player) = PLAY_STATUS_OUT;
 				*player_state_of(player) = PLAYER_GAME_OVER;
@@ -623,13 +623,13 @@ void player_game_over(const struct player *player, struct coin_slot *slot)
 {
 	*player_play_status_of(player) = PLAY_STATUS_OUT;
 	slot->credit_given = false;
-	player_countdown_of(player)->seconds++;
-	if (player_countdown_of(player)->seconds < 0xC0)
+	player_countdown_of(player)->game_over_frames++;
+	if (player_countdown_of(player)->game_over_frames < 0xC0)
 	{
 		player_out(player, slot);
 		return;
 	}
-	player_countdown_of(player)->seconds = 0;
+	player_countdown_of(player)->game_over_frames = 0;
 	player_countdown_of(player)->frames = 0;
 	*player_state_of(player) = PLAYER_OUT;
 }

@@ -7,7 +7,7 @@ the pointers and the fields are turned back into the original's places and bytes
 access at an odd address, so no field may be at one.
 What the original keeps at each place is in [ram_inventory.md](ram_inventory.md).
 
-All of it is written (31-12-2026) and none of it compiled: the C has only run in Python (`tools/c_model.py`). What is still known by its
+All of it is written, and compiled on 31-12-2026: the 17 scripts that play the game are the same as the reference. What is still known by its
 place is the colours of the tiles (`game/memory.h`, 0000-17FF: the drawing layer's to take). The program's data have names and
 types of their own (`by_name.py`), and a link to them is a pointer of the state as any other.
 
@@ -54,7 +54,7 @@ the object's number (`ram_addresses`, below).
   there: one with more than 8, its shadow counted, has somebody's slots or is not drawn (`write_frame_sprites`), and none has more than
   16. Left out: after eight entries that all look like sprites the original would follow the word at 007E too, which is 0 in those plays as well.
 - **What a player holds, when it is nothing.** `player_place_carried_above` and its like write the place and speed of what is held
-  without asking whether there is any: with nothing, over the text's colours 06 and 0C to 1A. The C says so (`player_place_nothing`).
+  without asking whether there is any: with nothing, over the text's colours 06 and 0C to 1A. In the C that is nobody (`object_or_nobody`).
 - **Nobody's x and y.** Two functions of the balloon and two of a boss read the x and y of an "object" at the place
   that a table of the program has. The C gives them an object of nobody's with the numbers that are there (`plain_rules/by_name.py`).
 - **A parameter nobody sets.** `player_run_state` is given what a register has, for `player_team_attack_homer`, which
@@ -65,11 +65,14 @@ the object's number (`ram_addresses`, below).
   over that byte, writes both (`player_join`).
 - **An enemy with no target.** Some kinds go straight to think (stage 6's knight, the clown on a ball), or can be hit, before they have
   looked for one, and for 16 frames their target is place 0: the first of the text's colours, as an object. The C gives any enemy with none
-  that one while it runs (`run_enemies`, `object_in_colours`, `leave_in_colours`), and
+  that one while it runs (`run_enemies`: `game.nobody`), and
   one that looks again when no player is left in play and none was ever the least attacked (`enemy_choose_target_again`). Four bosses have a target of their own and look at the
   last one before they have any: the same loop sees to theirs (`enemy_target`).
+- **A strip past a map's end.** The original finds a small number after a map's last strip (and before the first one of most), takes it for its address and so
+  the colours of the text's first tiles for its cells: what the lines above leave at `0000`-`001D` may be a block of the map, and of the floor. The C reads them by
+  their cells (`map_strip_cells`, `floor_pattern_cell`): [native_video.md](native_video.md#what-a-map-reads-past-its-end) has the maps, the numbers and what is left out.
 - **The other links that lead to none.** Each goes by the same object (`object_or_nobody`): the goons' bomb gives back a target it never had
-  when it goes off the screen, and so changes two of those colours; an enemy that a player broke free of is hurt with nobody that hit
+  when it goes off the screen; an enemy that a player broke free of is hurt with nobody that hit
   it; stage 3's second boss is knocked away with the first, which is the one that was hit; the fireman takes the priority of whoever
   put him in, and nobody did; a thing that a player bends down for has no holder yet; and a zombie may rise with nothing to drift to.
 - **A time that starts from another's.** After bonus stage 2's game it waits for a byte to be 64, and the byte is the low one of the time
@@ -120,9 +123,8 @@ The tests for `NULL` that the C has and the version with places has not, and wha
 
 | Where | What the original does with 0 |
 | --- | --- |
-| `run_enemies`, `enemy_choose_target_again`, `enemy_release_target`, `object_or_nobody` | goes on with place 0 as an object; what it writes is left in the colours |
+| `run_enemies`, `enemy_choose_target_again`, `object_or_nobody` | goes on with place 0 as an object: `game.nobody` |
 | `write_object_sprites` | goes on over the colours: the shadow, and the entries left over |
-| `player_place_carried`, `player_place_carried_above` | writes the place and the speeds over the colours |
 | `story_actor_remove` | looks among 11 words of colours for the actor's place, does not find it and writes nothing |
 | `leave_palette_step` | nothing: it is about which bytes of a slot stay |
 | `holds_nothing`, `holds_object`, `object_number` | nothing: the link as the number it is |
@@ -253,22 +255,31 @@ comes to, by which object it is.
 | `krusty_balloon_shot_drift`, `stage_2_end_players_sway`, `portrait_blink_now_and_then` | each object does it at a time of its own | a balloon's shot drifts by whether its number is odd, stage 2's players turn 32 frames after one another, a portrait blinks by 96 times its number |
 | a second sprite that goes off, or starts a balloon | its kind and its animation are what two registers had: the place of an object, of a table or of a routine, handed on through eighteen functions | nothing is handed on (`STATE_UNREAD_OFF`, above) |
 
-**`mem_access` (24): what goes to place 0.** The original follows a link that is 0 and finds there the colours of the text layer's first tiles, whose
-first row is out of the screen. What it reads there shows and what it writes stays, so the C goes to the same cells, by a name that says it is
-nobody's.
+**What goes to place 0 is an object of the state's (`game.nobody`).** The original follows a link that is 0 and finds there the colours of the text
+layer's first tiles, whose first row is out of the screen. What it reads there shows and what it writes stays, so the C has an object for it,
+`object_or_nobody(link)`, with the fields that the game looks at or changes. For the comparison alone the projection puts them where the original has
+them (`k_nobody`, in `state_places.c`), and `clear_text_layer` clears its place and its speeds, whose bytes the original clears with the layer.
 
-| Where | What the original does there |
+| Where | What it does with nobody |
 | --- | --- |
-| `run_enemies` (2) | an enemy with no target yet thinks with place 0 as its target: made an object before it runs, and left in the colours after |
-| `enemy_release_target` (2) | the goons' bomb gives back a target it never had: one attacker fewer and a side given back, in the colours |
-| `enemy_choose_target_again` | an enemy whose player has enough attackers takes the least attacked one, and none ever was: it goes on with place 0 |
+| `run_enemies` | an enemy with no target yet goes for nobody while it runs |
+| `enemy_release_target` | the goons' bomb gives back a target it never had: one attacker fewer and a side given back |
+| `enemy_choose_target_again` | an enemy whose player has enough attackers takes the least attacked one, and none ever was |
 | `enemy_hurt_start` | an enemy that a player broke free of is hurt with nobody that hit it, and goes by that one's speed |
 | `stage_boss_knock_away` | stage 3's second boss is knocked away with the first, which is the one that was hit: it goes by the way its own hitter faces, and it has none |
 | `rising_zombie_aim` | the direction to what it drifts to, when there is nothing |
 | `fireman_goon_put_in_missile` | the priority of whoever put the goon in, and nobody did |
 | `thrown_object_carried` | the priority of who holds the thing, which has no holder while the player bends down for it |
-| `player_place_carried`, `player_place_nothing` (9) | the place and the speeds of a thing that the player has just thrown and does not hold any more |
-| `end_sprites_in_colours` (4) | a frame that fills the slots of the last who lends any: the shadow and the slots left over go on from there |
+| `player_place_carried`, `player_place_carried_above` | the place and the speeds of a thing that the player has just thrown and does not hold any more |
+| `end_sprites_with_no_slot` | a frame that fills the slots of the last who lends any has none for its shadow: it is not drawn, and the original has it over nobody |
+
+**Numbers that the original keeps in decimal digits** (the scores, the seconds of the bonuses and of the continues) are plain numbers: the game adds
+and takes away as in any C, and what shows them takes the digits out (`/ 10`, `% 10`). `STATE_DIGITS` and `STATE_DIGITS_WORD` give the comparison the
+original's digits. A player's countdown and the frames of its game over were one byte, first digits and then a count up to 192: they are
+`seconds` and `game_over_frames`.
+
+**What the original clears as a block of its memory** is cleared field by field (`clear_stage_variables`, `clear_scene_variables`,
+`clear_object_doings`...): the functions are written from the structures, and no clear goes by the order the fields are in.
 
 ## What is left
 

@@ -2285,7 +2285,7 @@ field gauge_player 04 unused_04 u16
 field gauge_player 06 lives u16 player_values
 # The four records (gauge_player_records) hold at 08/0A 20D5, 20DE, 20E7, 20F0, at 0E 20D1..20EC and at 14
 # 2093..20AE. 08 and 0A are loaded for gauge_print_count (lives, continue seconds), 0E at 040A3C "LDU #$0E,X",
-# 14 at 04094B "LDX #$14,X" for print_bcd_word.
+# 14 at 04094B "LDX #$14,X" for print_four_digits.
 field gauge_player 08 lives_tiles u16 tile
 field gauge_player 0A continue_tiles u16 tile
 field gauge_player 0C health u16 byte_variable
@@ -3110,8 +3110,8 @@ comment vector_enemy_react Jumps to the enemies' state 4: they run the shared hi
 comment vector_enemy_climb Jumps to the enemies' state 5: they climb or jump to the floor field blocked found.
 # 079400, folded here: 079400 "PUSHS A; LSRA" x4, "BNE; LDA #$10" (a blank for a leading 0), 07940A "STB #$-2000,X;
 # STA ,X+", 079412 "ANDA #$0F", the second digit. Called by bank 20's 040003
-0785EA  func  print_bcd_byte
-comment print_bcd_byte Prints a two-digit decimal byte as two tiles at place in the given colour, with a blank for a leading zero.
+0785EA  func  print_two_digits
+comment print_two_digits Prints a number up to 99 as two tiles at place in the given colour, with a blank for a leading zero.
 # 07E1CD, folded here: "LDY #$F296; LBRA $CA8A": the child record beaten_enemy_effect_child (list 1, type 04, which runs
 # 07E18F)
 0785F0  func  spawn_beaten_enemy_effect
@@ -3266,8 +3266,8 @@ comment vector_insert_high_score Jumps to insert_high_score.
 comment vector_high_score_rank Jumps to high_score_rank.
 # 07941B, folded here: 07941B "PUSHS A; LSRA" x4, "BNE", 079423 "LDA #$10" ... four digits, blanks (10) for the leading
 # zeros, the colour 0. Called by bank 20's 040946
-0786A7  func  print_bcd_word
-comment print_bcd_word Prints a four-digit decimal word as tiles of the text layer, with blanks for the leading zeros (a 0 in the hundreds is blank even after a thousands digit).
+0786A7  func  print_four_digits
+comment print_four_digits Prints a number up to 9999 as four tiles of the text layer, with blanks for the leading zeros (a 0 in the hundreds is blank even after a thousands digit).
 # 07CA50
 0786AA  func  vector_find_free_slot_by_flags
 comment vector_find_free_slot_by_flags Jumps to the routine that finds a free object in the list bits 2-3 of B name (a spawn record's flags).
@@ -3520,7 +3520,7 @@ comment reset_for_play Clears the game's variables, name entry, grab hints and g
 # 0796FF "LDU #$E445; ASLB; LEAU B,U" (score_additions), 079705 "LDA #$01,U; ADDA #$01,X; DAA; STA #$01,X", 07970F "LDA
 # ,U; ADCA ,X; DAA; STA ,X"
 0796FD  func  add_score
-comment add_score Adds an entry of score_additions, picked by addition, to a player's score in decimal digits.
+comment add_score Adds an entry of score_additions, picked by addition, to a player's score, which goes round at 10000.
 # 07971A "STD <$E8", 07971D "LDX #$4983" (the high score table's scores), 079726 "CMPD ,X", 8 apart, 10 of them
 079718  func  high_score_rank
 comment high_score_rank Finds the place of a score in the high score table (high_score_place_found, 0 to 9). True when it gets in.
@@ -3945,10 +3945,10 @@ param erase_text u text printed_text_byte
 param print_hex_byte x place tile
 param print_hex_word x place
 param print_hex_word d value
-# print_bcd_byte: one caller (040942, "LDX #$276D"). print_bcd_word: one caller (04094E, the score_tiles).
-param print_bcd_byte x place tile
-param print_bcd_word x place tile
-param print_bcd_word d value
+# print_two_digits: one caller (040942, "LDX #$276D"). print_four_digits: one caller (04094E, the score_tiles).
+param print_two_digits x place tile
+param print_four_digits x place tile
+param print_four_digits d value
 # print_check_result: U = the place, 078E9F "STB #$-2000,U", 078EA7 "STA ,U+". All 15 calls (ram_rom_check, boot.c)
 # pass 2122..2722; 078E8D "LDA #$04; STA $1FC2" leaves neither the palette nor the sprite RAM over it.
 param print_check_result u place tile
@@ -17206,14 +17206,14 @@ comment gauge_print_score Prints a player's score in its quarter
 040953  func  gauge_draw_player
 comment gauge_draw_player Draws a player's quarter by its status: playing, continue count, game over or waiting
 # 0409CF "LDU #$777A; LDA #$08", "BITB #$01; ADDA ,U; DAA"
-0409CF  func  gauges_byte_to_bcd
-comment gauges_byte_to_bcd Turns a byte into two decimal digits, 99 at most.
+0409CF  func  gauges_at_most_99
+comment gauges_at_most_99 A number as two digits can show it: 99 at most.
 # 0409F2 "LDA #$1F; LDB [#$0C,X]; MUL; LDB #$28; DIV X,B" toward the shown step, gauge_step_tiles
 0409F2  func  gauge_draw_health
 comment gauge_draw_health Moves the health gauge one step toward the player's health and draws its four tiles
 # 040AA8 "LDY #$774E" (big_digits), "LDY #$730E" (the player's colour)
 040AA8  func  gauge_print_count
-comment gauge_print_count Prints a BCD count in two big two-row digits in the player's colour (a 0 first is blank)
+comment gauge_print_count Prints a count up to 99 in two big two-row digits in the player's colour (a 0 first is blank)
 # 040B0C "ADDB #$06; LBRA $6BCE"
 040B0C  func  gauge_draw_player_picture
 comment gauge_draw_player_picture Draws the player's own picture (6 on) in its quarter
@@ -19288,7 +19288,7 @@ local draw_tile_picture 07C51C u places tile_picture_entry
 # 040926 "LDU #$7745; CLRA; LBSR $6B88" in gauges_draw: 6 x 1, tiles 13 22 15 14 19 24 = CREDIT (was
 # indexed_table_041745)
 041745  data  credit_picture
-# 0409D1 "LDU #$777A" in gauges_byte_to_bcd ("B in BCD in A"): each bit's value in BCD, 01 02 04 08 16 32 64 99 (was
+# 0409D1 "LDU #$777A" in gauges_at_most_99 ("B in BCD in A"): each bit's value in BCD, 01 02 04 08 16 32 64 99 (was
 # loaded_table_04177A)
 04177A  data  bcd_bit_values
 
@@ -25124,13 +25124,13 @@ param gauge_draw_player d player_number
 local gauge_draw_player 0409AF,0409B7 b lives_shown
 # 04099B "LDU #$0A,X" (continue_tiles) / 0409AC "LDU #$08,X" (lives_tiles): where the count is printed
 local gauge_draw_player 04099B,0409AC,0409BA u tiles
-# gauges_byte_to_bcd: "B in BCD in A (carry set past 99)"
-param gauges_byte_to_bcd d value
-local gauges_byte_to_bcd 0409D8,0409DD,0409DF a bcd
-local gauges_byte_to_bcd 0409CF,0409E5 b bits
-local gauges_byte_to_bcd 0409F0 d bcd_word
+# gauges_at_most_99: "B in BCD in A (carry set past 99)"
+param gauges_at_most_99 d value
+local gauges_at_most_99 0409D8,0409DD,0409DF a bcd
+local gauges_at_most_99 0409CF,0409E5 b bits
+local gauges_at_most_99 0409F0 d bcd_word
 # 0409D1 "LDU #$777A" (the BCD values of B's bits, 1 to 128), 0409E2 "LEAU #$01,U"
-local gauges_byte_to_bcd 0409F0 u bcd_powers
+local gauges_at_most_99 0409F0 u bcd_powers
 # gauge_print_count: U the count's tiles, A of D the count in BCD (two big digits)
 # gauge_print_count: U = the tiles, 040AD2 "STA #$-2000,U", 040ADC "STB ,U", 040AE0 "STB #$40,U". Both callers
 # (0409A1, 0409C0) pass lives_tiles or continue_tiles.
@@ -26013,26 +26013,26 @@ local print_game_text 079331,079358,079333,07935A u text
 local print_text 07936F b character
 local print_text 079379 b tile
 local erase_text 079386 b character
-# print_hex_byte / print_bcd_byte: A the byte printed, B the colour (07945C "PUSHS U,A", 079469 "STB #$-2000,X" the
+# print_hex_byte / print_two_digits: A the byte printed, B the colour (07945C "PUSHS U,A", 079469 "STB #$-2000,X" the
 # colour under each tile; 07940A "STB #$-2000,X"); print_hex_word hands them its value's bytes with the colour of
 # 48F0 (07947F "LDB <$F0; BSR $945C")
 param print_hex_byte d value
-param print_bcd_byte d value
+param print_two_digits d value
 local print_hex_byte 07945C a printed_byte
 # each hex digit's tile (079467/079473 "LDA A,U" with U = hex_digit_tiles, 07945E "LDU #$E435")
 local print_hex_byte 079467,079473 a digit_tile
 local print_hex_word 079486 b colour
-# print_bcd_byte: the high digit (079402-079405 "LSRA" x 4), a blank tile 10 for a leading 0 (079408 "LDA #$10")
-local print_bcd_byte 079405,079408 a high_digit
-local print_bcd_byte 07940E x place
-# print_bcd_word: the four digits from the top (079420 "LSRA"/079423 "LDA #$10", 07942D "ANDA #$0F"/079431 "LDA #$10",
+# print_two_digits: the high digit (079402-079405 "LSRA" x 4), a blank tile 10 for a leading 0 (079408 "LDA #$10")
+local print_two_digits 079405,079408 a high_digit
+local print_two_digits 07940E x place
+# print_four_digits: the four digits from the top (079420 "LSRA"/079423 "LDA #$10", 07942D "ANDA #$0F"/079431 "LDA #$10",
 # 079440 "LSRA"/079448 "LDA #$10"; the last at 079452), the low byte (079439 "TFR B,A")
-local print_bcd_word 0786A7 a high_byte
-local print_bcd_word 079420,079423 a digit_1
-local print_bcd_word 07942D,079431 a digit_2
-local print_bcd_word 079439 a low_byte
-local print_bcd_word 079440,079448 a digit_3
-local print_bcd_word 079429,079437,07944E x place
+local print_four_digits 0786A7 a high_byte
+local print_four_digits 079420,079423 a digit_1
+local print_four_digits 07942D,079431 a digit_2
+local print_four_digits 079439 a low_byte
+local print_four_digits 079440,079448 a digit_3
+local print_four_digits 079429,079437,07944E x place
 # print_big_text: A the colour (its callers' D: "LDA #$..; LDU #text"), 2 added for the big letters' tile bank (07939B
 # "ADDA #$02"), written under each of a character's 2 x 2 tiles (0793AD "STA #$-2000,X"); B the character (07939F
 # "LDB ,U+") and its first tile, 4 per character (0793A9 "SUBB #$30; ASLB; ASLB"), the next ones (0793B3/0793BB
@@ -28361,19 +28361,19 @@ local queue_sound_always 0797F8 t1 sound_slot_place queued_sound
 # done: system/jobs.c
 
 # ---- system/jump_table.c ----
-# print_bcd_byte: A the BCD byte (its callers' D: 0785EA "LBRA $9400"; 079400 "PUSHS A"), its high digit before a
+# print_two_digits: A the BCD byte (its callers' D: 0785EA "LBRA $9400"; 079400 "PUSHS A"), its high digit before a
 # blank 10 takes a 0's place (079402-079405 "LSRA" x 4, 079406 "BNE"), the tile's place (07940E "STA ,X+")
-local print_bcd_byte 0785EA a bcd_byte
-local print_bcd_byte 079405 t2 high_nibble
-local print_bcd_byte 07940E t1 tile_place
-# print_bcd_word: the digits before a blank 10 takes a leading 0's place (079420 / 079440 "LSRA", 07942D "ANDA #$0F"),
+local print_two_digits 0785EA a bcd_byte
+local print_two_digits 079405 t2 high_nibble
+local print_two_digits 07940E t1 tile_place
+# print_four_digits: the digits before a blank 10 takes a leading 0's place (079420 / 079440 "LSRA", 07942D "ANDA #$0F"),
 # the tiles' places (079429 / 079437 / 07944E "STA ,X+")
-local print_bcd_word 079420 t2 nibble_1
-local print_bcd_word 07942D t2 nibble_2
-local print_bcd_word 079440 t2 nibble_3
-local print_bcd_word 079429 t1 tile_place
-local print_bcd_word 079437 t1 tile_place_2
-local print_bcd_word 07944E t1 tile_place_3
+local print_four_digits 079420 t2 nibble_1
+local print_four_digits 07942D t2 nibble_2
+local print_four_digits 079440 t2 nibble_3
+local print_four_digits 079429 t1 tile_place
+local print_four_digits 079437 t1 tile_place_2
+local print_four_digits 07944E t1 tile_place_3
 # clear_child_objects: X the objects of list 2 from 4D40 (0795DF "LDX #$4D40", 0795E7 "LDA ,X; CMPA #$01", 0795ED
 # "LEAX #$60,X")
 # each one's sprites kept (0795F7 "LDD #$59,X; PUSHS D", 079606 "STD #$-07,X"), cleared with D 0 a word at a time
@@ -31798,7 +31798,7 @@ local award_enemy_points 07BA81 t2 objects_before
 
 # ---- players/gauges.c ----
 # gauges_draw: 040906 "CLRA", 040919 "INCA; CMPA #$04" (the player whose quarter is drawn); 04092D "LDD <$37" (the
-# credits), 040937 "LBSR $69CF" (gauges_byte_to_bcd: B in, the BCD byte back in A), 04093C "LDA #$99" (past 99)
+# credits), 040937 "LBSR $69CF" (gauges_at_most_99: B in, the BCD byte back in A), 04093C "LDA #$99" (past 99)
 local gauges_draw 040906,040919 a player_index
 local gauges_draw 04092D t4 credits_count
 local gauges_draw 040937 d bcd_value
@@ -31820,12 +31820,12 @@ local gauge_draw_player 0409BA d bcd_value
 local gauge_draw_player 0409BA,0409BE a lives_bcd
 local gauge_draw_player 0409C6 x gauge_player gauge_player
 local gauge_draw_player 0409C8 t3 quarter
-# gauges_byte_to_bcd: 0409DD "ADDA ,U" (the BCD value of the bit: bcd_bit_values), 0409DF "DAA", 0409E9 "DEC ,S;
+# gauges_at_most_99: 0409DD "ADDA ,U" (the BCD value of the bit: bcd_bit_values), 0409DF "DAA", 0409E9 "DEC ,S;
 # BNE" (the bits left)
-local gauges_byte_to_bcd 0409DD t2 bit_value
-local gauges_byte_to_bcd 0409DD t4 bcd_sum
-local gauges_byte_to_bcd 0409DF t1 adjusted_bcd
-local gauges_byte_to_bcd 0409E9 t2 bits_before
+local gauges_at_most_99 0409DD t2 bit_value
+local gauges_at_most_99 0409DD t4 bcd_sum
+local gauges_at_most_99 0409DF t1 adjusted_bcd
+local gauges_at_most_99 0409E9 t2 bits_before
 # gauge_draw_health: 0409F2 "LDU #$02,X" (the player's counters: 040A0D "CMPB #$02,U", 040A20 "TST #$03,U", 040A34
 # "STA #$02,U", 040A39 "STB #$03,U"); 040A3C "LDU #$0E,X" the gauge's first tile in the K052109's RAM, 040A9E
 # "LEAU #$01,U" the next
@@ -35290,9 +35290,9 @@ flag player_eat_food cy less_vitality
 
 # done: src/players/effects.c src/players/motion.c src/players/players.c src/players/reactions.c src/players/states.c
 
-# gauges_byte_to_bcd: adds the BCD value of each set bit (0409DF "DAA"); past 99 the DAA's carry stops it (0409F0
+# gauges_at_most_99: adds the BCD value of each set bit (0409DF "DAA"); past 99 the DAA's carry stops it (0409F0
 # "PULLS U,PC" with it set). gauges_draw and gauge_draw_player test it ("if (carry)" shows 99)
-flag gauges_byte_to_bcd cy past_99
+flag gauges_at_most_99 cy past_99
 
 # gauge_draw_health: 040A0D "CMPB #$02,U; BEQ; BLS" the health's gauge step against the shown one: the same, no
 # change; shown above (BLS: carry or zero), one step down; else one up
@@ -35605,15 +35605,15 @@ local find_nearest_player 07D2B5,07D2F0 s1 players_to_check
 # 07D2D3 "PUSHS D": the x distance to the player (07D2CA "LDD #$0C,X; SUBD #$0C,U", made positive), added to the y
 # distance at 07D2DE "ADDD ,S++"
 local find_nearest_player 07D2D3 s3 kept_x_distance
-# print_bcd_word 07941B "PUSHS A" (s1, the C's `stack`): the BCD word's high byte (its first two digits), read back
+# print_four_digits 07941B "PUSHS A" (s1, the C's `stack`): the BCD word's high byte (its first two digits), read back
 # at 07942B "LDA ,S; ANDA #$0F" (the second digit) and 079443 "TST #$01,S" (the third digit is blank only when the
 # first two are 0)
-local print_bcd_word 07941B s1 high_digits
+local print_four_digits 07941B s1 high_digits
 # 079439 "TFR B,A; PUSHS A": the low byte (the last two digits), read back at 079450 "PULLS A; ANDA #$0F"
-local print_bcd_word 07943B s2 low_digits
-# print_bcd_byte 079400 "PUSHS A" (s1, the C's `stack`): the BCD byte, back at 079410 "PULLS A; ANDA #$0F" (the
+local print_four_digits 07943B s2 low_digits
+# print_two_digits 079400 "PUSHS A" (s1, the C's `stack`): the BCD byte, back at 079410 "PULLS A; ANDA #$0F" (the
 # low digit)
-local print_bcd_byte 079400 s1 saved_bcd_byte
+local print_two_digits 079400 s1 saved_bcd_byte
 # reserve_objects_for_sprites 07E461 "PUSHS A" (s1, the C's `stack`; A the count of objects), 07E480 "DEC ,S; BNE":
 # the objects still to reserve
 local reserve_objects_for_sprites 07E451,07E461,07E480 s1 objects_left
@@ -36246,9 +36246,9 @@ local player_face_heavy_object 039B6E t5 rechecked_player_x
 # ---- src/players/gauges.c ----
 # 0409CF "PUSHS U" ... 0409F0 "PULLS U,PC": the caller's U, the tiles it prints on (gauge_draw_player hands its
 # lives' `tiles`), kept (its high byte; the low byte shares another slot)
-local gauges_byte_to_bcd 0409CF s2 saved_tiles_high
+local gauges_at_most_99 0409CF s2 saved_tiles_high
 # 0409D4 "LDA #$08; PUSHS D" (A at ,S), 0409E9 "DEC ,S; BNE": the bits still to add
-local gauges_byte_to_bcd 0409D6,0409E9 s4 bit_count
+local gauges_at_most_99 0409D6,0409E9 s4 bit_count
 # 0409FD "PUSHS X" ... 040A0B "PULLS X" (the gauge player kept around the division, its high byte); 040A4A, 040A69,
 # 040A82 "PUSHS A" (the gauge's steps kept while a tile is drawn): the slot holds both
 # 0409FC "MUL" (1F x health), 0409FF "PUSHS D; PULLS X", 040A05 "DIV X,B" (by 28), 040A06 "PUSHS X; PULLS D": the
@@ -36696,7 +36696,7 @@ local continue_end 040B26 s10006 saved_caller_byte
 # 0408E2 "CLRA; PUSHS A", 0408F7 "INC ,S; LDA ,S; CMPA #$04"
 local gauges_count_delays 0408E3,0408F7 s1 player_counter
 # 0409CF "PUSHS U" ... 0409F0 "PULLS U,PC": the caller's tiles (low byte)
-local gauges_byte_to_bcd 0409CF s1 saved_tiles_low
+local gauges_at_most_99 0409CF s1 saved_tiles_low
 # 0409FD "PUSHS X" (the gauge player, low byte) ... 040A0B "PULLS X"; 040A3F "LDB #$04; PUSHS B", 040AA1 "DEC ,S; BNE":
 # the slot holds the player's low byte, then the tiles still to draw
 # 040AA8 "LEAS #$-10,S", 040AAB "STA #$00,S" (the count, BCD), 040ABE "LDA #$00,S; ANDA #$F0" (tens), 040AE9 "LDA #$00,S;
@@ -38297,9 +38297,9 @@ local gauges_put_picture 040B8E,040BA4 u cursor picture_tile
 # The same 5-byte header as name_entry_block. X walks both, so two names: the parts and their tiles [C]
 local gauge_draw_picture 040BF4,040C37 x part_cursor name_entry_block
 local gauge_draw_picture 040C07,040C22 x tile_cursor picture_tile
-# gauges_byte_to_bcd: 0409D1 "LDU #$777A" (bcd_bit_values), 0409DD "ADDA ,U", 0409E2 "LEAU #$01,U" (bcd_bit_value is
+# gauges_at_most_99: 0409D1 "LDU #$777A" (bcd_bit_values), 0409DD "ADDA ,U", 0409E2 "LEAU #$01,U" (bcd_bit_value is
 # declared already) [A]
-local gauges_byte_to_bcd 0409D1,0409E2 u bcd_powers bcd_bit_value
+local gauges_at_most_99 0409D1,0409E2 u bcd_powers bcd_bit_value
 
 # ======== players/players.c ========
 # 038125 "LDX #$02,S" (the player's values record, saved at 0380FE), 038128 "STA #$02,X" (kept_life = 28) [C]
@@ -40268,7 +40268,6 @@ describe continue_count_blank_picture blank picture that erases a digit of the c
 describe continue_picture picture of the word CONTINUE? as the continue is offered
 describe game_over_picture picture of the words GAME OVER
 describe credit_picture picture of the label of the credits, at the bottom of the screen
-describe bcd_bit_values what each of a byte's 8 bits is worth in decimal digits, to show the byte as two digits
 describe bonus_1_player_records bonus 1's record of each of the four players, by player number, whose bit tells the presses, controls and balloon that are theirs
 describe bonus_placements what bonus 1 and 2 put on screen, by number: the balloons and their three parts, the absent players' looks, the button hints, the backdrop and the titles
 describe bonus_2_side_object_x_offsets pixels across from a player's level meter to the sign beside it in bonus 2, by player
@@ -40454,8 +40453,9 @@ describe football_player_line_pieces the eight pieces of the line the charge of 
 describe bear_part_offsets where each of the 11 parts of the bear's cage stands, in the order they are put in
 describe bear_part_flights how each part of the cage flies off, by the part's number
 describe player_counters the counts of one player that its gauge shows and runs by
-describe player_counters.seconds seconds left of its countdown to continue, in decimal digits
+describe player_counters.seconds seconds left of its countdown to continue
 describe player_counters.frames frames gone of the countdown's present second
+describe player_counters.game_over_frames frames gone of its game over, which its gauge shows until they are 192
 describe player_counters.gauge_step the step of the health gauge now drawn, which moves toward the player's health
 describe player_counters.gauge_delay frames before the gauge moves another step, 2 each time
 describe player_counters.unused_04 cleared at reset; nothing else touches it
@@ -41735,7 +41735,7 @@ describe profile_move.frames how many frames it moves each way
 describe struct.gauge_column a player's quarter of the screen for their gauges and pictures, by their number: gauge_player_columns
 describe gauge_column.column how many tiles their gauges and pictures move right: 0, 9, 18 or 27
 describe gauge_column.colour bits added to their colour for this player: 0, 0x40, 0x80 or 0xC0
-describe struct.score_addition four decimal digits that a score job adds to a player's score, by its argument: score_additions
+describe struct.score_addition what a score job adds, in four decimal digits, to a player's score, by its argument: score_additions
 describe score_addition.high the upper two decimal digits
 describe score_addition.low the lower two decimal digits
 describe struct.fade_range a run of colours that one step of a palette fade darkens or brightens: fade_ranges
@@ -41798,7 +41798,10 @@ describe struct.layer_map a scrolling tile layer's map: its map areas by scene (
 describe layer_map.maps its map areas of the scenes below 128, by scene and area
 describe layer_map.maps_high its map areas of the scenes from 128 on, by the scene less 128 and area
 describe struct.map_area one area of a scene's map
-describe map_area.strips its strips of 256 pixels each across, rows of 8 map block numbers, 32 pixels a row
+describe map_area.strips its strips of 256 pixels each across; there is what the game takes for the one before the first and for the two after the last too
+describe struct.map_strip a strip of a map, 256 pixels across
+describe map_strip.cells rows of 8 map block numbers, 32 pixels a row; NULL: it is none of the map's, past its ends
+describe map_strip.text_cell then, the cell of the text layer from which on it is the colours of that layer's tiles, two to a block's number
 describe struct.block_area the map blocks of one area of a scene
 describe block_area.blocks the blocks, 18 bytes each (colour, floor pattern, 16 tiles), by the number the map gives
 describe struct.tile_picture_place where one of tile_pictures goes and what it is
@@ -41887,13 +41890,13 @@ describe queued_job.kind which job (JOB_...); -1 for an empty entry
 describe queued_job.argument its argument: which layers, which text, which colour or which score addition
 describe struct.high_score_record one line of the high score table
 describe high_score_record.initials the three letters, as characters of the sprite font
-describe high_score_record.score the score in four decimal digits
+describe high_score_record.score the score, up to 9999
 describe high_score_record.icon 0 to 3, the player who set it: picks its little face; loaded from default_high_scores at start
 describe struct.player_values what each player has through a play: player_variables
 describe player_values.lives how many lives they have left
 describe player_values.kept_life their health as last saved while they played, given back when they are brought back after a scripted scene (any other way in gives 40, full health)
 describe player_values.entry_status 0 to bring them into the stage, 1 once in, 2 once the blinking in which nothing hits them is over; only 0 is ever tested
-describe player_values.score their score in four decimal digits
+describe player_values.score their score, up to 9999
 describe player_values.grab_hints how many times a grab has given them its hint, up to 5
 describe player_values.state where they are (PLAYER_...): out, joining, playing, counting down to continue, game over, joining again
 describe object.attract_marge_profile what the attract keeps in the object of a profile's picture while Marge's and Maggie's profiles show
@@ -42086,8 +42089,8 @@ describe game.map_area which area of that scene's map
 describe game.title_card_step which step of the stage's title card is running
 describe game.skip_wait frames counted in a scene; a button skips it once they pass the wait asked
 describe game.objects_frozen true while the continue screen holds the objects still
-describe game.bonus_seconds seconds left of a bonus's timer, two decimal digits
-describe game.bonus_frames what is left of the current second, two decimal digits that go down 2 a frame
+describe game.bonus_seconds seconds left of a bonus's timer
+describe game.bonus_frames hundredths left of the current second, which go down 2 a frame
 describe game.boss_arrived not 0 once the stage's boss is in
 describe game.boss_beaten true once the boss is beaten: the enemies stop and the scene's music is left alone
 describe game.palette_request_kind the kind of the palette job being asked for
@@ -42171,7 +42174,7 @@ describe game.job_queue the 30 jobs waiting for the main loop, a ring
 describe game.player_variables what each player has: lives, health, score, state
 describe game.play_statuses each player's play: out, continuing or playing (PLAY_STATUS_...)
 describe game.player_gauges each player's continue countdown and the step of their gauges' drawing
-describe game.continue_seconds the continue count on the screen, two decimal digits, from 20
+describe game.continue_seconds the continue count on the screen, from 20
 describe game.continue_player the player whose countdown the screen follows: the last to run out of lives
 describe game.continue_seconds_heard the count the last counting sound was for
 describe game.continue_frames frames gone of the current second of the continue count, 60 to a second
@@ -42222,7 +42225,7 @@ describe game.zoom_offset_negative not 0 when the offset being zoomed is taken f
 describe game.bonus_2_player_bits the bits of who plays bonus 2, shifted out as each is put in
 describe game.bonus_portrait_player the player whose portrait is being put in
 describe game.cage_part_number the number of the next part of the bear's cage
-describe game.entry_digit_state the place in the table in decimal digits, then a count that blanks a score's leading zeros
+describe game.entry_digit_state a count that blanks a score's leading zeros
 describe game.floor_cell_ahead the floor cell where the object check_floor is moving goes next
 describe game.new_high_score_initial_2 the second letter of the score insert_high_score puts in the table
 describe game.thrown_cell_ahead the floor cell ahead of a carried or thrown obstacle

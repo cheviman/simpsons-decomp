@@ -13,7 +13,6 @@
 #include "game/projection.h"
 
 struct game game;
-struct object nobody_object;
 void *const state_game = &game;
 const size_t state_game_size = sizeof(game);
 
@@ -158,8 +157,8 @@ static const struct state_place k_variables[] =
 	{ offsetof(struct game, title_card_step), 0x4877, STATE_BYTE, 1 },
 	{ offsetof(struct game, skip_wait), 0x4878, STATE_BYTE, 1 },
 	{ offsetof(struct game, objects_frozen), 0x4879, STATE_BYTE, 1 },
-	{ offsetof(struct game, bonus_seconds), 0x487A, STATE_BYTE, 1 },
-	{ offsetof(struct game, bonus_frames), 0x487B, STATE_BYTE, 1 },
+	{ offsetof(struct game, bonus_seconds), 0x487A, STATE_DIGITS, 1 },
+	{ offsetof(struct game, bonus_frames), 0x487B, STATE_DIGITS, 1 },
 	{ offsetof(struct game, boss_arrived), 0x487C, STATE_BYTE, 1 },
 	{ offsetof(struct game, boss_beaten), 0x487D, STATE_BYTE, 1 },
 	{ offsetof(struct game, palette_request_kind), 0x487E, STATE_BYTE, 1 },
@@ -240,9 +239,9 @@ static const struct state_place k_variables[] =
 	{ offsetof(struct game, job_queue_write), 0x4940, STATE_LINK, 1 },
 	{ offsetof(struct game, job_queue_read), 0x4942, STATE_LINK, 1 },
 	{ offsetof(struct game, play_statuses), 0x49F0, STATE_BYTE, 4 },
-	{ offsetof(struct game, continue_seconds), 0x4A1C, STATE_BYTE, 1 },
+	{ offsetof(struct game, continue_seconds), 0x4A1C, STATE_DIGITS, 1 },
 	{ offsetof(struct game, continue_player), 0x4A1D, STATE_BYTE, 1 },
-	{ offsetof(struct game, continue_seconds_heard), 0x4A21, STATE_BYTE, 1 },
+	{ offsetof(struct game, continue_seconds_heard), 0x4A21, STATE_DIGITS, 1 },
 	{ offsetof(struct game, continue_frames), 0x4A22, STATE_BYTE, 1 },
 	{ offsetof(struct game, demo_frames), 0x5800, STATE_WORD, 1 },
 	{ offsetof(struct game, test_page), 0x5908, STATE_BYTE, 1 },
@@ -350,7 +349,7 @@ static const struct state_place k_job_queue[] =
 static const struct state_place k_high_scores[] =
 {
 	{ offsetof(struct high_score_record, initials), 0x00, STATE_BYTE, 3 },
-	{ offsetof(struct high_score_record, score), 0x03, STATE_WORD, 1 },
+	{ offsetof(struct high_score_record, score), 0x03, STATE_DIGITS_WORD, 1 },
 	{ offsetof(struct high_score_record, icon), 0x05, STATE_BYTE, 1 },
 };
 
@@ -359,14 +358,15 @@ static const struct state_place k_player_variables[] =
 	{ offsetof(struct player_values, lives), 0x00, STATE_WORD, 1 },
 	{ offsetof(struct player_values, kept_life), 0x02, STATE_BYTE, 1 },
 	{ offsetof(struct player_values, entry_status), 0x03, STATE_BYTE, 1 },
-	{ offsetof(struct player_values, score), 0x04, STATE_WORD, 1 },
+	{ offsetof(struct player_values, score), 0x04, STATE_DIGITS_WORD, 1 },
 	{ offsetof(struct player_values, grab_hints), 0x06, STATE_BYTE, 1 },
 	{ offsetof(struct player_values, state), 0x07, STATE_BYTE, 1 },
 };
 
 static const struct state_place k_player_gauges[] =
 {
-	{ offsetof(struct player_counters, seconds), 0x00, STATE_BYTE, 1 },
+	{ offsetof(struct player_counters, seconds), 0x00, STATE_DIGITS, 1 },
+	{ offsetof(struct player_counters, game_over_frames), 0x00, STATE_BYTE, 1 },
 	{ offsetof(struct player_counters, frames), 0x01, STATE_BYTE, 1 },
 	{ offsetof(struct player_counters, gauge_step), 0x02, STATE_BYTE, 1 },
 	{ offsetof(struct player_counters, gauge_delay), 0x03, STATE_BYTE, 1 },
@@ -534,6 +534,42 @@ static const struct state_place k_demo_playbacks[] =
 	{ offsetof(struct demo_playback, controls_inverted), 0x04, STATE_BYTE, 1 },
 };
 
+static const struct state_place k_nobodys_shadow[] =
+{
+	{ offsetof(struct sprite_entry, flags), 0x00, STATE_BYTE, 1 },
+	{ offsetof(struct sprite_entry, depth), 0x01, STATE_BYTE, 1 },
+	{ offsetof(struct sprite_entry, code), 0x02, STATE_WORD, 1 },
+	{ offsetof(struct sprite_entry, y), 0x04, STATE_WORD, 1 },
+	{ offsetof(struct sprite_entry, x), 0x06, STATE_WORD, 1 },
+	{ offsetof(struct sprite_entry, zoom_y), 0x08, STATE_WORD, 1 },
+	{ offsetof(struct sprite_entry, zoom_x), 0x0A, STATE_WORD, 1 },
+	{ offsetof(struct sprite_entry, priority_and_colour), 0x0C, STATE_WORD, 1 },
+};
+
+static const struct state_place k_nobody[] =
+{
+	{ offsetof(struct object, flags), 0x00, STATE_BYTE, 1 },
+	{ offsetof(struct object, state), 0x02, STATE_BYTE, 1 },
+	{ offsetof(struct object, animation_flags), 0x06, STATE_BYTE, 1 },
+	{ offsetof(struct object, attributes), 0x09, STATE_BYTE, 1 },
+	{ offsetof(struct object, x), 0x0C, STATE_WORD, 1 },
+	{ offsetof(struct object, x_fraction), 0x0E, STATE_BYTE, 1 },
+	{ offsetof(struct object, x_speed), 0x0F, STATE_WORD, 1 },
+	{ offsetof(struct object, y), 0x11, STATE_WORD, 1 },
+	{ offsetof(struct object, y_fraction), 0x13, STATE_BYTE, 1 },
+	{ offsetof(struct object, y_speed), 0x14, STATE_WORD, 1 },
+	{ offsetof(struct object, z), 0x16, STATE_WORD, 1 },
+	{ offsetof(struct object, z_fraction), 0x18, STATE_BYTE, 1 },
+	{ offsetof(struct object, z_speed), 0x19, STATE_WORD, 1 },
+	{ offsetof(struct object, vitality), 0x1B, STATE_BYTE, 1 },
+	{ offsetof(struct object, player.hold_presses), 0x3D, STATE_BYTE, 1 },
+	{ offsetof(struct object, player.blink_frames), 0x3E, STATE_BYTE, 1 },
+	{ offsetof(struct object, player.attackers), 0x45, STATE_BYTE, 1 },
+	{ offsetof(struct object, player.sides_taken), 0x46, STATE_BYTE, 1 },
+	{ offsetof(struct object, shadow_player), 0x5B, STATE_BYTE, 1 },
+	{ offsetof(struct object, floor_z), 0x5C, STATE_WORD, 1 },
+};
+
 const struct state_records state_records[] =
 {
 	{ 0, sizeof(struct game), 1, 0, 0, k_variables, sizeof(k_variables) / sizeof(k_variables[0]) },
@@ -552,6 +588,8 @@ const struct state_records state_records[] =
 	{ offsetof(struct game, player_gauges), sizeof(struct player_counters), 4, 0x4A00, 0x07, k_player_gauges, sizeof(k_player_gauges) / sizeof(k_player_gauges[0]) },
 	{ offsetof(struct game, objects), sizeof(struct object), 33, 0x4A40, 0x60, k_objects, sizeof(k_objects) / sizeof(k_objects[0]) },
 	{ offsetof(struct game, demo_playbacks), sizeof(struct demo_playback), 4, 0x5810, 0x10, k_demo_playbacks, sizeof(k_demo_playbacks) / sizeof(k_demo_playbacks[0]) },
+	{ offsetof(struct game, nobodys_shadow), sizeof(struct sprite_entry), 1, 0, 0x10, k_nobodys_shadow, sizeof(k_nobodys_shadow) / sizeof(k_nobodys_shadow[0]) },
+	{ offsetof(struct game, nobody), sizeof(struct object), 1, 0, 0x60, k_nobody, sizeof(k_nobody) / sizeof(k_nobody[0]) },
 };
 
-const size_t state_records_count = 16;
+const size_t state_records_count = 18;

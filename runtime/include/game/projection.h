@@ -39,7 +39,9 @@ enum state_kind
 	STATE_FLOOR_CELL,
 	STATE_FLOOR_ROW,
 	STATE_FLOOR_BYTE,
-	STATE_DATA_LINK_LOW         /* what is left of a link to the data: the low byte of its number */
+	STATE_DATA_LINK_LOW,        /* what is left of a link to the data: the low byte of its number */
+	STATE_DIGITS,               /* a number up to 99, that the original keeps in two decimal digits */
+	STATE_DIGITS_WORD           /* ... and one up to 9999, in four */
 };
 
 /* One thing of a record: where the record has it and where the original's does, what it is, and how many there are one after
@@ -55,7 +57,9 @@ struct state_place
 };
 
 /* The records of one kind: where the state has them, their bytes, how many they are, and in the original the place of the
-   first and the bytes of each. The first of them all is the state itself, with the variables that are of no record */
+   first and the bytes of each. The first of them all is the state itself, with the variables that are of no record. One whose first
+   is at place 0 is what the original finds where a link leads to no record: the colours of the text layer's first cells, out of the
+   screen. What it has is all there is of those bytes, whatever the layer has for them */
 struct state_records
 {
 	uint32_t offset, size;
@@ -85,6 +89,10 @@ void state_take(const uint8_t *memory, size_t size);
 /* One byte of the original's put in the state, as a controls' script asks (game_poke); 'memory' is for it to work in, of 'size'
    places. False if the state has nothing at that place */
 bool state_poke(uint8_t *memory, size_t size, uint16_t place, uint8_t value);
+
+/* The byte the original has at one of its first places, where it finds the object that is none ('value'); false if that object has nothing
+   there. A map's strip past its end is of those places (game/memory.h: text_cell_colours) */
+bool state_nobodys_byte(uint16_t place, uint8_t *value);
 
 /* The place the original has of what 'pointer' leads to, one of the state's records or bytes; 0 for NULL */
 uint16_t state_place_of(const void *pointer);

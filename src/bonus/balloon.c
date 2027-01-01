@@ -271,7 +271,7 @@ void bonus_1_contest_set_up(void)
 	game.bonus_1_presses[1] = 0;
 	game.bonus_1_presses[2] = 0;
 	game.bonus_1_presses[3] = 0;
-	game.bonus_seconds = 0x10;
+	game.bonus_seconds = 10;
 	bonus_mark_players_in_game();
 	bonus_1_set_absent_rates();
 	bonus_1_put_players();
@@ -815,29 +815,16 @@ bool bonus_1_any_balloon_full(void)
 /* The bonuses' timer: counts a frame down (true when the time is up). */
 bool bonus_timer_tick(void)
 {
-	uint8_t old_frames = game.bonus_frames;
-
-	if (old_frames == 0)
-		game.bonus_frames = old_frames;
-	else
+	if (game.bonus_frames > 2)
 	{
-		uint8_t frames = bcd_add8(old_frames, 0x99);
-
-		if (frames == 0)
-			game.bonus_frames = frames;
-		else
-		{
-			frames = bcd_add8(frames, 0x99);
-			game.bonus_frames = frames;
-			if (frames != 0)
-				return false;
-		}
+		game.bonus_frames -= 2;
+		return false;
 	}
-	uint8_t seconds = game.bonus_seconds;
-	if (seconds != 0)
+	game.bonus_frames = 0;
+	if (game.bonus_seconds != 0)
 	{
-		game.bonus_seconds = bcd_add8(seconds, 0x99);
-		game.bonus_frames = 0x98;
+		game.bonus_seconds--;
+		game.bonus_frames = 98;
 		return false;
 	}
 	game.bonus_draw_x = 224;
@@ -870,15 +857,15 @@ void unused_bonus_draw_timer_digits(void)
 		object = object + 1;
 	}
 	object = &game.objects[9];
-	uint8_t seconds_tens = game.bonus_seconds >> 4;
+	uint8_t seconds_tens = game.bonus_seconds / 10;
 	if (seconds_tens == 0)
 		object->flags = OBJECT_FREE;
 	object->animation = seconds_tens - 0x50;
 	object = object + 1;
-	object->animation = (game.bonus_seconds & 0xF) - 0x50;
+	object->animation = game.bonus_seconds % 10 - 0x50;
 	object = object + 1;
-	object->animation = (game.bonus_frames >> 4) - 0x50;
-	object[1].animation = (game.bonus_frames & 0xF) - 0x50;
+	object->animation = game.bonus_frames / 10 - 0x50;
+	object[1].animation = game.bonus_frames % 10 - 0x50;
 }
 
 /* Does nothing: the sign that would go with bonus 1 (unused_bonus_1_put_sign, right after it) is not
@@ -1101,7 +1088,10 @@ bool bonus_pan(void)
    the original, sets player 4's countdown seconds to 80. */
 bool bonus_pan_start(struct player_counters *player_counters)
 {
-	player_counters->seconds = 0x80;
+	if (game.player_variables[3].state == PLAYER_GAME_OVER)
+		player_counters->game_over_frames = 128;
+	else
+		player_counters->seconds = 80;
 	game.step_subphase++;
 	return false;
 }

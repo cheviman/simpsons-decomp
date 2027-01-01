@@ -171,7 +171,7 @@ void test_mode_start(void)
 {
 	clear_tile_layers();
 	reset_for_game();
-	CLEAR_FIELDS(&game, test_page, test_premium_coins);
+	clear_test_mode_variables();
 	game.test_page = 22;
 	game.mode_step++;
 }

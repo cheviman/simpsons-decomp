@@ -261,7 +261,7 @@ void draw_tile_picture(uint8_t picture_number)
 }
 
 /* Finds the strips of a tile layer's map for the scene's area. */
-static const uint16_t **find_map_strips(const struct layer_map *map)
+static const struct map_strip *find_map_strips(const struct layer_map *map)
 {
 	const struct map_area **area_lists = map->maps;
 	uint8_t scene_number = game.map_scene;
@@ -289,15 +289,14 @@ void find_layer_column(uint8_t layer, const uint16_t **p_map_cell, uint8_t *p_co
 	uint16_t floor_edge_x = layer_scroll_x(layer) + *layer_offset_x(layer);
 	game.floor_map_column = (floor_edge_x >> 3) & 0x3F;
 	game.floor_map_row = 0;
-	const uint16_t **map_strips = find_map_strips(layer_maps[layer]);
+	const struct map_strip *map_strips = find_map_strips(layer_maps[layer]);
 	uint16_t map_edge_x = layer_scroll_x(layer) + *layer_offset_x(layer);
 	int8_t strip_index = (map_edge_x >> 8) * 2;
-	const uint16_t *map_cell = map_strip(map_strips, strip_index / 2);
 	uint8_t strip_column = (map_edge_x >> 4) & 0xE;
 	game.map_draw_scroll = layer_scroll_y(layer);
 	int16_t view_y = game.map_draw_scroll + *layer_offset_y2(layer);
 	int16_t cell_offset = ((view_y >> 1) & ~0xF) + strip_column;
-	map_cell += cell_offset / 2;
+	const uint16_t *map_cell = map_strip_cells(&map_strips[strip_index / 2], cell_offset / 2, 0);
 	*p_block_column = ((layer_scroll_x(layer) + *layer_offset_x(layer)) >> 3) & 3;
 	*p_map_cell = map_cell;
 }
@@ -317,18 +316,18 @@ void find_layer_row(uint8_t layer, struct map_row *map_row, uint8_t *p_column, u
 	}
 	game.floor_map_column = map_place_offset;
 	game.floor_map_row = edge_y / 8;
-	const uint16_t **map_strips = find_map_strips(layer_maps[layer]);
+	const struct map_strip *map_strips = find_map_strips(layer_maps[layer]);
 	uint16_t map_scroll_x = layer_scroll_x(layer);
 	int8_t strip_index = (map_scroll_x >> 8) * 2;
 	uint8_t scroll_x_low = map_scroll_x;
-	find_map_row(map_strips, strip_index / 2, map_row);
+	const struct map_strip *strip = &map_strips[strip_index / 2];
 	map_place_offset = (scroll_x_low >> 4) & 0xE;
 	uint16_t map_view_y = layer_scroll_y(layer) + *layer_offset_y(layer);
 	int16_t view_y = map_view_y + *layer_offset_y2(layer);
 	int16_t row_in_strip = (view_y >> 1) & ~0xF;
-	map_row->cells[0] += (row_in_strip + map_place_offset) / 2;
-	map_row->cells[1] += row_in_strip / 2;
-	map_row->cells[2] += row_in_strip / 2;
+	map_row->cells[0] = map_strip_cells(strip, (row_in_strip + map_place_offset) / 2, 0);
+	map_row->cells[1] = map_strip_cells(strip + 1, row_in_strip / 2, 1);
+	map_row->cells[2] = map_strip_cells(strip + 2, row_in_strip / 2, 2);
 	uint16_t row_view_y = layer_scroll_y(layer) + *layer_offset_y(layer);
 	*p_block_row = ((row_view_y + *layer_offset_y2(layer)) >> 1) & 0xC;
 }
@@ -369,11 +368,11 @@ void copy_block_floor_column(const uint8_t *block, uint8_t column, uint8_t row, 
 {
 	game.floor_pattern_offset = block_column;
 	game.floor_pattern = block[1];
-	const uint8_t *pattern_cell = data_past(block_tile_flags, game.floor_pattern * 16, 16) + game.floor_pattern_offset;
+	uint8_t pattern_cell = game.floor_pattern_offset;
 	for (game.block_cells_left = 4; game.block_cells_left != 0; game.block_cells_left--)
 	{
 		if (row < LAYER_ROWS)
-			FLOOR_CELL_AT(column, row) = *pattern_cell;
+			FLOOR_CELL_AT(column, row) = floor_pattern_cell(block_tile_flags, game.floor_pattern, pattern_cell);
 		pattern_cell += 4;
 		row++;
 	}
@@ -384,10 +383,10 @@ void copy_block_floor_column(const uint8_t *block, uint8_t column, uint8_t row, 
 void copy_block_floor_row(const uint8_t *block, uint8_t column, uint8_t row)
 {
 	game.floor_pattern = block[1];
-	const uint8_t *pattern_cell = data_past(block_tile_flags, game.floor_pattern * 16, 16) + game.floor_pattern_offset;
+	uint8_t pattern_cell = game.floor_pattern_offset;
 	for (game.block_cells_left = 4; game.block_cells_left != 0; game.block_cells_left--)
 	{
-		FLOOR_CELL_AT(column, row) = *pattern_cell;
+		FLOOR_CELL_AT(column, row) = floor_pattern_cell(block_tile_flags, game.floor_pattern, pattern_cell);
 		column++;
 		pattern_cell++;
 	}
@@ -504,8 +503,8 @@ static const uint8_t *find_area_block(const struct block_area **scene_lists, uin
 	uint16_t block_number = game.map_block;
 
 	game.map_block = block_number * 2;
-	uint16_t number_by = block_number * 16;
-	return data_past(scene_lists[scene_number][game.map_area].blocks, number_by + game.map_block, 18);
+	uint16_t block_place = block_number * 18;
+	return &scene_lists[scene_number][game.map_area].blocks[block_place];
 }
 
 /* The address of one of layer A's map blocks (18 bytes each) in the scene's area's block array

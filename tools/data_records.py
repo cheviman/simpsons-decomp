@@ -77,7 +77,9 @@ RECORDS = {
     # the layers' maps and blocks
     # (the rest of a layer's says which one it is, a cell of its tiles and where its scroll and its offsets are: the C has that from its number)
     "layer_map": (18, [("const struct map_area **maps", 6, Link(Table("map_area"))), ("const struct map_area **maps_high", 16, Link(Table("map_area")))]),
-    "map_area": (4, [("const uint16_t **strips", 0, Link(Table("u16"), Byte(2)))]),
+    "map_area": (4, [("const struct map_strip *strips", 0, Link("map_strip", Byte(2)))]),
+    # (past a map's ends the two bytes are no address, but a number: tools/data_assets.py's past_lines)
+    "map_strip": (2, [("const uint16_t *cells", 0, Link("u16")), ("uint16_t text_cell", 0, "u16")]),
     "block_area": (4, [("const uint8_t *blocks", 0, Link("u8", Byte(2)))]),
     "tile_picture_place": (5, [("uint16_t tiles", 1, "u16"), ("const struct tile_picture *picture", 3, Link("tile_picture", Byte(0))),
                                ("const uint8_t *cells", 3, Link("u8", Byte(0), 3))]),

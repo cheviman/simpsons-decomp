@@ -78,10 +78,11 @@ void run_enemies(void)
 			int8_t object_type = object->type;
 			uint8_t state = object->state;
 			struct object **target = enemy_target(object);
-			struct object *nobody = *target == NULL ? object_in_colours() : NULL;
 
-			if (nobody != NULL)
-				*target = nobody;
+			/* (one with no target yet goes for nobody) */
+			if (*target == NULL)
+				*target = &game.nobody;
+
 			switch (object_type & 0x7F)
 			{
 			case ENEMY_TYPE_GOON:
@@ -364,12 +365,8 @@ void run_enemies(void)
 				dreamland_boss_chain_update(object, state);
 				break;
 			}
-			if (nobody != NULL || *target == &nobody_object)
-			{
-				leave_in_colours(&nobody_object);
-				if (*target == &nobody_object)
-					*target = NULL;
-			}
+			if (*target == &game.nobody)
+				*target = NULL;
 			if (object->enemy_class >= 0)
 				game.enemies_present++;
 			if (!object->entrance_pending)

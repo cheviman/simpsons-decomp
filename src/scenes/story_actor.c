@@ -23,7 +23,7 @@ static void story_actor_start_script(struct object *object)
 	object->z_speed = 0;
 	struct object *parent = object->parent;
 	uint8_t script_number = object->story_actor.script_number;
-	CLEAR_FROM(object, hit_box);
+	clear_object_kind_fields(object);
 	object->entrance_pending = 0;
 	object->story_actor.script_number = script_number;
 	object->parent = parent;
@@ -228,7 +228,7 @@ void story_actor_run(struct object *object)
 /* Clears a player's fields from hit_box on, once the players a story waits for stand still. */
 void story_clear_player(struct object *player)
 {
-	CLEAR_FROM(player, hit_box);
+	clear_object_kind_fields(player);
 }
 
 /* Runs its script's next operation; the mark after the last one ends it */
@@ -1040,7 +1040,7 @@ void story_actor_remove(struct object *object)
 				player->x_speed = 0;
 				player->y_speed = 0;
 				player->z_speed = 0;
-				CLEAR_FROM(player, damage);
+				clear_object_doings(player);
 				player->player.status |= 2;
 			}
 			player[1].flags = OBJECT_FREE;

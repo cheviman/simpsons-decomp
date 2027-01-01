@@ -764,7 +764,7 @@ void stage_6_end_finish(void)
 	if (--game.scene_wait == 0)
 	{
 		game.scene_palette_effect->kind = 0;
-		CLEAR_FIELDS(&game, scene_state, maggie_rescuer);
+		clear_scene_variables();
 		game.scene_running = 0;
 	}
 }

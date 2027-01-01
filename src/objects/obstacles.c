@@ -443,7 +443,7 @@ void cemetery_obstacle_start(struct object *object)
 	start_object_from_setup(object, cemetery_obstacle_setup);
 	object->y -= 2;
 	object->attributes = OBJECT_PRIORITY_1;
-	object->cemetery_obstacle.holds_food = cemetery_obstacle_food[((game.player_variables[0].score + game.player_variables[1].score + game.player_variables[2].score + game.player_variables[3].score) & 7) * 8 + object->parameter];
+	object->cemetery_obstacle.holds_food = cemetery_obstacle_food[((game.player_variables[0].score % 10 + game.player_variables[1].score % 10 + game.player_variables[2].score % 10 + game.player_variables[3].score % 10) & 7) * 8 + object->parameter];
 	object->x = cemetery_obstacle_xs[object->parameter];
 	object->state++;
 }

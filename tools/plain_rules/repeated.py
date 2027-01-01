@@ -509,8 +509,8 @@ NEW = {
     "floor_step_in_depth": {
         "in": ("check_floor_ahead", "check_floor_ahead"), "least": 4, "with": "y_speed",
         "comment": "Notes the level of a step in front of it or behind it, and tells which."},
-    "print_bcd_digit": {
-        "in": ("print_bcd_byte", "print_bcd_word", "print_bcd_word"), "names": {"high_digit": "digit"},
+    "print_digit_or_blank": {
+        "in": ("print_two_digits", "print_four_digits", "print_four_digits"), "names": {"high_digit": "digit"},
         "comment": "Prints a digit at a tile, a blank for a 0, and gives the tile after it."},
     "enemy_start_grab": {
         "in": ("zombie_grab_start", "goon_grab_approach", "fat_goon_grab_approach"),

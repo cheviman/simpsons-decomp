@@ -121,32 +121,7 @@ static inline uint32_t sprite_number(const struct sprite_entry *sprite)
 	return (uint32_t)(sprite - game.sprites);
 }
 
-/* What the original reads and writes of an object that is none, by where its record has it: it goes to its place 0 for it, where the
-   colours of the text's cells are, one after another */
-static inline uint8_t nobody_byte(uint32_t at)
-{
-	return cell_colours(LAYER_TEXT, at, at / LAYER_COLUMNS);
-}
-
-static inline uint16_t nobody_word(uint32_t at)
-{
-	return (uint16_t)(nobody_byte(at) << 8 | nobody_byte(at + 1u));
-}
-
-static inline void set_nobody_byte(uint32_t at, uint32_t value)
-{
-	set_cell_colours(LAYER_TEXT, at, at / LAYER_COLUMNS, (uint8_t)value);
-}
-
-static inline void set_nobody_word(uint32_t at, uint32_t value)
-{
-	set_nobody_byte(at, value >> 8);
-	set_nobody_byte(at + 1u, value);
-}
-
 """
-# (... in the rules' C, which has them by the place in the memory)
-NOBODYS = [(r"\bput_(byte|word)\(MEMORY_COLOURS \+ ", r"set_nobody_\1("), (r"\b(byte|word)_at\(MEMORY_COLOURS \+ ((?:0x|place)[\w +]*)\)", r"nobody_\1(\2)")]
 # (nothing asks for a cell's row by a pointer)
 NO_FUNCTION = """\
 /* The first cell of the row of the floor's map that a cell is in */

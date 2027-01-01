@@ -66,7 +66,7 @@ GIVEN = {
     ("shaking_scenery_update", "shaking_scenery.pattern"): ("shaking_scenery_start", "the one with none stays in its first state, where nothing hits it"),
     ("speech_balloon_update", "speech_balloon.speaker"): ("burns_robot_speak", MADE),
     ("stage_3_boss", "stage_3_boss.partner"): ("stage_3_boss_start", "the first boss puts the second in in its first state, and sets the two"),
-    ("stage_7_boss_update", "stage_7_boss.helpers[]"): ("stage_7_boss_put_in", FIRST),
+    ("stage_7_boss_update", "stage_7_boss.doors[]"): ("stage_7_boss_put_in", FIRST),
     ("teacup_goon_ride_arm_update", "teacup_goon_ride_arm.ride_hub"): ("teacup_goon_ride_put_in_arms", MADE),
     ("teacup_goon_update", "teacup_goon.hub"): ("teacup_goon_start", FIRST),
     ("wrestler_update", "wrestler.partner"): ("wrestler_put_in", "nothing hits it before that shows it"),
@@ -95,7 +95,7 @@ PLAYERS = {
     "after holds_object, here or in who calls": {
         "player_let_go": "held->attack held->state held->x_speed held->y_speed",
         "player_set_animation": "held->animation held->attributes held->kind held->x player->player.held->flags",
-        "player_stop_held_and_move": "held->x_speed held->y_speed held->z_speed", "player_use_held": "held->kind"},
+        "player_stop_held": "held->x_speed held->y_speed held->z_speed", "player_use_held": "held->kind"},
     "a weapon is of kind 6 to 8 (player_pick_up_weapon, player_stand_attack), and this is what is done with kind 4": {
         "player_start_throw_throwable": "held->animation held->kind"},
     "of a player at work on a heavy object, who lets it go and the state together; the one script that empties the hands (32) is of a stage with no heavy object": {
@@ -103,12 +103,11 @@ PLAYERS = {
         "player_work_heavy_object": "player->player.held->action"},
     "a hit of FF is of what touched it: take_hit_from, give_hit and players_touch set the two together": {
         "player_stand_attack": "picked_up->attack picked_up->carried picked_up->kind picked_up->parent picked_up->shadow_player picked_up->state picked_up->throwable"},
-    "a blow that landed is told with the one that took it": {"player_show_hit_spark": "hit_object->x"},
+    "a blow that landed is told with the one that took it": {"player_show_hit_spark": "object_hit->x"},
 }
 # {(a function, what it follows): why it is never NULL there, or what is done when it is}
 SETTLED = {
     **{(function, link): why for why, functions in PLAYERS.items() for function, links in functions.items() for link in links.split()},
-    ("take_free_object", "slot_object->flags"): "the program's lists of objects, and the next ones of each",
     ("bluebird_wait_launch", "object->parent->x"): "bluebird_start hides so only the shaking scenery's: the stages' lists have it with 0 and 80",
     ("bluebird_launch_fly", "object->parent->state"): "after bluebird_wait_launch",
     ("bluebird_sit_on_scenery", "scenery->flags"): "after bluebird_launch_fly",
@@ -117,9 +116,8 @@ SETTLED = {
     ("dreamland_boss_chain_set_links", "previous_piece->dreamland_boss_chain"): "dreamland_boss_chain_build has tied them, to the head",
     ("drink_vendor_wait_child", "object->parent->state"): "child_out is 1 only with the one let out in parent",
     ("hat_goon_throw_wait", "object->hat_goon_throw.hat->flags"): "the step before sets it, or goes back to thinking",
-    **dict.fromkeys((("bonus_put_placement", "placed->flags"), ("scene_put_placement", "object->flags"), ("show_placement", "object->flags"),
-                     ("bonus_keep_backdrop", "backdrop->flags")), "the data has an object, or who calls gives one (PLACEMENTS)"),
-    ("story_put_object", "object->animation_flags"): "every start of story 1 has an object (PLACEMENTS)",
+    **dict.fromkeys((("bonus_put_placement", "placed->flags"), ("scene_put_placement", "object->flags")),
+                    "who calls gives one where the data has none (PLACEMENTS)"),
     **dict.fromkeys((("palette_job_effect", "step->address"), ("palette_effect_forward", "palette_job->effect.step->address"),
                      ("palette_effect_backward", "palette_job->effect.step->address")), "a job is of this kind from start_palette_effect on, which gives it its steps"),
     ("player_run_all", "player->player.held->flags"): "after holds_object",
@@ -1345,6 +1343,11 @@ class Kinds:
         self.bodies = {name: one.body for name, one in bodies.items()}
         self.fatherless = self.put_in_alone(data)
         children = {(said_[at + 5], said_[at + 7] & 0x7F) for said_ in check_shared_bytes.bytes_of(data, "child object").values() for at in range(0, len(said_) - 7, 8)}
+        # (what the tables name has to be there: by an older name it would say nothing)
+        links = program.layout.links["object"] | {name.split("[")[0] for name in program.layout.links["object"]}
+        for handler, link in GIVEN:
+            if handler not in self.handlers or link.replace("[]", "") not in links:
+                raise NullError(f"GIVEN says {link} of {handler}, and the C has no such kind or no such link")
         for handler in UNUSED:
             if (self.fatherless | children) & set(self.handlers[handler]):
                 raise NullError(f"{handler} is put in, and UNUSED says that nothing does")
@@ -1370,7 +1373,7 @@ class Kinds:
     def given_targets(self, folder):
         """{a kind of enemy: the link that run_enemies gives nobody's object when it has none}; with None for the kinds it does not name"""
         loop = self.bodies["run_enemies"]
-        if "object_in_colours()" not in loop:
+        if "*target = &game.nobody;" not in loop:
             return {}
         ram = (folder / "ram.h").read_text(encoding="ascii")
         chooser = re.search(r"\*\*enemy_target\(.*?\n\{\n(.*?)^\}", ram, re.S | re.M)

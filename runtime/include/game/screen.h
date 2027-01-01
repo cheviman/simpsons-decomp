@@ -303,6 +303,32 @@ static inline void set_sprite_colours(struct sprite_entry *sprite, uint32_t colo
 	sprite->priority_and_colour = (uint16_t)(depth << 8 | (colours & 0xFFu));
 }
 
+/* what a sprite was given: its picture and its form, where it is across, its height, and its colours with its depth over them */
+static inline uint16_t sprite_picture_of(const struct sprite_entry *sprite)
+{
+	return sprite->code;
+}
+
+static inline uint8_t sprite_form_of(const struct sprite_entry *sprite)
+{
+	return sprite->flags;
+}
+
+static inline uint16_t sprite_x_of(const struct sprite_entry *sprite)
+{
+	return sprite->x;
+}
+
+static inline uint8_t sprite_height_of(const struct sprite_entry *sprite)
+{
+	return (uint8_t)sprite->zoom_y;
+}
+
+static inline uint16_t sprite_colours_of(const struct sprite_entry *sprite)
+{
+	return sprite->priority_and_colour;
+}
+
 static inline bool sprite_is_shadow(const struct sprite_entry *sprite)
 {
 	return (sprite->priority_and_colour & 0x8000u) != 0;

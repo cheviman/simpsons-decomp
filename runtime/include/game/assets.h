@@ -65,20 +65,27 @@ const char *game_assets_load(const char *folder);
 
 /* The game's data the last load gave (runtime/src/program_data.c makes the game's tables of it). A stretch: the bytes of
    pieces that follow one another, in the original's order (a word's high byte first), the links in them, in their
-   order: where each is, two bytes, and the stretch and the byte it leads to; and where each piece ends. Before it and after it
-   there are GAME_DATA_SLACK bytes more. A map's column goes on past the end of the map, and of its set of data, and the original
-   draws what it finds there. So after a whole set of data (GAME_DATA_SET bytes) the slack has the first bytes of the last set, and
+   order: where each is, two bytes, and the stretch and the byte it leads to; and where each piece ends. A link that is past the
+   ends of its list (a "past" line's) is where the list would have it, and at a stretch's start before its first byte; and one of
+   those may lead to no stretch but be a number (GAME_DATA_NUMBER). Before a
+   stretch and after it there are GAME_DATA_SLACK bytes more. A map's column goes on past the end of the map, and of its set of
+   data, and the original draws what it finds there. So after a whole set of data (GAME_DATA_SET bytes) comes the last set, and then
+   0 as far as the 16 bits of a map's cell can name a block (GAME_DATA_AFTER_SET): in the original that is its memory. And
    a link's two bytes in one of them, or in the last, are its place as the original sees it: each set starts at the same one, and
    the last at another. Everywhere else both are 0: nothing follows a link by them */
 #define GAME_DATA_SLACK 256u
 #define GAME_DATA_SET   0x2000u
+#define GAME_DATA_AFTER_SET     0x10000u
 #define GAME_DATA_SET_SEEN      0x6000u
 #define GAME_DATA_LAST_SET_SEEN 0x8000u
 #define GAME_DATA_LAST_SET "fixed_program_start"     /* the piece the last set starts with */
 
+#define GAME_DATA_NUMBER 0xFFFFFFFFu     /* a link's stretch when it leads to none: 'to' is a number */
+
 typedef struct
 {
-	uint32_t at, stretch, to;
+	int32_t at;
+	uint32_t stretch, to;
 } game_data_link;
 
 typedef struct

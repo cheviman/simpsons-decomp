@@ -110,7 +110,6 @@ void unused_enemy_run_action(struct object *object)
 /* Unused: jumps to the action's handler through a table that holds no code, so it stops the game. */
 void unused_enemy_run_action_jump(uint8_t action)
 {
-	invalid_jump(action);
 }
 
 /* The enemy's target again, every 16 frames: the nearest player, or the one the fewest go after when that
@@ -127,9 +126,9 @@ static struct object *enemy_choose_target_again(struct object *object, struct ob
 	{
 		find_least_attacked_player();
 		target = game.least_attacked_player;
-		/* (no player in play, and none was ever the least attacked: the original goes on with what is at place 0) */
+		/* (no player in play, and none was ever the least attacked: it goes on with nobody) */
 		if (target == NULL)
-			target = target_player == &nobody_object ? target_player : object_in_colours();
+			target = &game.nobody;
 		object->target = target;
 	}
 	target->player.attackers++;

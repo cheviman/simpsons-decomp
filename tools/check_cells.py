@@ -101,7 +101,7 @@ for _names, _rules in (
          [(f"gauge_player->{one}_tiles", _of_layer(0, f"gauge_player->{one}_tiles")) for one in ("lives", "continue", "gauge", "score")]),
         ("unused_show_debug_values", [(f"unused_debug_tile_places[{n}]", _of_layer(0, f"unused_debug_tile_places[{n}]")) for n in (0, 1, 6, 7, 8, 9)]),
         ("gauges_put_picture gauge_print_count", [_given("tiles")]),
-        ("print_bcd_word print_bcd_byte print_bcd_digit print_hex_byte", [_given("place")]),
+        ("print_four_digits print_two_digits print_digit_or_blank print_hex_byte", [_given("place")]),
         ("test_colour_row", [_given("row")]),
         ("stage_8_boss_reel", [("stage_8_boss_hit_limits_address[0]", "(stage_8_boss_hit_limits_address[0] & 0x7FFu)")]),
         ("test_mark_line test_menu_update", [("cursor)->cursor", "cursor)->cursor" + " & 0x7FFu | 0x2000u"), ("line_offset)->cursor", "line_offset)->cursor & 0x7FFu | 0x2000u"),

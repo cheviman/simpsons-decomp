@@ -63,7 +63,7 @@ void stage_7_scene_lift(void)
 {
 	if (--game.scene_wait == 0)
 	{
-		CLEAR_FIELDS(&game, scene_state, maggie_rescuer);
+		clear_scene_variables();
 		clear_objects();
 		game.scene_running = 0;
 		return;

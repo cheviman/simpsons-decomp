@@ -689,7 +689,6 @@ const void *continue_picture_data;
 const void *game_over_picture_data;
 const void *credit_picture_data;
 const void *big_digits_data;
-const void *bcd_bit_values_data;
 const void *rank_base_data;
 const void *rank_by_players_data;
 const void *rank_by_scene_data;
@@ -898,6 +897,7 @@ enum
 	DATA_LAYER_MAP,
 	LIST_MAP_AREA,
 	DATA_MAP_AREA,
+	DATA_MAP_STRIP,
 	LIST_BLOCK_AREA,
 	DATA_BLOCK_AREA,
 	LIST_LAYER_MODE,
@@ -1064,7 +1064,12 @@ static const game_record_part layer_map_parts[] =
 static const game_record_part list_map_area_parts[] = { { 0, 0, DATA_LINK, DATA_MAP_AREA, 0, 0, 0 } };
 static const game_record_part map_area_parts[] =
 {
-	{ offsetof(struct map_area, strips), 0, DATA_LINK, LIST_WORDS, 0, 0x00, 0x00 },
+	{ offsetof(struct map_area, strips), 0, DATA_LINK, DATA_MAP_STRIP, 0, 0x00, 0x00 },
+};
+static const game_record_part map_strip_parts[] =
+{
+	{ offsetof(struct map_strip, cells), 0, DATA_LINK, DATA_WORDS, 0, 0x00, 0x00 },
+	{ offsetof(struct map_strip, text_cell), 0, 2, DATA_BYTES, 0, 0, 0 },
 };
 static const game_record_part list_block_area_parts[] = { { 0, 0, DATA_LINK, DATA_BLOCK_AREA, 0, 0, 0 } };
 static const game_record_part block_area_parts[] =
@@ -1214,6 +1219,7 @@ const game_record game_records[] =
 	{ "layer_map", 18, sizeof(struct layer_map), layer_map_parts, 2 },
 	{ "list_map_area", 2, sizeof(const void *), list_map_area_parts, 1 },
 	{ "map_area", 4, sizeof(struct map_area), map_area_parts, 1 },
+	{ "map_strip", 2, sizeof(struct map_strip), map_strip_parts, 2 },
 	{ "list_block_area", 2, sizeof(const void *), list_block_area_parts, 1 },
 	{ "block_area", 4, sizeof(struct block_area), block_area_parts, 1 },
 	{ "list_layer_mode", 2, sizeof(const void *), list_layer_mode_parts, 1 },
@@ -1225,7 +1231,7 @@ const game_record game_records[] =
 	{ "spawn", 8, 8, NULL, 0 },
 };
 
-const size_t game_record_count = 139;
+const size_t game_record_count = 140;
 
 /* the tables the C reads, by name: the loader points each to its data */
 const game_table game_tables[] =
@@ -1890,7 +1896,6 @@ const game_table game_tables[] =
 	{ "game_over_picture", &game_over_picture_data, DATA_BYTES },
 	{ "credit_picture", &credit_picture_data, DATA_BYTES },
 	{ "big_digits", &big_digits_data, DATA_BIG_DIGIT },
-	{ "bcd_bit_values", &bcd_bit_values_data, DATA_BYTES },
 	{ "rank_base", &rank_base_data, DATA_BYTES },
 	{ "rank_by_players", &rank_by_players_data, DATA_BYTES },
 	{ "rank_by_scene", &rank_by_scene_data, DATA_BYTES },
@@ -1966,4 +1971,4 @@ const game_table game_tables[] =
 	{ "block_tile_flags", &block_tile_flags_data, DATA_BYTES },
 };
 
-const size_t game_table_count = 734;
+const size_t game_table_count = 733;

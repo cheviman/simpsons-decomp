@@ -15,7 +15,8 @@ Two steps, each run by the runtime's own C in tools/c_model.py (loaded_assets.py
   the assets  what runtime/src/assets.c makes of assets/data: every byte is the ROM's at the place the extractor took it from
               (build/data_places.txt), and every link leads to the piece the ROM's two bytes there lead to. Those two are the
               ROM's in a whole set of data and in the last one, where what they lead to is in the same or in the last, and 0
-              elsewhere. No link is where the ROM has FFFF: that is an entry that leads to nothing. The assets leave out the bank
+              elsewhere. No link is where the ROM has FFFF: that is an entry that leads to nothing. What a map has for a
+              strip past its ends is a number where the ROM's two bytes there lead to the memory: those two. The assets leave out the bank
               of a link that has it beside it: those bytes are 0, and are counted
   the names   the words that say an object or a variable of the game's (tools/data_names.py): the number the loader gives is that of
               what the original has at the ROM's place, by the header the C has them from (runtime/include/game/data_names.h). The name of
@@ -39,7 +40,7 @@ import data_assets
 import data_names
 import data_records
 import simpsons_rom as rom
-from loaded_assets import BASE, LAST_SET, SET, Made, loaded, named_words
+from loaded_assets import BASE, LAST_SET, NUMBER, SET, SLACK, Made, loaded, named_words
 
 ROOT = Path(__file__).resolve().parent.parent
 NOBODY_X, NOBODY_Y = 0x0C, 0x11     # (an object's x and y in the original's record, each a word, its high byte first)
@@ -62,6 +63,13 @@ def check_assets(stretches, names, first, image, named):
     for stretch, (data, links, _) in enumerate(stretches):
         base = first[stretch]
         seen = stretch == last or len(data) == SET
+        for at, of, number in links:
+            if of == NUMBER:    # (before a bank's first byte is the end of the memory, 0)
+                linked, place = linked + 1, base + at
+                word = image[place] << 8 | image[place + 1] if place % 0x2000 != 0x1FFE else 0
+                if number != word or word >= 0x6000:
+                    wrong.append(f"the number at {place:06X} is {number:04X}, the ROM's {word:04X}")
+        links = [link for link in links if link[1] != NUMBER]
         words = {at + byte: seen and of in (stretch, last) for at, of, _ in links for byte in (0, 1)}
         leads = {at: (first[of] + to) // 0x2000 for at, of, to in links}
         for at, byte in enumerate(data):
@@ -131,21 +139,25 @@ def check_tables(made, memory):
         return int.from_bytes(memory[place - BASE:place - BASE + size], order)
     for kind, stretch, first, end, start in made.views:
         name, size, there, parts = made.kinds[kind]
-        data = made.data[stretch][0] + made.after(stretch) + bytes(size + 1)
-        links = {at: (of, to) for at, of, to in made.data[stretch][1]}
+        # (a view may begin before its stretch, and its last record has nothing of what is more than SLACK after it: make_records)
+        data = bytes(SLACK) + made.data[stretch][0] + made.after(stretch)[:SLACK] + bytes(size + 1)
+        links = {at: (of, to) for at, of, to in made.data[stretch][1] if of != NUMBER}
+        past_ends = {at: to for at, of, to in made.data[stretch][1] if of == NUMBER}
         for at, record in zip(range(first, end, size), range(start, start + (end - first) // size * there, there)):
             records += 1
             if not parts:
-                if number(record, size) != int.from_bytes(data[at:at + size], "big"):
+                if number(record, size) != int.from_bytes(data[SLACK + at:SLACK + at + size], "big"):
                     wrong.append(f"{name} at {stretch}:{at:X} is not the assets'")
                 continue
             for in_c, inside, bytes_, _, past, mask, value in parts:
-                if bytes_ and bytes_ != 0xFF:
-                    same = number(record + in_c, bytes_) == int.from_bytes(data[at + inside:at + inside + bytes_], "big")
+                if bytes_ == 2 and at + inside in past_ends:
+                    same = number(record + in_c, 2) == past_ends[at + inside]
+                elif bytes_ and bytes_ != 0xFF:
+                    same = number(record + in_c, bytes_) == int.from_bytes(data[SLACK + at + inside:SLACK + at + inside + bytes_], "big")
                 elif bytes_ == 0xFF:
                     pointers += 1
                     same = made.place(number(record + in_c, 4)) == (stretch, at + past)
-                elif data[at] & mask != value:
+                elif data[SLACK + at] & mask != value:
                     continue
                 else:
                     pointer, link = number(record + in_c, 4), links.get(at + inside)

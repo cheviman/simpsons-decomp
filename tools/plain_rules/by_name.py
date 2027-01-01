@@ -75,6 +75,24 @@ static inline void read_child_object(struct child_object *child_object, const ui
 	child_object->state = script[6];
 	child_object->type = script[7];
 }
+
+/* The cells of a strip from one of them on, in the first, the second or the third a row goes over ('turn', 0 to 2). Past a map's ends
+   there is no strip: the original takes the colours of the text layer's tiles for one, two for the number of a block */
+static inline const uint16_t *map_strip_cells(const struct map_strip *strip, int16_t first, uint8_t turn)
+{
+	uint16_t text_cell = strip->text_cell + first * 2;
+
+	return strip->cells != NULL ? strip->cells + first : text_colour_words(text_cell, turn);
+}
+
+/* A cell of one of the floor's patterns. There are 152, at the end of the original's program but for 4 bytes: a number past them, which
+   only a block of a strip past a map's end has, is of the colours of the text layer's tiles too */
+static inline uint8_t floor_pattern_cell(const uint8_t *patterns, uint8_t pattern, uint8_t cell)
+{
+	uint16_t number = pattern * 16 + cell;
+
+	return number < 152 * 16 + 4 ? patterns[number] : text_cell_colours(number - (152 * 16 + 4));
+}
 """
 
 # what no C has after this
@@ -111,6 +129,9 @@ EVERYWHERE = [
 MAP_ROW = [("\tuint16_t map_cell;\n", "\tstruct map_row map_row;\n"), (", &map_cell, ", ", &map_row, "),
            ("_map_row(map_cell, ", "_map_row(&map_row, ")]
 FIND_CELL = ("uint16_t *p_map_cell", "const uint16_t **p_map_cell")
+FLOOR_PATTERN = [("const uint8_t *pattern_cell = data_bytes_from(block_tile_flags, ram.floor_pattern * 16, 16) + ram.floor_pattern_offset;",
+                  "uint8_t pattern_cell = ram.floor_pattern_offset;"),
+                 (" = *pattern_cell;", " = floor_pattern_cell(block_tile_flags, ram.floor_pattern, pattern_cell);")]
 
 FUNCTIONS = {
     # ---- the attract's demos ----
@@ -399,7 +420,7 @@ FUNCTIONS = {
     ],
     "find_map_strips": [
         (", its bank switched in and kept. */", ". */"),
-        ("static const uint16_t *find_map_strips(", "static const uint16_t **find_map_strips("),
+        ("static const uint16_t *find_map_strips(", "static const struct map_strip *find_map_strips("),
         ("const uint16_t *area_lists = DATA_LIST(uint16_t, map->maps);", "const struct map_area **area_lists = map->maps;"),
         ("area_lists = DATA_LIST(uint16_t, map->maps_high);", "area_lists = map->maps_high;"),
         ("\tconst struct scene_area *area = &DATA_LIST(struct scene_area, area_lists[scene_number])[ram.map_area];\n"
@@ -410,29 +431,31 @@ FUNCTIONS = {
         ("\n   that x and the scroll y (the area's bank switched in and kept), and the tile's column in the block. */",
          "\n   that x and the scroll y, and the tile's column in the block. */"),
         FIND_CELL,
-        ("const uint16_t *map_strips = ", "const uint16_t **map_strips = "),
-        ("uint16_t map_cell = map_strips[strip_index / 2];", "const uint16_t *map_cell = map_strip(map_strips, strip_index / 2);"),
+        ("const uint16_t *map_strips = ", "const struct map_strip *map_strips = "),
+        ("\tuint16_t map_cell = map_strips[strip_index / 2];\n", ""),
         ("\tram.map_column_cell = map_cell + strip_column;\n", ""),
         ("uint16_t cell_offset = ", "int16_t cell_offset = "),
-        ("map_cell += cell_offset;", "map_cell += cell_offset / 2;"),
+        ("map_cell += cell_offset;", "const uint16_t *map_cell = map_strip_cells(&map_strips[strip_index / 2], cell_offset / 2, 0);"),
     ],
     "find_layer_row": [
         ("\n   y and the scroll x (the area's bank switched in and kept), the step to the next strip, and the tile's\n   row in the block. */",
          "\n   y and the scroll x, in each of the strips it goes over, and the tile's row in the block. */"),
         ("uint16_t *p_map_cell", "struct map_row *map_row"),
-        ("const uint16_t *map_strips = ", "const uint16_t **map_strips = "),
+        ("const uint16_t *map_strips = ", "const struct map_strip *map_strips = "),
         ("\tram.map_strip_step = map_strips[strip_index / 2];\n\tint8_t next_index = strip_index + 2;\n"
          "\tram.map_strip_step = map_strips[next_index / 2] - ram.map_strip_step - 16;\n\t*p_map_cell = map_strips[strip_index / 2];\n",
-         "\tfind_map_row(map_strips, strip_index / 2, map_row);\n"),
+         "\tconst struct map_strip *strip = &map_strips[strip_index / 2];\n"),
         ("\tuint16_t cell_offset = ((view_y >> 1) & ~0xF) + ram.map_place_offset;\n\t*p_map_cell += cell_offset;\n",
-         "\tint16_t row_in_strip = (view_y >> 1) & ~0xF;\n\tmap_row->cells[0] += (row_in_strip + ram.map_place_offset) / 2;\n"
-         "\tmap_row->cells[1] += row_in_strip / 2;\n\tmap_row->cells[2] += row_in_strip / 2;\n"),
+         "\tint16_t row_in_strip = (view_y >> 1) & ~0xF;\n"
+         "\tmap_row->cells[0] = map_strip_cells(strip, (row_in_strip + ram.map_place_offset) / 2, 0);\n"
+         "\tmap_row->cells[1] = map_strip_cells(strip + 1, row_in_strip / 2, 1);\n"
+         "\tmap_row->cells[2] = map_strip_cells(strip + 2, row_in_strip / 2, 2);\n"),
     ],
     "draw_floor_map_row": MAP_ROW,
     "draw_layer_a_row": MAP_ROW,
     "draw_layer_b_row": MAP_ROW,
-    "copy_block_floor_column": [("data_bytes_from(", "data_past(")],
-    "copy_block_floor_row": [("data_bytes_from(", "data_past(")],
+    "copy_block_floor_column": FLOOR_PATTERN,
+    "copy_block_floor_row": FLOOR_PATTERN,
     "draw_map_column": [
         ("uint16_t map_cell)", "const uint16_t *map_cell)"),
         ("ram.column_map_cell = map_cell;\n\t\tconst uint8_t *block = find_map_block(*DATA_OF(ram.map_bank, uint16_t, ram.column_map_cell) & 0x3FF);",
@@ -462,8 +485,10 @@ FUNCTIONS = {
         (", its bank switched in. */", ". */"),
         ("const struct scene_area **scene_lists", "const struct block_area **scene_lists"),
         ("\tconst struct scene_area *area = &scene_lists[scene_number][ram.map_area];\n", ""),
-        ("data_bytes_of(area->bank, area->address + (number_by + ram.map_block), 18);",
-         "data_past(scene_lists[scene_number][ram.map_area].blocks, number_by + ram.map_block, 18);"),
+        ("\tuint16_t number_by = block_number * 16;\n"
+         "\treturn data_bytes_of(area->bank, area->address + (number_by + ram.map_block), 18);",
+         "\tuint16_t block_place = block_number * 18;\n"
+         "\treturn &scene_lists[scene_number][ram.map_area].blocks[block_place];"),
     ],
     "find_layer_a_block": [
         (", its bank switched in. */", ". */"),
